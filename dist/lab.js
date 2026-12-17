@@ -1,0 +1,64 @@
+const weapons=['새벽의 검','별빛 활','여명의 지팡이','빛의 방패']
+const companions=['정령의 알','아기 용','빛의 용']
+const colors=['#dbe3fa','#73f9ab','#64caff','#cf8aff','#ffb438','#ff596d','#89fffb']
+const todayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000)
+const simDay=()=>s.sim??todayNum()
+const stamp=d=>new Date(d*86400000).toISOString().slice(0,10)
+function selectList(arr,value){return arr.map((x,i)=>'<option value="'+i+'" '+(i===value?'selected':'')+'>'+x+'</option>').join('')}
+function labHome(){
+ const rank=s.rank??6,weapon=s.weapon??0
+ return `<section class="forge" style="--accent:${colors[rank]}">
+ <div class="artbox"><div>${chestArt()}</div><b>${ranks[rank]} · ${weapons[weapon]}</b></div>
+ <div><small>01　/　LOOT LAB</small><h2>장비 상자 테스트</h2>
+ <div class="tiers">${ranks.map((r,i)=>`<button style="--tone:${colors[i]}" aria-pressed="${i===rank}" onclick="s.rank=${i};go(6)">${r}</button>`).join('')}</div>
+ <label>장비 선택 <select onchange="s.weapon=+this.value;go(6)">${selectList(weapons,weapon)}</select></label>
+ <div class="actions"><button class="gold" onclick="forced(true)">선택 장비 획득</button><button onclick="forced(false)">연출만 보기</button><button onclick="draw()">무작위 열기 ∞</button></div>
+ <p>미리보기는 가방에 추가되지 않아. 무작위 열기에만 기본 확률과 보장 횟수가 적용돼.</p>
+ </div></section>
+ <div class="labgrid"><section><small>02　/　HERO</small><h3>캐릭터와 장비</h3>
+ <label>레벨 <input id="levelNum" type="number" min="1" max="9999" value="${1+Math.floor(s.xp/500)}"><button onclick="setLevel()">적용</button></label>
+ <div class="actions"><button onclick="s.xp+=5000;go(6)">+5,000 XP</button><button onclick="s.g+=10000;go(6)">+10,000 G</button></div>
+ <label>동행자 <select onchange="s.pet=+this.value;go(6)">${selectList(['자동 성장',...companions],s.pet||0)}</select></label>
+ <label><input type="checkbox" ${s.free?'checked':''} onchange="s.free=this.checked;go(6)"> 골드 소모 없이 강화</label>
+ <div class="actions"><button onclick="unlock()">장비 28종 모두 해금</button><button onclick="go(4)">가방 · 강화</button></div>
+ </section><section><small>03　/　TIME</small><h3>미션과 복습</h3>
+ <label>테스트 날짜 <input type="date" value="${stamp(date)}" onchange="if(this.value)switchDay(this.valueAsNumber/86400000)"></label>
+ <div class="actions"><button onclick="switchDay(date-1)">전날</button><button onclick="switchDay(null)">실제 오늘</button><button onclick="switchDay(date+1)">다음 날</button></div>
+ <p>미션 ${day.done.length} / ${tasks.length} 완료　·　복습 ${tasks.filter(t=>t[1].includes('차 복습')).length}개</p>
+ <div class="actions"><button onclick="finishDay()">모두 완료</button><button onclick="clearDay()">완료 표시 초기화</button><button onclick="go(0)">미션 보기</button></div>
+ <p>완료 표시를 초기화해도 노트와 획득한 보상은 남아.</p></section></div>
+ <section class="row"><span>테스트 기록은 이 브라우저에만 저장돼.</span><button onclick="intro()">프롤로그</button><button onclick="resetLab()">테스트 데이터 초기화</button></section>`
+}
+function forced(keep){
+ if(loot.open)return
+ const k=s.rank??6,n=ranks[k]+' · '+weapons[s.weapon??0]
+ if(keep){giveItem(n,k);go(6)}
+ revealLoot(n,k)
+ if(!keep)loot.querySelector('.caption b').prepend('미리보기　')
+}
+function giveItem(n,k){
+ s.bag.unshift({n,k,l:0})
+ s.equip=(s.equip??-1)+1
+}
+function unlock(){
+ for(const [k,r] of ranks.entries())for(const w of weapons){
+ const n=r+' · '+w
+ if(!s.bag.some(a=>a.n===n))giveItem(n,k)
+ }
+ go(4);msg('모든 등급의 장비 28종 해금')
+}
+function setLevel(){
+ const input=document.getElementById('levelNum')
+ if(!input.value||!input.reportValidity())return
+ s.xp=(+input.value-1)*500;go(6)
+}
+function switchDay(d){s.sim=d;go(6)}
+function finishDay(){
+ tasks.forEach((t,i)=>{if(!day.done.includes(i))complete(i)})
+ msg('테스트 날짜의 모든 미션 완료')
+}
+function clearDay(){day.done=[];day.hit=0;day.miss=[];go(6)}
+function resetLab(){
+ if(confirm('이 브라우저의 테스트 데이터와 노트를 모두 지울까? 실제 공부 사이트는 그대로 유지돼.')){
+ localStorage.removeItem('callingLabV1');location.reload()
+ }}

@@ -1,0 +1,43 @@
+.crateRow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mini{width:86px;filter:drop-shadow(0 3px 10px #ffb04335)}
+.mini svg{display:block}
+.seam{fill:var(--hue,#ffdb8c)}
+#loot{border:0;background:none;text-align:center;width:min(100%,580px);max-width:100%;max-height:100dvh;padding:0 0 20px;color:white;overflow-x:hidden}
+#loot::backdrop{background:#05061bf2;backdrop-filter:blur(7px)}
+#loot button{min-width:156px;touch-action:manipulation}
+#loot button:focus:not(:focus-visible){outline:none}
+.stage{height:min(380px,55dvh);position:relative;display:grid;place-items:center;color:var(--hue);isolation:isolate;pointer-events:none}
+.stage>*{position:absolute}
+.crate{width:min(156px,38vw,24dvh);transform-origin:50% 95%;animation:rattle 1.05s ease-in-out both,dropLoot .45s 1.05s ease-out forwards}
+.crate svg{overflow:visible;display:block}
+.lid{transform-origin:24px 14px;animation:openLoot .34s 1.05s cubic-bezier(.17,.82,.3,1.2) both}
+.halo,.rays{width:min(440px,100%);aspect-ratio:1;border-radius:50%;opacity:.5;background:radial-gradient(currentColor,transparent 68%);animation:glory .5s 1s both}
+.rays{background:repeating-conic-gradient(transparent 0 12deg,currentColor 13deg 17deg,transparent 18deg 24deg);mask-image:radial-gradient(#000,transparent 68%);animation:glory .45s 1s both,spinLoot 27s linear infinite}
+.flare{width:58%;height:35%;background:radial-gradient(ellipse,white 5%,currentColor 30%,transparent 72%);animation:burstLoot .55s 1s both}
+.relic{width:min(104px,23vw,15dvh);filter:drop-shadow(0 0 10px currentColor);animation:riseLoot .53s 1.06s cubic-bezier(.18,.95,.36,1.3) both}
+.stage i{background:currentColor;box-shadow:0 0 8px currentColor;width:5px;height:5px;animation:sparkLoot 1s calc(1.04s + var(--d)) both}
+.stage i:nth-child(3n){background:#fff7c6;width:9px;height:9px;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}
+.caption{animation:captionLoot .32s 1.31s both;color:var(--hue);text-shadow:0 0 24px currentColor}
+.caption h2{font-size:28px;color:white;margin:4px 0 18px}
+.prism .stage{animation:spinHue 3s linear infinite}
+@keyframes spinHue{to{filter:hue-rotate(360deg)}}
+@keyframes spinLoot{to{rotate:360deg}}
+@keyframes rattle{
+ 0%{transform:translateY(-45px) scale(.65);opacity:0}
+ 15%{transform:scale(1.13,.83)}
+ 23%{transform:rotate(-7deg)}
+ 36%{transform:rotate(7deg)}
+ 47%,65%,80%,91%{transform:translateX(-6px) rotate(-9deg)}
+ 57%,73%,86%,96%{transform:translateX(6px) rotate(9deg)}
+ 100%{transform:scale(1.12,.9);filter:drop-shadow(0 0 18px currentColor)}
+}
+@keyframes dropLoot{from{transform:scale(1.12,.9)}to{transform:translateY(80%) scale(.8)}}
+@keyframes openLoot{to{transform:translateY(-9px) scaleY(-.72)}}
+@keyframes glory{from{opacity:0;transform:scale(.2)}to{opacity:.46;transform:scale(1)}}
+@keyframes burstLoot{0%,100%{opacity:0}40%{opacity:1;transform:scale(1.6)}}
+@keyframes sparkLoot{from{opacity:0}15%{opacity:1}to{opacity:0;transform:translate(var(--x),var(--y)) rotate(135deg)}}
+@keyframes riseLoot{from{opacity:0;transform:translateY(40%) scale(.1) rotate(-20deg)}to{opacity:1;transform:translateY(-36%) rotate(12deg)}}
+@keyframes captionLoot{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#loot.done :is(.crate,.lid,.caption,.relic,.halo,.rays,.flare){animation-delay:-5s}
+#loot.done i{animation-delay:-100ms}
+@media(prefers-reduced-motion:reduce){#loot *{animation-duration:1ms!important;animation-delay:-2s!important;animation-iteration-count:1!important}}

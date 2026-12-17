@@ -1,0 +1,23 @@
+#labbar{background:#1a1635ee;border-bottom:1px solid #695782;color:#d9c6ff;text-align:center;font:600 13px/2 system-ui;padding:6px}
+#labbar button{padding:4px 14px;margin-right:12px;font-size:13px;border-color:#9272c3;background:#392957}
+main{max-width:1180px;padding-top:18px}
+body.lab article{min-height:0;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#12152ccc}
+body.lab article h2,body.lab article small{margin:0;font-size:16px;letter-spacing:0}
+body.lab article br{display:none}
+body.lab progress{max-width:130px}
+nav button:last-child{order:-1;color:#dabaff}
+.labgrid,.forge{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.forge{grid-template-columns:34% 1fr;background:linear-gradient(120deg,#1f1e42f5,#100e23fa);border-color:#71628a;align-items:center}
+.artbox{position:relative;text-align:center;color:var(--accent);padding:20px 0;isolation:isolate}
+.artbox:before{content:'';position:absolute;inset:0;background:radial-gradient(closest-side,currentColor,transparent);opacity:.25;z-index:-1}
+.artbox div{width:56%;margin:auto;filter:drop-shadow(0 3px 10px #08061d)}
+.artbox b{letter-spacing:.07em}
+.actions,.tiers,.labgrid label,.forge label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.labgrid input,.forge select,.labgrid select{width:auto;max-width:100%;padding:9px;margin:0}
+#levelNum{width:88px}
+.labgrid input[type=checkbox]{height:19px;width:19px;accent-color:#bb8aff}
+.actions button,.tiers button,.labgrid button{font-size:15px;padding:10px 13px}
+.tiers button{color:var(--tone);padding:9px 12px}
+.tiers [aria-pressed=true]{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 16%,#171837);box-shadow:0 0 10px #0005}
+.forge p,.labgrid p{font-size:14px;color:#b9b9d0;margin:6px 0 0}
+@media(max-width:800px){.labgrid,.forge{grid-template-columns:1fr;gap:0}.artbox div{width:100px}.artbox{padding:0 0 15px}body.lab article small,body.lab article progress{display:none}body.lab article{font-size:14px;padding:8px}nav{gap:5px;margin:10px 0}header{margin-bottom:12px}#labbar{font-size:12px}.forge h2{margin:0}}
