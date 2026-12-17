@@ -60,5 +60,5 @@ function finishDay(){
 function clearDay(){day.done=[];day.hit=0;day.miss=[];go(6)}
 function resetLab(){
  if(confirm('이 브라우저의 테스트 데이터와 노트를 모두 지울까? 실제 공부 사이트는 그대로 유지돼.')){
- localStorage.removeItem('callingLabV1');location.reload()
+ localStorage.removeItem(clockKey); localStorage.removeItem('callingLabV1');location.reload()
  }}

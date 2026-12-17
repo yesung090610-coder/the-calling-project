@@ -1,0 +1,68 @@
+// Real local dates stay independent of the developer's simulated quest day.
+const clockKey='callingLabStudyV1'
+function readTimer(){
+ return JSON.parse(localStorage.getItem(clockKey)||'null')||{days:{},since:null,session:0}
+}
+const padTime=n=>String(n).padStart(2,'0')
+function duration(ms){
+ const sec=Math.floor(ms/1000)
+ return [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(padTime).join(':')
+}
+function localKey(d){
+ return [d.getFullYear(),padTime(d.getMonth()+1),padTime(d.getDate())].join('-')
+}
+function accrue(clock,now){
+ if(clock.since===null||now<=clock.since)return clock
+ let start=clock.since
+ while(start<now){
+  const d=new Date(start),key=localKey(d)
+  const end=Math.min(now,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime())
+  clock.days[key]=(clock.days[key]||0)+(end-start)
+  clock.session+=end-start
+  start=end
+ }
+ clock.since=now
+ return clock
+}
+function changeTimer(action){
+ const now=Date.now(),clock=accrue(readTimer(),now)
+ if(action==='start'&&clock.since===null)clock.since=now
+ if(action==='pause'||action==='end')clock.since=null
+ if(action==='end')clock.session=0
+ localStorage.setItem(clockKey,JSON.stringify(clock))
+ renderTimer()
+ if(action==='end')msg('공부 종료 · 날짜별 기록에 저장했어.')
+}
+function renderTimer(){
+ const el=document.getElementById('studyClock')
+ if(!el)return
+ const c=readTimer(),running=c.since!==null
+ el.classList.toggle('running',running)
+ el.innerHTML=`<div class="clockMain"><div><span class="dial"></span>오늘 공부 시간　<time id="realDate"></time></div><b id="studyTime"></b></div>
+ <div class="currentRun"><span>${running?'공부 중':c.session?'일시정지':'이번 공부'}</span><output id="sessionTime"></output></div>
+ <div class="clockBtns"><button class="gold" onclick="changeTimer('${running?'pause':'start'}')">${running?'Ⅱ　일시정지':c.session?'▶　계속하기':'▶　공부 시작'}</button>
+ ${running||c.session?'<button onclick="changeTimer(\'end\')">종료</button>':''}<button onclick="go(5);document.getElementById('studyLog').scrollIntoView({block:'nearest'})">시간 기록</button></div>
+ <div class="clockNote">${running?'창을 닫아도 계속 측정돼. 쉬는 동안에는 일시정지를 눌러 줘.':'기기 날짜 기준 · 이 브라우저에 자동 저장'}${date!==todayNum()?' · 테스트 날짜와 별도로 기록돼.':''}</div>`
+ tickStudy()
+}
+function tickStudy(){
+ const display=document.getElementById('studyTime')
+ if(!display)return
+ const now=Date.now(),clock=accrue(readTimer(),now),today=localKey(new Date(now))
+ display.textContent=duration(clock.days[today]||0)
+ document.getElementById('realDate').textContent=today
+ document.getElementById('sessionTime').textContent=duration(clock.session)
+ const history=document.getElementById('studyLog')
+ if(history)history.innerHTML=studyHistory(clock,new Date(now))
+}
+function studyHistory(clock=accrue(readTimer(),Date.now()),today=new Date()){
+ const days=Array.from({length:7},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()-i))
+ const times=days.map(d=>clock.days[localKey(d)]||0)
+ const max=Math.max(1,...times)
+ const rows=days.map((d,i)=>`<div class="timeRow"><span>${i===0?'오늘 · ':''}${localKey(d).slice(5).replace('-','/')} (${'일월화수목금토'[d.getDay()]})</span><div><i style="width:${100*times[i]/max}%"></i></div><b>${duration(times[i])}</b></div>`).join('')
+ const old=Object.keys(clock.days).filter(k=>k<localKey(days[6])).sort().reverse()
+ return `<div class="timeTitle"><h2>공부 시간 기록</h2><strong>최근 7일 합계　${duration(times.reduce((a,b)=>a+b,0))}</strong></div>${rows}${old.length?'<h3>이전 기록</h3>'+old.map(k=>'<div class="timeRow"><span>'+k+'</span><div></div><b>'+duration(clock.days[k])+'</b></div>').join(''):''}`
+}
+window.addEventListener('storage',e=>{if(e.key===clockKey)renderTimer()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderTimer()})
+setInterval(tickStudy,1000)

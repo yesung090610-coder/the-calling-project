@@ -1,0 +1,22 @@
+#studyClock,#studyLog{background:linear-gradient(115deg,#20203cf7,#10132af7);border:1px solid #494460;border-radius:16px;font-variant-numeric:tabular-nums}
+#studyClock{display:flex;align-items:center;flex-wrap:wrap;gap:8px 30px;padding:15px 22px}
+#studyClock.running{border-color:#638e94}
+.clockMain>div,.currentRun span{font-size:13px;color:#f6d599}
+.clockMain time,.clockNote{font-size:12px;color:#b4bad4}
+.dial{display:inline-block;border-radius:50%;width:9px;height:9px;margin-right:8px;background:#999bb4}
+.running .dial{background:#74efc4;box-shadow:0 0 9px #74efc4}
+.clockMain b{display:block;font:600 clamp(27px,3vw,35px)/1.2 monospace;letter-spacing:.035em}
+.currentRun output{display:block;color:#d4d8ed;font:19px/1.6 monospace}
+.clockBtns{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+.clockBtns button{font-size:14px;padding:10px 15px}
+.clockNote{width:100%}
+.timeTitle{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.timeTitle h2{margin:0;font-size:21px}
+.timeRow{display:grid;grid-template-columns:130px 1fr auto;align-items:center;gap:18px;padding:10px 0;color:#c0c6df;font-size:14px}
+.timeRow b{font:16px monospace;color:#fff}
+.timeRow div,.timeRow i{height:7px;border-radius:5px;background:#303450;display:block}
+.timeRow i{background:linear-gradient(90deg,#8675cf,#bbb1ff)}
+.timeRow:nth-child(2) i{background:#f4c17b}
+.timeRow:nth-child(2) span{color:#f4c17b}
+#studyLog h3{margin:18px 0 6px}
+@media(max-width:740px){#studyClock{padding:14px;justify-content:space-between;gap:10px}.clockBtns{width:100%}.clockBtns button{flex:auto;padding:9px 5px;font-size:13px}.timeRow{grid-template-columns:110px 1fr auto;gap:8px;font-size:13px}.timeRow b{font-size:14px}.currentRun output{font-size:16px}}
