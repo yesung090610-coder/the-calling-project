@@ -134,7 +134,7 @@ function sceneTone(f){
  return f.mode==='story'?['#20564a','#414d75','#796032','#854f38','#13597d','#71403d','#64652f','#75613a','#573b75','#1b5670','#9c5d32','#633648'][f.chapter??progression().chapter]||'#343855':rival(f)[3]+'44'
 }
 function fightTools(f){
- return `<div class="fightTools"><b>${isBoss(f)?secondPhase(f)?'Ⅱ 폭주 · 적 피해 +2':'Ⅰ 체력 절반부터 폭주':'턴제 전투'}</b><button aria-pressed="${autoTarget===f}" onclick="toggleAuto(this)">${autoTarget===f?'자동 중지':'자동 전투'}</button><button aria-pressed="${fastMode}" onclick="togglePace(this)">${fastMode?'2×':'1×'}</button></div>${bonds14.some((_,k)=>linked(k))?'<small>✦ '+bonds14.filter((_,k)=>linked(k)).map(v=>v[2]).join(' · ')+'</small>':''}`
+ return `<div class="fightTools"><b>${isBoss(f)?secondPhase(f)?'Ⅱ 폭주 · 적 피해 +2':'Ⅰ 체력 절반부터 폭주':'턴제 전투'}</b><button aria-pressed="${autoTarget===f}" onclick="toggleAuto(this)">${autoTarget===f?'자동 중지':'자동 전투'}</button><button aria-pressed="${fastMode}" onclick="togglePace(this)">${fastMode?'2×':'1×'}</button></div>${linkStrip(f)}`
 }
 function toggleAuto(button){
  const f=journey().fight

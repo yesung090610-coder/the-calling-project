@@ -84,7 +84,7 @@ function deckPage(){
  <div class="bar"><div><small>THE CALLING　/　FORMATION</small><h2>출전 덱　${j.party.length}/5</h2></div>
  ${j.fight?'<button class="gold" onclick="openPage(8)">전투로 복귀</button>':'<button class="gold" onclick="practiceBattle()">연습 전투 →</button>'}</div>
  ${j.fight?'<p>전투를 마치면 편성을 변경할 수 있어.</p>':''}
- <fieldset ${j.fight?'disabled':''}>
+ ${linkStrip()}<fieldset ${j.fight?'disabled':''}>
  <div class="lineup"><div><b>전열 · GUARD</b> · 한 명당 받는 피해 −1</div><div class="unitRow">${line.slice(0,2).map(slot).join('')}</div>
  <div><b>후열 · 기술</b> · 해당 동료의 피해 +3 또는 회복 전용 기술 회복 +3</div>
  <div class="unitRow">${line.slice(2).map((i,k)=>slot(i,k+2)).join('')}</div></div>

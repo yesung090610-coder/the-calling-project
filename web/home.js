@@ -36,7 +36,7 @@ function village(){
 }
 function home(){
  const [ref,line]=verses[day.v].split('|'),p=progression()
- return `${village()}${priorityCard()}<div class="homeGrid"><section class="todayGoal"><small>${stamp(date)} · ${date===todayNum()?'오늘의 목표':'테스트 날짜'}</small><h2>${esc(s.school||'도시샤대학교 심리학부')} ${countdown()}</h2>
+ return `${village()}${linkStrip()}${priorityCard()}<div class="homeGrid"><section class="todayGoal"><small>${stamp(date)} · ${date===todayNum()?'오늘의 목표':'테스트 날짜'}</small><h2>${esc(s.school||'도시샤대학교 심리학부')} ${countdown()}</h2>
  <p>퀘스트 ${doneCount()} / ${activeCount()}　·　${progressXP()} / ${need()} XP</p><progress max="${activeCount()}" value="${doneCount()}"></progress>
  <div class="actions"><button onclick="openPage(0)">오늘의 퀘스트 →</button><button class="goStory" onclick="openPage(10)">스토리 →</button></div></section>
  <section class="verseCard"><small>오늘의 말씀 · 의역</small><blockquote>${line}</blockquote><button onclick="openPage(1)">${ref}　묵상하기</button></section></div>

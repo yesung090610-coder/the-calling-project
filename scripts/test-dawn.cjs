@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=15"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=16"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -137,7 +137,7 @@ board.setAttribute=()=>board.busy=true;board.removeAttribute=()=>board.busy=fals
 ctx.document.querySelector=k=>k==='.arena'?board:null
 ctx.document.createElement=node
 ctx.devicePixelRatio=2;ctx.performance={now:()=>0}
-ctx.requestAnimationFrame=fn=>queue.push(()=>fn(720))
+ctx.requestAnimationFrame=fn=>queue.push(()=>fn(1100))
 ctx.setTimeout=(fn,d)=>queue.push(fn)
 ctx.paintCtx=paintCtx
 vm.runInContext(`
@@ -157,3 +157,37 @@ for(const reduced of [true,false])for(const fast of [true,false]){
  assert(!board.busy&&['−10','+2','◆ 3','−5'].every(v=>seen.includes(v)))
 }
 console.log('PASS: combat geometry, guard, partial damage, healing, reduced motion and double speed')
+ctx.document.querySelector=()=>null
+vm.runInContext(`
+assert.equal(motifs16.length,allies.length)
+assert.equal(new Set(motifs16.map(m=>m[1])).size,32)
+for(let i=0;i<32;i++)assert(!skillScene(i,2,true).match(/NaN|undefined/))
+for(const t of [0,.15,.45,.8,.99])sea16(paintCtx,320,200,t,true)
+function tryLink(k,id,args={}){
+ j.arts=[0,2]
+ j.party=bonds14[k].slice(0,2);formation()
+ j.fight={practice:true,i:0,max:100,enemy:100,hp:24,turn:0,roll:12,charge:0,used:[],...args}
+ assert(linkStrip().includes(allies[j.party[0]][0]))
+ act(id)
+ return j.fight.summary.procs[k]
+}
+assert.equal(tryLink(0,-1),'DMG −2')
+assert.equal(tryLink(0,-1,{roll:3}),'DMG −1')
+assert.equal(tryLink(0,-2),undefined)
+assert.equal(tryLink(0,-1,{enemy:1}),undefined)
+const savedRandom=Math.random
+Math.random=()=>.24
+assert.equal(tryLink(1,-1),'CRIT')
+Math.random=()=>.05
+assert.equal(tryLink(1,-1),undefined)
+Math.random=savedRandom
+assert.equal(tryLink(2,-12,{hp:24}),undefined)
+assert.equal(tryLink(2,-12,{hp:16}),'HP +1')
+assert.equal(tryLink(2,-12,{hp:10}),'HP +3')
+assert.equal(tryLink(3,15,{i:2,turn:1}),'IMMUNE')
+assert.equal(tryLink(3,15,{i:2,turn:0}),undefined)
+assert.equal(tryLink(4,-2,{mode:'boss',week:weekKey(todayNum()),practice:false,enemy:3}),'ATK +1')
+assert.equal(tryLink(4,-2),undefined)
+validatePack(snapshot())
+console.log('PASS: all 32 motifs, wave geometry, five synergy triggers, caps and redundant guards')
+`,ctx)

@@ -126,16 +126,34 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
  stage.querySelector('strong').innerHTML=metric('danger',attack)
  log.textContent=f.summary.name
  if(id>=0&&!reduced){
-  stage.insertAdjacentHTML('beforeend',`<aside class="cutIn" aria-hidden="true" style="--a:${tone};animation-duration:${380/pace}ms">${awakenedArt(id,f)}<div>${allies[id][0]}<br><b>${allies[id][1]}</b></div></aside>`)
+  const pair=bonds14.findIndex(([a,b],k)=>(a===id||b===id)&&linked(k))
+  const partner=pair<0?'':`<span class="paired16" style="--link:${linkTints[pair]}">${face(bonds14[pair][0]===id?bonds14[pair][1]:bonds14[pair][0])} LINK</span>`
+  stage.insertAdjacentHTML('beforeend',`<aside class="cutIn"  aria-hidden="true" style="--a:${tone};animation-duration:${380/pace}ms">${awakenedArt(id,f)}<div>${allies[id][0]}<br><b>${allies[id][1]}</b></div>${partner}</aside>`)
   later(390,()=>stage.querySelector('.cutIn')?.remove())
  }
- const lead=id>=0?315:0
- later(lead,()=>{
+ const lead=id>=0?335:0
+ const wind=id>=0?280:0
+ const proc=(k)=>{
+  const value=f.summary.procs?.[k]
+  if(!value)return
+  const badge=board.querySelector('[data-bond="'+k+'"]')
+  if(badge)badge.classList.add('resonating')
+  if(!reduced){
+   stage.insertAdjacentHTML('beforeend',linkFlash(k,value,pace))
+   later(840,()=>stage.querySelector('[data-flash="'+k+'"]')?.remove())
+  }
+  if(s.fx){noteHz(523,.24);later(80,()=>noteHz(784,.28))}
+ }
+ if(id>=0){
+  later(lead,()=>castMiracle(stage,id,pace,burst,reduced))
+ }
+ later(lead+wind,()=>{for(const k of [1,2,3,4])proc(k)})
+ later(lead+wind,()=>{
   move(hero,damage?15:0,400)
-  if(damage)paint(false,tone,id===-13?'star':'slash',burst)
+  if(damage&&id<0)paint(false,tone,id===-13?'star':'slash',burst)
   if(heal)paint(true,'#56f6bd','heal',false)
  })
- later(lead+172,()=>{
+ later(lead+wind+172,()=>{
   update(hero,'순례자',oldHp+heal,24);update(foe,fightName(f),f.enemy,f.max)
   if(damage){
    move(foe,burst?16:8,290)
@@ -147,6 +165,7 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
   if(first)foe.classList.add('fallen')
  })
  function finish(){
+  board.querySelectorAll('.resonating').forEach(el=>el.classList.remove('resonating'))
   board.removeAttribute('aria-busy')
   board.querySelectorAll('[data-wait]').forEach(b=>{b.disabled=false;delete b.dataset.wait})
   log.innerHTML=result
@@ -154,18 +173,19 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
   stage.querySelector('strong').innerHTML=first||!f.hp?'✦':metric('danger',incoming(f))
   if(first)wonShow(f)
  }
- if(first){later(lead+820,finish);return}
- later(lead+715,()=>{
+ if(first){later(lead+wind+820,finish);return}
+ later(lead+wind+715,()=>{
+  proc(0)
   round?.classList.add('reply')
   move(foe,-16,420)
   paint(true,block?'#5adfff':'#ff684d',block?'guard':'slash',hit>=8)
  })
- later(lead+887,()=>{
+ later(lead+wind+887,()=>{
   update(hero,'순례자',f.hp,24)
   if(hit){move(hero,-10,285);number(hero,'−'+hit,'loss')}
   if(block)number(hero,'◆ '+Math.min(attack,block),'blocked')
   if(s.fx){noteHz(hit?130:659,.14);if(!hit)noteHz(988,.28)}
   log.innerHTML=metric('danger',attack)+(block?'　'+metric('guard',Math.min(block,attack)):'')+(hit?'　'+metric('loss','−'+hit):'')
  })
- later(lead+1470,finish)
+ later(lead+wind+1470,finish)
 }

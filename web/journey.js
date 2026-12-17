@@ -85,7 +85,21 @@ function act(id){
  f.guarded=id===-2
  if(!f.transformed)f.charge=Math.min(3,(f.charge||0)+(id<=-10||id>=0?2:1))
  if(live)f.awake--
- if(id===-1&&Math.random()<.12+(linked(1)?.2:0)+gearStat('crit')*.06){damage*=2;f.crit=true;name='CRIT'}
+ const procs={}
+ const baseCrit=.12+gearStat('crit')*.06
+ if(id===-1){
+  const roll=Math.random()
+  if(roll<baseCrit+(linked(1)?.2:0)){
+   if(roll>=baseCrit)procs[1]='CRIT'
+   damage*=2;f.crit=true;name='CRIT'
+  }
+ }
+ if(linked(3)&&f.i===2&&f.turn%2===1)procs[3]='IMMUNE'
+ if(linked(2)&&heal>0){
+  const extra=Math.min(heal,24-f.hp)-Math.min(heal-3,24-f.hp)
+  if(extra>0)procs[2]='HP +'+extra
+ }
+ if(isBoss(f)&&linked(4)&&damage>0&&damage<f.enemy)procs[4]='ATK +'+Math.min(3,f.enemy-damage)
  block+=(linked(0)?2:0)+gearStat('guard')+forwardGuard()
  heal=Math.min(24-f.hp,heal)
  if(isBoss(f)&&linked(4)&&damage)damage+=3
@@ -96,7 +110,11 @@ function act(id){
  if(f.i===3)f.roll=foes[3][2][Math.floor(Math.random()*5)]
  f.turn++
  f.log=name+'  /  −'+damage+(heal?'   +'+heal:'')+(f.enemy?'   ·   '+(hit?'HP −'+hit:'GUARD'):'')
- f.summary={name,damage,heal,hit,absorbed:f.enemy?attack-hit:0}
+ if(linked(0)&&f.enemy){
+  const saved=Math.max(0,attack-block+2)-hit
+  if(saved)procs[0]='DMG −'+saved
+ }
+ f.summary={name,damage,heal,hit,absorbed:f.enemy?attack-hit:0,procs}
  const first=!f.enemy
  if(first){
   f.prize=victoryPrize(f)
@@ -116,7 +134,7 @@ function arena(){
  const {fight:f,party}=journey(),end=!f.hp||!f.enemy
  return `<section style="--land:${sceneTone(f)}" class="arena ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''} ${!f.turn?'entryBattle':''}"><small>${region(f)}　/　${end?f.turn:f.turn+1}턴</small>
  <h2>${!f.enemy?'시련 극복!':!f.hp?'다시 힘을 모아 봐':fightName(f)}</h2>
- ${end?'':fightTools(f)+turnHeader(f)}<div class="duel"><div>${f.awake?ascended():avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
+ ${end?linkStrip(f):fightTools(f)+turnHeader(f)}<div class="duel"><div>${f.awake?ascended():avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
  ${landscape14(f)}<strong>${end?'✦':metric('danger',incoming(f))}</strong>
  <div>${warrior(f.i)}<b>${fightName(f)}　${f.enemy}/${f.max}</b><progress max="${f.max}" value="${f.enemy}"></progress></div></div>
  <p role="status">${turnSummary(f)}</p>
