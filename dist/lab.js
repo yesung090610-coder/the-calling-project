@@ -18,7 +18,7 @@ function labHome(){
  <div class="labgrid"><section><small>02　/　HERO</small><h3>캐릭터와 장비</h3><div class="actions"><button onclick="go(7)">내 캐릭터 꾸미기</button><button onclick="celebrate('연출 미리보기',50,10,false,true)">퀘스트 효과 보기</button></div>
  <label>레벨 <input id="levelNum" type="number" min="1" max="9999" value="${levelAt(s.xp)}"><button onclick="setLevel()">적용</button></label>
  <div class="actions"><button onclick="s.xp+=5000;go(6)">+5,000 XP</button><button onclick="s.g+=10000;go(6)">+10,000 G</button></div>
- <label>동행자 <select onchange="s.pet=+this.value;go(6)">${selectList(['자동 성장',...companions],s.pet||0)}</select></label>
+ <label>펫 <select onchange="s.pet=+this.value;go(6)">${selectList(['자동 성장',...companions],s.pet||0)}</select></label>
  <label><input type="checkbox" ${s.free?'checked':''} onchange="s.free=this.checked;go(6)"> 골드 소모 없이 강화</label>
  <div class="actions"><button onclick="unlock()">장비 49종 모두 해금</button><button onclick="go(4)">무기고 · 강화</button></div>
  </section><section><small>03　/　TIME</small><h3>미션과 복습</h3>

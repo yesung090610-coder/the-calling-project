@@ -1,0 +1,33 @@
+.party,.party button,.roster,.encounter,.duel{display:flex;align-items:center;gap:12px}
+.party,.roster{flex-wrap:wrap}
+.party{padding:14px 20px}
+.party h3,.party details{margin:0}
+.party .hint{font-size:14px;color:#c6c8e2;margin-left:auto}
+.party details{width:100%;font-size:14px}
+.party summary{color:#ffe2a7}
+.party button{padding:4px 12px;font-size:14px}
+.roster{margin-top:12px}
+.friend{width:46px;flex-shrink:0;filter:drop-shadow(0 3px 2px #100d24)}
+.encounter{background:#272643;border-radius:10px;padding:8px;font-size:15px}
+.encounter b{font-size:18px}
+.encounter .friend{width:62px}
+.encounter em,.moves em{font-size:13px}
+#placeInfo button{margin-top:8px;padding:10px}
+#placeInfo p{margin:10px 0;font-size:15px}
+#placeInfo details{font-size:14px;color:#d5d2eb}
+#placeInfo{padding:12px 0}
+.legend{padding-top:8px}
+.pin.known:before{background:#83ffd7}
+.atlas .land{align-self:center;width:100%}
+.arena{text-align:center;background:radial-gradient(ellipse at top,#31345b,#101127 75%);max-width:850px;margin:auto}
+.duel{justify-content:space-around;background:linear-gradient(#100e2e60,#67609455 73%,#313051 73%,#111328);padding:12px 6px;border:1px solid #57557a;border-radius:14px}
+.duel>div{width:35%;font-size:14px}
+.duel svg{display:block;width:min(100%,155px);margin:auto}
+.duel progress{display:block;margin:auto;accent-color:#6cd5b4}
+.duel>div:last-child progress{accent-color:#f77e86}
+.duel strong{font-size:14px;color:#ffb38e}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.moves .friend{float:left}
+.arena p{margin:16px 0;color:#c4c5dd;font-size:14px}
+.arena p[role=status]{color:#ffe7ae}
+@media(max-width:760px){.party .hint{margin:0}.moves button{padding:8px 4px;font-size:13px}.moves .friend{display:block;float:none;margin:auto}.duel{gap:3px}.duel>div,.duel strong{font-size:12px}.party{padding:12px}.party button{gap:3px;padding:4px}.arena{padding:10px}}

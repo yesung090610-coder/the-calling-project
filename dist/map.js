@@ -1,5 +1,5 @@
 const places=[
- ['예루살렘',46,73,'교회','제자들이 함께 모여 기도하던 성이야.','사도행전 1:12–14',1],
+ ['예루살렘',46,73,'묵상','제자들이 함께 모여 기도하던 성이야.','사도행전 1:12–14',1],
  ['베들레헴',45,84,'여정의 시작','예수님이 태어나신 마을이야.','누가복음 2:4–7',7],
  ['나사렛',51,28,'개인 영지','예수님이 어린 시절을 보내며 자라신 곳이야.','누가복음 2:51–52',7],
  ['가버나움',72,17,'퀘스트 길드','예수님이 갈릴리 호숫가에 자리 잡고 사역하셨어.','마태복음 4:13–17',0],
@@ -15,17 +15,21 @@ function visit(i){
  chosen=i
  document.querySelectorAll('.pin').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
  document.getElementById('placeInfo').innerHTML=placeCard()
+ if(matchMedia('(max-width:760px)').matches)document.getElementById('placeInfo').scrollIntoView({block:'nearest'})
 }
 function placeCard(){
  const [name,,,role,line,ref,dest]=places[chosen]
- return '<small>✦　'+role+'</small><h2>'+name+'</h2><p>'+line+'</p><strong>'+ref+'</strong><button class="gold" onclick="go('+dest+')">'+pages[dest]+' 열기　→</button>'
+ return `<small>${role} · ${journey().wins.includes(chosen)?'시련 완료':'미도전'}</small><h2>${name}</h2>${encounter(chosen)}
+ <details><summary>이곳의 이야기</summary>${line} <strong>${ref}</strong></details>
+ <button onclick="go(${dest})">${pages[dest]} 열기 →</button>`
 }
 function atlas(){
+ if(journey().fight)return arena()
  const terrain=Array.from({length:100},(_,i)=>{
  const x=6+i*31%89,y=3+i*17%94
  return x<48-y*.53||Math.abs(x-77)<8?'':'<use href="#'+(i%4?'pine':'peak')+'" x="'+x+'" y="'+y+'"/>'
  }).join('')
- return `<section class="atlas"><div class="land">
+ return teamBar()+`<section class="atlas"><div class="land">
  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">
  <defs><pattern id="waves" width="9" height="6" patternUnits="userSpaceOnUse"><path d="M1 2h3v-.4h1" stroke="#6297ad" opacity=".4" stroke-width=".35" fill="none"/></pattern>
  <g id="pine"><path fill="#183e40" d="M0 4l1.6-4 1.6 4H2v1H1V4z"/><path fill="#739263" d="M0 3l1.6-3v3z"/></g>
@@ -38,6 +42,6 @@ function atlas(){
  <path stroke="#a8ced1" stroke-width=".5" fill="#23668b" d="M71 20l5-3 5 4-1 6-4 4-4-4ZM69 73l8-2 2 7-5 8 1 6-6 6-1-10 3-5Z"/>
  <path d="M19 59L32 38 51 28 48 16 72 17 51 28 54 49 69 65 46 73 45 84 34 94M19 59L46 73 54 49" fill="none" stroke="#ffdc91" stroke-width=".65" stroke-dasharray="1.3 1"/>
  </svg><b class="north">↑ N</b><i style="left:6%;top:31%">지중해</i><i style="left:80%;top:27%">갈릴리호</i><i style="left:79%;top:48%">요단강</i><i style="left:79%;top:83%">사해</i>
- ${places.map(([n,x,y],i)=>`<button class="pin" style="left:${x}%;top:${y}%" aria-pressed="${chosen===i}" onclick="visit(${i})">${n}</button>`).join('')}</div>
- <div class="legend"><small>THE CALLING　/　01</small><h2>성경 지도</h2><div id="placeInfo" aria-live="polite">${placeCard()}</div><footer>구약과 신약의 장소를 함께 담은 게임 지도야. 점선은 게임 속 이동 경로야.</footer></div></section>`
+ ${places.map(([n,x,y],i)=>`<button class="pin ${journey().met.includes(i)?"known":""}" style="left:${x}%;top:${y}%" aria-pressed="${chosen===i}" onclick="visit(${i})">${n}${journey().wins.includes(i)?" ✓":""}</button>`).join('')}</div>
+ <div class="legend"><small>THE CALLING　/　JOURNEY</small><h2>성경 지도</h2><div id="placeInfo" aria-live="polite">${placeCard()}</div><footer>구약과 신약의 장소를 함께 담은 게임 지도야. 능력과 전투는 성경 이야기를 바탕으로 만든 게임 설정이야.</footer></div></section>`
 }
