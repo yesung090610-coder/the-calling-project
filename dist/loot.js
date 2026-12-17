@@ -24,6 +24,7 @@ function chestArt(){
  </g></svg>`
 }
 function relic(name){
+ const suit=suitNo({n:name});if(suit>=0)return armorArt(suit)
  const paths=[
  'M11 2h2v2h2v12h-2v2h5v-2h2v4h-7v5h1v2h-4v-2h1v-5H4v-4h2v2h5v-2H9V4h2z',
  'M5 2h4v2h4v2h3v3h2v3h2v5h-2v3h-2v3h-3v2H9v2H5v-2h3v-2h3v-2h3v-3h2v-7h-2V8h-3V6H8V4H5zM5 4h1v21H5z',

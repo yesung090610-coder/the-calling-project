@@ -1,4 +1,4 @@
-const weapons=['새벽의 검','별빛 활','여명의 지팡이','빛의 방패']
+const weapons=['새벽의 검','별빛 활','여명의 지팡이','빛의 방패',...suits]
 const companions=['정령의 알','아기 용','빛의 용']
 const colors=['#dbe3fa','#73f9ab','#64caff','#cf8aff','#ffb438','#ff596d','#89fffb']
 const todayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000)
@@ -15,12 +15,12 @@ function labHome(){
  <div class="actions"><button class="gold" onclick="forced(true)">선택 장비 획득</button><button onclick="forced(false)">연출만 보기</button><button onclick="draw()">무작위 열기 ∞</button></div>
  <p>미리보기는 가방에 추가되지 않아. 무작위 열기에만 기본 확률과 보장 횟수가 적용돼.</p>
  </div></section>
- <div class="labgrid"><section><small>02　/　HERO</small><h3>캐릭터와 장비</h3>
+ <div class="labgrid"><section><small>02　/　HERO</small><h3>캐릭터와 장비</h3><div class="actions"><button onclick="go(7)">내 캐릭터 꾸미기</button><button onclick="celebrate('연출 미리보기',50,10,false,true)">퀘스트 효과 보기</button></div>
  <label>레벨 <input id="levelNum" type="number" min="1" max="9999" value="${1+Math.floor(s.xp/500)}"><button onclick="setLevel()">적용</button></label>
  <div class="actions"><button onclick="s.xp+=5000;go(6)">+5,000 XP</button><button onclick="s.g+=10000;go(6)">+10,000 G</button></div>
  <label>동행자 <select onchange="s.pet=+this.value;go(6)">${selectList(['자동 성장',...companions],s.pet||0)}</select></label>
  <label><input type="checkbox" ${s.free?'checked':''} onchange="s.free=this.checked;go(6)"> 골드 소모 없이 강화</label>
- <div class="actions"><button onclick="unlock()">장비 28종 모두 해금</button><button onclick="go(4)">가방 · 강화</button></div>
+ <div class="actions"><button onclick="unlock()">장비 49종 모두 해금</button><button onclick="go(4)">가방 · 강화</button></div>
  </section><section><small>03　/　TIME</small><h3>미션과 복습</h3>
  <label>테스트 날짜 <input type="date" value="${stamp(date)}" onchange="if(this.value)switchDay(this.valueAsNumber/86400000)"></label>
  <div class="actions"><button onclick="switchDay(date-1)">전날</button><button onclick="switchDay(null)">실제 오늘</button><button onclick="switchDay(date+1)">다음 날</button></div>
@@ -38,14 +38,14 @@ function forced(keep){
 }
 function giveItem(n,k){
  s.bag.unshift({n,k,l:0})
- s.equip=(s.equip??-1)+1
+ if(s.equip>=0)s.equip++;if(s.armor>=0)s.armor++
 }
 function unlock(){
  for(const [k,r] of ranks.entries())for(const w of weapons){
  const n=r+' · '+w
  if(!s.bag.some(a=>a.n===n))giveItem(n,k)
  }
- go(4);msg('모든 등급의 장비 28종 해금')
+ go(4);msg('모든 등급의 장비 49종 해금')
 }
 function setLevel(){
  const input=document.getElementById('levelNum')
@@ -54,7 +54,7 @@ function setLevel(){
 }
 function switchDay(d){s.sim=d;go(6)}
 function finishDay(){
- tasks.forEach((t,i)=>{if(!day.done.includes(i))complete(i)})
+ tasks.forEach((t,i)=>{if(!day.done.includes(i))complete(i,true)})
  msg('테스트 날짜의 모든 미션 완료')
 }
 function clearDay(){day.done=[];day.hit=0;day.miss=[];go(6)}
