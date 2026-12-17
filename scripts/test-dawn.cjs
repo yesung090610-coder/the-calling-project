@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=16"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=17"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -102,7 +102,7 @@ for(let n=0;n<12;n++){
  validatePack(snapshot());j.fight=null
 }
 p14.tickets=1;mission('boss');j.fight.enemy=48
-assert(secondPhase(j.fight));assert.equal(incoming(j.fight),previewDamage(j.fight)+2)
+assert(secondPhase(j.fight));assert.equal(incoming(j.fight),previewDamage(j.fight)+2+2)
 act(-1);assert(j.fight.enemy<=48-5-3)
 validatePack(snapshot())
 console.log('PASS: button syntax, midnight split, rewards, five links, 12 chapters, boss, backup')
@@ -191,3 +191,57 @@ assert.equal(tryLink(4,-2),undefined)
 validatePack(snapshot())
 console.log('PASS: all 32 motifs, wave geometry, five synergy triggers, caps and redundant guards')
 `,ctx)
+vm.runInContext(`
+j.fight=null
+j.party=[13,28,5,29,30];formation()
+practiceBattle()
+const fld=j.fight
+assert.equal(escortPower(fld),2)
+assert.equal((arena().match(/data-unit=/g)||[]).length,5)
+handlers(arena())
+assert(arena().includes('data-enemy="2"'))
+pickTarget(1);assert.equal(targetIndex(fld),1)
+act(5)
+assert.equal(fld.enemy,100)
+assert.equal(fld.field.escorts[0],0)
+assert.equal(escortPower(fld),1)
+assert.equal(targetIndex(fld),0)
+validatePack(snapshot())
+fld.roll=24
+const risky=frontTarget(fld)
+fld.field.hp[risky]=1
+act(-1)
+assert(!standing(risky))
+assert(arena().includes('OUT'))
+const prev=fld.turn
+act(risky);assert.equal(prev,fld.turn)
+fld.hp=13;fld.roll=2;fld.field.hp[30]=2;fld.cool={}
+act(30);assert(fld.field.hp[30]>2)
+assert(!standing(risky))
+fld.enemy=1;act(-1)
+assert.equal(fld.enemy,0)
+assert(arena().includes('MVP'))
+validatePack(snapshot())
+j.fight=null;j.party=[];formation();practiceBattle();assert(!arena().includes('data-unit='))
+act(-1);assert.equal(j.fight.summary.exposed,null)
+validatePack(snapshot())
+console.log('PASS: 5-unit field, targeting, escort defeat, KO, healing, MVP, solo, save')
+`,ctx)
+ctx.document.querySelector=k=>k==='.arena'?board:null
+ctx.matchMedia=()=>({matches:false})
+const escort=node(),companion=node()
+escort.offsetLeft=195;escort.offsetTop=62
+companion.offsetLeft=56;companion.offsetTop=90
+const overlays=[]
+stage.insertAdjacentHTML=(_,markup)=>overlays.push(markup)
+stage.querySelector=k=>k.startsWith('[data-enemy')?escort:k.startsWith('[data-unit')?companion:node()
+vm.runInContext(`
+ j.fight=null;j.party=[5,29];formation();practiceBattle()
+ j.fight.field.escorts[0]=0
+ j.fight.summary={name:'물맷돌',mark:1,splash:2,exposed:5}
+ oldEffects(5,9,0,0,4,j.fight,false,24,4)
+`,ctx)
+while(queue.length)queue.shift()()
+assert(escort.hidden&&!board.busy)
+assert(overlays.some(s=>s.includes('--center:60.9375%')&&s.includes('--height:27%')))
+console.log('PASS: directed sling and defeated target cleanup')

@@ -51,11 +51,11 @@ function startTrial(i){
  const j=journey()
  if(!j.party.length||j.fight)return
  const max=54+4*i
- j.fight={i,max,enemy:max,hp:24,turn:0,used:[],log:'상대의 다음 공격을 보고 행동을 골라 봐.'}
+ j.fight={field:deployLine(false),i,max,enemy:max,hp:24,turn:0,used:[],log:'상대의 다음 공격을 보고 행동을 골라 봐.'}
  drawTrip(true)
  document.querySelector(".arena,.atlas").classList.add("arrive")
 }
-const incoming=f=>previewDamage(f)+(secondPhase(f)?2:0)
+const incoming=f=>previewDamage(f)+(secondPhase(f)?2:0)+escortPower(f)
 function power(){
  const f=journey().fight,penalty=f&&(f.i===1||f.i===0&&f.turn%3===2)?2:0
  return 5+Math.floor((s.bag[s.equip]?.l||0)/5)+synergy()+gearStat('attack')-penalty
@@ -75,7 +75,7 @@ function act(id){
  }else if(id===-2){damage=2;block=f.guarded?2:99;name='GUARD'}
  else if(id===-1){if(live)damage+=4}
  else{
-  if(sealed(f)||!j.party.includes(id)||f.used.includes(id))return
+  if(!standing(id)||sealed(f)||!j.party.includes(id)||f.used.includes(id))return
   name=allies[id][0]+'의 '+allies[id][1]
   ;[damage,heal,block]=battleStats(id)
  }
@@ -86,6 +86,9 @@ function act(id){
  if(!f.transformed)f.charge=Math.min(3,(f.charge||0)+(id<=-10||id>=0?2:1))
  if(live)f.awake--
  const procs={}
+ const mark=targetIndex(f),enemyHp=mark?f.field.escorts[mark-1]:f.enemy
+ const patient=injured(f),support=patient==null?0:Math.min(heal,unitMax(patient)-f.field.hp[patient])
+ const exposed=frontTarget(f)
  const baseCrit=.12+gearStat('crit')*.06
  if(id===-1){
   const roll=Math.random()
@@ -99,12 +102,13 @@ function act(id){
   const extra=Math.min(heal,24-f.hp)-Math.min(heal-3,24-f.hp)
   if(extra>0)procs[2]='HP +'+extra
  }
- if(isBoss(f)&&linked(4)&&damage>0&&damage<f.enemy)procs[4]='ATK +'+Math.min(3,f.enemy-damage)
+ if(isBoss(f)&&linked(4)&&damage>0&&damage<enemyHp)procs[4]='ATK +'+Math.min(3,enemyHp-damage)
  block+=(linked(0)?2:0)+gearStat('guard')+forwardGuard()
  heal=Math.min(24-f.hp,heal)
  if(isBoss(f)&&linked(4)&&damage)damage+=3
- damage=Math.min(damage,f.enemy)
- f.enemy-=damage
+ damage=Math.min(damage,enemyHp)
+ if(mark){f.field.escorts[mark-1]-=damage;if(!f.field.escorts[mark-1])f.field.mark=0}
+ else f.enemy-=damage
  const hit=f.enemy?Math.max(0,attack-block):0
  f.hp=Math.max(0,f.hp+heal-hit)
  if(f.i===3)f.roll=foes[3][2][Math.floor(Math.random()*5)]
@@ -115,6 +119,7 @@ function act(id){
   if(saved)procs[0]='DMG −'+saved
  }
  f.summary={name,damage,heal,hit,absorbed:f.enemy?attack-hit:0,procs}
+ if(f.field)resolveField(f,id,mark,exposed,patient,support)
  const first=!f.enemy
  if(first){
   f.prize=victoryPrize(f)
@@ -129,15 +134,4 @@ function leaveTrial(){
  if(j.fight.practice){j.fight=null;openPage(12);return}
  if(j.fight.mode){j.fight=null;openPage(10);return}
  chosen=j.fight.i;j.fight=null;drawTrip(true)
-}
-function arena(){
- const {fight:f,party}=journey(),end=!f.hp||!f.enemy
- return `<section style="--land:${sceneTone(f)}" class="arena ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''} ${!f.turn?'entryBattle':''}"><small>${region(f)}　/　${end?f.turn:f.turn+1}턴</small>
- <h2>${!f.enemy?'시련 극복!':!f.hp?'다시 힘을 모아 봐':fightName(f)}</h2>
- ${end?linkStrip(f):fightTools(f)+turnHeader(f)}<div class="duel"><div>${f.awake?ascended():avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
- ${landscape14(f)}<strong>${end?'✦':metric('danger',incoming(f))}</strong>
- <div>${warrior(f.i)}<b>${fightName(f)}　${f.enemy}/${f.max}</b><progress max="${f.max}" value="${f.enemy}"></progress></div></div>
- <p role="status">${turnSummary(f)}</p>
- ${end?storyEnding(f):deckMoves(f)}
- <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
 }

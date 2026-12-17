@@ -91,7 +91,7 @@ function correctTime(k,i,prior){
  localStorage.setItem(clockKey,JSON.stringify(c));dirtyCloud();showStudyLog();msg('기록 수정 완료')
 }
 const bonds14=[[13,28,'받는 피해 −2','세겜에서 아론 영입'],[5,29,'기본 공격 치명타 +20%p','헤브론에서 요나단 영입'],[3,30,'회복 기술 +3','가버나움에서 요한 영입'],[15,31,'하만의 봉인 면역','가이사랴에서 실라 영입'],[4,21,'보스·레이드 공격 피해 +3','헤브론에서 갈렙 영입']]
-function linked(k){return bonds14[k].slice(0,2).every(i=>journey().party.includes(i))}
+function linked(k){return bonds14[k].slice(0,2).every(i=>journey().party.includes(i)&&standing(i))}
 function roleOf(i){
  const [d,h,b]=allies[i].slice(4,7)
  return b>=8?'수호':h>=8?'치유':d>=9?'공격':'지원'
@@ -134,7 +134,7 @@ function sceneTone(f){
  return f.mode==='story'?['#20564a','#414d75','#796032','#854f38','#13597d','#71403d','#64652f','#75613a','#573b75','#1b5670','#9c5d32','#633648'][f.chapter??progression().chapter]||'#343855':rival(f)[3]+'44'
 }
 function fightTools(f){
- return `<div class="fightTools"><b>${isBoss(f)?secondPhase(f)?'Ⅱ 폭주 · 적 피해 +2':'Ⅰ 체력 절반부터 폭주':'턴제 전투'}</b><button aria-pressed="${autoTarget===f}" onclick="toggleAuto(this)">${autoTarget===f?'자동 중지':'자동 전투'}</button><button aria-pressed="${fastMode}" onclick="togglePace(this)">${fastMode?'2×':'1×'}</button></div>${linkStrip(f)}`
+ return `<div class="fightTools"><b>${isBoss(f)?secondPhase(f)?'Ⅱ 폭주 · 적 피해 +2':'Ⅰ 체력 절반부터 폭주':'턴제 전투'}</b><button aria-pressed="${autoTarget===f}" onclick="toggleAuto(this)">${autoTarget===f?'자동 중지':'자동 전투'}</button><button aria-pressed="${fastMode}" onclick="togglePace(this)">${fastMode?'2×':'1×'}</button></div>`
 }
 function toggleAuto(button){
  const f=journey().fight
@@ -148,7 +148,7 @@ function togglePace(button){
 function chooseMove(f){
  const moves=[[-1,power()+(f.awake?4:0),0,0],[-2,2,0,f.guarded?2:99]]
  for(const i of equippedArts())if(!restTime(f,-10-i))moves.push([-10-i,...artValues(i,f.awake)])
- if(!sealed(f))for(const i of journey().party)if(!restTime(f,i)&&!f.used.includes(i))moves.push([i,...battleStats(i)])
+ if(!sealed(f))for(const i of journey().party)if(standing(i)&&!restTime(f,i)&&!f.used.includes(i))moves.push([i,...battleStats(i)])
  const threat=Math.max(0,incoming(f)-forwardGuard()-gearStat('guard')-(linked(0)?2:0))
  const score=([id,d,h,b])=>{
   if(d>=f.enemy)return 999
@@ -165,6 +165,7 @@ function advanceAuto(){
  if(document.hidden||lockedTab||Date.now()<nextTurn||document.querySelector('dialog[open],.arena[aria-busy="true"]'))return
  nextTurn=Date.now()+(fastMode?500:1000)
  if(!f.transformed&&f.charge===3)awaken(true)
+ if(f.field)f.field.mark=0
  act(chooseMove(f))
 }
 setInterval(advanceAuto,180)

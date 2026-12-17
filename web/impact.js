@@ -81,7 +81,20 @@ function renderStrike(ctx,w,h,t,side,tone,kind,strong){
 }
 function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
  const board=document.querySelector('.arena'),stage=board.querySelector('.duel')
- const hero=stage.firstElementChild,foe=stage.lastElementChild
+ const hero=stage.firstElementChild,major=stage.lastElementChild
+ const mark=f.summary.mark||0,foe=mark?stage.querySelector('[data-enemy="'+mark+'"]'):major
+ const targetHP=mark?f.field.escorts[mark-1]:f.enemy
+ if(mark)foe.hidden=false
+ if(f.summary.splash||f.summary.support){
+  const {exposed,patient,splash,support}=f.summary
+  for(const i of new Set([exposed,patient])){
+   if(i==null)continue
+   const el=stage.querySelector('[data-unit="'+i+'"]')
+   el.querySelector('progress').value=f.field.hp[i]+(i===exposed?splash:0)-(i===patient?support:0)
+   el.classList.remove('down17')
+  }
+ }
+ const actor=id>=0&&f.field?stage.querySelector('[data-unit="'+id+'"]'):hero
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const pace=fastMode?2:1,burst=f.crit||f.burst||f.allyBurst
  const tone=f.crit?'#ffb446':id>=0?allies[id][7]:id<=-10?arts[-10-id][8]:id===-2?'#7edfff':'#ffd282'
@@ -115,14 +128,17 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
   function frame(now){
    const t=Math.max(0,(now-start)*pace/640)
    if(t>=1||!stage.isConnected){canvas.remove();return}
-   ctx.clearRect(0,0,w,h);renderStrike(ctx,w,h,t,side,color,kind,power)
+   ctx.clearRect(0,0,w,h);ctx.save()
+   if(!side&&mark)ctx.translate(foe.offsetLeft-w*.8,foe.offsetTop-h*.39)
+   else ctx.translate(w*(side ? .035 : .01),h*.105)
+   renderStrike(ctx,w,h,t,side,color,kind,power);ctx.restore()
    requestAnimationFrame(frame)
   }
   requestAnimationFrame(frame)
  }
  board.setAttribute('aria-busy','true')
  board.querySelectorAll('button:not(:disabled):not(.fightTools button)').forEach(b=>{b.disabled=true;b.dataset.wait='1'})
- update(hero,'순례자',oldHp,24);update(foe,fightName(f),f.enemy+damage,f.max)
+ update(hero,'순례자',oldHp,24);update(foe,mark?'호위병':fightName(f),targetHP+damage,f.max)
  stage.querySelector('strong').innerHTML=metric('danger',attack)
  log.textContent=f.summary.name
  if(id>=0&&!reduced){
@@ -145,29 +161,35 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
   if(s.fx){noteHz(523,.24);later(80,()=>noteHz(784,.28))}
  }
  if(id>=0){
-  later(lead,()=>castMiracle(stage,id,pace,burst,reduced))
+  later(lead,()=>castMiracle(stage,id,pace,burst,reduced,foe,actor))
  }
  later(lead+wind,()=>{for(const k of [1,2,3,4])proc(k)})
  later(lead+wind,()=>{
-  move(hero,damage?15:0,400)
+  move(actor,damage?24:0,400)
   if(damage&&id<0)paint(false,tone,id===-13?'star':'slash',burst)
   if(heal)paint(true,'#56f6bd','heal',false)
  })
  later(lead+wind+172,()=>{
-  update(hero,'순례자',oldHp+heal,24);update(foe,fightName(f),f.enemy,f.max)
+  update(hero,'순례자',oldHp+heal,24);update(foe,mark?'호위병':fightName(f),targetHP,f.max)
   if(damage){
    move(foe,burst?16:8,290)
    number(foe,(f.crit?'✦ ':'')+'−'+damage,burst?'critical':'strike')
    if(!reduced&&burst)stage.animate([{transform:'translateX(-4px)'},{transform:'translateX(3px)'},{transform:'none'}],{duration:135/pace})
   }
+  if(f.summary.support){
+   const el=stage.querySelector('[data-unit="'+f.summary.patient+'"]')
+   el.querySelector('progress').value+=f.summary.support
+   number(el,'+'+f.summary.support,'gain')
+  }
   if(heal)number(hero,'+'+heal,'gain')
   if(s.fx){noteHz(burst?164:247,.12);if(burst||heal)noteHz(740,.22)}
-  if(first)foe.classList.add('fallen')
+  if(!targetHP)foe.classList.add('fallen')
  })
  function finish(){
   board.querySelectorAll('.resonating').forEach(el=>el.classList.remove('resonating'))
   board.removeAttribute('aria-busy')
   board.querySelectorAll('[data-wait]').forEach(b=>{b.disabled=false;delete b.dataset.wait})
+  if(mark&&!targetHP)foe.hidden=true
   log.innerHTML=result
   round?.classList.remove('reply')
   stage.querySelector('strong').innerHTML=first||!f.hp?'✦':metric('danger',incoming(f))
@@ -177,11 +199,17 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
  later(lead+wind+715,()=>{
   proc(0)
   round?.classList.add('reply')
-  move(foe,-16,420)
+  move(major,-16,420)
   paint(true,block?'#5adfff':'#ff684d',block?'guard':'slash',hit>=8)
  })
  later(lead+wind+887,()=>{
   update(hero,'순례자',f.hp,24)
+  if(f.summary.splash){
+   const unit=stage.querySelector('[data-unit="'+f.summary.exposed+'"]')
+   unit.querySelector('progress').value=f.field.hp[f.summary.exposed]
+   if(!standing(f.summary.exposed))unit.classList.add('down17')
+   move(unit,-10,280);number(unit,'−'+f.summary.splash,'loss')
+  }
   if(hit){move(hero,-10,285);number(hero,'−'+hit,'loss')}
   if(block)number(hero,'◆ '+Math.min(attack,block),'blocked')
   if(s.fx){noteHz(hit?130:659,.14);if(!hit)noteHz(988,.28)}

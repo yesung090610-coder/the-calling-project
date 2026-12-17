@@ -32,7 +32,7 @@ function mission(mode){
  if(mode==='story'&&!chapters[p.chapter])return
  const i=mode==='story'?[9,8,7,1,1,8,0,9,4,5,2,6][p.chapter]:mode==='boss'?bossId():mode==='raid'?4:p.expeditions%10
  const max={story:46+p.chapter*6,boss:96,raid:135,trip:72}[mode]
- j.fight={mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
+ j.fight={field:deployLine(mode==='boss'||mode==='raid'),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  openPage(8)
  if(mode==='story')chapterIntro(p.chapter)
 }

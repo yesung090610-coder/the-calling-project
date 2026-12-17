@@ -48,14 +48,15 @@ function sea16(ctx,w,h,t,burst){
  }
  ctx.restore()
 }
-function castMiracle(stage,id,pace,burst,reduced){
+function castMiracle(stage,id,pace,burst,reduced,foe,actor){
  if(reduced){
   stage.insertAdjacentHTML('beforeend',`<aside class="still16" style="color:${allies[id][7]}">${emblem16(id)}</aside>`)
   setTimeout(()=>stage.querySelector('.still16')?.remove(),500)
   return
  }
  if(id!==13){
-  stage.insertAdjacentHTML('beforeend',skillScene(id,pace,burst))
+  const coords=node=>[100*node.offsetLeft/stage.clientWidth,100*node.offsetTop/stage.clientHeight-4]
+  stage.insertAdjacentHTML('beforeend',skillScene(id,pace,burst,coords(foe),coords(actor)))
   setTimeout(()=>stage.querySelector('.miracle16')?.remove(),990/pace)
   return
  }
@@ -113,13 +114,13 @@ const motifs16=[
 function emblem16(i){
  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${motifs16[i][1]}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="currentColor" fill-opacity=".2"/></svg>`
 }
-function skillScene(i,pace,burst){
+function skillScene(i,pace,burst,target=[79,39],origin=[22,39]){
  const [name]=motifs16[i]
  const kind=[5,29,16,24].includes(i)?'shoot':[1,9,10,22,25,28].includes(i)?'grow':[12,18,23,30].includes(i)?'rain':[4,21,26,31].includes(i)?'break':[3,20,8].includes(i)?'bind':[17,27].includes(i)?'pulse':'aura'
  const count=({shoot:i===29?3:1,grow:6,rain:7,break:1,bind:1,pulse:1,aura:i===19?5:1})[kind]
  const color=['#ffe294','#ffdf79','#bbeaff','#7deaff','#ffb878','#ffe395','#ffbf88','#ffd697','#ffa9ce','#87ebae','#91f596','#66e3ff','#ffe890','#58e9ff','#d9baff','#ffcb92','#ffaddc','#91e6ff','#ff903e','#ffcd76','#ff5064','#fdd197','#ffa0dd','#ffba46','#62ddff','#abeaff','#ffe194','#7afee5','#ffe096','#acceff','#97fadd','#d8acff'][i]
- const center=['shoot','rain','break','bind'].includes(kind)?79:22
- return `<aside aria-hidden="true" class="miracle16 ${name} ${kind} ${burst?'radiant':''}" style="--ink:${color};--time:${960/pace}ms;--center:${center}%">
+ const [center,height]=['shoot','rain','break','bind'].includes(kind)?target:origin
+ return `<aside aria-hidden="true" class="miracle16 ${name} ${kind} ${burst?'radiant':''}" style="--ink:${color};--time:${960/pace}ms;--center:${center}%;--height:${height}%;--origin:${origin[0]}%;--oy:${origin[1]}%">
  ${Array.from({length:count},(_,n)=>`<i style="--n:${n};--dx:${count===1?0:((n*11%count)-(count-1)/2)*6}%;--dy:${count===1?0:((n*7%5)-2)*11}%">${emblem16(i)}</i>`).join('')}
  ${[0,1,2].map(n=>`<u style="--n:${n}"></u>`).join('')}
  </aside>`

@@ -61,7 +61,7 @@ function bondLevel(i){
  return Math.min(4,1+Math.floor((progression().bond[i]||0)/4))
 }
 function synergy(){
- const a=journey().party
+ const a=journey().party.filter(standing)
  if(a.length<2)return 0
  return a.includes(0)&&a.includes(5)||a.includes(3)&&a.includes(9)||a.includes(1)&&a.includes(8)?2:1
 }

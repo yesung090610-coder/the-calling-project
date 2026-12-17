@@ -1,0 +1,134 @@
+/* The field uses relative coordinates so the same formation fits portrait and wide screens. */
+#app[data-zone=battle]{max-width:1240px;padding-inline:clamp(8px,3vw,40px)}
+#app[data-zone=battle] nav.subnav,#app[data-zone=battle] #studyClock:not(.running){display:none}
+#app[data-zone=battle] .running .clockNote{display:none}
+#app .stage17{max-width:1100px;margin:auto;background:linear-gradient(145deg,#1a2438,#0c1323 56%);border:1px solid #756345;border-radius:19px;box-shadow:0 18px 50px #03071188,inset 0 0 0 4px #131e31;padding:clamp(9px,1.55vw,20px)}
+#app .stage17 .head17{margin:0 4px 12px;justify-content:space-between;text-align:left}
+#app .head17 h2{font:800 clamp(20px,2.5vw,28px)/1.25 system-ui;color:#fff2d4;margin:2px 0}
+#app .head17 small{font-size:12px;letter-spacing:.14em;color:#f3c788;font-weight:700}
+#app .head17 .fightTools{margin:0}
+#app .head17 button[aria-pressed=true]{background:#a5f7d8;color:#142942}
+#app .stage17 .duel{container-type:size;display:block;position:relative;height:clamp(278px,37vw,408px);padding:0;margin:0;border:1px solid #887758;border-radius:12px;background:#22253d;overflow:hidden}
+#app .stage17 .duel>.horizon17{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none}
+#app .stage17 .duel>strong{position:absolute;top:4%;left:50%;translate:-50%;z-index:3}
+#app .duel :is(.leader17,.unit17,.enemy17){position:absolute;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;width:13%;z-index:4;line-height:1.18;gap:2px;font-size:clamp(10px,1.27cqw,13px);color:white}
+#app .duel .unit17{z-index:3}
+#app .duel .leader17{top:54%;left:24%;width:18%}
+#app .duel .enemy17.foe0{left:81%;top:54%;width:25%}
+#app .duel .foe1{left:61%;top:31%}
+#app .duel .foe2{left:61%;top:76%}
+.pos0{left:40%;top:36%}.pos1{left:40%;top:76%}.pos2{left:8%;top:21%}.pos3{left:8%;top:52%}.pos4{left:8%;top:83%}
+#app .duel :is(.leader17,.unit17,.enemy17)>svg{display:block;width:100%;max-height:none;height:min(21cqh,13cqw);margin:0;filter:drop-shadow(0 4px 2px #0a0d20ab)}
+#app .duel .leader17>svg{height:min(37cqh,21cqw);filter:drop-shadow(0 0 10px #ffcb6480)}
+#app .duel .foe0>svg{height:min(44cqh,26cqw);filter:drop-shadow(0 0 12px #ff976a66)}
+#app .secondPhase .duel .foe0>svg{filter:drop-shadow(0 0 14px #ff453a) saturate(1.8);transform:scale(1.1)}
+#app .secondPhase .horizon17{filter:hue-rotate(-24deg) saturate(1.6)}
+#app .duel :is(.leader17,.unit17,.enemy17)>:is(b,span:not(.value15)){padding:3px 6px;border-radius:4px;background:#0e1528e8;color:#fff5de;font-weight:700;white-space:nowrap;font-size:inherit;letter-spacing:0}
+#app .duel :is(.leader17,.unit17,.enemy17)>progress{height:6px;min-width:0;width:80%;margin:0;background:#090f1c;border:1px solid #0e1622;border-radius:4px;overflow:hidden;accent-color:var(--hp,#67f1be)}
+#app .duel .enemy17{--hp:#ff7c71}
+#app .duel progress::-webkit-progress-bar{background:#090f1c}
+#app .duel progress::-webkit-progress-value{background:var(--hp,#67f1be)}
+#app .duel .down17{opacity:.44;filter:grayscale(1)}
+#app .duel .enemy17[hidden]{display:none}
+#app .duel button.aim17,#app .duel button.aim17:disabled{position:absolute;inset:0;padding:0;width:100%;height:100%;border:none;background:transparent;box-shadow:none;opacity:1;border-radius:8px}
+#app .duel .aim17:enabled:hover{outline:1px solid #ffdf88;background:#fff1b012}
+.locked17:before,.risk17:before{content:'';position:absolute;top:-16px;left:50%;translate:-50% 0;width:16px;height:12px;clip-path:polygon(0 0,50% 25%,100% 0,50% 100%);background:#ffdc78;animation:aim17 1.3s ease-in-out infinite}
+.risk17:before{background:#ff665e;width:13px;height:10px;top:-10px}
+.locked17:after{content:'';position:absolute;bottom:17%;width:95%;height:16%;border:2px solid #ffda82;border-radius:50%;box-shadow:0 0 10px #ffac42,inset 0 0 8px #ffac42;pointer-events:none;z-index:-1}
+@keyframes aim17{50%{transform:translateY(-4px)}}
+#app .stage17 .turnOrder{justify-content:center;flex-wrap:wrap;gap:7px;margin:9px 0}
+#app .stage17 .turnOrder span{padding:4px 10px;font-size:12px;font-weight:700}
+#app .stage17 .turnOrder small{font-size:12px;color:#ffe1a1}
+#app .stage17 .turnOrder.reply{--enemy:#ffa183}
+#app .stage17 p[role=status]{margin:5px 0;color:#f9e5bc;font-size:13px}
+#app .stage17 .awakening{margin:7px auto 11px;max-width:620px}
+#app .stage17 .moves{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#app .stage17 .moves button{min-height:60px;border-radius:10px;font-weight:700}
+#app .stage17 .battleDeck{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+#app .stage17 .battleDeck .member17{padding:9px 3px;line-height:1.5;font-size:13px;border-radius:11px}
+#app .stage17 .battleDeck .member17:enabled{border:1px solid color-mix(in srgb,var(--tint) 58%,#172135);background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--tint) 31%,#192034),#141c31 79%);color:#f8f1dd}
+#app .stage17 .member17 .friend{width:48px;height:48px}
+#app .stage17 .member17 .metric15{font-size:12px}
+#app .stage17 .report17{max-width:610px;margin:16px auto;text-align:left;background:#10192b}
+.report17>div{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid #344058}
+.report17>div:first-of-type{color:#ffda88}
+.report17>div>svg{width:40px;height:40px}
+.report17 span{margin-left:auto}
+#app .stage17 .duel .value15{z-index:12}
+#app .stage17 .duel .foe1>svg,#app .stage17 .duel .foe2>svg{filter:grayscale(.5) drop-shadow(0 2px 5px #000)}
+@media(max-width:670px){
+ #app .stage17 .battleDeck{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #app .stage17 .member17 .friend{width:34px;height:34px}
+ #app .stage17 .moves{grid-template-columns:1fr 1fr;gap:5px}
+ #app .stage17 .moves button{min-height:48px;font-size:13px;padding:4px}
+ #app .stage17 .head17 .fightTools b{display:none}
+ #app .head17 button{padding:6px}
+ #app .stage17 .duel .leader17 b,#app .stage17 .duel .enemy17 b{font-size:10px;padding:3px;white-space:normal;text-wrap:balance}
+ #app .duel .foe1{top:24%}
+ #app .duel .foe2{top:81%}
+ #app .stage17 .battleDeck .member17{font-size:11px}
+ #app .stage17 .battleDeck .metric15{font-size:10px}
+ #app .stage17 .turnOrder{gap:3px}
+ .report17>div{gap:5px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.locked17:before,.risk17:before{animation:none}}
+/* Shared ink, brass and enamel surfaces */
+body{background:#0a1020;color:#f3f2f0;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.012em}
+#scene:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#090e20a8,#0a1020e8 73%),radial-gradient(ellipse at 60% 0,#68518030,transparent 70%)}
+#app{--rim:#394457;--gold:#efcb86;--ink:#101928;--mist:#b4c0d4}
+#app>header{min-height:49px;border-bottom:1px solid #ac966744;padding:0 1px 10px;margin:0 0 14px}
+#app>header strong{color:#f8db9e;letter-spacing:.065em;text-shadow:0 0 18px #edb96240}
+#app>header button{background:#151f33;border-color:#39465f;border-radius:9px}
+#app>article,#app #studyClock{border-radius:13px;box-shadow:inset 0 1px #ffffff0c,0 7px 18px #0002}
+#app #studyClock{padding:12px 16px;background:radial-gradient(ellipse at 0 10%,#244542,#142432 45%,#111c2d);border-color:#375456}
+#app #studyClock .clockMain b{font:700 25px/1.3 ui-monospace,monospace;letter-spacing:.04em;color:#fffcea}
+#app .clockBtns :is(select,button){border-radius:9px}
+#app .clockBtns .timerAction:not(:disabled){color:#0a2726;background:#8be6c6;border-color:#c6ffe6;box-shadow:0 2px 0 #367f70;font-weight:800}
+#app .running .clockBtns .timerAction{background:#ffdb94;border-color:#ffeec4;color:#302114}
+#app nav.dock{border-radius:21px;background:#111a2bf7;border:1px solid #516079;box-shadow:0 10px 34px #0008,inset 0 1px #f2f6ff18;padding:7px;backdrop-filter:blur(14px)}
+#app nav.dock button{font-size:14px;color:#b5c1d6;gap:7px;border-radius:14px}
+#app nav.dock button[aria-pressed=true]{background:linear-gradient(125deg,#fff1c2,#efbd73);color:#252036;border-color:#ffe0a3;box-shadow:0 0 18px #e3b26222}
+#app nav.subnav{background:#101729eb;border:1px solid #35405a;margin:12px auto 16px;border-radius:13px}
+#app nav.subnav button[aria-pressed=true]{background:color-mix(in srgb,var(--zone) 13%,#162132);color:var(--zone);border-color:color-mix(in srgb,var(--zone) 50%,#233146);box-shadow:inset 0 -2px var(--zone)}
+#app #panel>section:not(.arena,.atlas,.arsenal,.storyFocus,.nextStep,.row,.forge,.claimPanel){border:1px solid #37445c;border-radius:15px;background:linear-gradient(132deg,color-mix(in srgb,var(--zone) 7%,#131d30),#111929 68%);box-shadow:inset 0 1px #ffffff09,0 6px 25px #0002}
+#app .panorama,#app .atlas .land,#app .storyFocus,#app .arsenal{position:relative;overflow:hidden;border:1px solid #8a7754;box-shadow:0 12px 38px #0004,inset 0 0 0 4px #141b2a;border-radius:17px}
+#app .panorama .homeName,#app .partyEdit{backdrop-filter:blur(8px);border:1px solid #edd09880;border-radius:9px;padding:7px 11px;color:#ffe6ae;background:#131b30db}
+#app .heroLine button span{border-radius:7px;background:#0f1729e8;color:#fff3cf}
+#app .heroLine .playerStand span{box-shadow:0 0 13px #ffcf6455}
+#app .homeGrid>section{border-radius:16px;border:1px solid #42516a;padding:20px;background:radial-gradient(ellipse at 90% 0,#283f57,#131c30 70%)}
+#app .homeGrid .verseCard{background:linear-gradient(145deg,#302641,#161b30);border-color:#604b6d}
+#app .verseCard blockquote{font-family:Georgia,"Batang",serif;line-height:1.8;padding:0 0 0 16px;margin:14px 0;border-left:2px solid #d6aeeb}
+#app .todayGoal progress,#app>article progress{height:8px;accent-color:#8ae5cd}
+#app .storyFocus{isolation:isolate;background:linear-gradient(105deg,#14192bf7 15%,#282338d4 75%,#72543755)}
+#app .storyFocus:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-radial-gradient(circle at 86% 39%,transparent 0 44px,#e5ca8b26 45px,transparent 46px 54px),radial-gradient(circle at 86% 39%,#f3bf6d35,transparent 34%)}
+#app .storyArt svg{filter:drop-shadow(0 9px 16px #10152a)}
+#app .route{border-radius:15px;box-shadow:inset 0 1px #fff1}
+#app .atlas{border-radius:18px;padding:13px;border:1px solid #6e634e;background:linear-gradient(140deg,#1b2639,#101829)}
+#app .land:after{border-radius:16px;box-shadow:inset 0 0 0 5px #1a2539aa,inset 0 0 0 6px #efd19688,inset 0 0 58px #0812268a}
+#app .land .pin{border-radius:6px;box-shadow:0 3px 8px #10172b66;letter-spacing:.01em}
+#app .land .pin[aria-pressed=true]{box-shadow:0 0 0 3px #241c31,0 0 0 5px #f5d089,0 0 18px #e8a34c;z-index:2}
+#app .legend h2,#app .arsenal h2{color:#ffdfa4;letter-spacing:-.035em}
+#app .arsenal{background:#121b2c}
+#app .focusGear{background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--tone) 19%,#10162a),#101727 68%)}
+#app .anvil{position:relative;isolation:isolate}
+#app .anvil:before{content:'';position:absolute;inset:6% 0;margin:auto;aspect-ratio:1;border:1px solid var(--tone);border-radius:50%;outline:4px double var(--tone);outline-offset:7px;opacity:.25;z-index:-1}
+#app .gearGrid button{border-radius:12px;box-shadow:inset 0 -2px var(--tone)}
+#app .gearGrid button .relic{filter:drop-shadow(0 3px 7px color-mix(in srgb,var(--tone) 36%,transparent))}
+#app .setupDeck .lineup{border-radius:15px;border:1px solid #49536b;background:linear-gradient(180deg,#482e3d,#182338 49%,#213c50)}
+#app .setupDeck .bench button{border-radius:11px;background-color:#151d31}
+#app .weekdays button{border-radius:10px}
+#app .weekdays button[aria-pressed=true]{box-shadow:inset 0 -2px #92e8ce;background:#1b433f}
+#app .timeRow>div{border-radius:5px}
+#app .timeRow i{background:linear-gradient(90deg,#4ca99d,#92e3c9)}
+#app .goalRow{padding:5px 0;border-bottom:1px solid #344359}
+#app .goalRow b{color:#9cf3d9;font-size:14px}
+#app #panel textarea{border-radius:11px;line-height:1.8;padding:14px}
+@media(max-width:620px){
+ #app>header strong{letter-spacing:.015em}
+ #app .panorama .homeName{max-width:64%;padding:5px 7px}
+ #app .partyEdit{font-size:11px}
+ #app .homeGrid>section{padding:14px}
+ #app nav.dock button{font-size:13px;gap:4px}
+ #app #studyClock{padding:10px}
+ #app .goalRow{font-size:13px}
+}

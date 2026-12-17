@@ -16,7 +16,7 @@
 @keyframes link16{0%,100%{opacity:0;clip-path:inset(0 47%)}20%,83%{opacity:1;clip-path:inset(0)}}
 #app .duel .still16 svg{width:48px;height:48px;margin:12px auto}
 .miracle16{color:var(--ink);mix-blend-mode:screen}
-.miracle16 i,.miracle16 u{position:absolute;display:block;top:calc(39% + var(--dy,0%));left:calc(var(--center) + var(--dx,0%));width:min(29%,125px);aspect-ratio:1;translate:-50% -50%;animation:seal16 calc(var(--time)*.77) ease-out both;animation-delay:calc(var(--time)*var(--n)*.036)}
+.miracle16 i,.miracle16 u{position:absolute;display:block;top:calc(var(--height) + var(--dy,0%));left:calc(var(--center) + var(--dx,0%));width:min(29%,125px);aspect-ratio:1;translate:-50% -50%;animation:seal16 calc(var(--time)*.77) ease-out both;animation-delay:calc(var(--time)*var(--n)*.036)}
 #app .duel .miracle16 i svg{width:100%;height:100%;filter:drop-shadow(0 0 7px var(--ink))}
 .miracle16 u{border:1.5px solid currentColor;border-radius:50%;box-shadow:0 0 8px var(--ink),inset 0 0 8px var(--ink);animation-name:ring16;animation-duration:calc(var(--time)*.53);animation-delay:calc(var(--time)*(.28 + var(--n)*.085))}
 .miracle16.radiant u{border:4px double white}
@@ -24,7 +24,7 @@
 .miracle16.rain i{animation-name:rain16}
 .miracle16.fire i,.miracle16.torch i{filter:drop-shadow(0 -22px 6px #fd3825) drop-shadow(0 -38px 10px #fcbe46)}
 .miracle16.grow i{animation-name:grow16}
-.miracle16.shoot i{animation-name:shoot16;top:calc(39% + (var(--n) - 1)*12%);width:min(18%,84px)}
+.miracle16.shoot i{animation-name:shoot16;top:var(--height);width:min(18%,84px)}
 .miracle16.shoot i:before{content:'';position:absolute;top:49%;right:85%;height:2px;width:170%;background:linear-gradient(90deg,transparent,currentColor)}
 .miracle16.break i{animation-name:break16}
 .miracle16.break u{border-radius:5%;rotate:45deg}
@@ -36,7 +36,7 @@
 @keyframes ring16{0%{opacity:0;transform:scale(.1)}25%{opacity:1}100%{opacity:0;transform:scale(1.85)}}
 @keyframes rain16{0%{transform:translate(52%,-300%) scale(.3);opacity:0}48%,61%{opacity:1;transform:translate(0,0)}100%{transform:scale(1.8);opacity:0}}
 @keyframes grow16{0%{opacity:0;transform:translateY(220%) rotate(-50deg)}45%,60%{opacity:1}100%{opacity:0;transform:translateY(-115%) rotate(28deg)}}
-@keyframes shoot16{0%{left:16%;opacity:0}25%{opacity:1}57%{left:79%;opacity:1}65%{left:79%;opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(0)}}
+@keyframes shoot16{0%{left:var(--origin);top:var(--oy);opacity:0}25%{opacity:1}57%{left:var(--center);top:var(--height);opacity:1}65%{left:var(--center);opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(0)}}
 @keyframes break16{0%{opacity:0;transform:translateY(110%)}42%{opacity:1;transform:none}61%{opacity:1;transform:skew(-11deg);filter:drop-shadow(10px 5px currentColor)}100%{opacity:0;transform:translateY(40%) scale(1.3)}}
 @keyframes bind16{0%{opacity:0;transform:scale(2.4) rotate(-55deg)}54%,75%{opacity:1;transform:scale(.98)}100%{opacity:0;transform:scale(.75)}}
 @keyframes echo16{0%{left:20%;transform:scale(.08);opacity:0}30%{opacity:1}100%{left:65%;transform:scale(1.2);opacity:0}}

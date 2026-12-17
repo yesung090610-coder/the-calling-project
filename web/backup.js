@@ -52,6 +52,7 @@ function validatePack(raw){
  if(![g.pity,g.rare,g.box??0].every(nat)||!indexes([g.topic??0],4))throw Error()
  if(g.journey?.fight){
   const f=g.journey.fight
+  if(f.field&&!validField(f.field,g.journey.party))throw Error()
   if(!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip'].includes(f.mode)||f.i>=10||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
  }
  if(!indexes([g.rank??0,g.weapon??0],7)||!indexes([g.pet??0,g.hair??0],4)||!indexes([g.cape??0],5)||!indexes([g.unit??0],3))throw Error()
