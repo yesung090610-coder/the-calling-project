@@ -22,6 +22,7 @@ function avatar(){
  const tool=hand?relic(hand.n,hand.l).replace('class="relic"','x="3" y="16" width="15" height="23" style="color:'+colors[hand.k]+'"'):''
  return `<svg class="knight" role="img" aria-label="픽셀 순례자" viewBox="0 0 48 48" shape-rendering="crispEdges">
  <ellipse cx="24" cy="44" rx="15" ry="2" fill="#0a0927" opacity=".7"/>
+ ${s.progress?.slots?.날개===6?wingArt(15,"#abfaff"):""}
  ${armor?.l>=10?wingArt(armor.l,edge):""}
  <g class="cloak"><path fill="#16142c" d="M15 23h18v4h2v4h2v2h3v3h3v3h-4v2h-7v-2H14v2H7v-3h3v-5h2v-6h3z"/>
  <path fill="${cape}" d="M16 24h16v3h2v5h2v2h3v3h2v1h-3v2h-5v-3H13v2H9v-1h2v-4h2v-6h3z"/>
@@ -49,6 +50,7 @@ function avatar(){
  <path fill="white" d="M19 16h1v1h-1zm8 0h1v1h-1z"/>
  <path fill="#d7816d" d="M17 19h2v1h-2zm12 0h2v1h-2z"/>
  ${armor?.l?trimArt(armor.l,edge):""}
+ ${s.progress?.slots?.투구===0?'<path fill="#cee4fd" stroke="#292552" d="M13 14V9L24 3l11 6v5H13Z"/><path fill="#ffd383" d="M23 3h2v11h-2zM13 12h22v2H13z"/>':''}
  ${hand?'<g transform="rotate(-17 11 33)">'+tool+'</g>':''}
  </g></svg>`
 }

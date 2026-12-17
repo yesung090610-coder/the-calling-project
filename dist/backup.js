@@ -1,0 +1,71 @@
+const rollbackKey='callingLabUndoV1'
+function snapshot(){
+ const clock=accrue(readTimer(),Date.now())
+ clock.since=null
+ return JSON.stringify({format:'calling-lab-1',saved:new Date().toISOString(),game:s,clock})
+}
+function exportStudy(){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}))
+ a.download='Calling-'+localKey(new Date())+'.json'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function validatePack(raw){
+ const pack=JSON.parse(raw,(k,v)=>{
+  if(['__proto__','constructor','prototype'].includes(k)||typeof v==='number'&&!Number.isFinite(v))throw Error()
+  return v
+ })
+ const {game:g,clock:c}=pack
+ const nat=v=>Number.isSafeInteger(v)&&v>=0
+ const dict=o=>o&&typeof o==='object'&&!Array.isArray(o)
+ const indexes=(arr,n)=>Array.isArray(arr)&&arr.every(i=>nat(i)&&i<n)
+ if(pack.format!=='calling-lab-1'||!dict(g)||!dict(c)||!nat(g.xp)||!nat(g.g)||!nat(g.n)||!dict(g.days)||!indexes(g.fav,verses.length)||!Array.isArray(g.bag)||!dict(c.days)||c.since!==null||!nat(c.session))throw Error()
+ const validDay=k=>/^\d{4}-\d\d-\d\d$/.test(k)
+ for(const a of g.bag)if(!nat(a.k)||a.k>=ranks.length||!weapons.some(w=>a.n===ranks[a.k]+' · '+w)||!nat(a.l)||a.l>15)throw Error()
+ for(const [key,d] of Object.entries(g.days))if(!/^\d{1,6}$/.test(key)||!indexes(d.done,1000)||!nat(d.n)||!nat(d.v)||d.v>=verses.length||!indexes(d.miss||[],q.length)||!indexes([d.topic,d.lesson??0,d.unit??0],4)||d.lesson>2||d.unit>2)throw Error()
+ for(const [key,value] of Object.entries(c.days))if(!validDay(key)||!nat(value))throw Error()
+ if(c.subjects)for(const [k,v] of Object.entries(c.subjects))if(!validDay(k)||!Array.isArray(v)||!v.every(nat))throw Error()
+ if(g.journey){
+  const j=g.journey
+  if(!indexes(j.met,allies.length)||!indexes(j.party,allies.length)||!indexes(j.wins,allies.length)||j.party.length>2)throw Error()
+  if(j.fight&&(!indexes([j.fight.i],allies.length)||!indexes(j.fight.used,allies.length)||![j.fight.turn,j.fight.hp,j.fight.enemy,j.fight.max].every(nat)))throw Error()
+ }
+ const p=g.progress
+ const flags=o=>dict(o)&&Object.values(o).every(v=>v===true)
+ if(p&&(![p.energy,p.tickets,p.ore,p.chapter,p.boss,p.pet,p.expeditions].every(nat)||p.chapter>12||
+ !dict(p.claimed)||!Object.values(p.claimed).every(nat)||!flags(p.daily)||!flags(p.weekly)||!flags(p.raid)||
+ !indexes(p.chests,1e9)||p.chests.length!==3||!Array.isArray(p.pieces)||p.pieces.length>13||
+ !p.pieces.every(v=>v===null||nat(v)&&v<=4)||!dict(p.slots)||!Object.entries(p.slots).every(([k,i])=>nat(i)&&sacred[i]?.[0]===k&&p.pieces[i])||
+ !dict(p.bond)||!Object.values(p.bond).every(nat)))throw Error()
+ if(!indexes([c.subject??0],6)||c.subjects&&Object.values(c.subjects).some(v=>v.length!==6))throw Error()
+ if(g.scores&&(!Array.isArray(g.scores)||!g.scores.every(a=>indexes([a.k],4)&&validDay(a.d)&&typeof a.v==='number'&&a.v>=0)))throw Error()
+ if(g.targets&&(!dict(g.targets)||!Object.values(g.targets).every(x=>typeof x==='number'&&x>=0)))throw Error()
+ if(g.sim!=null&&(!Number.isSafeInteger(g.sim)||Math.abs(g.sim)>999999))throw Error()
+ if(![g.pity,g.rare,g.box??0].every(nat)||!indexes([g.topic??0],4))throw Error()
+ if(g.journey?.fight){
+  const f=g.journey.fight
+  if(!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip'].includes(f.mode)||f.i>=5||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
+ }
+ if(!indexes([g.rank??0,g.weapon??0],7)||!indexes([g.pet??0,g.hair??0],4)||!indexes([g.cape??0],5)||!indexes([g.unit??0],3))throw Error()
+ if([g.equip,g.armor].some(i=>i!=null&&i!==-1&&(!nat(i)||!g.bag[i])))throw Error()
+ if(Object.values(g.days).some(d=>!indexes([d.hit??0],7)))throw Error()
+ if(g.journey?.fight?.mode&&!p)throw Error()
+ if(p?.rewarded&&!flags(p.rewarded))throw Error()
+ return pack
+}
+async function importStudy(file,undo=false){
+ if(!file&&!undo)return
+ try{
+  const pack=validatePack(undo?localStorage.getItem(rollbackKey):await file.text())
+  if(!confirm('저장된 '+Object.keys(pack.game.days).length+'일의 기록으로 현재 게임과 공부 시간을 교체할까? 복원 직전 상태는 한 번 되돌릴 수 있어.'))return
+  const before=snapshot(),game=JSON.stringify(pack.game),clock=JSON.stringify(pack.clock)
+  localStorage.setItem(rollbackKey,before)
+  try{localStorage.setItem(clockKey,clock);localStorage.setItem('callingLabV1',game)}
+  catch(e){localStorage.setItem(clockKey,JSON.stringify(JSON.parse(before).clock));throw e}
+  location.reload()
+ }catch(e){msg('복원하지 못했어. 백업 형식과 브라우저 저장 공간을 확인해 줘.')}
+}
+function backupPanel(){
+ return `<section><h3>기록 백업 · 복원</h3><p>학습 노트, 기도, 공부 시간과 게임 진행을 한 파일에 저장해. 복원할 때 타이머는 일시정지돼. 개인 기록이 들어 있으니 파일을 안전하게 보관해 줘.</p>
+ <div class="actions"><button onclick="exportStudy()">백업 저장</button><button onclick="document.getElementById('restoreStudy').click()">파일에서 복원</button><input type="file" hidden id="restoreStudy" accept=".json" onchange="importStudy(this.files[0]);this.value=''">${localStorage.getItem(rollbackKey)?'<button onclick="importStudy(null,true)">복원 되돌리기</button>':''}</div></section>`
+}

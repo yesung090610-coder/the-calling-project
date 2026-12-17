@@ -1,7 +1,8 @@
 const menus=[
- ['모험',[8,3],'M12 2l4 7 6 3-6 3-4 7-4-7-6-3 6-3zM12 9v6'],
+ ['홈',[9],'M2 11L12 3l10 8v10h-7v-6H9v6H2z'],
+ ['모험',[8,10,3],'M12 2l4 7 6 3-6 3-4 7-4-7-6-3 6-3zM12 9v6'],
  ['학습',[0,2,1,5],'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
- ['캐릭터',[7,4],'M12 2l9 4v6q-2 7-9 10-7-3-9-10V6zM12 7v9m-4-6h8']
+ ['캐릭터',[7,4,11],'M12 2l9 4v6q-2 7-9 10-7-3-9-10V6zM12 7v9m-4-6h8']
 ]
 function openPage(t){
  go(t)
@@ -9,7 +10,7 @@ function openPage(t){
 }
 function navigation(t){
  const active=menus.find(([,ids])=>ids.includes(t))
- const sub=active?'<nav class="subnav" aria-label="'+active[0]+' 메뉴">'+active[1].map(i=>`<button aria-pressed="${t===i}" onclick="openPage(${i})">${pages[i]}</button>`).join('')+'</nav>':''
+ const sub=active&&t!==9?'<nav class="subnav" aria-label="'+active[0]+' 메뉴">'+active[1].map(i=>`<button aria-pressed="${t===i}" onclick="openPage(${i})">${pages[i]}</button>`).join('')+'</nav>':''
  return sub+'<nav aria-label="주 메뉴" class="dock">'+menus.map(([name,ids,path])=>`<button aria-pressed="${ids.includes(t)}" onclick="openPage(${ids[0]})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>${name}</button>`).join('')+'</nav>'
 }
 function glitter(n=32){
@@ -28,11 +29,13 @@ function recruitShow(i){
 }
 function battleShow(id,damage,heal,block,hit,f,first){
  const stage=document.querySelector('.duel'),hero=stage.firstElementChild,foe=stage.lastElementChild
+ if(f.crit||id===-3)stage.classList.add("bigStrike")
  const tone=id>=0?allies[id][7]:id===-2?'#7edfff':'#ffd282'
  stage.style.setProperty('--a',tone)
  const fx=(node,markup)=>node.insertAdjacentHTML('beforeend',markup)
  if(id>=0)fx(stage.querySelector('strong'),`<span class="cast">${face(id)}${allies[id][1]}</span>`)
  hero.classList.add('lunging')
+ if(id===-3)fx(stage.querySelector("strong"),'<span class="cast">✦ 빛의 일격</span>')
  if(damage){
   foe.classList.add('stagger')
   fx(foe,`<span class="cut"></span><span class="impact">${glitter(16)}</span><span class="floatNum">−${damage}</span>`)
@@ -44,7 +47,8 @@ function battleShow(id,damage,heal,block,hit,f,first){
   foe.classList.add('fallen')
   setTimeout(()=>{
    if(!stage.isConnected||document.querySelector('dialog[open]'))return
-   showcase('#ffd578','시련 극복',places[f.i][0],avatar(),`<strong>${shadows[f.i]}의 시련 · ${f.turn}턴</strong><p>${first?'첫 승리　+30 XP　◆ +15 G':'재도전 성공'}　·　${journey().wins.length}/10 완료</p>`,'결과 보기')
+   const recruit=f.recruit
+   showcase('#ffd578',recruit!=null?'시련 극복 · 동료 영입':'시련 극복',region(f),recruit!=null?face(recruit):avatar(),`<strong>${fightName(f)} · ${f.turn}턴</strong><p>${esc(f.prize)}　${f.mode?'+50 XP · +25 G':journey().wins.length+'/10 완료'}</p>`,'결과 보기')
   },650)
  }
  setTimeout(()=>stage.querySelectorAll('.cast,.cut,.impact,.floatNum,.ward').forEach(e=>e.remove()),1500)

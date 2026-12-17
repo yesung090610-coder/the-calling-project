@@ -1,0 +1,86 @@
+function progression(){
+ return s.progress??={energy:10,tickets:0,ore:0,chests:[0,0,0],claimed:{},daily:{},weekly:{},bond:{},chapter:0,raid:{},boss:0,expeditions:0,skills:{},slots:{},pieces:[],pet:0}
+}
+function weekKey(d){return stamp(d-(weekday(d)+6)%7)}
+function bondUp(i,n=1){
+ const p=progression()
+ p.bond[i]=(p.bond[i]||0)+n
+}
+function questGifts(i){
+ const p=progression()
+ const keyId=date+'-'+i
+ p.rewarded??={}
+ if(p.rewarded[keyId])return
+ p.rewarded[keyId]=true
+ if(i===9||i===32||i>=100)p.ore++
+ if(i===14)journey().party.forEach(k=>bondUp(k,2))
+ if(doneCount()===activeCount()&&!p.daily[date]){
+  p.daily[date]=true;p.tickets++
+  const monday=date-(weekday(date)+6)%7,key=stamp(monday)
+  if(!p.weekly[key]&&weekNames.every((_,k)=>p.daily[monday+k])){
+   p.weekly[key]=true;p.chests[2]++
+  }
+ }
+}
+function unclaimed(){
+ const c=accrue(readTimer(),Date.now()),p=progression()
+ return Object.entries(c.days).map(([k,v])=>[k,Math.floor(v/1800000),p.claimed[k]||0]).filter(([,n,m])=>n>m)
+}
+function collectTime(){
+ const p=progression(),waiting=unclaimed()
+ if(!waiting.length)return msg('공부 시간 30분마다 보상이 생겨.')
+ let gain=0
+ for(const [k,n,m] of waiting){
+  gain+=5*(n-m)
+  ;[2,6,10].forEach((stage,i)=>{if(n>=stage&&m<stage)p.chests[i]++})
+  p.claimed[k]=n
+ }
+ p.energy+=gain;go(tab);msg('행동력 +'+gain+' · 달성한 시간 보상을 받았어.')
+}
+function prizeBox(i){
+ const p=progression()
+ if(!p.chests[i]||loot.open)return
+ p.chests[i]--
+ const k=Math.min(6,[0,2,4][i]+Math.floor(Math.random()**3*4))
+ const n=ranks[k]+' · '+weapons[Math.floor(Math.random()*weapons.length)]
+ giveItem(n,k);go(tab);revealLoot(n,k)
+}
+function rewardsPanel(){
+ const p=progression(),count=unclaimed().reduce((v,[,n,m])=>v+n-m,0)
+ return `<section><small>학습 보상 · 실제 공부 시간 기준</small><h3>행동력 ${p.energy}　·　보스 도전권 ${p.tickets}　·　강화석 ${p.ore}</h3>
+ <p>30분마다 행동력 5 · 하루 1시간, 3시간, 5시간에 상자 한 개씩</p>
+ <div class="actions"><button class="gold" onclick="collectTime()">시간 보상 받기 <span id="pendingTime">${count?'+'+count*5:''}</span></button>${['기본','희귀 이상','전설 이상'].map((n,i)=>`<button onclick="prizeBox(${i})" ${!p.chests[i]?'disabled':''}>${n} 상자 ×${p.chests[i]}</button>`).join('')}</div>
+ <details><summary>퀘스트 보상 기준</summary>하루 전체 완료 시 도전권 1장, 월~일 모두 완료 시 전설 이상 상자 1개. 오답 정리와 복습은 강화석 1개, 묵상은 동행 동료 친밀도 +2. 날짜를 바꾸는 테스트는 퀘스트에만 적용돼.</details></section>`
+}
+function bondLevel(i){
+ return Math.min(4,1+Math.floor((progression().bond[i]||0)/4))
+}
+function synergy(){
+ const a=journey().party
+ if(a.length<2)return 0
+ return a.includes(0)&&a.includes(5)||a.includes(3)&&a.includes(9)||a.includes(1)&&a.includes(8)?2:1
+}
+function collection(){
+ const p=progression(),j=journey()
+ const badges=[['첫걸음',s.xp>0],['길잡이',j.met.length>=3],['개척자',j.wins.length>=10],['꾸준한 학자',Object.keys(p.daily).length>=3],['거인 사냥꾼',p.boss>0],['순례의 완성',p.chapter>=12],['빛의 수호자',Object.keys(p.raid).length>0]]
+ return `<section><h2>업적과 칭호</h2><p>획득한 칭호를 누르면 홈에 표시돼.</p><div class="actions">${badges.map(([name,yes],i)=>`<button title="${['경험치 얻기','동료 3명','지도 시련 10곳','일일 완료 3번','보스 격파','12장 완료','주간 레이드 승리'][i]}" ${yes?'':'disabled'} onclick="s.title='${name}';go(11)">${yes?'✦':'◇'} ${name}</button>`).join('')}</div></section>
+ <section><h3>동료 ${j.met.length} / ${allies.length}　·　연계 공격 +${synergy()}</h3>
+ <p>두 명 동행 시 공격 +1, 솔로몬과 다윗 · 베드로와 나다나엘 · 룻과 다비다는 +2. 친밀도 4마다 능력이 성장해. 2단계에서 전용 장비를 얻고 4단계에서 각성해.</p>
+ <div class="pairGrid">${j.met.map(i=>`<section><div class="encounter">${face(i)}<b>${allies[i][0]}</b> ${allyStage(i)}</div><p>친밀도 ${p.bond[i]||0} · ${allies[i][1]}<br>${effect(i)}</p>
+ ${bondLevel(i)>=2?'<strong>전용 장비 · '+tokens[i]+'</strong><p>'+allies[i][2]+' '+allies[i][3]+'</p>':''}
+ <button onclick="partyChange(${i})">${j.party.includes(i)?'동행 해제':'동행하기'}</button></section>`).join('')||'<button onclick="openPage(8)">성경 지도에서 영입하기</button>'}</div></section>`
+}
+function partyChange(i){
+ const j=journey()
+ if(j.fight)return msg('전투를 마친 뒤 교대할 수 있어.')
+ if(j.party.includes(i))j.party=j.party.filter(v=>v!==i)
+ else if(j.party.length<2)j.party.push(i)
+ else return msg('현재 동료 한 명을 먼저 해제해 줘.')
+ go(11)
+}
+const tokens=['지혜의 왕관','보리 이삭','푸른 망토','어부의 그물','나팔','목자의 물매','채색옷','백부장의 투구','손바느질 옷','무화과 가지','동산의 씨앗','감람나무 잎','별빛 지팡이','홍해의 지팡이','기도의 창','여행 두루마리']
+function allyStage(i){return (i===5?['양치기','용사','왕','시편의 다윗']:['첫 만남','신뢰','결속','각성'])[bondLevel(i)-1]}
+function skillStats(i){
+ const level=bondLevel(i),boost=level-1+(level>=2?1:0)+(level===4?2:0)
+ return allies[i].slice(4,7).map(v=>v&&v!==99?v+boost:v)
+}
