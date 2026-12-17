@@ -32,7 +32,7 @@ function meetings(k){
  const j=journey()
  return [k+16,...(k<2?[26+k]:[])].map(i=>`<div class="guest"><div class="encounter">${face(i)}<div><b>${allies[i][0]}</b> · ${allies[i][1]}<br><em>${effect(i)}</em></div></div>
  <p>${allies[i][2]} <strong>${allies[i][3]}</strong></p>
- <button onclick="toggleAlly(${i})">${allies[i][0]} ${!j.met.includes(i)?'영입하기':j.party.includes(i)?'동행 해제':'동행하기'}</button></div>`).join('')
+ <button class="${!j.met.includes(i)?'equipAction':''}" onclick="toggleAlly(${i})">${allies[i][0]} ${!j.met.includes(i)?'영입하기':j.party.includes(i)?'동행 해제':'동행하기'}</button></div>`).join('')
 }
 function warrior(i){
  const [name,,,color]=enemies[i]

@@ -44,7 +44,7 @@ function renderTimer(){
  el.classList.toggle('running',running)
  el.innerHTML=`<div class="clockMain"><div><span class="dial"></span>오늘 공부 시간　<time id="realDate"></time></div><b id="studyTime"></b></div>
  <div class="currentRun"><span>${running?'공부 중':c.session?'일시정지':'이번 공부'}</span><output id="sessionTime"></output></div>
- <div class="clockBtns"><select aria-label="공부 과목" onchange="changeTimer(this.selectedIndex)">${selectList(studyNames,c.subject??0)}</select><button class="gold" onclick="changeTimer('${running?'pause':'start'}')">${running?'Ⅱ　일시정지':c.session?'▶　계속하기':'▶　공부 시작'}</button>
+ <div class="clockBtns"><select aria-label="공부 과목" onchange="changeTimer(this.selectedIndex)">${selectList(studyNames,c.subject??0)}</select><button class="timerAction" onclick="changeTimer('${running?'pause':'start'}')">${running?'Ⅱ　일시정지':c.session?'▶　계속하기':'▶　타이머 시작'}</button>
  ${running||c.session?'<button onclick="changeTimer(\'end\')">종료</button>':''}<button onclick="go(5);document.getElementById('studyLog').scrollIntoView({block:'nearest'})">시간 기록</button></div>
  <div class="clockNote">${running?'창을 닫아도 계속 측정돼. 쉬는 동안에는 일시정지를 눌러 줘.':'기기 날짜 기준 · 계정 동기화 상태는 화면 위에서 확인'}${date!==todayNum()?' · 테스트 날짜와 별도로 기록돼.':''}</div>`
  tickStudy()
@@ -57,7 +57,7 @@ function tickStudy(){
  document.getElementById('realDate').textContent=today
  document.getElementById('sessionTime').textContent=duration(clock.session)
  const pending=document.getElementById('pendingTime')
- if(pending){const points=unclaimed().reduce((v,[,n,m])=>v+n-m,0)*5;pending.textContent=points?'+'+points:''}
+ if(pending){const points=unclaimed().reduce((v,[,n,m])=>v+n-m,0)*5;pending.textContent=points?'행동력 +'+points+' 받기':'받을 시간 보상 없음';pending.parentElement.disabled=!points}
  const history=document.getElementById('studyLog')
  if(history){
   const token=today+':'+Math.floor((clock.days[today]||0)/1000)

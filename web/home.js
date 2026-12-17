@@ -36,11 +36,11 @@ function village(){
 }
 function home(){
  const [ref,line]=verses[day.v].split('|'),p=progression()
- return `${village()}<div class="homeGrid"><section><small>${stamp(date)} · ${date===todayNum()?'오늘의 목표':'테스트 날짜'}</small><h2>${esc(s.school||'도시샤대학교 심리학부')} ${countdown()}</h2>
+ return `${village()}<div class="homeGrid"><section class="todayGoal"><small>${stamp(date)} · ${date===todayNum()?'오늘의 목표':'테스트 날짜'}</small><h2>${esc(s.school||'도시샤대학교 심리학부')} ${countdown()}</h2>
  <p>퀘스트 ${doneCount()} / ${activeCount()}　·　${progressXP()} / ${need()} XP</p><progress max="${activeCount()}" value="${doneCount()}"></progress>
- <div class="actions"><button class="gold" onclick="openPage(0)">공부 시작하기</button><button onclick="openPage(10)">여정 이어가기</button></div></section>
- <section><small>오늘의 말씀 · 의역</small><blockquote>${line}</blockquote><button onclick="openPage(1)">${ref}　묵상하기</button></section></div>
- ${rewardsPanel()}<section class="actions"><button id="musicToggle" onclick="soundSwitch()">${musicLoop?'음악 끄기':'♪ 베드로의 고백 재생'}</button><button onclick="s.fx=!s.fx;go(9)">효과음 ${s.fx?'켜짐':'꺼짐'}</button><button onclick="openPage(11)">업적 · 칭호</button></section>${backupPanel()}`
+ <div class="actions"><button class="gold" onclick="openPage(0)">오늘의 퀘스트 →</button><button class="goStory" onclick="openPage(10)">스토리 →</button></div></section>
+ <section class="verseCard"><small>오늘의 말씀 · 의역</small><blockquote>${line}</blockquote><button onclick="openPage(1)">${ref}　묵상하기</button></section></div>
+ ${rewardsPanel()}<section class="actions"><button id="musicToggle" onclick="soundSwitch()">${musicLoop?'음악 끄기':'♪ 베드로의 고백 재생'}</button><button onclick="s.fx=!s.fx;go(9)">효과음 ${s.fx?'켜짐':'꺼짐'}</button><button onclick="openPage(11)">업적 · 칭호</button></section><details class="fileFold"><summary>백업 · 복원</summary>${backupPanel()}</details>`
 }
 function countdown(){
  if(!s.exam)return ''

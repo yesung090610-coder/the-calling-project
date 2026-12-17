@@ -80,17 +80,17 @@ function deckPage(){
  const slot=(i,n)=>`<button aria-pressed="${slotPick===n}" onclick="slotPick=${n};updateDeck()">${i===null?'<span>＋</span>':face(i)}${i===null?'빈 자리':allies[i][0]}</button>`
  return `<section class="setupDeck">
  <div class="bar"><div><small>THE CALLING　/　FORMATION</small><h2>출전 덱　${j.party.length}/5</h2></div>
- ${j.fight?'<button class="gold" onclick="openPage(8)">전투로 복귀</button>':'<button class="gold" onclick="practiceBattle()">연습 전투</button>'}</div>
+ ${j.fight?'<button class="gold" onclick="openPage(8)">전투로 복귀</button>':'<button class="gold" onclick="practiceBattle()">연습 전투 →</button>'}</div>
  ${j.fight?'<p>전투를 마치면 편성을 변경할 수 있어.</p>':''}
  <fieldset ${j.fight?'disabled':''}>
- <div class="lineup"><div><b>전열</b> · 한 명당 받는 피해 −1</div><div class="unitRow">${line.slice(0,2).map(slot).join('')}</div>
- <div><b>후열</b> · 해당 동료의 피해 +3 또는 회복 전용 기술 회복 +3</div>
+ <div class="lineup"><div><b>전열 · 방어</b> · 한 명당 받는 피해 −1</div><div class="unitRow">${line.slice(0,2).map(slot).join('')}</div>
+ <div><b>후열 · 기술</b> · 해당 동료의 피해 +3 또는 회복 전용 기술 회복 +3</div>
  <div class="unitRow">${line.slice(2).map((i,k)=>slot(i,k+2)).join('')}</div></div>
  <div class="bar"><b>받는 피해 −${forwardGuard()}　연계 공격 +${synergy()}</b><button onclick="placeMember(null)">선택 자리 비우기</button></div>
- <p>자리를 선택하고 아래에서 동료를 골라. 이미 출전 중인 동료를 누르면 두 자리가 바뀌어.</p>
- <div class="bench">${j.met.map(i=>`<button onclick="placeMember(${i})">${face(i)}<b>${allies[i][0]} ${rankBonus(i)}</b><br>${allies[i][1]}<br><em>${statLine(battleStats(i))}</em></button>`).join('')||'<button onclick="openPage(8)">지도에서 동료 영입</button>'}</div>
+ <p><b class="cursorLabel">선택 중 · ${slotPick<2?'전열 '+(slotPick+1):'후열 '+(slotPick-1)}</b> 아래 동료를 누르면 선택한 자리에 배치돼. 이미 출전 중인 동료를 누르면 두 자리가 바뀌어.</p>
+ <div class="bench">${j.met.map(i=>`<button aria-pressed="${line.includes(i)}" onclick="placeMember(${i})">${face(i)}<b>${allies[i][0]} ${rankBonus(i)}</b><br>${allies[i][1]}<br><em>${statLine(battleStats(i))}</em></button>`).join('')||'<button onclick="openPage(8)">지도에서 동료 영입</button>'}</div>
  <h3>순례자 기술 · 두 개 선택</h3><div class="unitRow">${pair.map((i,k)=>`<button aria-pressed="${skillPick===k}" onclick="skillPick=${k};updateDeck()">${k+1} · ${arts[i][0]}</button>`).join('')}</div>
- <div class="pairGrid">${arts.map((a,i)=>`<button class="skillChoice" style="--a:${a[8]}" onclick="equipArt(${i})"><b>${a[9]} ${a[0]}${pair.includes(i)?' ✓':''}</b><br>${statLine(artValues(i,false))}<br><strong>각성 · ${a[1]}</strong><br>${statLine(artValues(i,true))}</button>`).join('')}</div>
+ <div class="pairGrid">${arts.map((a,i)=>`<button class="skillChoice" aria-pressed="${pair.includes(i)}" style="--a:${a[8]}" onclick="equipArt(${i})"><b>${a[9]} ${a[0]}${pair.includes(i)?' ✓':''}</b><br>${statLine(artValues(i,false))}<br><strong>각성 · ${a[1]}</strong><br>${statLine(artValues(i,true))}</button>`).join('')}</div>
  <p>기술 칸을 누르고 원하는 기술을 골라. 위력에는 현재 장비가 반영돼.</p>
  <h3>저장한 편성</h3>${[0,1,2].map(k=>`<div class="row"><span>${k+1}번　${j.presets?.[k]?j.presets[k].line.filter(i=>i!==null).map(i=>allies[i][0]).join(' · ')||'단독':'비어 있음'}</span><button onclick="presetDeck(${k},false)">저장</button><button ${j.presets?.[k]?'':'disabled'} onclick="presetDeck(${k},true)">불러오기</button></div>`).join('')}
  </fieldset></section>`
@@ -120,10 +120,10 @@ function deckMoves(f){
  return `<div class="awakening ${ready?'charged':''}">
  <span>${live?'✦ 새벽의 서약 · '+f.awake+'턴':f.transformed?'각성 사용 완료':'각성 '+(f.charge||0)+'/3'}</span>
  <div>${[1,2,3].map(k=>'<i class="'+(k<=(live?f.awake:f.charge||0)?'lit':'')+'"></i>').join('')}</div>
- <button onclick="awaken()" ${ready?'':'disabled'}>각성</button></div>
+ <button onclick="awaken()" ${ready?'':'disabled'}>${ready?'✦ 각성 발동':live?'각성 중':f.transformed?'사용 완료':'충전 중'}</button></div>
  <div class="moves">
- <button onclick="act(-1)">기본 공격<br><em>피해 ${power()+(live?4:0)}</em></button>
- <button onclick="act(-2)">방어 반격<br><em>피해 2 · ${f.guarded?'방어 2':'전부 방어'}</em></button>
+ <button onclick="act(-1)">⚔ 기본 공격<br><em>피해 ${power()+(live?4:0)}</em></button>
+ <button onclick="act(-2)">◇ 방어 반격<br><em>피해 2 · ${f.guarded?'방어 2':'전부 방어'}</em></button>
  ${equippedArts().map(i=>{
  const a=arts[i],wait=restTime(f,-10-i)
  return `<button style="--a:${a[8]}" class="skillChoice" onclick="act(${-10-i})" ${wait?'disabled':''}>${a[9]} ${a[live?1:0]}<br><em>${wait?wait+'턴 대기':statLine(artValues(i,live))}</em></button>`

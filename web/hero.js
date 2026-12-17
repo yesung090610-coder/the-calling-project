@@ -64,10 +64,10 @@ function avatar(){
 }
 function wardrobe(){
  return `<section class="wardrobe"><div class="portrait">${avatar()}<b>Lv. ${levelAt(s.xp)}　${esc(s.role||'순례자')}</b></div>
- <div><small>✦　나의 캐릭터</small><form onsubmit="event.preventDefault();s.role=this.elements.nick.value.trim().slice(0,12)||'순례자';go(7)"><input name="nick" aria-label="캐릭터 이름" maxlength="12" value="${esc(s.role||'순례자')}"><button>이름 저장</button></form>
+ <div><small>✦　나의 캐릭터</small><form onsubmit="event.preventDefault();s.role=this.elements.nick.value.trim().slice(0,12)||'순례자';go(7)"><input name="nick" aria-label="캐릭터 이름" maxlength="12" value="${esc(s.role||'순례자')}"><button class="equipAction">이름 저장</button></form>
  ${[['hair','머리색',hairs],['cape','망토색',cloaks]].map(([key,label,list])=>`<div class="swatches">${label} ${list.map((color,i)=>`<button aria-label="${label} ${i+1}" aria-pressed="${(s[key]||0)===i}" style="background:${color}" onclick="s.${key}=${i};go(7)"></button>`).join('')}</div>`).join('')}
  ${[['armor','갑옷'],['equip','손 장비']].map(([key,label])=>`<label class="slot">${label}<select onchange="s.${key}=+this.value;go(7)"><option value="-1">장착 해제</option>${s.bag.map((a,i)=>(suitNo(a)>=0)===(key==='armor')?`<option value="${i}" ${s[key]===i?'selected':''}>${esc(a.n)} +${a.l}</option>`:'').join('')}</select></label>`).join('')}
- <div class="actions"><button onclick="go(4)">무기고 · 강화</button><button onclick="celebrate('연출 미리보기',50,10,true,true)">완료 효과 보기</button></div></div></section>`
+ <div class="actions"><button class="gold" onclick="go(4)">무기고 · 강화 →</button><button onclick="celebrate('연출 미리보기',50,10,true,true)">완료 효과 보기</button></div></div></section>`
 }
 let rewardTimer
 function celebrate(title,xp,gold,up,preview=false){

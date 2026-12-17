@@ -32,8 +32,8 @@ function encounter(i){
  const [name,skill,story,ref]=allies[i],{met,party,wins}=journey()
  return `<div class="encounter">${face(i)}<div><b>${name}</b>　${skill}<br><em>${effect(i)}</em></div></div>
  <p>${story}<br><strong>${ref}</strong></p>
- <button class="${met.includes(i)?'':'gold'}" onclick="toggleAlly(${i})">${name} ${!met.includes(i)?'영입하기':party.includes(i)?'동행 해제':'동행하기'}</button>
- <button class="${met.includes(i)?'gold':''}" onclick="startTrial(${i})" ${!party.length?'disabled':''}>${enemies[i][0]} ${wins.includes(i)?'다시 도전':'도전'}</button>${meetings(i)}`
+ <button class="${met.includes(i)&&party.length?'':'gold'}" onclick="toggleAlly(${i})">${name} ${!met.includes(i)?'영입하기':party.includes(i)?'동행 해제':'동행하기'}</button>
+ <button class="${met.includes(i)&&party.length?'gold':''}" onclick="startTrial(${i})" ${!party.length?'disabled':''}>${!party.length?'동료를 먼저 편성해 줘':enemies[i][0]+' '+(wins.includes(i)?'다시 도전':'도전')}</button>${meetings(i)}`
 }
 function drawTrip(scroll=false){
  save()
@@ -120,5 +120,5 @@ function arena(){
  <div>${warrior(f.i)}<b>${fightName(f)}　${f.enemy}/${f.max}</b><progress max="${f.max}" value="${f.enemy}"></progress></div></div>
  <p role="status">${esc(f.log)}</p>
  ${end?'':deckMoves(f)}
- <button onclick="leaveTrial()">${f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
+ <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
 }

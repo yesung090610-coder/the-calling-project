@@ -22,19 +22,7 @@ const chapters=[
 ]
 const foes=[]
 const bossId=()=>progression().boss%foes.length
-function campaign(){
- const p=progression(),j=journey(),r=weekKey(todayNum()),c=chapters[p.chapter]
- return codexFoes()+`<section><small>믿음의 여정 · ${p.chapter}/12장 완료</small>
- ${j.fight?'<button class="gold" onclick="openPage(8)">진행 중인 전투로</button>':''}
- ${c?`<div class="encounter">${face(c[1])}<div><h2>${p.chapter+1}장 · ${c[0]}</h2>${allies[c[1]][0]}와 함께하는 여정 · ${c[2]}</div></div><p>${c[3]}　<strong>${c[4]}</strong></p>
- <button class="gold" onclick="mission('story')" ${j.fight?'disabled':''}>도전 · ${j.met.includes(c[1])?'친밀도 +3':allies[c[1]][0]+' 영입'}</button>`:'<h2>✦ 로마까지의 여정 완료</h2>'}
- <p>성경 일화를 따라가는 창작 전투야. 동료가 없어도 시작할 수 있어.</p>
- <details><summary>전체 여정 보기</summary>${chapters.map(([n,a,t,line,ref],i)=>`<p>${i<p.chapter?'✓':i===p.chapter?'▶':'◇'} ${i+1}. ${n} · ${t}　${allies[a][0]}${i<p.chapter?'<br>'+line+' '+ref:''}</p>`).join('')}</details></section>
- <div class="pairGrid"><section><small>보스 도전권 ×${p.tickets}</small><h3>${foes[bossId()][0]}</h3><p>${foes[bossId()][1]} · 승리 시 희귀 이상 상자</p><button onclick="mission('boss')" ${!p.tickets||j.fight?'disabled':''}>도전권 1장 사용</button></section>
- <section><small>주간 레이드 · ${r} 시작</small><h3>느부갓네살</h3><p>월요일 갱신 · 주 1회 전설 이상 상자</p><button onclick="mission('raid')" ${j.fight||p.raid[r]?'disabled':''}>${p.raid[r]?'이번 주 완료':'레이드 시작'}</button></section>
- <section><small>원정 · 행동력 ${p.energy}</small><h3>장비 탐색</h3><p>승리 시 부위 장비 1개와 강화석 2개</p><button onclick="mission('trip')" ${p.energy<5||j.fight?'disabled':''}>행동력 5 사용</button></section>
- <section><h3>전투 준비</h3><p>진행 중인 전투는 자동 저장돼. 포기하면 사용한 행동력과 도전권은 돌아오지 않아.</p><button onclick="openPage(12)">덱 편성</button> <button onclick="openPage(4)">무기고</button></section></div>`
-}
+function campaign(){return adventurePanel()}
 function mission(mode){
  const j=journey(),p=progression(),week=weekKey(todayNum())
  if(j.fight)return

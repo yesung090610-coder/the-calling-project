@@ -50,7 +50,7 @@ function relicPanel(){
  <div class="pairGrid">${sacred.map(([slot,n,key,stat,path],i)=>{
  const l=p.pieces[i]||0,on=p.slots[slot]===i
  return `<section id="sacred${i}" class="holy ${on?'worn':''}"><svg viewBox="0 0 24 24" width="56" aria-hidden="true"><path fill="${['#626179','#76c5ed','#b8a2ff','#ffbc63','#8cfce2'][l]}" d="${path}"/><path fill="#fff2be" d="M11 8h2v8h-2zM9 10h6v2H9z"/></svg>
- <small>${slot}${setIds.includes(i)?' · 전신갑주':''}</small><h3>${n}</h3>${l?`${stat} +${key==='crit'?l*6+'%p':l} · ${l}단계<div class="actions"><button onclick="changeSacred(${i})">${on?'장착 해제':'장착'}</button><button onclick="changeSacred(${i},true)" ${l===4||p.ore<3?'disabled':''}>${l===4?'최대 강화':'강화 ◆3'}</button></div>`:'원정 '+(i+1)+'회 승리 시 획득'}</section>`
+ <small>${slot}${setIds.includes(i)?' · 전신갑주':''}</small><h3>${n}</h3>${l?`${stat} +${key==='crit'?l*6+'%p':l} · ${l}단계<div class="actions"><button class="${on?'':'equipAction'}" onclick="changeSacred(${i})">${on?'장착 해제':'장착'}</button><button onclick="changeSacred(${i},true)" ${l===4||p.ore<3?'disabled':''}>${l===4?'최대 강화':p.ore<3?'강화석 '+(3-p.ore)+'개 부족':'강화 ◆3'}</button></div>`:'원정 '+(i+1)+'회 승리 시 획득'}</section>`
  }).join('')}</div></section>`
 }
 function petView(){
