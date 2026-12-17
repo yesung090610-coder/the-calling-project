@@ -151,7 +151,7 @@ function chooseMove(f){
  if(!sealed(f))for(const i of journey().party)if(standing(i)&&!restTime(f,i)&&!f.used.includes(i))moves.push([i,...battleStats(i)])
  const threat=Math.max(0,incoming(f)-forwardGuard()-gearStat('guard')-(linked(0)?2:0))
  const score=([id,d,h,b])=>{
-  if(d>=f.enemy)return 999
+  if(!targetIndex(f)&&d-enemyArmor(f)>=f.enemy)return 999
   const loss=Math.max(0,threat-b),gain=Math.min(24-f.hp,h)-loss
   return (f.hp+gain<=0?-200:0)+d+gain*(f.hp<12?1.6:1)+(id<=-10?1:0)
  }
@@ -165,7 +165,7 @@ function advanceAuto(){
  if(document.hidden||lockedTab||Date.now()<nextTurn||document.querySelector('dialog[open],.arena[aria-busy="true"]'))return
  nextTurn=Date.now()+(fastMode?500:1000)
  if(!f.transformed&&f.charge===3)awaken(true)
- if(f.field)f.field.mark=0
+ if(f.field)f.field.mark=autoMark(f)
  act(chooseMove(f))
 }
 setInterval(advanceAuto,180)

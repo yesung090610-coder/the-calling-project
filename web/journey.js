@@ -37,6 +37,7 @@ function drawTrip(scroll=false){
  const panel=document.getElementById('panel')
  app.dataset.zone=journey().fight?'battle':'map'
  panel.innerHTML=atlas()
+ sides18()
  if(scroll)panel.scrollIntoView({block:'start'})
 }
 function toggleAlly(i){
@@ -55,7 +56,7 @@ function startTrial(i){
  drawTrip(true)
  document.querySelector(".arena,.atlas").classList.add("arrive")
 }
-const incoming=f=>previewDamage(f)+(secondPhase(f)?2:0)+escortPower(f)
+const incoming=f=>previewDamage(f)+(secondPhase(f)?2:0)+escortPower(f)+pressure(f)
 function power(){
  const f=journey().fight,penalty=f&&(f.i===1||f.i===0&&f.turn%3===2)?2:0
  return 5+Math.floor((s.bag[s.equip]?.l||0)/5)+synergy()+gearStat('attack')-penalty
@@ -102,6 +103,8 @@ function act(id){
   const extra=Math.min(heal,24-f.hp)-Math.min(heal-3,24-f.hp)
   if(extra>0)procs[2]='HP +'+extra
  }
+ const resisted=Math.min(Math.max(0,damage-1),enemyArmor(f))
+ damage-=resisted
  if(isBoss(f)&&linked(4)&&damage>0&&damage<enemyHp)procs[4]='ATK +'+Math.min(3,enemyHp-damage)
  block+=(linked(0)?2:0)+gearStat('guard')+forwardGuard()
  heal=Math.min(24-f.hp,heal)
@@ -111,6 +114,7 @@ function act(id){
  else f.enemy-=damage
  const hit=f.enemy?Math.max(0,attack-block):0
  f.hp=Math.max(0,f.hp+heal-hit)
+ if(f.tactics)f.opening=previewDamage(f)>=10
  if(f.i===3)f.roll=foes[3][2][Math.floor(Math.random()*5)]
  f.turn++
  f.log=name+'  /  −'+damage+(heal?'   +'+heal:'')+(f.enemy?'   ·   '+(hit?'HP −'+hit:'GUARD'):'')
@@ -118,7 +122,8 @@ function act(id){
   const saved=Math.max(0,attack-block+2)-hit
   if(saved)procs[0]='DMG −'+saved
  }
- f.summary={name,damage,heal,hit,absorbed:f.enemy?attack-hit:0,procs}
+ f.summary={name,damage,heal,hit,resisted,absorbed:f.enemy?attack-hit:0,procs}
+ f.events=[...(f.events||[]).slice(-3),f.turn+"T · "+name+"　−"+damage+" / HP −"+hit]
  if(f.field)resolveField(f,id,mark,exposed,patient,support)
  const first=!f.enemy
  if(first){

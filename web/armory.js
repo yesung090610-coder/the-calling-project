@@ -20,7 +20,8 @@ function trimArt(l,c){
 function relic(name,l=0){
  const [r,w]=name.split(' · '),k=ranks.indexOf(r),i=weapons.indexOf(w),p=phase(l)
  const hue=colors[k],gold=['#c29762','#ffe09a','#fff3c9','#fffbd7'][p],gem=['#ff7459','#94f6ff','#ed91fe','#72cfff','#7abaff','#ff8734','#ba8aff'][i]
- const path=(d,c=hue,outline=false)=>'<path fill="'+c+'" '+(outline?'stroke="#141429" stroke-width=".8" stroke-linejoin="round" ':'')+'d="'+d+'"/>'
+ const etched=etch18(i,k,p,hue)
+ const path=(d,c=etched.metal,outline=false)=>'<path fill="'+(c===hue?etched.metal:c)+'" '+(outline?'stroke="#141429" stroke-width=".8" stroke-linejoin="round" ':'')+'d="'+d+'"/>'
  const mirror=a=>a+'<g transform="translate(32 0) scale(-1 1)">'+a+'</g>'
  const jewel=(x,y,b)=>'<g transform="translate('+x+' '+y+') scale('+b+')">'+path('M0 -3L3 0 0 3 -3 0Z',gold,true)+path('M0 -2L2 0 0 2 -2 0Z',gem)+path('M0 -2V0H-2Z','#fff')+'</g>'
  const dark='#24213f',light='#fffae9'
@@ -33,7 +34,7 @@ function relic(name,l=0){
  const fins=mirror(path('M11 21L2 13 4 20 2 19 7 24 12 24Z',gold,true)+path('M4 16L10 22 5 20Z',hue))
  const wings=mirror(path('M11 18L1 3 2 12 0 10 3 17 10 21Z',hue,true)+path('M2 6L9 17 3 12Z',light))
  const crown=mirror(path('M14 10L9 1 9 7 5 5 9 12Z',gold,true))
- return '<svg class="relic" viewBox="0 0 32 38" aria-hidden="true" shape-rendering="crispEdges">'+(p>=2?wings:'')+(p>=3?crown:'')+a+(p>=1?fins:'')+
+ return '<svg class="relic" viewBox="0 0 32 38" aria-hidden="true" shape-rendering="geometricPrecision">'+etched.defs+(p>=2?wings:'')+(p>=3?crown:'')+a+(p>=1?fins:'')+etched.overlay+
  Array.from({length:l%5},(_,j)=>mirror(jewel(3,29-5*j,.6))).join('')+
  (k>=4?mirror(path('M4 2L5 5 7 6 5 7 4 10 3 7 1 6 3 5Z',hue)):'')+'</svg>'
 }

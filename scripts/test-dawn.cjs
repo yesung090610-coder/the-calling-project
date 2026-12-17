@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=17"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=18"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -102,8 +102,8 @@ for(let n=0;n<12;n++){
  validatePack(snapshot());j.fight=null
 }
 p14.tickets=1;mission('boss');j.fight.enemy=48
-assert(secondPhase(j.fight));assert.equal(incoming(j.fight),previewDamage(j.fight)+2+2)
-act(-1);assert(j.fight.enemy<=48-5-3)
+assert(secondPhase(j.fight));assert.equal(incoming(j.fight),previewDamage(j.fight)+2+2+pressure(j.fight))
+act(-1);assert(j.fight.enemy<=48-5-3+4)
 validatePack(snapshot())
 console.log('PASS: button syntax, midnight split, rewards, five links, 12 chapters, boss, backup')
 `,ctx)
@@ -245,3 +245,43 @@ while(queue.length)queue.shift()()
 assert(escort.hidden&&!board.busy)
 assert(overlays.some(s=>s.includes('--center:60.9375%')&&s.includes('--height:27%')))
 console.log('PASS: directed sling and defeated target cleanup')
+ctx.document.querySelector=()=>null
+els.sides18=el();els.wings18=node()
+els.sideClock18=el()
+ctx.toast=el();ctx.performance={now:()=>0}
+const skip=node()
+els.loot.querySelector=()=>skip
+els.loot.close=()=>{els.loot.open=false;els.loot.onclose()}
+els.loot.replaceChildren=()=>{els.loot.innerHTML=''}
+vm.runInContext(`
+j.fight=null;j.party=[0,1,3,4,5];formation()
+for(let t=0;t<13;t++){
+ go(t)
+ assert(byId('sides18').innerHTML.includes('rail18'))
+ assert(!/undefined|NaN/.test(byId('sides18').innerHTML))
+ handlers(byId('sides18').innerHTML)
+}
+p14.tickets=1;p14.boss=0;mission('boss')
+const foe18=j.fight
+assert(foe18.tactics&&enemyArmor(foe18)===4)
+assert(byId('sides18').innerHTML.includes('OPPOSITION'))
+foe18.roll=13;act(-2)
+assert(foe18.opening&&enemyArmor(foe18)===0)
+foe18.roll=3;act(-1);assert.equal(enemyArmor(foe18),4)
+assert.equal(foe18.events.length,2)
+validatePack(snapshot())
+for(const [index,rank] of ranks.entries()){
+ for(const w of weapons)for(const step of [0,5,10,15]){
+ const art18=relic(rank+' · '+w,step)
+ assert(art18.includes('linearGradient')&&!/undefined|NaN/.test(art18))
+ }
+ revealLoot(rank+' · '+weapons[index],index)
+ assert(loot.innerHTML.includes('prize18'))
+ loot.querySelector('button').onclick()
+ assert.equal(loot.querySelector('button').textContent,'확인')
+ loot.querySelector('button').onclick()
+ assert(!loot.open)
+}
+for(let n=0;n<13;n++)assert(!/undefined|NaN/.test(sacred18(n,4,sacred[n][4])))
+console.log('PASS: 13 side panels, boss protection, opening, 196 gear renders, 13 artifacts and 7 chest tiers')
+`,ctx)

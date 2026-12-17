@@ -51,6 +51,7 @@ function validatePack(raw){
  if(g.sim!=null&&(!Number.isSafeInteger(g.sim)||Math.abs(g.sim)>999999))throw Error()
  if(![g.pity,g.rare,g.box??0].every(nat)||!indexes([g.topic??0],4))throw Error()
  if(g.journey?.fight){
+  if(g.journey.fight.events&&(!Array.isArray(g.journey.fight.events)||g.journey.fight.events.length>4||!g.journey.fight.events.every(v=>typeof v==="string"&&v.length<180)))throw Error()
   const f=g.journey.fight
   if(f.field&&!validField(f.field,g.journey.party))throw Error()
   if(!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip'].includes(f.mode)||f.i>=10||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()

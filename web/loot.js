@@ -9,6 +9,8 @@ function chestArt(){
  <path fill="#24172f" d="M2 12h44v7H2z"/>
  <path fill="#ffcc62" d="M4 13h40v5H4z"/>
  <path fill="#482237" d="M6 14h36v3H6z"/>
+ <path fill="#ffcb6c" d="M12 21l5 4-5 4 2-4Zm24 0-5 4 5 4-2-4Z"/>
+ <path fill="#fff3bf" d="M7 20h2v2H7zm0 7h2v2H7zm32-7h2v2h-2zm0 7h2v2h-2Z"/>
  <path class="seam" d="M7 14h34v2H7z"/>
  <g class="lid">
  <path fill="#151027" d="M2 19V9h2V6h3V4h34v2h3v3h2v10z"/>
@@ -21,30 +23,43 @@ function chestArt(){
  <path fill="#ffc755" d="M19 13h10v9H19z"/>
  <path fill="#fff6af" d="M19 13h10v2H19z"/>
  <path fill="#331939" d="M22 16h4v3h-1v2h-2v-2h-1z"/>
+ <path fill="var(--hue,#b5eeff)" stroke="#3a213f" stroke-width=".45" d="M24 11l4 5-4 5-4-5Z"/><path fill="#fff9d7" d="M24 12v4h-3Z"/>
+ <path fill="#ffecc1" d="M13 7l4 4-4 3 2-3zm22 0-4 4 4 3-2-3z"/>
  </g></svg>`
 }
 function revealLoot(name,k){
- const hue=['#dbe3fa','#73f9ab','#64caff','#cf8aff','#ffb438','#ff596d','#89fffb'][k]
- const [grade,item]=name.split(' · ')
- loot.style.setProperty('--hue',hue)
- loot.className=k===6?'prism':''
- const count=22+k*8
- let sparks=''
- for(let i=0;i<count;i++){
-   const a=i*2*Math.PI/count,r=76+Math.random()*105
-   sparks+='<i style="--x:'+Math.cos(a)*r+'px;--y:'+(Math.sin(a)*r-54)+'px;--d:'+Math.round(Math.random()*140)+'ms"></i>'
- }
- loot.innerHTML=`<div class="stage"><div class="halo"></div><div class="rays"></div><div class="crate">${chestArt()}</div><div class="flare"></div>${sparks}${relic(name)}</div>
- <div class="caption" aria-live="polite"><b>✦　${grade}　✦</b><h2>${item}</h2></div>
+ const [grade,item]=name.split(' · '),rare=k>=4,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const count=24+7*k,timers=[]
+ loot.style.setProperty('--hue',colors[k])
+ loot.className='vault18'+(rare?' rare18':'')+(k===6?' max18':'')
+ const stars=Array.from({length:k+1},(_,n)=>`<span style="--step:${n}">✦</span>`).join('')
+ const sparks=Array.from({length:count},(_,i)=>{
+  const a=i*2*Math.PI/count,r=85+(i*41%124)
+  return `<i style="--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-40}px;--d:${i*47%165}ms"></i>`
+ }).join('')
+ loot.innerHTML=`<div class="stage"><div class="halo"></div><div class="rays"></div><div class="seal18"></div>
+ <div class="crate">${chestArt()}</div><div class="beam18"></div><div class="shock18"></div><div class="flare"></div>${sparks}
+ <div class="prize18">${relic(name)}</div></div>
+ <div class="caption" aria-live="polite"><div class="stars18" aria-hidden="true">${stars}</div><b>${grade}</b><h2>${item}</h2></div>
  <button class="gold" type="button">건너뛰기</button>`
  loot.showModal()
  const btn=loot.querySelector('button')
- let ready=false,start=performance.now()
- function finish(){
-   if(btn.textContent==='건너뛰기' && performance.now()-start<1500)loot.classList.add('done');ready=true
-   btn.textContent='확인'
+ let ready=false
+ function clear(){timers.forEach(clearTimeout)}
+ function cue(ms,fn){timers.push(setTimeout(()=>{if(loot.open)fn()},ms))}
+ function finish(skip){
+  clear();ready=true
+  if(skip)loot.classList.add('done')
+  btn.textContent='확인'
  }
- const clock=setTimeout(finish,matchMedia('(prefers-reduced-motion: reduce)').matches?0:1650)
- btn.onclick=()=>{clearTimeout(clock);if(ready)loot.close();else finish()}
- loot.onclose=()=>{clearTimeout(clock);loot.replaceChildren()}
+ if(reduced)finish(true)
+ else{
+  if(s.fx){
+   noteHz(147,.24)
+   ;[[430,196],[780,294],[1040,110],[1110,392],[1260,494],[1430,587],...(rare?[[1610,784],[1760,988]]:[]),...(k===6?[[1930,1175]]:[])].forEach(([ms,hz])=>cue(ms,()=>{if(s.fx)noteHz(hz,ms>1000?.49:.15,.034)}))
+  }
+  cue(rare?2170:1900,()=>finish(false))
+ }
+ btn.onclick=()=>{if(ready)loot.close();else finish(true)}
+ loot.onclose=()=>{clear();loot.replaceChildren()}
 }

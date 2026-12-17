@@ -90,7 +90,7 @@ function arena(){
  <strong>${end?'✦':metric('danger',incoming(f))}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
  ${end?'':`<div class="turnOrder"><span>YOUR TURN</span><span>${rival(f)[1]} → 순례자${threat==null?'':' + '+allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?'호위병 '+targetIndex(f):fightName(f)}　적을 눌러 변경</small>`:''}</div>`}
- <p role="status">${turnSummary(f)}</p>
+ ${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
  ${end?recap(f)+storyEnding(f):deckMoves(f)}
  ${linkStrip(f)}
  <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
