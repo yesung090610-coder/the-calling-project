@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=20"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[01]"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -340,4 +340,36 @@ assert(document.getElementById('panel').innerHTML.includes('homeGrid'))
 s.simple=false
 go(9)
 console.log('PASS: RPG and study lobby switch, clock access and nav for 13 views')
+`,ctx)
+vm.runInContext(`
+journey().fight=null
+progression().chapter=0
+go(9)
+assert(court20().includes('depart21()'))
+matchMedia=()=>({matches:true})
+depart21()
+assert.equal(tab,10)
+go(9)
+let modal21,created21=0,closed21=0,steps21=new Map()
+document.createElement=()=>({setAttribute(){},showModal(){created21++},close(){closed21++},remove(){}})
+document.body.appendChild=el=>modal21=el
+matchMedia=()=>({matches:false})
+setTimeout=(fn,t)=>{steps21.set(t,fn);return t}
+globalThis.clearTimeout=t=>steps21.delete(t)
+depart21();depart21()
+assert.equal(created21,1)
+assert(modal21.innerHTML.includes(chapters[0][0]))
+assert.equal(tab,9)
+modal21.onclick()
+assert.equal(tab,10)
+assert.equal(steps21.size,0)
+go(9)
+depart21()
+steps21.get(1110)()
+assert.equal(tab,10)
+steps21.get(1740)()
+assert.equal(closed21,2)
+assert(!crossing21)
+assert.equal(steps21.size,0)
+console.log('PASS: reduced motion, skip, single entry, chapter title, scene change and cleanup')
 `,ctx)

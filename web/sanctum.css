@@ -153,3 +153,26 @@ body.court20{margin:0;padding:0}
  #app .weather20{bottom:18%;height:31px}
 }
 @media(prefers-reduced-motion:reduce){.warSky20:after,.landscape20:before{animation:none}.charm20:hover i{scale:1}}
+
+/* A freestanding portal stays above the scene while the next page mounts. */
+body:has(#gate21[open]){overflow:hidden}
+#gate21[open]{position:fixed;inset:0;display:grid;place-items:center;isolation:isolate;overflow:hidden;border:0;border-radius:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;color:#fff4cb;background:transparent;box-shadow:none;animation:veil21 1.72s both}
+#gate21::backdrop{background:transparent}
+#gate21 .doors21,#gate21 .sun21,#gate21 .sparks21{position:absolute;inset:0;pointer-events:none}
+.doors21{display:flex;perspective:115vmax}
+.doors21 i{position:relative;flex:1;background:radial-gradient(ellipse at 100% 50%,#71402588,transparent 52%),linear-gradient(90deg,#07091bee,#121629f5),url(jerusalem.webp?v=20) left center/200% 100%;border-right:2px solid #ffefae;box-shadow:inset -6px 0 #905623,inset -8px 0 #ffdb8a,inset -28px 0 45px #fba23950;transform-origin:center;animation:open21 .64s 1s cubic-bezier(.62,0,.36,1) both}
+.doors21 i+i{scale:-1 1}
+.doors21 i:before,.doors21 i:after{content:'';position:absolute;inset:4% 4% 4% 7%;border:1px solid #bf905688;outline:1px solid #d7a76366;outline-offset:7px;border-radius:50% 50% 2px 2px}
+.doors21 i:after{inset:50% 0 auto auto;translate:50% -50%;width:64vmin;height:64vmin;border-radius:50%;border:2px solid #ffd79199;outline:2px dashed #dfae6966;box-shadow:0 0 42px #e5994126,inset 0 0 42px #e5994126}
+.sun21{background:radial-gradient(ellipse at center,#fff7ce 1%,#ffd577aa 24%,transparent 69%),linear-gradient(90deg,transparent 39%,#ffc46d88 49%,white 50%,#ffc46d88 51%,transparent 61%);animation:flare21 1.64s both}
+.sparks21 i{position:absolute;top:50%;left:50%;width:2px;height:12px;background:linear-gradient(transparent,#fff6b2);box-shadow:0 0 6px #ffc559;rotate:var(--a);animation:flight21 .72s calc(.65s + var(--delay)) both}
+.inscription21{position:relative;display:grid;justify-items:center;gap:12px;width:100%;padding:6vh 0;background:radial-gradient(ellipse closest-side,#070a1b 32%,#0e1021cc 67%,transparent);font:700 clamp(14px,2.1vmin,22px)/1.4 Batang,serif;text-shadow:0 2px 5px #000;animation:inscribe21 1.23s both}
+#gate21 .inscription21 small{color:#ffd28a;font-size:1em;letter-spacing:.23em}
+.inscription21 b{font-size:clamp(28px,7vmin,84px);letter-spacing:.14em;padding-left:.14em;text-shadow:0 0 22px #ed9d43aa,0 3px 8px #000}
+.inscription21 span{color:#f9dfb5;letter-spacing:.08em}
+#gate21 button{position:absolute;bottom:max(4%,env(safe-area-inset-bottom));right:4%;border:none;padding:12px;background:#090c1dbb;color:#fff2d2;font-size:14px}
+@keyframes veil21{0%,100%{opacity:0}15%,83%{opacity:1}}
+@keyframes open21{to{transform:translateX(-125%) rotateY(-52deg)}}
+@keyframes flare21{0%,100%{opacity:0;transform:scaleX(.05)}48%{opacity:.36;transform:scaleX(.26)}72%{opacity:1;transform:scaleX(2)}}
+@keyframes flight21{from{opacity:0;transform:translateY(-10vmin)}36%{opacity:1}to{opacity:0;transform:translateY(-75vmax) scaleY(5)}}
+@keyframes inscribe21{0%{opacity:0;transform:scale(.84)}24%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}

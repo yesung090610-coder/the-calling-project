@@ -68,11 +68,56 @@ function court20(){
  ${action('blade','무기고','onclick="openPage(4)"')}</div>
  <div class="worldNav20">
  <div><button onclick="openPage(5)">${uiIcon(5)}<span>학습 기록</span></button><button onclick="openPage(2)">${uiIcon(2)}<span>노트</span></button></div>
- <button class="journey20" onclick="openPage(${f?8:10})"><small>${f?region(f):now?(k+1)+'장 · '+now[0]:'열두 장 완주'}</small><b>${f?f.hp&&f.enemy?'전투 복귀':'결과 보기':'모험 시작'}</b></button>
+ <button class="journey20" onclick="depart21()"><small>${f?region(f):now?(k+1)+'장 · '+now[0]:'열두 장 완주'}</small><b>${f?f.hp&&f.enemy?'전투 복귀':'결과 보기':'모험 시작'}</b></button>
  <div><button onclick="openPage(10)">${uiIcon(10)}<span>스토리</span></button><button onclick="openPage(11)">${uiIcon(11)}<span>동료</span></button></div></div>
  <button class="weather20" popovertarget="sky20" aria-label="풍경과 파티 정보">${icon20('view')}<span>풍경</span></button>
  ${scroll20('sky20','예루살렘',lobbyBar19()+linkStrip()+'<button onclick="openPage(12)">동료 편성</button>')}
  ${scroll20('loot20','여정의 보상',rewardsPanel())}
  ${scroll20('verse20','오늘의 말씀',`<blockquote>${line}</blockquote><p>${ref} · 의역</p><button class="gold" onclick="openPage(1)">묵상 기록하기</button>`)}
  </div>`
+}
+
+let crossing21=false
+function depart21(){
+ if(crossing21||lockedTab||tab!==9)return
+ const f=journey().fight,k=progression().chapter,c=chapters[k],target=f?8:10
+ if((f&&(!f.hp||!f.enemy))||matchMedia('(prefers-reduced-motion: reduce)').matches)return openPage(target)
+ const gate=document.createElement('dialog')
+ if(!gate.showModal)return openPage(target)
+ const title=f?region(f):c?c[0]:'열두 장의 여정'
+ const subtitle=f?'전투 복귀':c?'제 '+(k+1)+' 장':'모험의 기록'
+ const detail=f?fightName(f):c?c[2]+'　·　'+c[4]:'예루살렘'
+ gate.id='gate21'
+ gate.setAttribute('aria-labelledby','destination21')
+ gate.innerHTML=`<div class="doors21" aria-hidden="true"><i></i><i></i></div>
+ <div class="sun21" aria-hidden="true"></div>
+ <div class="sparks21" aria-hidden="true">${Array.from({length:42},(_,i)=>'<i style="--a:'+i*137.51+'deg;--delay:'+(i%8)*44+'ms"></i>').join('')}</div>
+ <div class="inscription21"><small>✦　${subtitle}　✦</small><b id="destination21">${esc(title)}</b><span>${esc(detail)}</span></div>
+ <button type="button">건너뛰기　»</button>`
+ const timers=[]
+ let entered=false
+ function enter(){
+  if(entered)return
+  entered=true
+  if(tab===9)openPage(target)
+ }
+ function finish(){
+  if(!crossing21)return
+  timers.forEach(clearTimeout)
+  gate.close()
+  gate.remove()
+  crossing21=false
+  enter()
+ }
+ gate.onclick=finish
+ gate.oncancel=e=>{e.preventDefault();finish()}
+ document.body.appendChild(gate)
+ try{gate.showModal()}catch{gate.remove();return openPage(target)}
+ crossing21=true
+ timers.push(setTimeout(enter,1110),setTimeout(finish,1740))
+ if(s.fx){
+  for(const [ms,hz,volume] of [[0,131,.07],[140,196,.04],[280,392,.036],[440,494,.03],[630,587,.03],[985,131,.07],[1040,784,.035]]){
+   timers.push(setTimeout(()=>{if(s.fx)noteHz(hz,.68,volume)},ms))
+  }
+ }
 }
