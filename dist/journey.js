@@ -37,6 +37,7 @@ function teamBar(){
  return `<section class="party"><div><small>성경 동료 ${met.length}/10　·　시련 ${wins.length}/10</small><h3>함께하는 동료 ${party.length}/2</h3></div>
  ${party.map(i=>`<button onclick="toggleAlly(${i})" aria-label="${allies[i][0]} 동행 해제">${face(i)}${allies[i][0]} ×</button>`).join('')}
  <div class="hint">${party.length===2?'동료를 눌러 교대할 자리를 만들어 줘.':'지도에서 마을을 눌러 동료를 만나 봐.'}<br>첫 승리마다 30 XP와 15 G를 받아.</div>
+ <label class="quickPlace">지역 이동 <select onchange="visit(+this.value)">${places.map(([name],k)=>`<option value="${k}" ${k===chosen?'selected':''}>${name} · ${allies[k][0]}</option>`).join('')}</select></label>
  ${met.length?`<details><summary>영입한 동료 보기</summary><div class="roster">${met.map(i=>`<button onclick="toggleAlly(${i})">${face(i)}<span>${allies[i][0]} · ${party.includes(i)?'해제':'동행'}<br>${effect(i)}</span></button>`).join('')}</div></details>`:''}</section>`
 }
 function encounter(i){
@@ -48,6 +49,7 @@ function encounter(i){
 }
 function drawTrip(scroll=false){
  save()
+ const panel=document.getElementById('panel')
  panel.innerHTML=atlas()
  if(scroll)panel.scrollIntoView({block:'start'})
 }
@@ -56,9 +58,9 @@ function toggleAlly(i){
  if(newFriend)j.met.push(i)
  if(j.party.includes(i))j.party=j.party.filter(k=>k!==i)
  else if(j.party.length<2)j.party.push(i)
- else msg((newFriend?'영입 완료! ':'')+'동행 중인 동료 한 명을 해제해 줘.')
+ else if(!newFriend)msg('동행 중인 동료 한 명을 해제해 줘.')
  drawTrip()
- if(newFriend&&j.party.includes(i))msg(allies[i][0]+' 영입 완료! 시련에 도전해 봐.')
+ if(newFriend)recruitShow(i)
 }
 function startTrial(i){
  const j=journey()
@@ -66,6 +68,7 @@ function startTrial(i){
  const max=24+2*i
  j.fight={i,max,enemy:max,hp:24,turn:0,used:[],log:'상대의 다음 공격을 보고 행동을 골라 봐.'}
  drawTrip(true)
+ document.querySelector(".arena,.atlas").classList.add("arrive")
 }
 const incoming=f=>[4,5,12,4,8,12][f.turn%6]
 const power=()=>5+Math.floor((s.bag[s.equip]?.l||0)/5)
@@ -88,11 +91,12 @@ function act(id){
  f.hp=Math.max(0,f.hp+heal-hit)
  f.turn++
  f.log=name+' · 피해 '+damage+(heal?' · 회복 '+heal:'')+' · 받은 피해 '+hit
- if(!f.enemy&&!j.wins.includes(f.i)){
+ const first=!f.enemy&&!j.wins.includes(f.i)
+ if(first){
   j.wins.push(f.i);s.xp+=30;s.g+=15;f.log+=' · 첫 승리 +30 XP / +15 G'
   if(j.wins.length===10)f.log+=' · 모든 시련 완료!'
  }
- save();go(8)
+ save();go(8);battleShow(id,damage,heal,block,hit,f,first)
 }
 function leaveTrial(){
  const j=journey()

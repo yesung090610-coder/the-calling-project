@@ -1,0 +1,87 @@
+html{scroll-padding-bottom:96px}
+main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+nav.dock,nav.subnav{display:flex;flex-wrap:nowrap;gap:4px}
+nav.dock{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,520px);padding:6px;border:1px solid #766587;background:#14142df5;box-shadow:0 6px 24px #060620cc;z-index:6;border-radius:21px;margin:0}
+nav.dock button,nav.subnav button{order:0;flex:1;color:#c0bed9;background:transparent;border:1px solid transparent;display:flex;justify-content:center;align-items:center;gap:8px;white-space:nowrap}
+nav.dock button{border-radius:15px;font-weight:600;padding:11px 0}
+nav.dock svg{width:22px;height:22px}
+nav.dock [aria-pressed=true],nav.dock button:hover{background:linear-gradient(135deg,#53415a,#302945);color:#ffdf9b;border-color:#a68160}
+nav.subnav{border-bottom:1px solid #494161;margin:10px 0 16px}
+nav.subnav button{flex:0 1 auto;padding:9px 20px;border-radius:0}
+nav.subnav [aria-pressed=true],nav.subnav button:hover{color:#ffdc9d;border-bottom:2px solid}
+#toast{bottom:105px;z-index:8}
+#app[data-page="8"] article{display:none}
+#app[data-page="8"] #studyClock{padding:6px 14px;gap:6px 18px}
+#app[data-page="8"] .clockMain{display:flex;align-items:center;gap:12px}
+#app[data-page="8"] .clockMain b{font-size:20px}
+#app[data-page="8"] :is(.currentRun,.clockNote,.clockMain time){display:none}
+#app[data-page="8"] .clockBtns button{padding:6px 10px}
+#app[data-page="8"] header{margin-bottom:8px}
+.land .pin:before{display:none}
+.land .pin{display:flex;align-items:center;gap:4px;border-radius:8px;padding:3px 7px 3px 2px;border-color:var(--a);line-height:1.16;font-family:system-ui;font-size:clamp(12px,1.1vw,15px)}
+.land .pin .friend{position:static;width:clamp(24px,2.5vw,36px);height:auto;z-index:auto}
+.pin b{display:block;color:var(--a);font-size:.85em;margin-top:3px}
+.pin[aria-pressed=true]{z-index:2;outline:2px solid #ffdb85}
+.pin[aria-pressed=true] b{color:#563242}
+.pin[aria-pressed=true] .friend{animation:hopFriend 1.8s infinite ease-in-out}
+.pin.known{border-color:#88ffd0}
+.pin:hover{z-index:3}
+#placeInfo,.atlas,.party{scroll-margin-top:14px}
+.arrive{animation:materialize .38s ease-out}
+#moment{--a:#ffda93;text-align:center;color:white;width:min(92vw,415px);max-height:92dvh;padding:28px 20px;border:1px solid var(--a);border-radius:24px;background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--a) 28%,#151635),#101028 66%);box-shadow:0 0 75px #0009;overflow-x:hidden}
+#moment[open]{animation:materialize .34s both}
+#moment::backdrop{background:#05051dd9;backdrop-filter:blur(5px)}
+#moment small{color:#ffe2a6;font-weight:700}
+#moment h2{font:bold 36px serif;margin:8px 0;color:#fff3d0;text-shadow:0 0 20px var(--a);animation:materialize .42s .34s both}
+#moment strong{color:var(--a);font-size:19px}
+#moment p{color:#cccde4;font-size:14px;margin:12px 0 22px}
+#moment .gold{width:85%}
+.summon{display:grid;place-items:center;position:relative;height:min(32dvh,245px);isolation:isolate;pointer-events:none}
+.summon>*{position:absolute}
+.summon .sun{width:135%;aspect-ratio:1;z-index:-1;background:repeating-conic-gradient(var(--a) 0 3deg,transparent 4deg 18deg);mask-image:radial-gradient(#000,transparent 61%);opacity:.44;animation:orbitLight 28s linear infinite}
+.summon .circle{height:78%;aspect-ratio:1;border-radius:50%;border:2px solid var(--a);outline:1px dashed #ffedbe;outline-offset:7px;box-shadow:inset 0 0 30px var(--a),0 0 25px var(--a);animation:seal .75s both}
+.summon svg{width:auto;height:66%;filter:drop-shadow(0 0 12px var(--a));animation:heroIn .85s cubic-bezier(.2,.85,.2,1.3) both,hopFriend 3s 1s infinite}
+.glint{position:absolute;left:50%;top:50%;width:5px;height:5px;color:var(--a);background:currentColor;box-shadow:0 0 9px currentColor;animation:rewardSpark 1.12s calc(.24s + var(--lag)) both}
+.glint:nth-child(3n){color:#fffadb;width:11px;height:11px;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 36%)}
+.duel{overflow:hidden;position:relative;isolation:isolate}
+.duel>div,.duel strong{position:relative}
+.duel strong{z-index:3}
+.cast,.ward,.cut,.impact,.floatNum{position:absolute;pointer-events:none;z-index:2}
+.cast{top:50%;left:50%;width:140px;padding:8px;background:#15142ef5;border:1px solid var(--a);box-shadow:0 0 26px var(--a);border-radius:12px;color:#fff2c8;animation:skillPop 1.15s both}
+.cast .friend{width:58px}
+.lunging>svg{animation:charge .45s ease-out}
+.stagger>svg{animation:recoil .38s .15s both}
+.fallen>svg{animation:recoil .3s .12s,vanish .45s .36s forwards}
+.cut{left:0;top:32%;width:100%;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 6px var(--a);animation:slash .44s .1s both}
+.impact{left:50%;top:38%;transform:scale(.65)}
+.ward{inset:3% 7% 22%;display:grid;place-items:center;background:linear-gradient(135deg,#c3f6ff66,#69beff29);border:2px solid #b8f5ff;border-radius:60% 60% 90% 90%;box-shadow:0 0 18px #85e9ff,inset 0 0 25px #6ddcff;color:white;font-weight:900;text-shadow:1px 2px 3px #103263;animation:guardUp 1s both}
+.floatNum{top:20%;left:50%;color:#fff0ac;text-shadow:0 2px 4px #12082c,0 0 8px #e38540;font:bold 32px monospace;animation:floatDamage 1s .16s both}
+.restore{left:22%;color:#80ffc3;text-shadow:0 0 12px #1df686}
+.loss{color:#ff9baf;animation-delay:.45s}
+@keyframes materialize{from{opacity:0;transform:translateY(10px) scale(.95)}}
+@keyframes orbitLight{to{transform:rotate(360deg)}}
+@keyframes seal{from{transform:scale(.2) rotate(-60deg);opacity:0}60%{transform:scale(1.16)}}
+@keyframes heroIn{0%,15%{opacity:0;transform:translateY(40px) scale(.45)}48%{filter:brightness(2.5) drop-shadow(0 0 20px var(--a));transform:scale(1.16)}}
+@keyframes hopFriend{50%{transform:translateY(-4px)}}
+@keyframes slash{from{transform:rotate(-38deg) scaleX(0)}48%{transform:rotate(-38deg) scaleX(1.4)}to{transform:rotate(-38deg) scaleX(1.6);opacity:0}}
+@keyframes charge{35%{transform:translateX(25%) rotate(9deg)}}
+@keyframes recoil{30%{transform:translateX(14%);filter:brightness(2.5)}60%{transform:translateX(-5%)}}
+@keyframes vanish{to{transform:scale(.4);opacity:.15}}
+@keyframes floatDamage{from{opacity:0;transform:scale(.6)}25%,65%{opacity:1;transform:translateY(-16px)}to{transform:translateY(-40px);opacity:0}}
+@keyframes guardUp{0%,100%{opacity:0;transform:scale(.7)}30%,75%{opacity:1;transform:scale(1)}}
+@keyframes skillPop{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.65)}20%,75%{opacity:1;transform:translate(-50%,-50%)}}
+@media(max-width:760px){
+ nav.subnav button{flex:1;padding:8px 2px;font-size:13px}
+ nav.dock button{font-size:14px;gap:5px}
+ .atlas .land{min-height:510px}
+ .land .pin{padding:3px;gap:1px;font-size:11px}
+ .land .pin .friend{width:21px}
+ .land .pin b{font-size:10px}
+ #app[data-page="8"] .clockBtns{margin:auto;width:auto}
+ #app[data-page="8"] #studyClock{justify-content:center}
+ .cast{width:102px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#moment,#moment *,.arena *,.arrive,.land .friend{animation:none!important}.glint,.cut,.cast{display:none}}
+.quickPlace{font-size:13px;color:#e9d8b7}
+.quickPlace select{padding:7px;font-size:14px}
+@media(max-width:760px){.quickPlace{width:100%;display:flex;gap:10px;align-items:center}.quickPlace select{flex:1}}
