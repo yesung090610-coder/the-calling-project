@@ -141,7 +141,7 @@ function figure(i,mini=false,awake=bondLevel(i)===4){
  ${hat}
  ${!hat?shape('M19 17l3-9h19l5 9-7-3-4 3-6-4-3 3Z',hair):''}
  ${awake?shape('M19 35l12 7 14-8-6 9-7 2-8-2Z',trim,true)+regalia19(i,c):''}
- </g><g class="held" transform="translate(4 17) scale(1.12)">${sigArt(i)}</g>
+ </g><g class="held ${awake?'awakened24':''}" transform="translate(4 17) scale(1.12)">${sigArt(i)}</g>
  ${shape('M10 44h7v5h-7Z',skin,true)}
  ${shape('M10 45h6v1h-6Z','#ffe1bd')}
  ${signatureRank(i)>0?shape('M6 10l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z',trim):''}`
@@ -149,7 +149,7 @@ function figure(i,mini=false,awake=bondLevel(i)===4){
 }
 function signatureDetail(i){
  const [w,m,r]=signatures[i],a=allies[i],rank=signatureRank(i),p=progression()
- return `<small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
+ return `<div class="full24">${cardArt24(i)}<button onclick="previewFilm24(${i})">✦ ${finals24[i]||a[1]} · 각성 연출</button></div><small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
  <button onclick="preview19(this,${i})">각성 전후 비교</button>
  <blockquote class="line19">“${linesComp19[i]}”<small>창작 대사 · ${a[3]}</small></blockquote>
  <p>${m}<br><strong>${r}</strong></p>

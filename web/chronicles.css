@@ -1,0 +1,93 @@
+.hero24{display:block;aspect-ratio:3/4;background-repeat:no-repeat;position:relative;box-shadow:inset 0 0 0 1px #ffd79088,inset 0 -15px 30px #0c101c50;isolation:isolate}
+#app #panel .codex24{background:radial-gradient(ellipse at top,#4f3028,#130f1b 60%);border:1px solid #bb8d57;padding:clamp(12px,2vw,30px);border-radius:3px;box-shadow:inset 0 0 0 5px #1c1421,inset 0 0 0 6px #987148}
+#app #panel .codex24 h2{font:700 clamp(19px,2.3vw,31px) Batang,serif;color:#ffe0a1;margin:8px 0 20px}
+.cards24{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(21%,130px),1fr));gap:clamp(5px,1vw,14px)}
+#app .cards24 button{display:grid;gap:3px;border:1px solid #896642;background:#151421;color:#ffefce;border-radius:2px;padding:4px 4px 7px;box-shadow:0 5px 15px #0005;font-family:Batang,serif}
+#app .cards24 button b{font-size:clamp(12px,1.3vw,17px);margin-top:5px}
+#app .cards24 button small{font:11px system-ui;color:#bcafa5}
+#app .cards24 button.met24{border-color:#ffe298;background:linear-gradient(#694523,#241927)}
+#app .cards24 button.met24 small{color:#ffdd79}
+#app .cards24 button:is(:hover,:focus-visible){transform:translateY(-4px);box-shadow:0 0 20px #ffcb6877;filter:brightness(1.12)}
+.cards24 .hero24{width:100%}
+.full24{display:grid;justify-items:center;gap:9px;margin-bottom:14px}
+.full24 .hero24{height:min(44dvh,405px);max-width:100%}
+#moment .full24 button{border:1px solid var(--a);color:#ffe4ad;background:#191522}
+.summon .hero24{height:min(31dvh,238px)}
+#app .cutIn .hero24{height:96%;max-width:38%}
+#app .play24,#app .body22 .play24,.tales24 button{border:1px solid #bd935e;background:linear-gradient(#463442,#211c2e);color:#ffe4ae;box-shadow:inset 0 0 0 2px #201624;padding:10px}
+#app .tales24{padding:12px 16px;margin-block:14px;background:#12162c;border:1px solid #b78b55;color:#f7e2bf}
+.tales24 summary{cursor:pointer;font-weight:800}
+.tales24>div,.study24>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));gap:7px}
+.study24>div span{background:#142537;color:#b7e5de;padding:9px;font-size:13px}
+#trial24{background:linear-gradient(120deg,#26263d,#0d1224);color:#fdf0df;border:1px solid #deba77;border-radius:4px;padding:0;width:min(94vw,570px);max-height:92dvh;overflow:auto}
+#trial24::backdrop{background:#030719cc;backdrop-filter:blur(6px)}
+.quest24{height:clamp(155px,32dvh,305px);min-height:0}
+.quest24 .hero24{height:100%;mask-image:linear-gradient(90deg,black 72%,transparent)}
+.quest24>div{position:absolute;bottom:10%;right:5%;text-align:right;text-shadow:0 2px 8px #030611}
+.quest24 h2{font:700 clamp(22px,4vw,34px) Batang,serif;margin:8px 0}
+.pages24{padding:clamp(14px,3vw,26px)}
+.pages24 progress{width:100%;height:7px;accent-color:#ffe0a3}
+.pages24 h3{color:#ffdf98;margin:9px 0}
+.pages24 p{margin:10px 0 18px}
+.pages24 .actions{display:flex;flex-wrap:wrap;gap:7px}
+.pages24 button{background:linear-gradient(#ffe9ae,#d39449);border:1px solid #ffdc8c;color:#361d12;padding:12px;flex:auto;font-weight:800}
+.pages24 button:last-child{background:#171427;color:#eee0c5;border:1px solid #715f53}
+#track24{margin:16px 0 24px;height:20px;position:relative;background:linear-gradient(90deg,#594349 36.5%,#ffe17c 36.5% 63.5%,#594349 63.5%);border-radius:12px}
+#needle24{position:absolute;top:-4px;height:28px;width:5px;background:white;box-shadow:0 0 7px #000;border-radius:5px;translate:-50%;animation:aim24 1.35s ease-in-out infinite alternate}
+@keyframes aim24{from{left:1%}to{left:99%}}
+.temple24{position:absolute;inset:0;opacity:var(--glow);background:radial-gradient(ellipse at 50% 40%,#ffed95c9,transparent 37%),repeating-conic-gradient(from -25deg at 50% 40%,transparent 0deg 8deg,#ffdb693d 9deg 10deg,transparent 14deg);mask-image:radial-gradient(ellipse,#000,transparent 74%);mix-blend-mode:screen}
+#app .king24 .duel .foe0>svg{height:min(50cqh,30cqw);filter:drop-shadow(0 0 15px #ff8a4a87)}
+#app .king24.secondPhase .duel .foe0>svg{filter:drop-shadow(0 0 18px #ff3d28) saturate(1.75)}
+.phase24,.film24{position:absolute;z-index:11;inset:0;pointer-events:none;display:flex;justify-content:center;align-items:center;overflow:hidden;color:white;background:linear-gradient(115deg,#060915f5,#101025eb);isolation:isolate}
+.phase24{flex-direction:column;gap:10px;color:var(--t);font-size:21px;animation:phase24 .84s both}
+.phase24 b{font:700 clamp(18px,3vw,36px) Batang,serif;color:white}
+@keyframes phase24{0%,100%{clip-path:inset(50% 0)}25%,78%{clip-path:inset(18% 0)}}
+#moment .film24{position:fixed;z-index:100;max-height:92dvh;margin:auto;pointer-events:none}
+.film24{--d:calc(1.45s * var(--speed));container-type:size;animation:cinema24 var(--d) both;background:radial-gradient(ellipse at 18% 44%,color-mix(in srgb,var(--t) 50%,#111525),#080819ef 73%)}
+.film24 .hero24{position:absolute;left:5%;height:100%;max-width:48%;mask-image:linear-gradient(90deg,transparent,black 14% 77%,transparent)}
+.film24>div{position:absolute;left:45%;width:55%;padding-right:5%;text-align:right;text-shadow:0 2px 9px #020511;z-index:4}
+#app .film24 small,#moment .film24 small{color:var(--t);font-size:clamp(12px,2.5cqw,24px)}
+.film24 b{display:block;font:700 clamp(18px,5cqw,56px) Batang,serif;letter-spacing:.055em;margin-top:.25em}
+.film24 i{position:absolute;display:block;z-index:2;opacity:0;animation-duration:var(--d);animation-fill-mode:both}
+.sea24 i{inset:-10% 49% -10% -8%;background:repeating-radial-gradient(ellipse at right,#0d4078dd,#3ec7f5cc 11%,#ecfeff 12%,#044786be 14%);border-right:8px double white;border-radius:0 54% 40% 0;animation-name:part24}
+.sea24 i+i{left:49%;right:-8%;scale:-1 1}
+.stone24 i{width:6cqw;aspect-ratio:1;border-radius:48% 36%;background:radial-gradient(at 30% 20%,white,#ffce76 25%,#643329);box-shadow:0 0 21px #ffdf83;animation-name:sling24}
+.stone24 i:after{content:'';position:absolute;inset:35% 90% 35% -600%;background:linear-gradient(90deg,transparent,#ffdc83);clip-path:polygon(0 55%,100% 0,100% 100%)}
+.fire24 i,.star24 i{width:7%;left:calc(48% + var(--x)*11%);height:108%;background:linear-gradient(transparent,#ff7024,#fff6b2);box-shadow:0 0 24px #fc5f16;clip-path:polygon(0 0,50% 22%,86% 0,100% 75%,52% 100%,0 75%);animation-name:fall24;animation-delay:calc(var(--n)*.017s * var(--speed))}
+.star24 i{background:linear-gradient(transparent,var(--t));width:2%;rotate:29deg}
+.pillar24 i{width:13%;height:95%;left:13%;border-block:14px solid #ffde8b;background:repeating-linear-gradient(90deg,#594033,#e9c886 18%,#624a3d 25%);transform-origin:center bottom;animation-name:break24}
+.pillar24 i+i{left:74%;scale:-1 1}
+.wall24 i{width:16.4%;height:15%;left:calc(16.7% * var(--col));top:calc(20% + var(--row)*15.5%);background:linear-gradient(155deg,#cb955d,#5a3725);border:2px solid #ecbc79;animation-name:crumble24;animation-delay:calc(var(--col)*.019s * var(--speed))}
+.net24 i{width:56%;height:90%;border:4px solid #fff3b3;border-radius:48% 42% 20% 23%;background:repeating-linear-gradient(45deg,#fff2bd 0 2px,transparent 2px 18px),repeating-linear-gradient(-45deg,#ffedb8 0 2px,#0a58886b 2px 18px);animation-name:net24}
+@keyframes cinema24{0%{opacity:0;clip-path:inset(42% 0)}14%,80%{opacity:1;clip-path:inset(0)}100%{opacity:0}}
+@keyframes part24{30%{opacity:0;translate:30%}50%{opacity:1}100%{opacity:1;translate:-110%}}
+@keyframes sling24{22%{opacity:0;translate:-33cqw 16cqh}42%{opacity:1;translate:-10cqw 0}65%{translate:1cqw -3cqh;opacity:1}85%,100%{translate:43cqw 14cqh;opacity:1}}
+@keyframes fall24{20%{opacity:0;translate:0 -100%}65%{opacity:1;translate:0 0}100%{translate:0 100%}}
+@keyframes break24{20%{opacity:0}45%{opacity:1;rotate:0deg}92%{opacity:1;rotate:72deg}}
+@keyframes crumble24{12%{opacity:0}44%{opacity:1;translate:0 0}95%{translate:calc(var(--x)*5cqw) 110cqh;rotate:65deg;opacity:1}}
+@keyframes net24{16%{opacity:0;translate:-40cqw 0;scale:.2}58%{opacity:1;scale:1.25;rotate:15deg}90%{opacity:1;translate:24cqw 0;scale:.65}}
+.realm20 #app .arsenal,#loot[open]{background:radial-gradient(ellipse at 50% 110%,#70301def,#150f1bed 69%),url(jericho.webp?v=20) center/cover;border-color:#d49b55}
+.realm20 #app .taskRow:not(.finished){border-radius:3px;border-color:#a58252;background:linear-gradient(102deg,#3c2c24,#1a1620);box-shadow:inset 4px 0 #c99d56}
+.realm20 #app .taskRow.currentTask{box-shadow:inset 5px 0 #ffe193,0 0 18px #ffc55830}
+.realm20 .company20 .held{transform-box:fill-box;transform-origin:bottom center;animation:grip24 3.8s ease-in-out infinite}
+@keyframes grip24{50%{rotate:-3deg}}
+@media(max-width:520px){.cards24{grid-template-columns:repeat(3,1fr)}.pages24 button{font-size:13px}.quest24 .hero24{max-width:47%}.quest24 h2{font-size:23px}.film24 .hero24{max-height:62vw}}
+@media(prefers-reduced-motion:reduce){#needle24,.film24,.film24 i,.phase24,.realm20 .company20 .held{animation:none}.film24 i{display:none}}
+#screen24[open]{width:min(94vw,940px);height:min(66dvh,515px);background:#080b18;color:white;padding:0;overflow:hidden;cursor:pointer;border:1px solid #f1c993}
+#screen24::backdrop{background:#02040be6}
+#screen24 .film24{pointer-events:auto}
+.marks24{display:flex;justify-content:center;gap:12px;margin:7px 0 0}
+.marks24 i{font-style:normal;font-size:21px;color:#766973}
+.marks24 .filled24{color:#ffe4a1;text-shadow:0 0 10px #e19b55}
+.held.awakened24{filter:drop-shadow(0 0 2px #ffd262) brightness(1.22)}
+#app .stats24{display:block;margin-block:6px;color:#81efd4}
+#app .company20 .allyStand:hover>svg{filter:drop-shadow(0 0 9px var(--a));translate:0 -5px}
+#app .parchment24,#app .arsenal>.bar:first-child,#app .codex24>h2,#loot .stage{background-image:url(rooms.webp?v=24);background-size:200% 200%;background-repeat:no-repeat}
+#app .parchment24{background-position:100% 0;display:grid;place-content:center;text-align:center;min-height:145px;color:#482516;font-family:Batang,serif}
+#app .parchment24 h2{color:#492815;font:700 24px Batang,serif;margin:0 0 5px}
+#app .arsenal>.bar:first-child{padding:clamp(20px,4vw,62px) 4%;background-position:0 0;box-shadow:inset 0 0 0 300px #080a1994;text-shadow:0 2px 5px black}
+#app #panel .codex24>h2{background-position:100% 100%;padding:clamp(40px,7vw,90px) 10px;text-align:center;box-shadow:inset 0 0 0 300px #090c2052;text-shadow:0 2px 5px black,0 0 14px #140f18}
+#loot .stage{background-position:0 100%;box-shadow:inset 0 -45px 55px #110f1e}
+#loot[open]{background:#110f1e}
+@media(prefers-reduced-motion:no-preference){.realm20:not(.court20) #app[data-page="11"] .codex24,.realm20 #app .arsenal,.realm20 #app .parchment24{animation:chapter24 .33s ease-out both}}
+@keyframes chapter24{from{opacity:.3;transform:translateY(9px)}}

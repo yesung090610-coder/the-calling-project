@@ -69,7 +69,8 @@ const enemyLinks19=[
 ]
 function arrival19(f){
  const [force,skill,weak,i]=enemyLinks19[f.i]
- showcase(rival(f)[3],'BOSS　/　'+force,fightName(f),warrior(f.i),`<strong>${skill}</strong><p>호위병이 살아 있으면 4턴마다 합동기를 써. 호위병을 전부 쓰러뜨리면 합동기를 막을 수 있어.</p><p>약점 · ${allies[i][0]}의 ${weak} +4</p>`,'전투 시작')
+ if(s.fx)chord24(f.i,true)
+ showcase(rival(f)[3],'BOSS　/　'+force,fightName(f),warrior(f.i),`<p>“${taunts24[f.i]}” · 창작 대사</p><strong>${skill}</strong><p>호위병이 살아 있으면 4턴마다 합동기를 써. 호위병을 전부 쓰러뜨리면 합동기를 막을 수 있어.</p><p>약점 · ${allies[i][0]}의 ${weak} +4</p>`,'전투 시작')
 }
 function surge19(f){return f.legion&&(f.turn+1)%4===0?escortPower(f)*2:0}
 function enemyBar19(f){

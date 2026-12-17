@@ -52,7 +52,7 @@ function startTrial(i){
  const j=journey()
  if(!j.party.length||j.fight)return
  const max=54+4*i
- j.fight={field:deployLine(false),i,max,enemy:max,hp:24,turn:0,used:[],log:'상대의 다음 공격을 보고 행동을 골라 봐.'}
+ j.fight={training24:study24().skills,field:deployLine(false),i,max,enemy:max,hp:24,turn:0,used:[],log:'상대의 다음 공격을 보고 행동을 골라 봐.'}
  drawTrip(true)
  document.querySelector(".arena,.atlas").classList.add("arrive")
 }
@@ -77,16 +77,17 @@ function act(id){
  else if(id===-1){if(live)damage+=4}
  else{
   if(!standing(id)||sealed(f)||!j.party.includes(id)||f.used.includes(id))return
-  name=allies[id][0]+'의 '+allies[id][1]
+  name=allies[id][0]+'의 '+(live&&finals24[id]||allies[id][1])
   ;[damage,heal,block]=battleStats(id)
  }
+ ;[damage,heal,block]=lessonBuff24(f,id,damage,heal,block)
  const land=activate22(f,id)
  if(land){damage+=land[4];heal+=land[5];name+=' · '+land[0]}
  f.cool??={}
- if(id<=-10||id>=0)f.cool[id]=f.turn+(id>=0?3:2)-(active19(2)?1:0)
+ if(id<=-10||id>=0)f.cool[id]=f.turn+(id>=0?3:2)-(active19(2)?1:0)-(id<=-10&&equippedIds().includes(16)?1:0)
  f.crit=false;f.burst=live&&id<=-10;f.allyBurst=live&&id>=0
  f.guarded=id===-2
- if(!f.transformed)f.charge=Math.min(3,(f.charge||0)+(id<=-10||id>=0?2:1))
+ if(!f.transformed)f.charge=Math.min(3,(f.charge||0)+(!f.turn&&equippedIds().includes(15)?1:0)+(id<=-10||id>=0?2:1))
  if(live)f.awake--
  const procs={}
  const mark=targetIndex(f),enemyHp=mark?f.field.escorts[mark-1]:f.enemy

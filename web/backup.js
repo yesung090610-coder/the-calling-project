@@ -39,13 +39,15 @@ function validatePack(raw){
  const flags=o=>dict(o)&&Object.values(o).every(v=>v===true)
  if(p&&(![p.energy,p.tickets,p.ore,p.chapter,p.boss,p.pet,p.expeditions].every(nat)||p.chapter>12||
  !dict(p.claimed)||!Object.values(p.claimed).every(nat)||!flags(p.daily)||!flags(p.weekly)||!flags(p.raid)||
- !indexes(p.chests,1e9)||p.chests.length!==3||!Array.isArray(p.pieces)||p.pieces.length>13||
+ !indexes(p.chests,1e9)||p.chests.length!==3||!Array.isArray(p.pieces)||p.pieces.length>sacred.length||
  !p.pieces.every(v=>v===null||nat(v)&&v<=4)||!dict(p.slots)||!Object.entries(p.slots).every(([k,i])=>nat(i)&&sacred[i]?.[0]===k&&p.pieces[i])||
  !dict(p.bond)||!Object.values(p.bond).every(nat)))throw Error()
  if(!indexes([c.subject??0],6)||c.subjects&&Object.values(c.subjects).some(v=>v.length!==6))throw Error()
  if(g.weather19!=null&&!indexes([g.weather19],6)||g.weekSeen!=null&&!validDay(g.weekSeen))throw Error()
  if(g.minutes&&(!dict(g.minutes)||Object.values(g.minutes).some(n=>!nat(n)||n<1||n>1440)))throw Error()
  if(g.reflections&&(!dict(g.reflections)||Object.values(g.reflections).some(v=>typeof v!=='string'||v.length>1000)))throw Error()
+ if(p?.scenes24&&(!flags(p.scenes24)||Object.keys(p.scenes24).some(k=>!/^[0-5]$/.test(k))))throw Error()
+ if(p?.study24&&(!flags(p.study24)||!Object.keys(p.study24).every(validDay)))throw Error()
  if(p&&!nat(p.shards??0))throw Error()
  if(g.scores&&(!Array.isArray(g.scores)||!g.scores.every(a=>indexes([a.k],4)&&validDay(a.d)&&typeof a.v==='number'&&a.v>=0)))throw Error()
  if(g.targets&&(!dict(g.targets)||!Object.values(g.targets).every(x=>typeof x==='number'&&x>=0)))throw Error()
@@ -54,6 +56,7 @@ function validatePack(raw){
  if(g.journey?.fight){
   if(g.journey.fight.events&&(!Array.isArray(g.journey.fight.events)||g.journey.fight.events.length>4||!g.journey.fight.events.every(v=>typeof v==="string"&&v.length<180)))throw Error()
   const f=g.journey.fight
+  if(f.training24&&(!indexes(f.training24,4)||f.training24.length!==6))throw Error()
   if(f.field&&!validField(f.field,g.journey.party))throw Error()
   if(!nat(f.landTurn??0)||(f.landTurn??0)>f.turn||!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip'].includes(f.mode)||f.i>=10||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
  }

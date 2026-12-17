@@ -55,7 +55,7 @@ function court20(){
  const [ref,line]=verses[day.v].split('|')
  const action=(kind,label,attrs)=>`<button class="charm20" ${attrs}><i>${badge20(kind)}</i><span>${label}</span></button>`
  return `<div class="sanctum20">
- <div class="landscape20"></div><div id="air19" aria-hidden="true">${weather19()}</div>
+ <div class="landscape20"><i class="temple24" style="--glow:${study24().level/4}"></i></div><div id="air19" aria-hidden="true">${weather19()}</div>
  <div class="name20"><small>✦　THE CALLING　✦</small><h1>예루살렘</h1><div id="streak22">${lamps22()}</div></div>
  <div class="company20 ${progression().halo?"halo20":""}">${petArt()}${lobbyGroup()}</div>
  <div class="left20 rail20">

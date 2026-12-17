@@ -145,13 +145,19 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
   stage.insertAdjacentHTML('beforeend',landFlash22(f))
   later(940,()=>stage.querySelector('.flash22')?.remove())
  }
- if(id>=0&&!reduced){
+ const film=!!(id>=0&&f.allyBurst&&!reduced)
+ if(film){
+  stage.insertAdjacentHTML('beforeend',movie24(id,pace))
+  later(1480,()=>stage.querySelector('.film24')?.remove())
+  if(s.fx)chord24(id,false)
+ }
+ if(id>=0&&!reduced&&!film){
   const pair=bonds14.findIndex(([a,b],k)=>(a===id||b===id)&&linked(k))
   const partner=pair<0?'':`<span class="paired16" style="--link:${linkTints[pair]}">${face(bonds14[pair][0]===id?bonds14[pair][1]:bonds14[pair][0])} LINK</span>`
   stage.insertAdjacentHTML('beforeend',`<aside class="cutIn"  aria-hidden="true" style="--a:${tone};animation-duration:${380/pace}ms">${portrait22(id,f)}<div>${allies[id][0]}<br><b>${allies[id][1]}</b></div>${partner}</aside>`)
   later(390,()=>stage.querySelector('.cutIn')?.remove())
  }
- const lead=id>=0?335:0
+ const lead=film?1140:id>=0?335:0
  const wind=id>=0?280:0
  const proc=(k)=>{
   const value=f.summary.procs?.[k]
@@ -215,6 +221,10 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
     stage.insertAdjacentHTML('beforeend','<aside class="ultimate19" style="--t:'+650/pace+'ms;--tone:'+rival(f)[3]+'">'+title+'</aside>')
     later(660,()=>stage.querySelector('.ultimate19')?.remove())
    }
+  }
+  if(isBoss(f)&&f.enemy>0&&f.enemy<=f.max/2&&f.enemy+damage>f.max/2&&!mark){
+   if(!reduced){stage.insertAdjacentHTML('beforeend',phase24(f));later(850,()=>stage.querySelector('.phase24')?.remove())}
+   if(s.fx)chord24(f.i,true)
   }
   round?.classList.add('reply')
   move(major,-16,420)

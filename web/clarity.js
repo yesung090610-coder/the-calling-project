@@ -38,7 +38,7 @@ function adventurePanel(){
  <div class="storySteps">${chapters.map((_,i)=>`<i class="${i<p.chapter?'past':i===p.chapter?'present':''}"></i>`).join('')}</div>
  <details><summary>전체 여정과 성경 구절</summary><p>성경 일화를 바탕으로 만든 게임이야. 동료 없이도 시작할 수 있어.</p>${chapters.map(([n,a,t,line,ref],i)=>`<p>${i<p.chapter?'✓':i===p.chapter?'▶':'◇'} ${i+1}. ${n} · ${t}　${allies[a][0]}${i<p.chapter?'<br>'+line+' '+ref:''}</p>`).join('')}</details></section>
 `:roadMap22()
- return story+`<h3 class="moreRoutes">다른 모험</h3><div class="sideRoutes">
+ return story+adventures24()+`<h3 class="moreRoutes">다른 모험</h3><div class="sideRoutes">
  ${card('redRoute',3,'보스전',foes[bossId()][0],'HP 118 · 도전권 '+p.tickets+'장 보유 · 희귀 이상 상자','boss','도전권 1장 사용',wait||(!p.tickets?'일일 퀘스트를 모두 완료하면 도전권과 기본 상자를 받아.':''))}
  ${card('violetRoute',11,'주간 레이드','느부갓네살','HP 142 · 매주 월요일 갱신 · 전설 이상 상자','raid','레이드 시작',raidDone?'완료':wait,raidDone)}
  ${card('greenRoute',8,'원정','장비 탐색','행동력 '+p.energy+' 보유 · 장비와 강화석 2개','trip','행동력 5 사용',wait||(p.energy<5?'30분 공부한 뒤 홈에서 행동력 5를 받아.':''))}

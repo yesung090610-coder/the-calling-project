@@ -74,7 +74,7 @@ function battleStats(i){
  const v=skillStats(i)
  if(rankBonus(i)==='후열')v[v[0]?0:1]+=3
  if(v[1]&&linked(2))v[1]+=3
- v[0]+=gearStat('skill')
+ v[0]+=gearStat('skill')+(equippedIds().includes(14)?2:0)
  return v
 }
 function deckPage(){
@@ -100,7 +100,7 @@ function deckPage(){
 function practiceBattle(){
  const j=journey()
  if(j.fight)return
- j.fight={field:deployLine(true),practice:true,i:0,max:100,enemy:100,hp:24,turn:0,charge:0,used:[],log:'연습 전투 · 행동력 소모와 보상 없음. 기술 두 번으로 각성해 봐.'}
+ j.fight={training24:study24().skills,field:deployLine(true),practice:true,i:0,max:100,enemy:100,hp:24,turn:0,charge:0,used:[],log:'연습 전투 · 행동력 소모와 보상 없음. 기술 두 번으로 각성해 봐.'}
  openPage(8)
 }
 function ascended(){
@@ -134,7 +134,7 @@ function deckMoves(f){
  <div class="battleDeck">${formation().map((i,k)=>{
  if(i===null)return ''
  const wait=restTime(f,i)
- return `<button class="member17" style="--tint:${allies[i][7]}" ${!standing(i)||wait||sealed(f)||f.used.includes(i)?'disabled':''} onclick="act(${i})">${face(i)}${k<2?'전':'후'} · ${allies[i][0]}<br>${allies[i][1]}<br><em>${!standing(i)?'OUT':sealed(f)?'봉인':wait?wait+'턴 대기':f.used.includes(i)?'각성 시 회복':statLine(battleStats(i))}</em></button>`
+ return `<button class="member17" style="--tint:${allies[i][7]}" ${!standing(i)||wait||sealed(f)||f.used.includes(i)?'disabled':''} onclick="act(${i})">${face(i)}${k<2?'전':'후'} · ${allies[i][0]}<br>${live&&finals24[i]?finals24[i]:allies[i][1]}<br><em>${!standing(i)?'OUT':sealed(f)?'봉인':wait?wait+'턴 대기':f.used.includes(i)?'각성 시 회복':statLine(battleStats(i))}</em></button>`
  }).join('')}</div>
  <p>기술 +2 · STRIKE / GUARD +1 · 각성은 전투당 한 번, 턴 소모 없이 3턴 지속</p>
  <details><summary>전투 규칙 · 적 특성</summary><p>${rival(f)[5]} · ${rival(f)[2]}</p>${f.field?'순례자가 쓰러지면 패배해. 반격이 적중하면 표시된 동료도 절반의 피해를 받아. 회복 기술은 가장 많이 다친 생존 동료 한 명도 치유해. 호위병 한 명당 적 공격이 1 증가해. 새 보스전과 레이드에서는 호위병 한 명당 대장이 받는 피해도 2 줄어. 강공격 다음 턴에는 이 보호가 사라져. 대장을 쓰러뜨리면 승리해.':'이전 버전에서 시작한 전투는 파티 체력을 공유해.'} 전열이 피해 ${forwardGuard()}을 막아 주고, GUARD는 2만큼 반격하고 첫 사용 시 모든 피해를 막아. 연속 사용하면 2만 추가로 막아. ${active19(2)?'솔로몬의 지혜로 순례자 기술은 매턴, 동료 기술은 1턴 쉬고 사용할 수 있어.':'순례자 기술은 1턴, 동료 기술은 2턴 쉬고 다시 쓸 수 있어.'} 각성 뒤에는 두 기술이 강화돼.</details>`

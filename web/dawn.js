@@ -31,7 +31,7 @@ function finishSession(ms){
  if(byId('focusRoom')?.open)byId('focusRoom').close()
  go(tab)
  const n=unclaimed().reduce((v,[,a,b])=>v+a-b,0)
- showcase('#88ecc5','공부 기록 저장 완료',duration(ms),avatar(),`<p>오늘 누적 ${duration(readTimer().days[localKey(new Date())]||0)}</p>${n?`<button class="claimAction" onclick="this.closest('dialog').close();collectTime()">미수령 보상 모두 받기 · 행동력 +${n*5}</button>`:'<p>'+nextMilestone()+'</p>'}`,'돌아가기')
+ showcase('#88ecc5','공부 기록 저장 완료',duration(ms),avatar(),`<p>성전 ${study24().level+1}단계 · 이번 주 ${duration(study24().sum)}</p><p>오늘 누적 ${duration(readTimer().days[localKey(new Date())]||0)}</p>${n?`<button class="claimAction" onclick="this.closest('dialog').close();collectTime()">미수령 보상 받기 · +${n*10} XP · 행동력 +${n*5}</button>`:'<p>'+nextMilestone()+'</p>'}`,'돌아가기')
 }
 function focusRoomOpen(){
  const c=readTimer(),i=c.subject??0,running=c.since!==null,el=byId('focusRoom')

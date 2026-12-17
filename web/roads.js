@@ -46,7 +46,7 @@ function caption22(i){
  <div class="body22"><h3>${l[0]}</h3><p>${l[1]}</p><small>${l[2]}</small>
  <div class="gift22">✦ 지형 효과 · 전투당 1회<br><b>${rule22(l)}${l[4]?'':' (HP 부족 시)'}</b></div>
  ${i<k?`<details><summary>묵상 돌아보기</summary><p>${l[5]}</p><p>${esc(s.reflections?.[i]||'')}</p></details>`:`<small>승리 시 ${allies[a][0]} ${j.met.includes(a)?'친밀도 +3':'영입'}</small>`}
- ${cta}</div>`
+ ${cta}${feature24(i)}</div>`
 }
 function select22(i){
  const host=byId('roads22'),card=byId('caption22')
@@ -77,7 +77,7 @@ function roadMap22(){
 }
 function portrait22(id,f){
  const n=id===15&&landIndex22(f)!==10?11:chapters.findIndex(c=>c[1]===id)
- return n<0||s.simple||f.allyBurst?awakenedArt(id,f):face22(n)
+ return s.simple||f.allyBurst?awakenedArt(id,f):n<0?cardArt24(id):face22(n)
 }
 function landFlash22(f){
  const i=landIndex22(f)

@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[0123]"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[01234]"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -282,8 +282,8 @@ for(const [index,rank] of ranks.entries()){
  loot.querySelector('button').onclick()
  assert(!loot.open)
 }
-for(let n=0;n<13;n++)assert(!/undefined|NaN/.test(sacred18(n,4,sacred[n][4])))
-console.log('PASS: 13 side panels, boss protection, opening, 196 gear renders, 13 artifacts and 7 chest tiers')
+for(let n=0;n<17;n++)assert(!/undefined|NaN/.test(sacred18(n,4,sacred[n][4])))
+console.log('PASS: 13 side panels, boss protection, opening, 196 gear renders, 17 artifacts and 7 chest tiers')
 `,ctx)
 vm.runInContext(`
 j.fight=null
@@ -402,4 +402,56 @@ for(let i=0;i<12;i++){
 assert(!activate22({mode:'boss',turn:0,hp:8},-1))
 assert(!roadMap22().includes("mission('story')"))
 console.log('PASS: all 12 map destinations, distinct art, single-use terrain, reflection, 30-minute streak')
+`,ctx)
+els.trial24=el();els.needle24=el();els.track24=el();ctx.matchMedia=()=>({matches:true})
+vm.runInContext(`
+s.fx=false
+journey().fight=null
+const answers24=[[0,1,0,1,0,1,2],[0,0,1,0,0,2],[0,0,0,0,0,0,0,1,2],[0],[0,1,0,0,1,0],[0,1,2,2,2,2,2,3]]
+let xp24=s.xp,ore24=progression().ore
+for(let cycle=0;cycle<2;cycle++){
+ for(let i=0;i<6;i++){
+  start24(i)
+  handlers(byId('trial24').innerHTML)
+  const fail={...quest24}
+  for(let k=0;k<15;k++)testMove24(fail,[0,0,1,0,1,2][i],false)
+  assert(fail.lost&&!fail.win)
+  for(const n of answers24[i]){
+   if(i===3){quest24.aim=1;move24(n)}
+   else move24(n)
+  }
+  assert(quest24.win&&!quest24.lost,i+' failed')
+ }
+}
+assert.equal(s.xp-xp24,180)
+assert.equal(progression().ore-ore24,12)
+assert.equal(new Set(allies.map((_,i)=>cardArt24(i))).size,32)
+for(let i=0;i<32;i++){
+ handlers(signatureDetail(i))
+ assert(!/undefined|NaN/.test(movie24(i)))
+}
+assert.equal(sacred.length,17)
+for(let i=0;i<17;i++)assert(!/undefined|NaN/.test(sacred18(i,3,sacred[i][4])))
+const p24=progression()
+p24.pieces[13]=1;p24.slots['무기']=13
+assert.equal(lessonBuff24({turn:0,hp:18,training24:[1,2,3,2,1,1]},-1,8,0,0).join(), '10,2,2')
+validatePack(snapshot())
+const c24=study24({days:{[todayKey]:36000000},subjects:{[todayKey]:[14400000,10800000,10800000,0,0,0]}})
+assert.equal(c24.skills.join(),'3,3,3,0,0,0')
+assert.equal(c24.sum,36000000)
+console.log('PASS: 32 illustrated cards, 6 successes and failures, repeat rewards, 17 artifacts and subject bonuses')
+`,ctx)
+vm.runInContext(`
+const before24=s.bag.length,show24=revealLoot
+loot.open=false
+revealLoot=()=>{}
+localStorage.setItem(clockKey,JSON.stringify({since:null,session:0,days:{[todayKey]:35999000},subjects:{[todayKey]:[35999000,0,0,0,0,0]}}))
+award24(1);assert.equal(s.bag.length,before24)
+localStorage.setItem(clockKey,JSON.stringify({since:null,session:0,days:{[todayKey]:36000000},subjects:{[todayKey]:[36000000,0,0,0,0,0]}}))
+award24(1);award24(2)
+assert.equal(s.bag.length,before24+1)
+assert.equal(s.bag[0].n,ranks[4]+' · '+weapons[1])
+revealLoot=show24
+validatePack(snapshot())
+console.log('PASS: 10-hour weekly selection threshold and double claim prevention')
 `,ctx)
