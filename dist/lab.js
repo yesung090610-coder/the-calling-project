@@ -24,7 +24,7 @@ function labHome(){
  </section><section><small>03　/　TIME</small><h3>미션과 복습</h3>
  <label>테스트 날짜 <input type="date" value="${stamp(date)}" onchange="if(this.value)switchDay(this.valueAsNumber/86400000)"></label>
  <div class="actions"><button onclick="switchDay(date-1)">전날</button><button onclick="switchDay(null)">실제 오늘</button><button onclick="switchDay(date+1)">다음 날</button></div>
- <p>미션 ${day.done.length} / ${tasks.length} 완료　·　복습 ${tasks.filter(t=>t[1].includes('차 복습')).length}개</p>
+ <p>미션 ${doneCount()} / ${activeCount()} 완료　·　복습 ${tasks.filter(t=>t[1].includes('차 복습')).length}개</p>
  <div class="actions"><button onclick="finishDay()">모두 완료</button><button onclick="clearDay()">완료 표시 초기화</button><button onclick="go(0)">미션 보기</button></div>
  <p>완료 표시를 초기화해도 노트와 획득한 보상은 남아.</p></section></div>
  <section class="row"><span>테스트 기록은 이 브라우저에만 저장돼.</span><button onclick="intro()">프롤로그</button><button onclick="resetLab()">테스트 데이터 초기화</button></section>`

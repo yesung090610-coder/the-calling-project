@@ -21,3 +21,17 @@ nav button:last-child{order:-1;color:#dabaff}
 .tiers [aria-pressed=true]{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 16%,#171837);box-shadow:0 0 10px #0005}
 .forge p,.labgrid p{font-size:14px;color:#b9b9d0;margin:6px 0 0}
 @media(max-width:800px){.labgrid,.forge{grid-template-columns:1fr;gap:0}.artbox div{width:100px}.artbox{padding:0 0 15px}body.lab article small,body.lab article progress{display:none}body.lab article{font-size:14px;padding:8px}nav{gap:5px;margin:10px 0}header{margin-bottom:12px}#labbar{font-size:12px}.forge h2{margin:0}}
+.week{padding:18px;background:linear-gradient(120deg,#1f1c3a,#10132a)}
+.weekdayTitle,.weekInfo{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.weekdayTitle h3{margin:0}.weekdayTitle button{padding:5px 12px;font-size:14px}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:15px 0}
+.weekdays button{padding:10px 0;display:grid;gap:3px;justify-items:center;background:#151932;--ink:#aab4cd}
+.weekdays button.jp{--ink:#e5b4ff}.weekdays button.math{--ink:#83e8dd}
+.weekdays button[aria-pressed=true]{border-color:#ffd189;background:#392b3d;box-shadow:inset 0 -3px #ffd189}
+.weekdays span,.weekInfo{color:#b7bbd4;font-size:14px}
+.weekdays em{font-size:14px;color:var(--ink)}
+.studyMath,.practice form{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.studyMath select,.practice button{padding:8px}
+.practice input{max-width:160px;padding:8px;margin:0}
+.practice output{color:#ffe1a6;width:100%}.practice p{margin:10px 0}.mathMemo{height:86px}
+@media(max-width:560px){.week{padding:10px}.weekdays{gap:3px}.weekdays em,.weekdays span{font-size:11px}.weekdays button{border-radius:7px}.weekInfo{font-size:12px}}
