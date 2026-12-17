@@ -16,19 +16,13 @@ function equipAt(i){
  go(tab);window.scrollTo(0,y)
  msg(s[slot]<0?'장착 해제':s.bag[i].n+' 장착')
 }
-function armorArt(i){
- return `<svg class="relic" viewBox="0 0 24 29" aria-hidden="true" shape-rendering="crispEdges">
- <path fill="currentColor" stroke="#19132e" d="M1 7h3V4h4v3h8V4h4v3h3v7h-4v-2h-1v10h2v3H4v-3h2V12H5v2H1z"/>
- <path fill="#221b42" opacity=".55" d="M5 10h2v3h2v2h6v-2h2v-3h2v9H5zM6 22h12v2H6z"/>
- <path fill="#fff3c7" d="M2 8h5v2H2zm15 0h5v2h-5zm-6 2h2v7h-2zm-2 2h6v2H9zM6 19h12v2H6z"/>
- <path fill="${['#92beff','#ffba45','#8d60fa'][i]}" d="M10 18h4v4h-4z"/></svg>`
-}
 function avatar(){
  const armor=s.bag[s.armor],hand=s.bag[s.equip],u=suitNo(armor),edge=colors[armor?.k??0],cape=cloaks[s.cape||0],hair=hairs[s.hair||0]
  const [dark,mid,light]=[['#312040','#714646','#b57956'],['#384068','#8595bc','#dbe9ff'],['#803644','#e5972c','#fff6ac'],['#201d4b','#493779','#9b8aff']][u+1]
- const tool=hand?relic(hand.n).replace('class="relic"','x="3" y="16" width="15" height="23" style="color:'+colors[hand.k]+'"'):''
+ const tool=hand?relic(hand.n,hand.l).replace('class="relic"','x="3" y="16" width="15" height="23" style="color:'+colors[hand.k]+'"'):''
  return `<svg class="knight" role="img" aria-label="픽셀 순례자" viewBox="0 0 48 48" shape-rendering="crispEdges">
  <ellipse cx="24" cy="44" rx="15" ry="2" fill="#0a0927" opacity=".7"/>
+ ${armor?.l>=10?wingArt(armor.l,edge):""}
  <g class="cloak"><path fill="#16142c" d="M15 23h18v4h2v4h2v2h3v3h3v3h-4v2h-7v-2H14v2H7v-3h3v-5h2v-6h3z"/>
  <path fill="${cape}" d="M16 24h16v3h2v5h2v2h3v3h2v1h-3v2h-5v-3H13v2H9v-1h2v-4h2v-6h3z"/>
  <path fill="#250e44" opacity=".45" d="M16 27h16v4h2v4h2v3h-4v-2H13v-4h3z"/></g>
@@ -54,15 +48,16 @@ function avatar(){
  <path fill="#1b1531" d="M19 16h2v3h-2zm8 0h2v3h-2z"/>
  <path fill="white" d="M19 16h1v1h-1zm8 0h1v1h-1z"/>
  <path fill="#d7816d" d="M17 19h2v1h-2zm12 0h2v1h-2z"/>
+ ${armor?.l?trimArt(armor.l,edge):""}
  ${hand?'<g transform="rotate(-17 11 33)">'+tool+'</g>':''}
  </g></svg>`
 }
 function wardrobe(){
- return `<section class="wardrobe"><div class="portrait">${avatar()}<b>Lv. ${1+Math.floor(s.xp/500)}　${esc(s.role||'순례자')}</b></div>
+ return `<section class="wardrobe"><div class="portrait">${avatar()}<b>Lv. ${levelAt(s.xp)}　${esc(s.role||'순례자')}</b></div>
  <div><small>✦　나의 캐릭터</small><form onsubmit="event.preventDefault();s.role=this.elements.nick.value.trim().slice(0,12)||'순례자';go(7)"><input name="nick" aria-label="캐릭터 이름" maxlength="12" value="${esc(s.role||'순례자')}"><button>이름 저장</button></form>
  ${[['hair','머리색',hairs],['cape','망토색',cloaks]].map(([key,label,list])=>`<div class="swatches">${label} ${list.map((color,i)=>`<button aria-label="${label} ${i+1}" aria-pressed="${(s[key]||0)===i}" style="background:${color}" onclick="s.${key}=${i};go(7)"></button>`).join('')}</div>`).join('')}
  ${[['armor','갑옷'],['equip','손 장비']].map(([key,label])=>`<label class="slot">${label}<select onchange="s.${key}=+this.value;go(7)"><option value="-1">장착 해제</option>${s.bag.map((a,i)=>(suitNo(a)>=0)===(key==='armor')?`<option value="${i}" ${s[key]===i?'selected':''}>${esc(a.n)} +${a.l}</option>`:'').join('')}</select></label>`).join('')}
- <div class="actions"><button onclick="go(4)">가방 · 강화</button><button onclick="celebrate('연출 미리보기',50,10,true,true)">완료 효과 보기</button></div></div></section>`
+ <div class="actions"><button onclick="go(4)">무기고 · 강화</button><button onclick="celebrate('연출 미리보기',50,10,true,true)">완료 효과 보기</button></div></div></section>`
 }
 let rewardTimer
 function celebrate(title,xp,gold,up,preview=false){
@@ -72,7 +67,7 @@ function celebrate(title,xp,gold,up,preview=false){
  el.innerHTML=`<div class="victory ${up?'up':''}"><div class="medal">${avatar()}</div>
  ${Array.from({length:32},(_,i)=>`<i style="--angle:${i*11.25}deg;--dist:${95+i%6*16}px;--lag:${(i%4)*60}ms"></i>`).join('')}
  <small>${preview?'미리보기':up?'✦　LEVEL UP　✦':'✦　QUEST COMPLETE　✦'}</small>
- <h2>${up?'레벨 업!　Lv. '+(1+Math.floor(s.xp/500)+(preview?1:0)):doneCount()===activeCount()?'오늘의 퀘스트 모두 완료!':'퀘스트 완료!'}</h2>
+ <h2>${up?'레벨 업!　Lv. '+(levelAt(s.xp)+(preview?1:0)):doneCount()===activeCount()?'오늘의 퀘스트 모두 완료!':'퀘스트 완료!'}</h2>
  <div>${esc(title)}</div><strong>+${xp} XP　 ◆ +${gold} G　 상자 +1</strong></div>`
  void el.offsetWidth
  el.className='playing'

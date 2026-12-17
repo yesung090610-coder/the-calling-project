@@ -16,11 +16,11 @@ function labHome(){
  <p>미리보기는 가방에 추가되지 않아. 무작위 열기에만 기본 확률과 보장 횟수가 적용돼.</p>
  </div></section>
  <div class="labgrid"><section><small>02　/　HERO</small><h3>캐릭터와 장비</h3><div class="actions"><button onclick="go(7)">내 캐릭터 꾸미기</button><button onclick="celebrate('연출 미리보기',50,10,false,true)">퀘스트 효과 보기</button></div>
- <label>레벨 <input id="levelNum" type="number" min="1" max="9999" value="${1+Math.floor(s.xp/500)}"><button onclick="setLevel()">적용</button></label>
+ <label>레벨 <input id="levelNum" type="number" min="1" max="9999" value="${levelAt(s.xp)}"><button onclick="setLevel()">적용</button></label>
  <div class="actions"><button onclick="s.xp+=5000;go(6)">+5,000 XP</button><button onclick="s.g+=10000;go(6)">+10,000 G</button></div>
  <label>동행자 <select onchange="s.pet=+this.value;go(6)">${selectList(['자동 성장',...companions],s.pet||0)}</select></label>
  <label><input type="checkbox" ${s.free?'checked':''} onchange="s.free=this.checked;go(6)"> 골드 소모 없이 강화</label>
- <div class="actions"><button onclick="unlock()">장비 49종 모두 해금</button><button onclick="go(4)">가방 · 강화</button></div>
+ <div class="actions"><button onclick="unlock()">장비 49종 모두 해금</button><button onclick="go(4)">무기고 · 강화</button></div>
  </section><section><small>03　/　TIME</small><h3>미션과 복습</h3>
  <label>테스트 날짜 <input type="date" value="${stamp(date)}" onchange="if(this.value)switchDay(this.valueAsNumber/86400000)"></label>
  <div class="actions"><button onclick="switchDay(date-1)">전날</button><button onclick="switchDay(null)">실제 오늘</button><button onclick="switchDay(date+1)">다음 날</button></div>
@@ -37,7 +37,7 @@ function forced(keep){
  if(!keep)loot.querySelector('.caption b').prepend('미리보기　')
 }
 function giveItem(n,k){
- s.bag.unshift({n,k,l:0})
+ s.bag.unshift({n,k,l:0});selectedGear=s.bag[0];gearFilter=0
  if(s.equip>=0)s.equip++;if(s.armor>=0)s.armor++
 }
 function unlock(){
@@ -50,7 +50,7 @@ function unlock(){
 function setLevel(){
  const input=document.getElementById('levelNum')
  if(!input.value||!input.reportValidity())return
- s.xp=(+input.value-1)*500;go(6)
+ s.xp=threshold(+input.value);go(6)
 }
 function switchDay(d){s.sim=d;go(6)}
 function finishDay(){

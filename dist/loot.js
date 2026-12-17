@@ -23,16 +23,6 @@ function chestArt(){
  <path fill="#331939" d="M22 16h4v3h-1v2h-2v-2h-1z"/>
  </g></svg>`
 }
-function relic(name){
- const suit=suitNo({n:name});if(suit>=0)return armorArt(suit)
- const paths=[
- 'M11 2h2v2h2v12h-2v2h5v-2h2v4h-7v5h1v2h-4v-2h1v-5H4v-4h2v2h5v-2H9V4h2z',
- 'M5 2h4v2h4v2h3v3h2v3h2v5h-2v3h-2v3h-3v2H9v2H5v-2h3v-2h3v-2h3v-3h2v-7h-2V8h-3V6H8V4H5zM5 4h1v21H5z',
- 'M10 11H7V8H5V4h2v2h2v2h6V6h2V4h2v4h-2v3h-4v16h-2V11zM11 1h2v2h2v3H9V3h2z',
- 'M2 6h5V4h3V2h4v2h3v2h5v10h-2v4h-3v3h-3v2h-4v-2H7v-3H4v-4H2z']
- const i=['검','활','지팡이','방패'].findIndex(v=>name.endsWith(v))
- return `<svg class="relic" viewBox="0 0 24 29" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" stroke="#241632" d="${paths[i]}"/><path fill="#fff5cc" d="${['M11 4h2v12h-2z','M2 14h19v1H2zm17-2h2v1h2v3h-2v1h-2z','M11 3h2v2h-2zm0 9h1v12h-1z','M11 6h2v14h-2zM6 10h12v2H6z'][i]}"/></svg>`
-}
 function revealLoot(name,k){
  const hue=['#dbe3fa','#73f9ab','#64caff','#cf8aff','#ffb438','#ff596d','#89fffb'][k]
  const [grade,item]=name.split(' · ')
