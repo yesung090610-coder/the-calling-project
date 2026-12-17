@@ -16,10 +16,7 @@ function journey(){
  return s.journey??={met:[],party:[],wins:[],fight:null}
 }
 function face(i){return figure(i,true)}
-function effect(i){
- const [d,h,b]=skillStats(i)
- return [d&&'피해 '+d,h&&'회복 '+h,b&&(b===99?'전부 방어':'방어 '+b)].filter(Boolean).join(' · ')
-}
+function effect(i){return statLine(skillStats(i))}
 function teamBar(){
  const {met,party,wins}=journey()
  return `<section class="party"><div><small>성경 동료 ${met.length}/${allies.length}　·　시련 ${wins.length}/10</small><h3>함께하는 동료 ${party.length}/5</h3><button onclick="openPage(12)">덱 편성</button></div>
@@ -67,7 +64,7 @@ function act(id){
  const j=journey(),f=j.fight
  if(!f||!f.hp||!f.enemy||document.querySelector('.arena[aria-busy="true"]'))return
  const oldHp=f.hp,attack=incoming(f)
- let damage=power(),heal=0,block=0,name='공격'
+ let damage=power(),heal=0,block=0,name='STRIKE'
  if(!Number.isInteger(id)||restTime(f,id))return
  const live=f.awake>0
  if(id<=-10){
@@ -75,7 +72,7 @@ function act(id){
   if(!equippedArts().includes(index))return
   name=arts[index][live?1:0]
   ;[damage,heal,block]=artValues(index,live)
- }else if(id===-2){damage=2;block=f.guarded?2:99;name='방어 반격'}
+ }else if(id===-2){damage=2;block=f.guarded?2:99;name='GUARD'}
  else if(id===-1){if(live)damage+=4}
  else{
   if(sealed(f)||!j.party.includes(id)||f.used.includes(id))return
@@ -88,7 +85,7 @@ function act(id){
  f.guarded=id===-2
  if(!f.transformed)f.charge=Math.min(3,(f.charge||0)+(id<=-10||id>=0?2:1))
  if(live)f.awake--
- if(id===-1&&Math.random()<.12+(linked(1)?.2:0)+gearStat('crit')*.06){damage*=2;f.crit=true;name='치명타'}
+ if(id===-1&&Math.random()<.12+(linked(1)?.2:0)+gearStat('crit')*.06){damage*=2;f.crit=true;name='CRIT'}
  block+=(linked(0)?2:0)+gearStat('guard')+forwardGuard()
  heal=Math.min(24-f.hp,heal)
  if(isBoss(f)&&linked(4)&&damage)damage+=3
@@ -98,7 +95,8 @@ function act(id){
  f.hp=Math.max(0,f.hp+heal-hit)
  if(f.i===3)f.roll=foes[3][2][Math.floor(Math.random()*5)]
  f.turn++
- f.log=name+' · 피해 '+damage+(heal?' · 회복 '+heal:'')+' · 받은 피해 '+hit
+ f.log=name+'  /  −'+damage+(heal?'   +'+heal:'')+(f.enemy?'   ·   '+(hit?'HP −'+hit:'GUARD'):'')
+ f.summary={name,damage,heal,hit,absorbed:f.enemy?attack-hit:0}
  const first=!f.enemy
  if(first){
   f.prize=victoryPrize(f)
@@ -119,9 +117,9 @@ function arena(){
  return `<section style="--land:${sceneTone(f)}" class="arena ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''} ${!f.turn?'entryBattle':''}"><small>${region(f)}　/　${end?f.turn:f.turn+1}턴</small>
  <h2>${!f.enemy?'시련 극복!':!f.hp?'다시 힘을 모아 봐':fightName(f)}</h2>
  ${end?'':fightTools(f)+turnHeader(f)}<div class="duel"><div>${f.awake?ascended():avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
- ${landscape14(f)}<strong>${end?'✦':(incoming(f)>=8?'강공격':'공격')+' 예고<br>피해 '+incoming(f)}</strong>
+ ${landscape14(f)}<strong>${end?'✦':metric('danger',incoming(f))}</strong>
  <div>${warrior(f.i)}<b>${fightName(f)}　${f.enemy}/${f.max}</b><progress max="${f.max}" value="${f.enemy}"></progress></div></div>
- <p role="status">${esc(f.log)}</p>
+ <p role="status">${turnSummary(f)}</p>
  ${end?storyEnding(f):deckMoves(f)}
  <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
 }

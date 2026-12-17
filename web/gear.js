@@ -1,17 +1,17 @@
 const sacred=[
- ['투구','구원의 투구','guard','방어', 'M5 17V9L12 4l7 5v8h-3v-5H8v5z'],
+ ['투구','구원의 투구','guard','DEF', 'M5 17V9L12 4l7 5v8h-3v-5H8v5z'],
  ['장갑','섬김의 장갑','attack','공격','M5 12V8h2v4h1V5h2v6h1V4h2v7h1V6h2v7h1V9h2v7l-5 5H9z'],
- ['신발','평안의 신','guard','방어','M5 4h8v9l7 3v4H5z'],
+ ['신발','평안의 신','guard','DEF','M5 4h8v9l7 3v4H5z'],
  ['망토','요셉의 채색옷','skill','스킬','M9 4h6l6 17-9-3-9 3z'],
  ['반지','언약의 반지','crit','치명타','M7 10l5-7 5 7-5 4zM6 11h12v10H6z'],
  ['목걸이','지혜의 목걸이','skill','스킬','M3 4l9 11 9-11-9 15zM9 17l3-4 3 4-3 4z'],
  ['날개','새벽의 날개','attack','공격','M12 20L3 14 1 3l10 7 1 6 1-6 10-7-2 11z'],
  ['무기','다윗의 물매','crit','치명타','M5 3l7 11 6-11h3l-7 14v5h-4v-5L2 3z'],
  ['무기','모세의 지팡이','skill','스킬','M6 6l6-5 6 5-2 5h-3v11h-3V8h5V6l-3-2-4 4z'],
- ['무기','믿음의 방패','guard','방어','M3 5l9-3 9 3-2 11-7 6-7-6z'],
+ ['무기','믿음의 방패','guard','DEF','M3 5l9-3 9 3-2 11-7 6-7-6z'],
  ['무기','성령의 검','attack','공격','M12 1l3 5v9h4v2h-6v5h-2v-5H5v-2h4V6z'],
  ['허리띠','진리의 허리띠','crit','치명타','M2 8h20v8H2zM8 6h8v12H8z'],
- ['갑옷','의의 흉배','guard','방어','M2 6l5-3 5 4 5-4 5 3-3 7-3-1 2 9H6l2-9-3 1z']
+ ['갑옷','의의 흉배','guard','DEF','M2 6l5-3 5 4 5-4 5 3-3 7-3-1 2 9H6l2-9-3 1z']
 ]
 const setIds=[0,2,9,10,11,12]
 function findPiece(n){
@@ -46,7 +46,7 @@ function relicPanel(){
  const p=progression()
  return `<section><small>원정 장비 · ${p.pieces.filter(Boolean).length}/13　강화석 ${p.ore}</small>
  <h2>성경 속 장비</h2><p>스토리의 원정에서 순서대로 얻어. 기존 손 장비와 갑옷 위에 부위별로 한 개씩 적용돼. 강화석 3개로 4단계까지 성장해.</p>
- <p>전신갑주 ${setCount()}/5 · 3개 공격 +2 · 5개 스킬 +4<br>총 보너스　공격 +${gearStat('attack')} · 방어 +${gearStat('guard')} · 스킬 +${gearStat('skill')} · 치명타 +${gearStat('crit')*6}%p</p>
+ <p>전신갑주 ${setCount()}/5 · 3개 공격 +2 · 5개 스킬 +4<br>총 보너스　공격 +${gearStat('attack')} · DEF +${gearStat('guard')} · 스킬 +${gearStat('skill')} · 치명타 +${gearStat('crit')*6}%p</p>
  <div class="pairGrid">${sacred.map(([slot,n,key,stat,path],i)=>{
  const l=p.pieces[i]||0,on=p.slots[slot]===i
  return `<section id="sacred${i}" class="holy ${on?'worn':''}"><svg viewBox="0 0 24 24" width="56" aria-hidden="true"><path fill="${['#626179','#76c5ed','#b8a2ff','#ffbc63','#8cfce2'][l]}" d="${path}"/><path fill="#fff2be" d="M11 8h2v8h-2zM9 10h6v2H9z"/></svg>

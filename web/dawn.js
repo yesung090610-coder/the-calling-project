@@ -4,7 +4,7 @@ function compareGear(a){
  const suit=suitNo(a)>=0,old=s.bag[suit?s.armor:s.equip]
  if(a===old)return '<small>현재 장착한 장비</small>'
  const delta=Math.floor(a.l/5)-Math.floor((old?.l||0)/5)
- return '<p class="comparison">'+(old?esc(old.n)+' +'+old.l:'미장착')+' → +'+a.l+'<br>'+(suit?'방어 ':'기본 공격 · 순례자 기술 ')+(delta>0?'+':'')+delta+'</p>'
+ return '<p class="comparison">'+(old?esc(old.n)+' +'+old.l:'미장착')+' → +'+a.l+'<br>'+(suit?'DEF ':'기본 공격 · 순례자 기술 ')+(delta>0?'+':'')+delta+'</p>'
 }
 function optionsOpen(){
  const el=byId('optionsRoom')

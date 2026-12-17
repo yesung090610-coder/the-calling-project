@@ -1,10 +1,10 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert')
 process.chdir(require("node:path").resolve(__dirname,"../web"))
 const html=fs.readFileSync('index.html','utf8')
-const el=()=>({classList:{add(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
+const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=14"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=15"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -125,3 +125,35 @@ go(8);autoTarget=j.fight;const turns=j.fight.turn;advanceAuto();assert.equal(j.f
 go(0);assert(!autoTarget)
 console.log('PASS: edit time, focus, reflection, automation and navigation stop')
 `,ctx)
+// Exercise both phases of the visual timeline without touching any real saves.
+const queue=[],seen=[]
+const gradient={addColorStop(){}}
+const paintCtx=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(o,k)=>o[k]||((...args)=>assert(!args.some(Number.isNaN)))})
+const node=()=>({...el(),isConnected:true,clientWidth:320,clientHeight:200,animate:()=>({}),append(n){if(n.textContent)seen.push(n.textContent)},setAttribute(){},removeAttribute(){},remove(){},getContext:()=>paintCtx,querySelectorAll:()=>[],querySelector:()=>node()})
+const board=node(),stage=node()
+stage.firstElementChild=node();stage.lastElementChild=node()
+board.querySelector=k=>k==='.duel'?stage:node()
+board.setAttribute=()=>board.busy=true;board.removeAttribute=()=>board.busy=false
+ctx.document.querySelector=k=>k==='.arena'?board:null
+ctx.document.createElement=node
+ctx.devicePixelRatio=2;ctx.performance={now:()=>0}
+ctx.requestAnimationFrame=fn=>queue.push(()=>fn(720))
+ctx.setTimeout=(fn,d)=>queue.push(fn)
+ctx.paintCtx=paintCtx
+vm.runInContext(`
+for(const kind of ['slash','guard','heal','star'])for(const t of [0,.1,.3,.5,.9])renderStrike(paintCtx,320,200,t,true,'#ffcc44',kind,true)
+assert(deckMoves(j.fight).includes('GUARD'))
+assert(!arena().includes('방어'))
+`,ctx)
+for(const reduced of [true,false])for(const fast of [true,false]){
+ ctx.matchMedia=()=>({matches:reduced});ctx.fast=fast
+ seen.length=0
+ vm.runInContext(`fastMode=fast;oldEffects(-2,2,0,99,0,{...j.fight,enemy:20,hp:24,summary:{name:'GUARD'}},false,24,8)`,ctx)
+ while(queue.length)queue.shift()()
+ assert(!board.busy&&seen.includes('◆ 8')&&!seen.includes('−0'))
+ seen.length=0
+ vm.runInContext(`oldEffects(13,10,2,3,5,{...j.fight,enemy:20,hp:19,summary:{name:'모세'}},false,22,8)`,ctx)
+ while(queue.length)queue.shift()()
+ assert(!board.busy&&['−10','+2','◆ 3','−5'].every(v=>seen.includes(v)))
+}
+console.log('PASS: combat geometry, guard, partial damage, healing, reduced motion and double speed')

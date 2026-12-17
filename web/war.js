@@ -71,65 +71,8 @@ function warrior(i){
 }
 function turnHeader(f){
  const [name,move,ref,tone,,rule]=rival(f)
- return `<div class="turnOrder" style="--enemy:${tone}"><span>① 내 행동</span><span>② ${name} · ${move} ${incoming(f)}</span></div><small>${rule}　·　${ref}</small>`
+ return `<div class="turnOrder" style="--enemy:${tone}"><span>YOUR TURN</span><span>${name} · ${move}</span></div><small>${rule}　·　${ref}</small>`
 }
 function codexFoes(){
  return `<details class="enemyBook"><summary>성경 속 적 도감 · 10명</summary><p>성경 속 인물에서 영감을 얻은 창작 대결이야. 실제 사건과 등장 장소, 기술은 다를 수 있어.</p><div class="pairGrid">${enemies.map(([n,m,r,c,,rule],i)=>`<section style="border-color:${c}">${warrior(i)}<b>${n} · ${m}</b><p>${rule}<br>${r}</p></section>`).join('')}</div></details>`
-}
-function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
- const board=document.querySelector('.arena'),stage=board.querySelector('.duel')
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- const [name,move,,tone]=rival(f)
- const opposition=stage.lastElementChild
- const pace=fastMode?2:1
- board.setAttribute('aria-busy','true')
- board.querySelectorAll('button:not(:disabled):not(.fightTools button)').forEach(b=>{b.disabled=true;b.dataset.wait='1'})
- const hp=stage.firstElementChild.querySelector('progress')
- const hpName=stage.firstElementChild.querySelector('b')
- const log=board.querySelector('[role=status]')
- const round=board.querySelector('.turnOrder')
- const prior=log.textContent
- const cue=id===-1?'일반 공격':id===-2?'방어 반격':id<=-10?arts[-10-id][f.burst?1:0]:allies[id][1]
- hp.value=Math.min(24,oldHp+heal);hpName.textContent='순례자　'+hp.value+'/24'
- log.textContent='① '+cue+' · '+(f.crit?'치명타! ':'')+'피해 '+damage+(heal?' · 회복 '+heal:'')
- if(round)round.innerHTML='<span>① '+cue+'</span><span>② '+name+' · '+move+' '+attack+'</span>'
- battleShow(id,damage,heal,block,0,f,first)
- if(id>=0&&!reduced){
-  stage.insertAdjacentHTML('beforeend',`<aside class="cutIn" style="--a:${allies[id][7]}">${awakenedArt(id,f)}<div>${bondLevel(id)===4||f.allyBurst?'✦ 각성 · ':''}${allies[id][0]}<br><b>${allies[id][1]}</b></div></aside>`)
- }
- if(id<=-10){
-  const moveId=-10-id
-  stage.classList.add(['bladeArc','aegis','spring','comets'][moveId])
-  stage.insertAdjacentHTML('beforeend','<div class="artFX" aria-hidden="true">'+Array.from({length:f.burst?11:5},(_,n)=>'<i style="--x:'+(n*37%92)+'%;--t:'+(n*53)+'ms"></i>').join('')+'</div>')
- }
- if(s.fx)noteHz(f.burst?880:id>=0?660:260,.22)
- stage.style.setProperty('--enemy',tone)
- if(id>=0||id<=-10){
-  const rune=heal>0?'✚':block>=attack?'◇':'✦'
-  stage.insertAdjacentHTML('beforeend','<div class="spellGlyph" aria-hidden="true">'+rune+'</div>')
- }
- if(id<=-10||id>=0){
-  stage.insertAdjacentHTML('beforeend','<div class="skillRays"></div>')
-  if(f.burst)stage.classList.add('ultimate')
- }
- function finish(){
-  if(!board.isConnected)return
-  board.removeAttribute('aria-busy')
-  board.querySelectorAll('[data-wait]').forEach(b=>{b.disabled=false;delete b.dataset.wait})
-  log.textContent=prior
-  if(round)round.outerHTML=turnHeader(f).split('<small>')[0]
- }
- setTimeout(()=>{
-  if(!board.isConnected)return
-  hp.value=f.hp;hpName.textContent='순례자　'+f.hp+'/24'
-  if(!f.enemy){finish();return}
-  if(round)round.classList.add('reply')
-  opposition.classList.add('rushBack')
-  stage.firstElementChild.classList.add(hit?'tookHit':'deflect')
-  log.textContent='② '+name+' · '+move+'　'+(hit?'받은 피해 '+hit:'방어 성공')
-  stage.firstElementChild.insertAdjacentHTML('beforeend','<span class="floatNum counterLoss">'+(hit?'−'+hit:'막음')+'</span>')
-  stage.insertAdjacentHTML('beforeend','<div class="enemyWave"></div>')
-  if(s.fx)noteHz(hit?130:528,.28)
-  setTimeout(finish,reduced?0:780/pace)
- },reduced?0:820/pace)
 }

@@ -28,30 +28,9 @@ function recruitShow(i){
  const [n,skill,,, ,,,tone]=allies[i],joined=journey().party.includes(i)
  showcase(tone,'새 동료 영입',n,figure(i),`<strong>${skill} · ${tokens[i]}</strong><div>${effect(i)}</div><p>${places[chosen][0]}에서 만난 동료 · ${joined?'파티 합류 완료':'동료 목록에 등록했어. 기존 동료를 해제하면 함께할 수 있어.'}</p>`,'모험 계속하기')
 }
-function battleShow(id,damage,heal,block,hit,f,first){
- const stage=document.querySelector('.duel'),hero=stage.firstElementChild,foe=stage.lastElementChild
- if(f.crit||f.burst)stage.classList.add("bigStrike")
- const tone=id<=-10?arts[-10-id][8]:id>=0?allies[id][7]:id===-2?'#7edfff':'#ffd282'
- stage.style.setProperty('--a',tone)
- const fx=(node,markup)=>node.insertAdjacentHTML('beforeend',markup)
- if(id>=0)fx(stage.querySelector('strong'),`<span class="cast">${face(id)}${allies[id][1]}</span>`)
- hero.classList.add('lunging')
- if(id<=-10)fx(stage.querySelector('strong'),'<span class="cast">'+arts[-10-id][9]+' '+arts[-10-id][f.burst?1:0]+'</span>')
- if(damage){
-  foe.classList.add('stagger')
-  fx(foe,`<span class="cut"></span><span class="impact">${glitter(16)}</span><span class="floatNum">${f.crit?'치명! ':''}−${damage}</span>`)
- }
- if(block)fx(hero,'<span class="ward">방어</span>')
- if(heal)fx(hero,`<span class="floatNum restore">+${heal}</span>`)
- if(hit)fx(hero,`<span class="floatNum loss">−${hit}</span>`)
- if(!f.enemy){
-  foe.classList.add('fallen')
-  setTimeout(()=>{
-   if(!stage.isConnected||document.querySelector('dialog[open]'))return
-   if(s.fx)noteHz(784,.65)
-   const recruit=f.recruit
-   showcase('#ffd578',recruit!=null?'시련 극복 · 동료 영입':'시련 극복',region(f),recruit!=null?figure(recruit):avatar(),`<strong>${fightName(f)} · ${f.turn}턴</strong><p>${esc(f.prize)}　${f.mode?'+50 XP · +25 G':journey().wins.length+'/10 완료'}</p>`,'결과 보기')
-  },fastMode?325:650)
- }
- setTimeout(()=>stage.querySelectorAll('.cast,.cut,.impact,.floatNum,.ward').forEach(e=>e.remove()),1500)
+function wonShow(f){
+ if(document.querySelector('dialog[open]'))return
+ if(s.fx)noteHz(784,.65)
+ const recruit=f.recruit
+ showcase('#ffd578',recruit!=null?'시련 극복 · 동료 영입':'시련 극복',region(f),recruit!=null?figure(recruit):avatar(),`<strong>${fightName(f)} · ${f.turn}턴</strong><p>${esc(f.prize)}　${f.mode?'+50 XP · +25 G':journey().wins.length+'/10 완료'}</p>`,'결과 보기')
 }

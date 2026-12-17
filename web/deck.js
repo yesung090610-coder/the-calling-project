@@ -63,7 +63,7 @@ function artValues(i,awake){
  return v
 }
 function statLine([d,h,b]){
- return [d?'피해 '+d:'',h?'회복 '+h:'',b===99?'완전 방어':b?'방어 '+b:''].filter(Boolean).join(' · ')
+ return [d&&metric('blade',d),h&&metric('heart','+'+h),b&&metric('guard',b===99?'∞':b)].filter(Boolean).join(' ')
 }
 function rankBonus(i){
  const p=formation().indexOf(i)
@@ -85,7 +85,7 @@ function deckPage(){
  ${j.fight?'<button class="gold" onclick="openPage(8)">전투로 복귀</button>':'<button class="gold" onclick="practiceBattle()">연습 전투 →</button>'}</div>
  ${j.fight?'<p>전투를 마치면 편성을 변경할 수 있어.</p>':''}
  <fieldset ${j.fight?'disabled':''}>
- <div class="lineup"><div><b>전열 · 방어</b> · 한 명당 받는 피해 −1</div><div class="unitRow">${line.slice(0,2).map(slot).join('')}</div>
+ <div class="lineup"><div><b>전열 · GUARD</b> · 한 명당 받는 피해 −1</div><div class="unitRow">${line.slice(0,2).map(slot).join('')}</div>
  <div><b>후열 · 기술</b> · 해당 동료의 피해 +3 또는 회복 전용 기술 회복 +3</div>
  <div class="unitRow">${line.slice(2).map((i,k)=>slot(i,k+2)).join('')}</div></div>
  <div class="bar"><b>받는 피해 −${forwardGuard()}　연계 공격 +${synergy()}</b><button onclick="placeMember(null)">선택 자리 비우기</button></div>
@@ -125,8 +125,8 @@ function deckMoves(f){
  <div>${[1,2,3].map(k=>'<i class="'+(k<=(live?f.awake:f.charge||0)?'lit':'')+'"></i>').join('')}</div>
  <button onclick="awaken()" ${ready?'':'disabled'}>${ready?'✦ 각성 발동':live?'각성 중':f.transformed?'사용 완료':'충전 중'}</button></div>
  <div class="moves">
- <button onclick="act(-1)">⚔ 기본 공격<br><em>피해 ${power()+(live?4:0)}</em></button>
- <button onclick="act(-2)">◇ 방어 반격<br><em>피해 2 · ${f.guarded?'방어 2':'전부 방어'}</em></button>
+ <button class="quickMove" onclick="act(-1)" aria-label="기본 공격 ${power()+(live?4:0)}">${sigil('blade')}<span>STRIKE<em>${power()+(live?4:0)}</em></span></button>
+ <button class="quickMove" onclick="act(-2)" aria-label="반격 2, ${f.guarded?'피해 2 감소':'모든 피해 차단'}">${sigil('guard')}<span>GUARD<em>${statLine([2,0,f.guarded?2:99])}</em></span></button>
  ${equippedArts().map(i=>{
  const a=arts[i],wait=restTime(f,-10-i)
  return `<button style="--a:${a[8]}" class="skillChoice" onclick="act(${-10-i})" ${wait?'disabled':''}>${a[9]} ${a[live?1:0]}<br><em>${wait?wait+'턴 대기':statLine(artValues(i,live))}</em></button>`
@@ -136,6 +136,6 @@ function deckMoves(f){
  const wait=restTime(f,i)
  return `<button ${wait||sealed(f)||f.used.includes(i)?'disabled':''} onclick="act(${i})">${face(i)}${k<2?'전':'후'} · ${allies[i][0]}<br>${allies[i][1]}<br><em>${sealed(f)?'봉인':wait?wait+'턴 대기':f.used.includes(i)?'각성 시 회복':statLine(battleStats(i))}</em></button>`
  }).join('')}</div>
- <p>기술 +2 · 기본 공격과 방어 +1 · 각성은 전투당 한 번, 턴 소모 없이 3턴 지속</p>
- <details><summary>전투 규칙</summary>파티 체력을 공유해. 전열이 피해 ${forwardGuard()}을 막아 주고, 연속 방어는 두 번째부터 2만 추가로 막아. 순례자 기술은 1턴, 동료 기술은 2턴 쉬고 다시 쓸 수 있어. 각성 뒤에는 두 기술이 강화돼.</details>`
+ <p>기술 +2 · STRIKE / GUARD +1 · 각성은 전투당 한 번, 턴 소모 없이 3턴 지속</p>
+ <details><summary>전투 규칙</summary>파티 체력을 공유해. 전열이 피해 ${forwardGuard()}을 막아 주고, GUARD는 2만큼 반격하고 첫 사용 시 모든 피해를 막아. 연속 사용하면 2만 추가로 막아. 순례자 기술은 1턴, 동료 기술은 2턴 쉬고 다시 쓸 수 있어. 각성 뒤에는 두 기술이 강화돼.</details>`
 }

@@ -40,7 +40,7 @@
 #app .cutIn svg{width:32%;height:100%;filter:drop-shadow(0 0 8px var(--a))}
 .cutIn b{font-size:clamp(16px,3vw,28px);color:var(--a)}
 @keyframes banner14{0%{transform:translateX(-60%);opacity:0}24%,72%{transform:none;opacity:1}100%{transform:translateX(50%);opacity:0}}
-#app .accelerate .duel *{animation-duration:.35s!important}
+
 @media(max-width:590px){#app header strong{font-size:16px!important}#app header button{font-size:11px;padding:6px}#app .panorama{height:356px}.heroLine .playerStand>svg{height:128px}.heroLine .allyStand>svg{height:109px}}
 @media(prefers-reduced-motion:reduce){#app .heroLine * ,#app .accelerate .duel *{animation:none!important}}
 #app .duel svg.backdrop14{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
