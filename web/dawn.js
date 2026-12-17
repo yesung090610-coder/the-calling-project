@@ -8,7 +8,7 @@ function compareGear(a){
 }
 function optionsOpen(){
  const el=byId('optionsRoom')
- el.innerHTML=`<div class="bar"><h2>환경 설정</h2><button onclick="this.closest('dialog').close()">닫기 ×</button></div><button onclick="s.fx=!s.fx;save();optionsOpen()">효과음 ${s.fx?'켜짐':'꺼짐'}</button><h3>백업 · 복원</h3>${backupPanel()}`
+ el.innerHTML=`<div class="bar"><h2>환경 설정</h2><button onclick="this.closest('dialog').close()">닫기 ×</button></div><button onclick="s.fx=!s.fx;save();optionsOpen()">효과음 ${s.fx?'켜짐':'꺼짐'}</button><button onclick="s.simple=!s.simple;this.closest('dialog').close();go(tab)">${s.simple?'RPG':'학습'} 모드로 전환</button><button onclick="this.closest('dialog').close();openPage(6)">개발자 도구</button><h3>계정 저장</h3><div id="save20">${cloudPanel()}</div><h3>백업 · 복원</h3>${backupPanel()}`
  if(!el.open)el.showModal()
 }
 function priorityCard(){

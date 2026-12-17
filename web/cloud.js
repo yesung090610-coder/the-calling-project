@@ -4,7 +4,9 @@ let cloudMessage='계정 확인 중',syncedText='',localChange=0,checkedAccount=
 function setCloud(text){
  cloudMessage=text
  const el=document.getElementById('cloudLine')
- if(el)el.innerHTML=cloudPanel()
+ if(el){el.innerHTML=cloudPanel();el.classList.toggle('warn20',!!(remoteSave||lockedTab||/중지|초과|재시도|필요해|다른 탭/.test(text)))}
+ const line=document.getElementById('save20')
+ if(line)line.innerHTML=cloudPanel()
 }
 function cloudPanel(){
  return `<span>☁　${esc(cloudMessage)}</span>${remoteSave?'<button onclick="chooseCloud()">기록 비교</button>':lockedTab?'<button onclick="location.reload()">다시 열기</button>':'<button onclick="syncNow()">동기화</button>'}`

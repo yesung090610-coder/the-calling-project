@@ -1,0 +1,155 @@
+/* The terrace fills the viewport. Controls live at the edges of the scene. */
+.realm20{--brass:#edc17b;--silk:#fff2ca;--glass:#0c1123ed}
+.realm20 #labbar,.realm20 #cloudLine:not(.warn20){display:none}
+.realm20 #cloudLine.warn20{position:fixed;z-index:50;top:75px;left:50%;translate:-50%;width:max-content;max-width:96vw;border:1px solid #dc945c;color:#ffdebb;border-radius:8px}
+.realm20 #praisePlayer{position:fixed;z-index:51;right:2vw;top:70px;max-height:76dvh;overflow:auto;width:min(385px,94vw);margin:0}
+.realm20 #scene{background:linear-gradient(#080e21af,#080e21de),url(jerusalem.webp?v=20) center/cover}
+.realm20 #scene>*{display:none}
+.realm20 #scene:after{background:radial-gradient(ellipse,#10172900,#08091b65)}
+.court20 #scene{display:none}
+.court20 #app,.court20 #app .workspace18,.court20 #app #panel{display:block;padding:0;margin:0;width:100%;max-width:none}
+.court20 #app{isolation:isolate;position:relative;min-height:380px;height:100dvh}
+.court20 .sanctum20{position:absolute;inset:0;overflow:hidden;background:#191932}
+.landscape20{position:absolute;inset:0;background:linear-gradient(180deg,#06091bbf,transparent 17%,transparent 74%,#07081bc4),url(jerusalem.webp?v=20) center center/cover no-repeat}
+.landscape20:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 85px #0607169c;pointer-events:none}
+#app .hud20{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:10;margin:0 auto 14px;min-height:62px}
+.court20 #app .hud20{position:absolute;inset:max(12px,env(safe-area-inset-top)) 2vw auto;pointer-events:none}
+#app .hud20>*{pointer-events:auto}
+.hudRight20,.hud20 button,.wealth20,.profile20{display:flex;align-items:center;gap:9px}
+#app .hud20 button,#app .wealth20,#app .weather20{background:linear-gradient(180deg,#21253ceb,#0e1226ef);border:1px solid #ab8750;box-shadow:inset 0 0 0 2px #1c1b2b,0 3px 10px #06081255;color:var(--silk);padding:6px 13px;height:40px;justify-content:center;border-radius:5px;font-size:14px;font-weight:700}
+#app .hud20 button:hover,#app .weather20:hover{border-color:#ffeab2;color:white;box-shadow:0 0 12px #ffd98c62}
+#app .hud20 .profile20{height:48px;position:relative;margin-left:24px;padding-left:44px;padding-right:22px;border-radius:0 16px 3px 0;text-align:left}
+.profile20 i{position:absolute;left:-29px;display:grid;place-items:center;width:66px;height:66px;border:2px solid #fed78b;border-radius:50%;background:radial-gradient(circle,#624b42,#192043);box-shadow:inset 0 0 0 3px #242234,0 0 0 2px #312130,0 4px 14px #131225}
+.profile20 i>svg{width:95%;height:95%}
+.profile20 b{display:block;max-width:175px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.profile20 progress{margin-top:5px;display:block;width:100%;min-width:114px;height:5px;accent-color:#ffd275}
+#app .hud20 .round20{border-radius:50%;width:40px;padding:0}
+#app .hud20 .round20[aria-pressed=true]{background:#613f21;color:#fff1ac}
+.hud20 button>svg,.weather20 svg{width:19px;height:19px}
+.time20{font-variant-numeric:tabular-nums}
+.wealth20 i{font-style:normal;color:#ffcf67}
+.wealth20 span{color:#7fefd4;font-size:20px}
+.title20{font-family:Batang,serif;font-size:23px;color:#ffe8b7;letter-spacing:.14em;margin-right:auto}
+.name20{position:absolute;top:11%;left:50%;translate:-50%;width:max-content;text-align:center;text-shadow:0 2px 4px #301411,0 1px 18px #270916;color:#fff6da;pointer-events:none;z-index:2}
+#app .name20 small{font:700 clamp(10px,1vw,14px) Georgia,serif;letter-spacing:.27em}
+.name20 h1{font:700 clamp(26px,3.25vw,54px)/1.4 Batang,"Nanum Myeongjo",serif;letter-spacing:.25em;padding-left:.25em;margin:3px 0;color:#fff7d8;-webkit-text-stroke:.4px #5d3725}
+.name20:after{content:'◆';display:block;font-size:11px;color:#ffe7a2;background:linear-gradient(90deg,transparent,#ffedac 38%,transparent 39% 61%,#ffedac 62%,transparent) center/100% 1px no-repeat}
+.company20{position:absolute;z-index:2;inset:34% 12% 18%;display:flex;align-items:end;justify-content:center;pointer-events:none}
+.company20 .partyEdit{display:none}
+#app .company20 .heroLine{position:relative;inset:auto;width:100%;height:100%;flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:0}
+#app .company20 .heroLine button{flex:0 1 min(12vw,21dvh);order:0;max-width:none;pointer-events:auto;isolation:isolate}
+#app .company20 .heroLine .playerStand{flex:0 1 min(21vw,36dvh);z-index:3}
+#app .company20 .heroLine button>svg{width:100%;height:auto;max-height:33dvh;filter:drop-shadow(0 9px 4px #0b0a1d9e) drop-shadow(0 -2px 2px #ffe6ac66)}
+#app .company20 .heroLine .playerStand>svg{max-height:36dvh;filter:drop-shadow(0 0 9px #ffcb7f88) drop-shadow(0 9px 4px #090a1b)}
+#app .company20 .heroLine button span{font-size:clamp(11px,1vw,15px);background:linear-gradient(90deg,transparent,#101123ef 18% 82%,transparent);padding:4px 18px;border:0;border-radius:0;box-shadow:none;text-shadow:0 2px 3px #000}
+#app .company20 .heroLine button.playerStand span{color:#ffe3a5}
+.company20>.petArt{position:absolute;width:clamp(40px,5vw,84px);right:8%;bottom:-4%;z-index:4}
+.company20:has(.playerStand:only-child)>.petArt{right:31%}
+.company20 .playerStand:before{content:'';position:absolute;bottom:7%;width:109%;height:16%;border:1px solid #ffe7a4ab;outline:1px dashed #ffe8a77a;outline-offset:5px;border-radius:50%;box-shadow:0 0 18px #ffc55f9c,inset 0 0 18px #ffcb7170;z-index:-1}
+.rail20{position:absolute;z-index:4;top:47%;translate:0 -50%;display:grid;gap:clamp(14px,3dvh,32px)}
+.left20{left:2.5vw}.right20{right:2.5vw}
+#app .charm20,#app .worldNav20 button{display:flex;align-items:center;flex-direction:column;justify-content:center;border:0;background:none;padding:0;color:#fff2cb;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px #000;box-shadow:none;position:relative}
+.charm20 i{display:grid;position:relative;place-items:center;width:clamp(55px,min(6vw,8.5dvh),80px);aspect-ratio:1;background:radial-gradient(circle,#36415c 0%,#12142af2 65%,#785636 66%,#fdd483 70%,#101422 71%);border-radius:50%;box-shadow:0 3px 10px #0707149c,0 0 0 1px #382232;transition:scale .18s}
+.charm20 i:before,.charm20 i:after{content:'';position:absolute;rotate:45deg;width:7px;height:7px;background:#ffe8aa;box-shadow:0 0 0 1px #72452d;top:-3px}
+.charm20 i:after{top:auto;bottom:-3px}
+#app .charm20 svg{width:72%;height:72%;color:#ffe19e;animation:none;filter:drop-shadow(0 2px 2px #070718)}
+#app .charm20 .lid{animation:none}
+#app .charm20 .relic{rotate:28deg}
+.charm20 span{font-size:clamp(12px,1.05vw,16px);background:linear-gradient(90deg,transparent,#111327f2 16% 84%,transparent);padding:3px 13px;z-index:1;margin-top:-3px}
+.charm20 sup{color:#ffe6a1;font-size:11px;vertical-align:baseline}
+.charm20:hover i{scale:1.1;box-shadow:0 0 18px #ffcb60}
+.ready20:after{content:'';width:12px;height:12px;background:#fc5345;border:2px solid #ffe8b5;position:absolute;right:16%;top:0;border-radius:50%;box-shadow:0 0 8px #ff4a00}
+.worldNav20{display:flex;align-items:center;justify-content:center;position:absolute;z-index:5;left:50%;translate:-50%;bottom:max(3.4dvh,env(safe-area-inset-bottom));gap:clamp(15px,3vw,54px)}
+.worldNav20>div{display:flex;gap:clamp(15px,2vw,42px);align-items:center}
+#app .worldNav20>div button{gap:4px;min-width:65px;white-space:nowrap;font-size:14px}
+#app .worldNav20 .uiIcon{width:31px;height:31px;color:#ffe3a2;filter:drop-shadow(0 2px 4px #181124)}
+#app .worldNav20 button:hover{filter:brightness(1.24);translate:0 -3px}
+#app .worldNav20 .journey20{isolation:isolate;width:clamp(190px,18vw,295px);height:clamp(67px,10dvh,95px);text-shadow:0 2px 2px #562808;color:#fff3c9;filter:drop-shadow(0 5px 10px #06091ad1);border-radius:0}
+.journey20:before,.journey20:after{content:'';position:absolute;inset:0;z-index:-2;clip-path:polygon(0 50%,11% 8%,42% 8%,50% 0,58% 8%,89% 8%,100% 50%,89% 92%,58% 92%,50% 100%,42% 92%,11% 92%);background:linear-gradient(#ffeeb2,#dfa050,#ffefad,#a36126)}
+.journey20:after{inset:3px 5px;background:radial-gradient(ellipse at 50% 110%,#de8526,#863719 70%,#4a221d);z-index:-1}
+#app .journey20 small{color:#ffde94;font-size:12px;margin-top:3px}
+.journey20 b{font:700 clamp(20px,1.9vw,30px)/1.4 Batang,serif;letter-spacing:.13em}
+#app .weather20{position:absolute;bottom:4%;left:2.5%;z-index:4;display:flex;align-items:center;gap:7px}
+.scroll20{box-sizing:border-box;width:min(92vw,560px);margin:auto;max-height:85dvh;overflow:auto;border:1px solid #f5cf88;outline:1px solid #a9844e;outline-offset:-6px;border-radius:4px;background:radial-gradient(ellipse at top,#31304c,#0d1428 73%);color:#fff3d4;padding:clamp(15px,3vw,28px);box-shadow:0 20px 84px #000b}
+.scroll20::backdrop{background:#030615ac;backdrop-filter:blur(5px)}
+.cap20{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font:700 21px Batang,serif}
+.cap20 button{padding:5px 12px;background:none;color:#ffd591}
+#verse20 blockquote{font:20px/1.9 Batang,serif;margin:15px 0;color:#ffedc7}
+#app #clock20 #studyClock{display:flex;padding:12px}
+#save20{display:flex;gap:8px;align-items:center;font-size:13px;color:#b9e7f8;margin-block:12px}
+body.court20{margin:0;padding:0}
+.company20.halo20 .playerStand:after{content:'';position:absolute;top:4%;width:53%;aspect-ratio:1;border-radius:50%;border:2px solid #ffec92;box-shadow:0 0 20px #ffd767,inset 0 0 30px #ffb329;z-index:-1}
+.realm20 #app nav.dock{background:linear-gradient(#212039fa,#080d1ffa);border-radius:0;border:1px solid #af884d;box-shadow:0 -6px 32px #08092090,inset 0 3px #101223}
+.realm20 #app nav:is(.subnav,.dock) button{border-radius:0;background:none;color:#d2c9c3;border:0;box-shadow:none}
+.realm20 #app nav:is(.subnav,.dock) button[aria-pressed=true]{background:linear-gradient(transparent,#aa6b284d);box-shadow:inset 0 -2px #ffcb7b;color:#ffe19a;text-shadow:0 0 10px #f5c38377}
+.realm20 #app .stage17{border-radius:3px;background:linear-gradient(155deg,#211e32ed,#0a1124ed);border-color:#9c7943}
+.realm20 #app .head17 h2{font-family:Batang,serif;letter-spacing:.04em}
+.realm20 #app .stage17 .duel{height:clamp(300px,min(42dvh,44vw),520px);border-radius:2px;border-color:#c09b62}
+#app .stage17 .duel>.warSky20{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;background:linear-gradient(#05091f75,transparent 30%,#09092130 63%,#06092298),url(jericho.webp?v=20) center/100% 100% no-repeat;box-shadow:inset 0 0 50px #03061bb3}
+#app .stage17.secondPhase .warSky20{filter:hue-rotate(32deg) saturate(1.5)}
+.warSky20:after,.landscape20:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(2px 2px at 38% 57%,#fff8cd,transparent),radial-gradient(2px 2px at 74% 84%,#ffe884,transparent),radial-gradient(1px 1px at 12% 70%,white,transparent);background-size:215px 184px;animation:lights20 9s ease-in-out infinite}
+@keyframes lights20{0%,100%{opacity:0}50%{opacity:.94}100%{background-position:35px -150px}}
+@media(max-width:930px){
+ #app .weather20{bottom:17%;padding:0;width:38px;border-radius:50%}
+ .weather20 span{display:none}
+ #app .hud20{gap:6px}.hudRight20{gap:5px}
+ .title20{font-size:16px;letter-spacing:0}
+ #app .wealth20{font-size:12px;padding:5px;gap:4px}
+ .profile20 b{max-width:120px}
+}
+@media(max-width:760px){
+ .worldNav20{width:96%;gap:4px;bottom:max(2.5dvh,env(safe-area-inset-bottom))}
+ .worldNav20>div{flex:1;gap:2px;min-width:0}
+ #app .worldNav20>div button{flex:1 1 0;min-width:0;font-size:clamp(10px,2.9vw,13px)}
+ #app .worldNav20 .uiIcon{width:24px;height:24px}
+ #app .worldNav20 .journey20{width:clamp(112px,33vw,174px);height:61px;flex:none}
+ #app .journey20 small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76%}
+ .journey20 b{font-size:17px;letter-spacing:.04em}
+ .rail20{top:44%;gap:12px}.left20{left:1%}.right20{right:1%}
+ .charm20 i{width:44px}.charm20 span{font-size:11px;padding:3px 7px}.charm20 sup{font-size:9px}
+ #app .hud20 .profile20{padding:3px 8px 3px 31px;margin-left:20px;height:38px;font-size:12px}
+ .profile20 i{width:48px;height:48px;left:-21px}
+ .profile20 b{max-width:92px}.profile20 progress{min-width:76px}
+ #app .hud20 .round20{width:35px;height:35px}
+ #app .hud20 .time20,#app .hud20 .return20{height:35px;gap:4px;padding:4px 8px;font-size:12px}
+ .realm20 #app .stage17 .duel{height:clamp(248px,72vw,315px)}
+}
+@media(max-width:650px){
+ #app .wealth20{display:none}
+ .name20{top:14%}
+ .company20{inset:39% 5% 16%}
+ #app .company20 .heroLine button{flex-basis:19vw}
+ #app .company20 .heroLine .playerStand{flex-basis:30vw}
+ #app .company20 .heroLine .playerStand:only-child{flex-basis:50vw}
+ #app .company20 .heroLine button span{font-size:10px;padding:3px 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .company20>.petArt{right:3%;bottom:-7%}
+ #app .weather20{bottom:29%;width:32px;height:32px}
+ .title20{display:none}
+}
+@media(max-aspect-ratio:4/5){
+ .landscape20{background-size:190% 100%}
+ .company20{bottom:19%}
+ #app .weather20{bottom:34%}
+}
+@media(max-width:390px){
+ #app .hud20 .profile20{font-size:10px;padding-left:23px}
+ .profile20 i{width:41px;height:41px}
+ .profile20 b{max-width:68px}.profile20 progress{min-width:56px}
+ #app .hud20 .time20{padding:4px}
+ .time20 svg{display:none}
+}
+@media(max-height:560px){
+ .court20 #app .hud20{top:4px;min-height:44px}
+ .name20{top:13%}.name20 h1{font-size:20px;margin:0}.name20:after{display:none}
+ .rail20{top:48%;gap:5px}.charm20 i{width:35px}.charm20 span{padding:1px 7px;font-size:10px}
+ .company20{inset:29% 13% 20%}
+ #app .company20 .heroLine button>svg{max-height:30dvh}
+ #app .company20 .heroLine .playerStand>svg{max-height:35dvh}
+ #app .company20 .heroLine button span{font-size:10px;padding:1px 5px}
+ .worldNav20{bottom:2%}
+ #app .worldNav20 .journey20{height:53px}
+ .journey20 b{font-size:16px}
+ #app .worldNav20 .uiIcon{height:22px;width:22px}
+ #app .weather20{bottom:18%;height:31px}
+}
+@media(prefers-reduced-motion:reduce){.warSky20:after,.landscape20:before{animation:none}.charm20:hover i{scale:1}}

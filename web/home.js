@@ -17,6 +17,8 @@ function soundSwitch(){
  <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=c_KRFOS32Ao">재생이 안 되면 YouTube에서 열기 ↗</a>`:''
  const btn=document.getElementById('musicToggle')
  if(btn)btn.textContent=musicLoop?'음악 끄기':'♪ 베드로의 고백 재생'
+ const music=byId('song20')
+ if(music)music.setAttribute('aria-pressed',String(musicLoop))
  if(musicLoop)host.scrollIntoView({block:'nearest'})
 }
 document.addEventListener('click',e=>{if(s.fx&&e.target.closest('button'))noteHz(e.target.closest('.gold')?740:440)})
