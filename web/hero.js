@@ -30,6 +30,7 @@ function avatar(){
  <path fill="#141128" d="M16 34h16v6h2v4h-11v-5h-1v5h-9v-4h3z"/>
  <path fill="${mid}" d="M17 37h5v4h-7v2h6v-1h-6v-1h2zm8 0h5v4h3v2h-8z"/>
  <path fill="${light}" d="M17 38h4v1h-4zm9 0h4v1h-4zm-11 3h3v1h-3zm14 0h3v1h-3z"/>
+ <path d="M13 36h10v2H13zm12 0h10v2H25zM14 41h8v1h-8zm12 0h8v1h-8Z" fill="#e7b269"/>
  <g class="breath">
  <path fill="#161329" d="M16 22h16v2h3v3h2v8h-2v2h-4v2H16v-2h-5v-2H9v-8h2v-3h5z"/>
  <path fill="${dark}" d="M12 26h22v9H12zm4 8h15v4H16z"/>
@@ -49,6 +50,13 @@ function avatar(){
  <path fill="#1b1531" d="M19 16h2v3h-2zm8 0h2v3h-2z"/>
  <path fill="white" d="M19 16h1v1h-1zm8 0h1v1h-1z"/>
  <path fill="#d7816d" d="M17 19h2v1h-2zm12 0h2v1h-2z"/>
+ <path d="M16 10h2V8h4v1h-3v2h-3zm8-3h4v1h-4zm6 3h2v3h-1v-2h-1z" fill="#fff4da" opacity=".52"/>
+ <path d="M17 15h4v.7h-4zm9 0h4v.7h-4z" fill="#443041"/>
+ <path d="M22 21h4v.7h-4z" fill="#9c5442"/>
+ <path d="M11 26l5-3 4 3-2 5-7-1zm25 0-5-3-4 3 2 5 7-1z" fill="${mid}" stroke="#15152b" stroke-width=".7"/>
+ <path d="M11 27l5-3 3 2m17 1-5-3-3 2M12 30l6 1m17-1-6 1M18 25l6 4 5-4" fill="none" stroke="#ffdd98" stroke-width="1"/>
+ <path d="M24 26l3 3-3 3-3-3Z" fill="${edge}" stroke="#f8da92" stroke-width=".8"/>
+ <path d="M16 35h14v1H16zm-3-7h2v1h-2zm19 0h2v1h-2z" fill="#fff1b7"/>
  ${armor?.l?trimArt(armor.l,edge):""}
  ${s.progress?.slots?.투구===0?'<path fill="#cee4fd" stroke="#292552" d="M13 14V9L24 3l11 6v5H13Z"/><path fill="#ffd383" d="M23 3h2v11h-2zM13 12h22v2H13z"/>':''}
  ${hand?'<g transform="rotate(-17 11 33)">'+tool+'</g>':''}

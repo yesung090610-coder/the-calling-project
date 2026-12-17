@@ -37,7 +37,19 @@ function meetings(k){
 function warrior(i){
  const [name,,,color]=enemies[i]
  const crown=['M11 18V9h4V5h4V2h4v9h14v7Z','M6 27L10 8l14-5 14 5 4 19-8-4-6-11h-9l-6 13z','M10 15l5-10h18l5 10z','M11 15L9 4l9 6 6-9 6 9 9-6-3 11Z','M10 16V6h4V3h20v3h4v10z'][i%5]
- const weapon=i%2?'M5 3l3 6-2 3v29H4V12L2 9Z':'M4 6h3v17h3v2H7v10H4V25H1v-2h3Z'
+ const weapon=[
+ 'M5 0l5 10-4 3v32H4V13l-4-3Z',
+ 'M4 41V12L1 8l2-6h5l3 6-3 3-1-5H5v3l2 3v29Z',
+ 'M1 12h9v17H1zM4 29h3v8H4z',
+ 'M5 1l5 9-4 4v26H4V14l-4-4Z',
+ 'M5 1q1 7 4 5 4 5-2 10v24H4V16Q-2 11 5 1Z',
+ 'M4 35V13L1 9l2-6 3 4 3-4 2 6-4 4v22z',
+ 'M6 1l4 6-3 6v28H4V13L1 7Z',
+ 'M1 5Q19 19 2 35L6 20Z',
+ 'M3 43V14l-3-4 5-9 6 9-5 4v29Z',
+ 'M5 4l3 7v13h3v2H7v11H4V26H1v-2h2V11Z'
+ ][i]
+ const insignia=['M12 30h23v2H12zm2 4h19v2H14z','M12 9h25v1H12zm1 18 11 7 11-7-11 11z','M1 16h9v2H1zm0 4h9v2H1z','M12 18h2v7h-2zm22 0h2v7h-2z','M14 7h20v2H14zm0-4h20v1H14z','M16 6l7 2 6-5-2 9H16z','M12 26l12 12 12-12-12 8z','M1 4h1v31H1zm0 15h14v2H1Z','M4 9h3v5H4zm10 22h18v2H14z','M10 10h3v23h-3zm25 0h3v22h-3z'][i]
  return `<svg role="img" aria-label="${name}" viewBox="0 0 48 48" shape-rendering="crispEdges">
  <ellipse cx="24" cy="44" rx="21" ry="3" opacity=".4"/>
  <path fill="#17142d" d="M10 23h28v5h4v14H6V28h4zM12 13h24v11H12z"/>
@@ -48,6 +60,7 @@ function warrior(i){
  <path fill="${color}" stroke="#29182f" d="${crown}"/>
  <path fill="#fff0a4" d="M12 12h24v2H12zm6 6h3v1h-3zm9 0h3v1h-3zM24 29l4 4-4 4-4-4z"/>
  <path fill="#633954" d="M8 30h8v2H8zm24 0h8v2h-8z"/>
+ <path fill="#fff1c5" d="${insignia}"/>
  ${i>=5?'<path fill="#241934" stroke="'+color+'" d="M31 31l7-4 7 4v7l-7 6-7-6Z"/>':''}</svg>`
 }
 function turnHeader(f){

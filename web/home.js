@@ -9,13 +9,15 @@ function noteHz(hz,len=.22,volume=.045){
  o.connect(amp);amp.connect(audioBus.destination);o.start();o.stop(t+len+.02)
 }
 function soundSwitch(){
- if(musicLoop){clearInterval(musicLoop);musicLoop=null}
- else{
-  let step=0
-  const play=()=>{if(!document.hidden)noteHz([293.66,440,554,659,587,440,370,494,330,440,554,494,392,370,330,220][step++%16],1.35,.024)}
-  play();musicLoop=setInterval(play,690)
- }
- go(9)
+ const host=document.getElementById('praisePlayer')
+ musicLoop=!musicLoop
+ host.hidden=!musicLoop
+ host.innerHTML=musicLoop?`<div><strong>베드로의 고백 · 송승현</strong> <button onclick="soundSwitch()">재생 종료 ×</button></div>
+ <iframe title="베드로의 고백 · 송승현 · 비컴퍼니" src="https://www.youtube-nocookie.com/embed/c_KRFOS32Ao?autoplay=1&amp;loop=1&amp;playlist=c_KRFOS32Ao&amp;playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+ <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=c_KRFOS32Ao">재생이 안 되면 YouTube에서 열기 ↗</a>`:''
+ const btn=document.getElementById('musicToggle')
+ if(btn)btn.textContent=musicLoop?'음악 끄기':'♪ 베드로의 고백 재생'
+ if(musicLoop)host.scrollIntoView({block:'nearest'})
 }
 document.addEventListener('click',e=>{if(s.fx&&e.target.closest('button'))noteHz(e.target.closest('.gold')?740:440)})
 function village(){
@@ -29,7 +31,7 @@ function village(){
  <path fill="#313e5c" d="M0 106l140 28 62-12 111 35 122-27 115 17 50-25v88H0Z"/>
  ${homes}<path fill="#426858" d="M0 180h600v54H0z"/><path fill="#aa8764" d="M280 180h40l108 54H145Z"/>
  ${[11,62,135,464,530,582].map((x,i)=>`<g transform="translate(${x} ${195+i%2*14})"><path fill="#533e46" d="M-5 0v-60H5V0z"/><path class="treetop" fill="#244856" d="M-36-32v-29h11v-18h13v-21h25v17h14v22h9v29z"/><path fill="#598079" d="M-26-60v-18h13v-23h26v17H0v12h-13v12z"/></g>`).join('')}
- </svg>${petArt()}<div class="companions squadHome">${journey().party.slice(0,2).map(face).join('')}${avatar()}${journey().party.slice(2).map(face).join('')}</div>
+ </svg>${petArt()}${lobbyGroup()}
  <div class="homeName">${esc(s.title||'THE CALLING')} · Lv. ${levelAt(s.xp)}　${esc(s.role||'순례자')}　◆ ${s.g} G</div></div>`
 }
 function home(){
@@ -38,7 +40,7 @@ function home(){
  <p>퀘스트 ${doneCount()} / ${activeCount()}　·　${progressXP()} / ${need()} XP</p><progress max="${activeCount()}" value="${doneCount()}"></progress>
  <div class="actions"><button class="gold" onclick="openPage(0)">공부 시작하기</button><button onclick="openPage(10)">여정 이어가기</button></div></section>
  <section><small>오늘의 말씀 · 의역</small><blockquote>${line}</blockquote><button onclick="openPage(1)">${ref}　묵상하기</button></section></div>
- ${rewardsPanel()}<section class="actions"><button onclick="soundSwitch()">배경음악 ${musicLoop?'켜짐':'꺼짐'}</button><button onclick="s.fx=!s.fx;go(9)">효과음 ${s.fx?'켜짐':'꺼짐'}</button><button onclick="openPage(11)">업적 · 칭호</button></section>${backupPanel()}`
+ ${rewardsPanel()}<section class="actions"><button id="musicToggle" onclick="soundSwitch()">${musicLoop?'음악 끄기':'♪ 베드로의 고백 재생'}</button><button onclick="s.fx=!s.fx;go(9)">효과음 ${s.fx?'켜짐':'꺼짐'}</button><button onclick="openPage(11)">업적 · 칭호</button></section>${backupPanel()}`
 }
 function countdown(){
  if(!s.exam)return ''

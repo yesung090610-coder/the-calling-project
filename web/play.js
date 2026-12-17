@@ -26,7 +26,7 @@ function showcase(tone,label,title,portrait,description,button){
 }
 function recruitShow(i){
  const [n,skill,,, ,,,tone]=allies[i],joined=journey().party.includes(i)
- showcase(tone,'새 동료 영입',n,face(i),`<strong>${skill}</strong><div>${effect(i)}</div><p>${places[chosen][0]}에서 만난 동료 · ${joined?'파티 합류 완료':'동료 목록에 등록했어. 기존 동료를 해제하면 함께할 수 있어.'}</p>`,'모험 계속하기')
+ showcase(tone,'새 동료 영입',n,figure(i),`<strong>${skill} · ${tokens[i]}</strong><div>${effect(i)}</div><p>${places[chosen][0]}에서 만난 동료 · ${joined?'파티 합류 완료':'동료 목록에 등록했어. 기존 동료를 해제하면 함께할 수 있어.'}</p>`,'모험 계속하기')
 }
 function battleShow(id,damage,heal,block,hit,f,first){
  const stage=document.querySelector('.duel'),hero=stage.firstElementChild,foe=stage.lastElementChild
@@ -50,7 +50,7 @@ function battleShow(id,damage,heal,block,hit,f,first){
    if(!stage.isConnected||document.querySelector('dialog[open]'))return
    if(s.fx)noteHz(784,.65)
    const recruit=f.recruit
-   showcase('#ffd578',recruit!=null?'시련 극복 · 동료 영입':'시련 극복',region(f),recruit!=null?face(recruit):avatar(),`<strong>${fightName(f)} · ${f.turn}턴</strong><p>${esc(f.prize)}　${f.mode?'+50 XP · +25 G':journey().wins.length+'/10 완료'}</p>`,'결과 보기')
+   showcase('#ffd578',recruit!=null?'시련 극복 · 동료 영입':'시련 극복',region(f),recruit!=null?figure(recruit):avatar(),`<strong>${fightName(f)} · ${f.turn}턴</strong><p>${esc(f.prize)}　${f.mode?'+50 XP · +25 G':journey().wins.length+'/10 완료'}</p>`,'결과 보기')
   },650)
  }
  setTimeout(()=>stage.querySelectorAll('.cast,.cut,.impact,.floatNum,.ward').forEach(e=>e.remove()),1500)

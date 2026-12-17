@@ -55,6 +55,7 @@ function validatePack(raw){
  if([g.equip,g.armor].some(i=>i!=null&&i!==-1&&(!nat(i)||!g.bag[i])))throw Error()
  if(Object.values(g.days).some(d=>!indexes([d.hit??0],7)))throw Error()
  if(g.journey?.fight?.mode&&!p)throw Error()
+ if(p?.relicRanks&&(!dict(p.relicRanks)||!Object.entries(p.relicRanks).every(([k,v])=>indexes([Number(k)],allies.length)&&nat(v)&&v<=5)))throw Error()
  if(p?.rewarded&&!flags(p.rewarded))throw Error()
  return pack
 }

@@ -65,9 +65,9 @@ function collection(){
  const badges=[['첫걸음',s.xp>0],['길잡이',j.met.length>=3],['개척자',j.wins.length>=10],['꾸준한 학자',Object.keys(p.daily).length>=3],['거인 사냥꾼',p.boss>0],['순례의 완성',p.chapter>=12],['빛의 수호자',Object.keys(p.raid).length>0]]
  return `<section><button onclick="openPage(12)">덱 편성 · 순례자 기술</button></section><section><h2>업적과 칭호</h2><p>획득한 칭호를 누르면 홈에 표시돼.</p><div class="actions">${badges.map(([name,yes],i)=>`<button title="${['경험치 얻기','동료 3명','지도 시련 10곳','일일 완료 3번','보스 격파','12장 완료','주간 레이드 승리'][i]}" ${yes?'':'disabled'} onclick="s.title='${name}';go(11)">${yes?'✦':'◇'} ${name}</button>`).join('')}</div></section>
  <section><h3>동료 ${j.met.length} / ${allies.length}　·　연계 공격 +${synergy()}</h3>
- <p>두 명 이상 동행 시 공격 +1, 솔로몬과 다윗 · 베드로와 나다나엘 · 룻과 다비다는 +2. 친밀도 4마다 능력이 성장해. 2단계에서 전용 장비를 얻고 4단계에서 각성해.</p>
+ <p>두 명 이상 동행 시 공격 +1, 솔로몬과 다윗 · 베드로와 나다나엘 · 룻과 다비다는 +2. 친밀도 4마다 능력이 성장해. 전용 무기는 영입 즉시 장착되고, 친밀도 4단계에서 동료가 각성해.</p>
  <div class="pairGrid">${j.met.map(i=>`<section><div class="encounter">${face(i)}<b>${allies[i][0]}</b> ${allyStage(i)}</div><p>친밀도 ${p.bond[i]||0} · ${allies[i][1]}<br>${effect(i)}</p>
- ${bondLevel(i)>=2?'<strong>전용 장비 · '+tokens[i]+'</strong><p>'+allies[i][2]+' '+allies[i][3]+'</p>':''}
+ <button onclick="viewSignature(${i})">${tokens[i]} +${signatureRank(i)} · 상세</button><p>${allies[i][2]} ${allies[i][3]}</p>
  <button onclick="partyChange(${i})">${j.party.includes(i)?'동행 해제':'동행하기'}</button></section>`).join('')||'<button onclick="openPage(8)">성경 지도에서 영입하기</button>'}</div></section>`
 }
 function partyChange(i){
@@ -81,5 +81,6 @@ const tokens=['지혜의 왕관','보리 이삭','푸른 망토','어부의 그�
 function allyStage(i){return (i===5?['양치기','용사','왕','시편의 다윗']:['첫 만남','신뢰','결속','각성'])[bondLevel(i)-1]}
 function skillStats(i){
  const level=bondLevel(i),boost=level-1+(level>=2?1:0)+(level===4?2:0)
- return allies[i].slice(4,7).map(v=>v&&v!==99?v+boost:v)
+ const bonus=signatureBuff(i)
+ return allies[i].slice(4,7).map((v,k)=>v===99?99:(v?v+boost:0)+bonus[k])
 }

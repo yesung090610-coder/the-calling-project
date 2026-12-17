@@ -15,19 +15,7 @@ const shadows=['혼란','메마름','두려움','풍랑','장벽','거만','기�
 function journey(){
  return s.journey??={met:[],party:[],wins:[],fight:null}
 }
-function face(i){
- const c=allies[i][7],veil=[1,2,8,16,20,22,25,27].includes(i),beard=[0,3,4,7,9,11,12,13,15,17,18,19,21,23,24,26].includes(i)
- return `<svg class="friend" aria-hidden="true" viewBox="0 0 32 32" shape-rendering="crispEdges">
- <path fill="#171428" d="M5 31v-6h4v-4H6V9h3V5h4V3h7v2h4v4h2v12h-3v4h4v6z"/>
- <path fill="${c}" d="M6 31v-5h5v-4h10v4h5v5z"/><path fill="#ffe4a1" d="M10 25h3v2h3v2h-3zm11 0h-2v3h-3v2h4z"/>
- <path fill="#${['513331','6f3e32','392940','85543a','332832'][i%5]}" d="M7 20V9h3V6h3V4h6v2h4v3h2v11z"/>
- <path fill="#e4a273" d="M9 13h14v7h-2v3H11v-3H9z"/><path fill="#ffcd98" d="M10 13h10v7H10z"/>
- <path fill="#292137" d="M12 15h2v3h-2zm6 0h2v3h-2z"/>
- ${beard?'<path fill="'+(i===3?'#9e8272':'#573538')+'" d="M9 18h2v2h10v-2h2v5h-3v2h-8v-2H9z"/>':''}
- <path fill="#bd6551" d="M15 20h3v1h-3z"/>
- <path fill="${c}" d="${veil?'M5 25V10h2V6h4V3h10v3h4v4h2v15h-5V12h-3V9h-6v3h-3v13z':i===0||i===5||i===16?'M7 4l5 4 4-7 4 7 5-4-2 8H9z':'M7 9h18v3H7z'}"/>
- <path fill="#fff2c6" d="M9 9h12v1H9zM15 8h2v3h-2z"/></svg>`
-}
+function face(i){return figure(i,true)}
 function effect(i){
  const [d,h,b]=skillStats(i)
  return [d&&'피해 '+d,h&&'회복 '+h,b&&(b===99?'전부 방어':'방어 '+b)].filter(Boolean).join(' · ')

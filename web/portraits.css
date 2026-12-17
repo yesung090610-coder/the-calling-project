@@ -1,0 +1,40 @@
+.panorama{isolation:isolate;height:clamp(320px,37vw,425px)}
+.panorama::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0c102dba,transparent 48%,#140e3118);z-index:1;pointer-events:none}
+.heroLine{position:absolute;z-index:2;inset:16% 3% 5%;display:flex;align-items:end;justify-content:center}
+.heroLine button{background:none;border:none;padding:0;position:relative;min-width:0;flex:0 1 16%;display:flex;flex-direction:column;align-items:center;justify-content:end}
+.heroLine button.playerStand{flex-basis:26%;z-index:2}
+.heroLine button>svg{display:block;width:100%;filter:drop-shadow(0 5px 3px #080919ad)}
+.heroLine .allyStand:hover svg{filter:drop-shadow(0 0 9px var(--a));transform:translateY(-5px)}
+.heroLine button span{font-size:clamp(11px,1.1vw,15px);line-height:1.4;white-space:nowrap;padding:3px 9px;color:#fff3d7;background:#101326df;border-radius:5px;border-bottom:2px solid var(--a,#ffd675);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.heroLine button:focus-visible{outline:2px solid #ffd47b}
+.heroLine .playerStand span{color:#ffe490}
+.heroLine .traveler{animation:standBy 3.5s ease-in-out infinite}
+.heroLine button:nth-child(even) svg.traveler{animation-delay:-1.6s}
+.held{transform-origin:center}
+.panorama>.petArt{bottom:15%;left:3%;width:7%;z-index:3;pointer-events:none}
+.panorama .homeName{z-index:2;max-width:68%;font-size:13px}
+.partyEdit{position:absolute;right:12px;top:12px;background:#101126d9;border-color:#dba854;color:#ffda93;padding:6px 11px;font-size:14px;z-index:3}
+#moment .relicView{display:flex;justify-content:center;align-items:center;margin:10px auto;background:radial-gradient(circle at 25% 50%,#ffffff14,transparent 55%)}
+.relicView svg{width:49%;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--a) 40%,transparent))}
+#moment.signatureInfo button{margin:5px}
+#moment.signatureInfo .loreNote{font-size:12px}
+#praisePlayer{margin:12px auto;text-align:center;width:min(94vw,460px);padding:10px;background:#12152cf7;border:1px solid #58455c;border-radius:14px}
+#praisePlayer button{padding:6px 12px;font-size:13px;margin-left:8px}
+#praisePlayer iframe{display:block;aspect-ratio:16/9;width:100%;min-height:204px;border:0;margin:8px auto}
+#praisePlayer a{font-size:13px;color:#bddcff}
+@keyframes standBy{50%{translate:0 -4px}}
+.forgeFlash{animation:wakeWeapon .65s}
+@keyframes wakeWeapon{30%{transform:scale(1.09);filter:brightness(1.75) drop-shadow(0 0 10px var(--a))}}
+@media(max-width:680px){
+ .panorama{height:340px}
+ .panorama .homeName{font-size:11px;padding:5px;top:8px;left:6px;max-width:67%}
+ .partyEdit{font-size:12px;right:6px;top:8px}
+ .heroLine{inset:17% 1% 5%;flex-wrap:wrap;align-content:center;row-gap:4px}
+ .heroLine button{flex:0 0 30%;max-width:107px}
+ .heroLine button.playerStand{flex:0 0 36%;max-width:125px;order:-1}
+ .heroLine button.allyStand:first-child{order:-2}
+ .heroLine button>svg{height:102px}
+ .heroLine .playerStand>svg{height:119px}
+ .panorama>.petArt{bottom:3%;width:38px;left:1%}
+}
+@media(prefers-reduced-motion:reduce){.heroLine .traveler,.forgeFlash{animation:none}}
