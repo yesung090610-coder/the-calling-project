@@ -4,7 +4,7 @@ let cloudMessage='계정 확인 중',syncedText='',localChange=0,checkedAccount=
 function setCloud(text){
  cloudMessage=text
  const el=document.getElementById('cloudLine')
- if(el){el.innerHTML=cloudPanel();el.classList.toggle('warn20',!!(remoteSave||lockedTab||/중지|초과|재시도|필요해|다른 탭/.test(text)))}
+ if(el){el.classList.toggle('local22',text.startsWith('이 기기에만 저장')&&!remoteSave&&!lockedTab);el.innerHTML=cloudPanel();el.classList.toggle('warn20',!!(remoteSave||lockedTab||/중지|초과|재시도|필요해|다른 탭/.test(text)))}
  const line=document.getElementById('save20')
  if(line)line.innerHTML=cloudPanel()
 }
@@ -69,7 +69,7 @@ async function requestSync(opts={}){
  return res.json()
 }
 function cloudFail(error){
- setCloud(error.status===413?'저장 용량 초과 · 기기 백업을 저장해 줘':error.status===401?'로그인이 필요해 · 다시 열어 줘':'기기 저장 중 · 연결 후 재시도')
+ setCloud(error.status===413?'저장 용량 초과 · 기기 백업을 저장해 줘':error.status===401?'이 기기에만 저장 · 계정 동기화는 로그인 후 가능':'기기 저장 중 · 연결 후 재시도')
 }
 async function pullCloud(first=false){
  if(pulling||pushing||remoteSave||lockedTab)return
