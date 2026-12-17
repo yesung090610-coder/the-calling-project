@@ -27,7 +27,12 @@ function validatePack(raw){
  if(c.subjects)for(const [k,v] of Object.entries(c.subjects))if(!validDay(k)||!Array.isArray(v)||!v.every(nat))throw Error()
  if(g.journey){
   const j=g.journey
-  if(!indexes(j.met,allies.length)||!indexes(j.party,allies.length)||!indexes(j.wins,allies.length)||j.party.length>2)throw Error()
+  if(!indexes(j.met,allies.length)||!indexes(j.party,allies.length)||!indexes(j.wins,allies.length)||j.party.length>5)throw Error()
+  const lineOK=a=>Array.isArray(a)&&a.length===5&&a.every(i=>i===null||j.met.includes(i))&&new Set(a.filter(i=>i!==null)).size===a.filter(i=>i!==null).length
+  const artsOK=a=>indexes(a,4)&&a.length===2&&a[0]!==a[1]
+  if(j.line&&(!lineOK(j.line)||JSON.stringify(j.line.filter(i=>i!==null))!==JSON.stringify(j.party)))throw Error()
+  if(j.arts&&!artsOK(j.arts)||j.presets&&(!Array.isArray(j.presets)||j.presets.length!==3||j.presets.some(a=>a&&(!lineOK(a.line)||!artsOK(a.arts)))))throw Error()
+  if(j.fight&&(!indexes([j.fight.awake??0,j.fight.charge??0],4)||j.fight.cool&&(!dict(j.fight.cool)||!Object.values(j.fight.cool).every(nat))))throw Error()
   if(j.fight&&(!indexes([j.fight.i],allies.length)||!indexes(j.fight.used,allies.length)||![j.fight.turn,j.fight.hp,j.fight.enemy,j.fight.max].every(nat)))throw Error()
  }
  const p=g.progress

@@ -33,7 +33,7 @@ function campaign(){
  <div class="pairGrid"><section><small>보스 도전권 ×${p.tickets}</small><h3>${foes[bossId()][0]}</h3><p>${foes[bossId()][1]} · 승리 시 희귀 이상 상자</p><button onclick="mission('boss')" ${!p.tickets||j.fight?'disabled':''}>도전권 1장 사용</button></section>
  <section><small>주간 레이드 · ${r} 시작</small><h3>느부갓네살</h3><p>월요일 갱신 · 주 1회 전설 이상 상자</p><button onclick="mission('raid')" ${j.fight||p.raid[r]?'disabled':''}>${p.raid[r]?'이번 주 완료':'레이드 시작'}</button></section>
  <section><small>원정 · 행동력 ${p.energy}</small><h3>장비 탐색</h3><p>승리 시 부위 장비 1개와 강화석 2개</p><button onclick="mission('trip')" ${p.energy<5||j.fight?'disabled':''}>행동력 5 사용</button></section>
- <section><h3>전투 준비</h3><p>진행 중인 전투는 자동 저장돼. 포기하면 사용한 행동력과 도전권은 돌아오지 않아.</p><button onclick="openPage(11)">동료 편성</button> <button onclick="openPage(4)">무기고</button></section></div>`
+ <section><h3>전투 준비</h3><p>진행 중인 전투는 자동 저장돼. 포기하면 사용한 행동력과 도전권은 돌아오지 않아.</p><button onclick="openPage(12)">덱 편성</button> <button onclick="openPage(4)">무기고</button></section></div>`
 }
 function mission(mode){
  const j=journey(),p=progression(),week=weekKey(todayNum())
@@ -43,7 +43,7 @@ function mission(mode){
  if(mode==='trip'){if(p.energy<5)return;p.energy-=5}
  if(mode==='story'&&!chapters[p.chapter])return
  const i=mode==='story'?[9,8,7,1,1,8,0,9,4,5,2,6][p.chapter]:mode==='boss'?bossId():mode==='raid'?4:p.expeditions%10
- const max={story:18+p.chapter*4,boss:48,raid:80,trip:32}[mode]
+ const max={story:46+p.chapter*6,boss:96,raid:135,trip:72}[mode]
  j.fight={mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  openPage(8)
 }
@@ -51,10 +51,11 @@ function fightName(f){
  return enemies[f.i][0]
 }
 function region(f){
- return f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
+ return f.practice?'연습장':f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
 }
 function victoryPrize(f){
  const p=progression(),j=journey()
+ if(f.practice)return '연습 완료 · 보상 없음'
  j.party.forEach(i=>bondUp(i))
  if(!f.mode){
   if(j.wins.includes(f.i))return '재도전 성공 · 동료 친밀도 +1'
@@ -66,7 +67,7 @@ function victoryPrize(f){
   f.chapter=p.chapter++
   const i=chapters[f.chapter][1]
   if(!j.met.includes(i)){
-   j.met.push(i);if(j.party.length<2)j.party.push(i)
+   j.met.push(i);if(j.party.length<5)addMember(j,i)
    f.recruit=i
    return '동료 영입 · '+allies[i][0]
   }

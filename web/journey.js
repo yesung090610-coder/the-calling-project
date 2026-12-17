@@ -34,9 +34,9 @@ function effect(i){
 }
 function teamBar(){
  const {met,party,wins}=journey()
- return `<section class="party"><div><small>성경 동료 ${met.length}/${allies.length}　·　시련 ${wins.length}/10</small><h3>함께하는 동료 ${party.length}/2</h3></div>
+ return `<section class="party"><div><small>성경 동료 ${met.length}/${allies.length}　·　시련 ${wins.length}/10</small><h3>함께하는 동료 ${party.length}/5</h3><button onclick="openPage(12)">덱 편성</button></div>
  ${party.map(i=>`<button onclick="toggleAlly(${i})" aria-label="${allies[i][0]} 동행 해제">${face(i)}${allies[i][0]} ×</button>`).join('')}
- <div class="hint">${party.length===2?'동료를 눌러 교대할 자리를 만들어 줘.':'마을을 눌러 새 동료를 만나 봐.'}<br>첫 승리마다 30 XP와 15 G를 받아.</div>
+ <div class="hint">${party.length===5?'동료를 눌러 교대할 자리를 만들어 줘.':'마을을 눌러 새 동료를 만나 봐.'}<br>첫 승리마다 30 XP와 15 G를 받아.</div>
  <label class="quickPlace">지역 이동 <select onchange="visit(+this.value)">${places.map(([name],k)=>`<option value="${k}" ${k===chosen?'selected':''}>${name} · ${allies[k][0]}</option>`).join('')}</select></label>
  ${met.length?`<details><summary>영입한 동료 보기</summary><div class="roster">${met.map(i=>`<button onclick="toggleAlly(${i})">${face(i)}<span>${allies[i][0]} · ${party.includes(i)?'해제':'동행'}<br>${effect(i)}</span></button>`).join('')}</div></details>`:''}</section>`
 }
@@ -56,8 +56,7 @@ function drawTrip(scroll=false){
 function toggleAlly(i){
  const j=journey(),newFriend=!j.met.includes(i)
  if(newFriend)j.met.push(i)
- if(j.party.includes(i))j.party=j.party.filter(k=>k!==i)
- else if(j.party.length<2)j.party.push(i)
+ if(j.party.includes(i)||j.party.length<5)addMember(j,i)
  else if(!newFriend)msg('동행 중인 동료 한 명을 해제해 줘.')
  drawTrip()
  if(newFriend)recruitShow(i)
@@ -65,7 +64,7 @@ function toggleAlly(i){
 function startTrial(i){
  const j=journey()
  if(!j.party.length||j.fight)return
- const max=24+2*i
+ const max=54+4*i
  j.fight={i,max,enemy:max,hp:24,turn:0,used:[],log:'상대의 다음 공격을 보고 행동을 골라 봐.'}
  drawTrip(true)
  document.querySelector(".arena,.atlas").classList.add("arrive")
@@ -80,23 +79,28 @@ function act(id){
  if(!f||!f.hp||!f.enemy||document.querySelector('.arena[aria-busy="true"]'))return
  const oldHp=f.hp,attack=incoming(f)
  let damage=power(),heal=0,block=0,name='공격'
- f.crit=false
- if(id===-3){
-  if((f.charge||0)<3)return
-  damage=power()*3;block=99;name='빛의 일격';f.charge=0
+ if(!Number.isInteger(id)||restTime(f,id))return
+ const live=f.awake>0
+ if(id<=-10){
+  const index=-10-id
+  if(!equippedArts().includes(index))return
+  name=arts[index][live?1:0]
+  ;[damage,heal,block]=artValues(index,live)
  }else if(id===-2){damage=2;block=f.guarded?2:99;name='방어 반격'}
- else if(id!==-1){
+ else if(id===-1){if(live)damage+=4}
+ else{
   if(sealed(f)||!j.party.includes(id)||f.used.includes(id))return
-  f.used.push(id)
-  const ally=allies[id]
-  name=ally[0]+'의 '+ally[1]
-  ;[damage,heal,block]=skillStats(id)
+  name=allies[id][0]+'의 '+allies[id][1]
+  ;[damage,heal,block]=battleStats(id)
  }
+ f.cool??={}
+ if(id<=-10||id>=0)f.cool[id]=f.turn+(id>=0?3:2)
+ f.crit=false;f.burst=live&&id<=-10
  f.guarded=id===-2
- if(id!==-3)f.charge=Math.min(3,(f.charge||0)+1)
+ if(!f.transformed)f.charge=Math.min(3,(f.charge||0)+(id<=-10||id>=0?2:1))
+ if(live)f.awake--
  if(id===-1&&Math.random()<.12+gearStat('crit')*.06){damage*=2;f.crit=true;name='치명타'}
- if(id>=0)damage+=gearStat('skill')
- block+=gearStat('guard')
+ block+=gearStat('guard')+forwardGuard()
  heal=Math.min(24-f.hp,heal)
  damage=Math.min(damage,f.enemy)
  f.enemy-=damage
@@ -115,19 +119,18 @@ function act(id){
 }
 function leaveTrial(){
  const j=journey()
+ if(j.fight.practice){j.fight=null;openPage(12);return}
  if(j.fight.mode){j.fight=null;openPage(10);return}
  chosen=j.fight.i;j.fight=null;drawTrip(true)
 }
 function arena(){
  const {fight:f,party}=journey(),end=!f.hp||!f.enemy
- return `<section class="arena ${!f.turn?'entryBattle':''}"><small>${region(f)}　/　${end?f.turn:f.turn+1}턴</small>
+ return `<section class="arena ${f.awake?'awakened':''} ${!f.turn?'entryBattle':''}"><small>${region(f)}　/　${end?f.turn:f.turn+1}턴</small>
  <h2>${!f.enemy?'시련 극복!':!f.hp?'다시 힘을 모아 봐':fightName(f)}</h2>
- ${end?'':turnHeader(f)}<div class="duel"><div>${avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
+ ${end?'':turnHeader(f)}<div class="duel"><div>${f.awake?ascended():avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
  <strong>${end?'✦':(incoming(f)>=8?'강공격':'공격')+' 예고<br>피해 '+incoming(f)}</strong>
  <div>${warrior(f.i)}<b>${fightName(f)}　${f.enemy}/${f.max}</b><progress max="${f.max}" value="${f.enemy}"></progress></div></div>
  <p role="status">${esc(f.log)}</p>
- ${end?'':`<div class="moves"><button onclick="act(-1)">공격<br><em>피해 ${power()}</em></button><button onclick="act(-2)">방어 반격<br><em>피해 2 · ${f.guarded?'방어 2':'전부 방어'}</em></button>
- ${party.map(i=>`<button onclick="act(${i})" ${sealed(f)||f.used.includes(i)?'disabled':''}>${face(i)}${allies[i][0]} · ${allies[i][1]}<br><em>${sealed(f)?'봉인':f.used.includes(i)?'사용 완료':effect(i)}</em></button>`).join('')}<button class="gold" style="grid-column:1/-1" onclick="act(-3)" ${(f.charge||0)<3?'disabled':''}>빛의 일격 ${f.charge||0}/3 · 공격 3배 + 완전 방어</button></div>
- <p>동료 능력은 전투마다 한 번씩 쓸 수 있어. 연속 방어는 두 번째부터 피해를 2만 막아.</p>`}
- <button onclick="leaveTrial()">${f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
+ ${end?'':deckMoves(f)}
+ <button onclick="leaveTrial()">${f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
 }

@@ -29,7 +29,7 @@ function village(){
  <path fill="#313e5c" d="M0 106l140 28 62-12 111 35 122-27 115 17 50-25v88H0Z"/>
  ${homes}<path fill="#426858" d="M0 180h600v54H0z"/><path fill="#aa8764" d="M280 180h40l108 54H145Z"/>
  ${[11,62,135,464,530,582].map((x,i)=>`<g transform="translate(${x} ${195+i%2*14})"><path fill="#533e46" d="M-5 0v-60H5V0z"/><path class="treetop" fill="#244856" d="M-36-32v-29h11v-18h13v-21h25v17h14v22h9v29z"/><path fill="#598079" d="M-26-60v-18h13v-23h26v17H0v12h-13v12z"/></g>`).join('')}
- </svg>${petArt()}<div class="companions">${journey().party.length?face(journey().party[0]):''}${avatar()}${journey().party.length>1?face(journey().party[1]):''}</div>
+ </svg>${petArt()}<div class="companions squadHome">${journey().party.slice(0,2).map(face).join('')}${avatar()}${journey().party.slice(2).map(face).join('')}</div>
  <div class="homeName">${esc(s.title||'THE CALLING')} · Lv. ${levelAt(s.xp)}　${esc(s.role||'순례자')}　◆ ${s.g} G</div></div>`
 }
 function home(){

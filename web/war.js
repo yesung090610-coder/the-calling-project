@@ -69,20 +69,25 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
  const log=board.querySelector('[role=status]')
  const round=board.querySelector('.turnOrder')
  const prior=log.textContent
- const cue=id===-1?'일반 공격':id===-2?'방어 반격':id===-3?'빛의 일격':allies[id][1]
+ const cue=id===-1?'일반 공격':id===-2?'방어 반격':id<=-10?arts[-10-id][f.burst?1:0]:allies[id][1]
  hp.value=Math.min(24,oldHp+heal);hpName.textContent='순례자　'+hp.value+'/24'
  log.textContent='① '+cue+' · '+(f.crit?'치명타! ':'')+'피해 '+damage+(heal?' · 회복 '+heal:'')
  if(round)round.innerHTML='<span>① '+cue+'</span><span>② '+name+' · '+move+' '+attack+'</span>'
  battleShow(id,damage,heal,block,0,f,first)
- if(s.fx)noteHz(id===-3?880:id>=0?660:260,.22)
+ if(id<=-10){
+  const moveId=-10-id
+  stage.classList.add(['bladeArc','aegis','spring','comets'][moveId])
+  stage.insertAdjacentHTML('beforeend','<div class="artFX" aria-hidden="true">'+Array.from({length:f.burst?11:5},(_,n)=>'<i style="--x:'+(n*37%92)+'%;--t:'+(n*53)+'ms"></i>').join('')+'</div>')
+ }
+ if(s.fx)noteHz(f.burst?880:id>=0?660:260,.22)
  stage.style.setProperty('--enemy',tone)
- if(id>=0){
+ if(id>=0||id<=-10){
   const rune=heal>0?'✚':block>=attack?'◇':'✦'
   stage.insertAdjacentHTML('beforeend','<div class="spellGlyph" aria-hidden="true">'+rune+'</div>')
  }
- if(id===-3||id>=0){
+ if(id<=-10||id>=0){
   stage.insertAdjacentHTML('beforeend','<div class="skillRays"></div>')
-  if(id===-3)stage.classList.add('ultimate')
+  if(f.burst)stage.classList.add('ultimate')
  }
  function finish(){
   if(!board.isConnected)return
