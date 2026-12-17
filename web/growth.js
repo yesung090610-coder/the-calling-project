@@ -15,7 +15,7 @@ function questGifts(i){
  if(i===9||i===32||i>=100)p.ore++
  if(i===14)journey().party.forEach(k=>bondUp(k,2))
  if(doneCount()===activeCount()&&!p.daily[date]){
-  p.daily[date]=true;p.tickets++
+  p.daily[date]=true;p.tickets++;p.chests[0]++
   const monday=date-(weekday(date)+6)%7,key=stamp(monday)
   if(!p.weekly[key]&&weekNames.every((_,k)=>p.daily[monday+k])){
    p.weekly[key]=true;p.chests[2]++
@@ -38,6 +38,7 @@ function collectTime(){
   if(m<6&&n>=6){p.shards=(p.shards||0)+1;prizes.push('희귀 이상 상자 · 각성석 ×1')}
   if(m<10&&n>=10)prizes.push('전설 이상 상자')
   if(m<16&&n>=16&&!p.scholar){p.scholar=p.halo=true;s.title='새벽의 학자';prizes.push('새벽의 학자 칭호 · 황금 후광')}
+  if(m<1&&n>=1){p.ore++;prizes.push('여정의 등불 · 강화석 ×1')}
   p.claimed[k]=n
  }
  p.energy+=gain;go(tab);showcase('#7ce6bb','학습 보상 수령','행동력 +'+gain,avatar(),'<p>'+prizes.join('<br>')+'</p><strong>보유 행동력 '+p.energy+'</strong>','확인')
@@ -53,9 +54,9 @@ function prizeBox(i){
 function rewardsPanel(){
  const p=progression(),count=unclaimed().reduce((v,[,n,m])=>v+n-m,0)
  return `<section class="claimPanel"><small>학습 보상 · 실제 공부 시간 기준</small><h3>행동력 ${p.energy}　·　보스 도전권 ${p.tickets}　·　강화석 ${p.ore}</h3>
- <p>30분마다 행동력 +5 · 다음 목표 <span id="milestone">${nextMilestone()}</span></p><details><summary>시간별 보상 보기</summary>1시간 장비 소환 상자 · 2시간 강화석 3개 · 3시간 희귀 이상 상자와 각성석 · 5시간 전설 이상 상자 · 8시간 새벽의 학자 칭호와 황금 후광(최초 1회)</details>
+ <p>30분마다 행동력 +5 · 다음 목표 <span id="milestone">${nextMilestone()}</span></p><details><summary>시간별 보상 보기</summary>매일 첫 30분 강화석 1개 · 1시간 장비 소환 상자 · 2시간 강화석 3개 · 3시간 희귀 이상 상자와 각성석 · 5시간 전설 이상 상자 · 8시간 새벽의 학자 칭호와 황금 후광(최초 1회)</details>
  <div class="actions"><button class="claimAction" ${count?'':'disabled'} onclick="collectTime()"><span id="pendingTime">${count?'행동력 +'+count*5+' 받기':'받을 시간 보상 없음'}</span></button>${['기본','희귀 이상','전설 이상'].map((n,i)=>`<button class="claimAction ${p.chests[i]?'attention':''}" onclick="prizeBox(${i})" ${!p.chests[i]?'disabled':''}>${n} 상자 ×${p.chests[i]}</button>`).join('')}</div>
- <details><summary>퀘스트 보상 기준</summary>하루 전체 완료 시 도전권 1장, 월~일 모두 완료 시 전설 이상 상자 1개. 오답 정리와 복습은 강화석 1개, 묵상은 동행 동료 친밀도 +2. 날짜를 바꾸는 테스트는 퀘스트에만 적용돼.</details></section>`
+ <details><summary>퀘스트 보상 기준</summary>하루 전체 완료 시 도전권 1장과 기본 상자 1개, 월~일 모두 완료 시 전설 이상 상자 1개. 오답 정리와 복습은 강화석 1개, 묵상은 동행 동료 친밀도 +2. 날짜를 바꾸는 테스트는 퀘스트에만 적용돼.</details></section>`
 }
 function bondLevel(i){
  return Math.min(4,1+Math.floor((progression().bond[i]||0)/4))

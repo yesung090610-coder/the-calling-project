@@ -80,6 +80,8 @@ function act(id){
   name=allies[id][0]+'의 '+allies[id][1]
   ;[damage,heal,block]=battleStats(id)
  }
+ const land=activate22(f,id)
+ if(land){damage+=land[4];heal+=land[5];name+=' · '+land[0]}
  f.cool??={}
  if(id<=-10||id>=0)f.cool[id]=f.turn+(id>=0?3:2)-(active19(2)?1:0)
  f.crit=false;f.burst=live&&id<=-10;f.allyBurst=live&&id>=0

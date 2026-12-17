@@ -19,7 +19,7 @@ assert.deepEqual(both.map(r=>r.status).sort(),[200,409])
 const page=await worker.fetch(new Request('https://example.test/'),env)
 for(const [,file] of (await page.text()).matchAll(/(?:src|href)="([^"]+)"/g))assert.equal((await worker.fetch(new Request('https://example.test/'+file),env)).status,200)
 console.log('PASS: authenticated ownership, cross-origin rejection, conflict, bundled assets')
-for(const name of ['jericho','jerusalem']){
+for(const name of ['jericho','jerusalem','lands','roads','faces']){
  const art=await worker.fetch(new Request('https://example.test/'+name+'.webp?v=20'),env)
  assert.equal(art.status,200)
  assert.equal(art.headers.get('content-type'),'image/webp')
@@ -28,4 +28,4 @@ for(const name of ['jericho','jerusalem']){
  assert.equal(bytes.toString('ascii',8,12),'WEBP')
  assert.equal(bytes.readUInt32LE(4)+8,bytes.length)
 }
-console.log('PASS: both versioned WebP responses')
+console.log('PASS: all five versioned WebP responses')

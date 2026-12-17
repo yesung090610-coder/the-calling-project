@@ -141,10 +141,14 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
  update(hero,'순례자',oldHp,24);update(foe,mark?'호위병':fightName(f),targetHP+damage,f.max)
  stage.querySelector('strong').innerHTML=metric('danger',attack)
  log.textContent=f.summary.name
+ if(!reduced&&f.turn&&f.landTurn===f.turn){
+  stage.insertAdjacentHTML('beforeend',landFlash22(f))
+  later(940,()=>stage.querySelector('.flash22')?.remove())
+ }
  if(id>=0&&!reduced){
   const pair=bonds14.findIndex(([a,b],k)=>(a===id||b===id)&&linked(k))
   const partner=pair<0?'':`<span class="paired16" style="--link:${linkTints[pair]}">${face(bonds14[pair][0]===id?bonds14[pair][1]:bonds14[pair][0])} LINK</span>`
-  stage.insertAdjacentHTML('beforeend',`<aside class="cutIn"  aria-hidden="true" style="--a:${tone};animation-duration:${380/pace}ms">${awakenedArt(id,f)}<div>${allies[id][0]}<br><b>${allies[id][1]}</b></div>${partner}</aside>`)
+  stage.insertAdjacentHTML('beforeend',`<aside class="cutIn"  aria-hidden="true" style="--a:${tone};animation-duration:${380/pace}ms">${portrait22(id,f)}<div>${allies[id][0]}<br><b>${allies[id][1]}</b></div>${partner}</aside>`)
   later(390,()=>stage.querySelector('.cutIn')?.remove())
  }
  const lead=id>=0?335:0

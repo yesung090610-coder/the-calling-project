@@ -46,6 +46,7 @@ function refresh19(){
  const minute=Math.floor(Date.now()/60000)
  if(lastMinute19===minute)return
  lastMinute19=minute
+ if(byId("streak22"))byId("streak22").innerHTML=lamps22()
  if(byId('air19')){byId('air19').innerHTML=weather19();byId('mood19').textContent='예루살렘 · '+mood19()}
  const report=document.querySelector('#panel>.report19')
  if(report&&report.matches?.('.report19')&&!report.contains(document.activeElement))report.outerHTML=weekly19()

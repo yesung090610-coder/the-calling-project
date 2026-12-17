@@ -55,7 +55,7 @@ function validatePack(raw){
   if(g.journey.fight.events&&(!Array.isArray(g.journey.fight.events)||g.journey.fight.events.length>4||!g.journey.fight.events.every(v=>typeof v==="string"&&v.length<180)))throw Error()
   const f=g.journey.fight
   if(f.field&&!validField(f.field,g.journey.party))throw Error()
-  if(!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip'].includes(f.mode)||f.i>=10||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
+  if(!nat(f.landTurn??0)||(f.landTurn??0)>f.turn||!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip'].includes(f.mode)||f.i>=10||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
  }
  if(!indexes([g.rank??0,g.weapon??0],7)||!indexes([g.pet??0,g.hair??0],4)||!indexes([g.cape??0],5)||!indexes([g.unit??0],3))throw Error()
  if([g.equip,g.armor].some(i=>i!=null&&i!==-1&&(!nat(i)||!g.bag[i])))throw Error()

@@ -86,12 +86,12 @@ function arena(){
  <header class="head17"><div><small>${region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${title}</h2></div>
  ${end?'':fightTools(f)}</header>
  <div class="duel"><div class="leader17">${f.awake?ascended():avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
- ${s.simple?horizon(f):'<span class="warSky20" aria-hidden="true"></span>'}${partyField(f,end)}
+ ${s.simple?horizon(f):sky22(f)}${partyField(f,end)}
  <strong>${end?'✦':metric('danger',incoming(f))}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
  ${end?'':`<div class="turnOrder"><span>YOUR TURN</span><span>${rival(f)[1]} → 순례자${threat==null?'':' + '+allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?'호위병 '+targetIndex(f):fightName(f)}　적을 눌러 변경</small>`:''}</div>`}
  ${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
- ${end?recap(f)+storyEnding(f):deckMoves(f)}
+ ${end?'':terrain22(f)}${end?recap(f)+storyEnding(f):deckMoves(f)}
  ${linkStrip(f)}
  <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
 }

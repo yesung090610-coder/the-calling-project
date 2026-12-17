@@ -34,7 +34,7 @@ function relic(name,l=0){
  const fins=mirror(path('M11 21L2 13 4 20 2 19 7 24 12 24Z',gold,true)+path('M4 16L10 22 5 20Z',hue))
  const wings=mirror(path('M11 18L1 3 2 12 0 10 3 17 10 21Z',hue,true)+path('M2 6L9 17 3 12Z',light))
  const crown=mirror(path('M14 10L9 1 9 7 5 5 9 12Z',gold,true))
- return '<svg class="relic" viewBox="0 0 32 38" aria-hidden="true" shape-rendering="geometricPrecision">'+etched.defs+(p>=2?wings:'')+(p>=3?crown:'')+a+(p>=1?fins:'')+etched.overlay+
+ return '<svg class="relic" data-tier="'+k+'" data-forge="'+p+'" viewBox="0 0 32 38" aria-hidden="true" shape-rendering="geometricPrecision">'+etched.defs+(p>=2?wings:'')+(p>=3?crown:'')+a+(p>=1?fins:'')+etched.overlay+
  Array.from({length:l%5},(_,j)=>mirror(jewel(3,29-5*j,.6))).join('')+
  (k>=4?mirror(path('M4 2L5 5 7 6 5 7 4 10 3 7 1 6 3 5Z',hue)):'')+'</svg>'
 }

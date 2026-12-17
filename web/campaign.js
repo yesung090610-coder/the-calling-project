@@ -8,7 +8,7 @@ allies.push(
 )
 const chapters=[
  ['에덴동산',10,'시작','맡겨진 동산을 돌보며 첫걸음을 내디뎌.','창세기 2:15'],
- ['아라랏산',11,'순종','물이 줄어들자 방주가 산에 머물렀어.','창세기 8:4'],
+ ['아라랏 산지',11,'기다림','물이 줄어들자 방주가 산에 머물렀어.','창세기 8:4'],
  ['가나안',12,'믿음','아브라함이 약속을 따라 낯선 땅에 도착했어.','창세기 12:1–7'],
  ['이집트',6,'인내','요셉이 흉년에 대비해 곡식을 모았어.','창세기 41:47–49'],
  ['홍해',13,'해방','바다 한가운데 열린 길을 따라 건넜어.','출애굽기 14:21–22'],
@@ -34,7 +34,7 @@ function mission(mode){
  const max={story:46+p.chapter*6+Math.max(0,p.chapter-5)*3,boss:118,raid:142,trip:78}[mode]
  j.fight={legion:mode==='boss'||mode==='raid',tactics:mode==='boss'||mode==='raid',field:deployLine(mode==='boss'||mode==='raid'),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  openPage(8)
- if(mode==='story')chapterIntro(p.chapter)
+ if(mode==='story'){chapterIntro(p.chapter);sound22(p.chapter)}
  else if(isBoss(j.fight))arrival19(j.fight)
 }
 function fightName(f){

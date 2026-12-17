@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[01]"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[012]"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -77,7 +77,7 @@ clock={since:null,session:0,days:{[todayKey]:28800000},subjects:{[todayKey]:[288
 localStorage.setItem(clockKey,JSON.stringify(clock))
 const p14=progression(),previous=p14.energy,ore14=p14.ore
 collectTime()
-assert.equal(p14.energy-previous,80);assert.equal(p14.ore-ore14,3);assert(p14.scholar&&p14.shards===1);assert.equal(unclaimed().length,0)
+assert.equal(p14.energy-previous,80);assert.equal(p14.ore-ore14,4);assert(p14.scholar&&p14.shards===1);assert.equal(unclaimed().length,0)
 assert.equal(p14.chests.join(), '1,1,1')
 assert(collection().includes('새벽의 학자'))
 focusRoomOpen();handlers(byId('focusRoom').innerHTML)
@@ -372,4 +372,34 @@ assert.equal(closed21,2)
 assert(!crossing21)
 assert.equal(steps21.size,0)
 console.log('PASS: reduced motion, skip, single entry, chapter title, scene change and cleanup')
+`,ctx)
+vm.runInContext(`
+assert.equal(streak22({'2026-12-31':1800000,'2027-01-01':1800000},new Date(2027,0,1)),2)
+assert.equal(streak22({'2026-12-31':1800000,'2027-01-01':1799999},new Date(2027,0,1)),0)
+assert.equal(new Set(chapters.map((c,i)=>face22(i))).size,12)
+assert.equal(new Set(chapters.map((c,i)=>vista22(i))).size,12)
+journey().fight=null
+for(let i=0;i<12;i++){
+ progression().chapter=i
+ const area=lands22[i],html=roadMap22()
+ handlers(html)
+ assert.equal((html.match(/class="pin22/g)||[]).length,12)
+ assert(html.includes(area[2])&&html.includes((i+1)+'장 시작하기'))
+ assert(!caption22((i+1)%12).includes("mission('story')"))
+ const f={mode:'story',turn:0,hp:12,enemy:20}
+ const id={skill:-10,strike:-1,guard:-2}[area[3]]
+ assert(!activate22(f,id===-1?-2:-1))
+ assert.equal(activate22(f,id),area)
+ f.turn++
+ assert(terrain22(f).includes('발동'))
+ assert(!activate22(f,id))
+ assert(sky22(f).includes(vista22(i)))
+ progression().chapter=i+1
+ f.chapter=i
+ assert(caption22(i).includes(area[5]))
+ assert(storyEnding({...f,enemy:0}).includes(area[5]))
+}
+assert(!activate22({mode:'boss',turn:0,hp:8},-1))
+assert(!roadMap22().includes("mission('story')"))
+console.log('PASS: all 12 map destinations, distinct art, single-use terrain, reflection, 30-minute streak')
 `,ctx)
