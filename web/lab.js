@@ -27,7 +27,7 @@ function labHome(){
  <p>미션 ${doneCount()} / ${activeCount()} 완료　·　복습 ${tasks.filter(t=>t[1].includes('차 복습')).length}개</p>
  <div class="actions"><button onclick="finishDay()">모두 완료</button><button onclick="clearDay()">완료 표시 초기화</button><button onclick="go(0)">미션 보기</button></div>
  <p>완료 표시를 초기화해도 노트와 획득한 보상은 남아.</p></section></div>
- <section class="row"><span>테스트 기록은 이 브라우저에만 저장돼.</span><button onclick="intro()">프롤로그</button><button onclick="resetLab()">테스트 데이터 초기화</button></section>`
+ <section class="row"><span>테스트룸 계정에도 저장돼. 초기화하면 클라우드 기록도 교체돼.</span><button onclick="intro()">프롤로그</button><button onclick="resetLab()">테스트 데이터 초기화</button></section>`
 }
 function forced(keep){
  if(loot.open)return
@@ -59,6 +59,6 @@ function finishDay(){
 }
 function clearDay(){day.done=[];day.hit=0;day.miss=[];go(6)}
 function resetLab(){
- if(confirm('이 브라우저의 테스트 데이터와 노트를 모두 지울까? 실제 공부 사이트는 그대로 유지돼.')){
- localStorage.removeItem(rollbackKey);localStorage.removeItem(clockKey); localStorage.removeItem('callingLabV1');location.reload()
+ if(confirm('계정의 테스트 데이터와 노트를 초기화할까? 다른 기기에도 적용돼. 실제 공부 사이트는 그대로 유지돼.')){
+ localStorage.removeItem(rollbackKey);localStorage.removeItem(clockKey); localStorage.removeItem(gameKey);meta.pending=true;rememberSync();location.reload()
  }}

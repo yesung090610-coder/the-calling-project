@@ -16,7 +16,7 @@ function journey(){
  return s.journey??={met:[],party:[],wins:[],fight:null}
 }
 function face(i){
- const c=allies[i][7],veil=[1,2,8].includes(i),beard=[0,3,4,7,9].includes(i)
+ const c=allies[i][7],veil=[1,2,8,16,20,22,25,27].includes(i),beard=[0,3,4,7,9,11,12,13,15,17,18,19,21,23,24,26].includes(i)
  return `<svg class="friend" aria-hidden="true" viewBox="0 0 32 32" shape-rendering="crispEdges">
  <path fill="#171428" d="M5 31v-6h4v-4H6V9h3V5h4V3h7v2h4v4h2v12h-3v4h4v6z"/>
  <path fill="${c}" d="M6 31v-5h5v-4h10v4h5v5z"/><path fill="#ffe4a1" d="M10 25h3v2h3v2h-3zm11 0h-2v3h-3v2h4z"/>
@@ -25,7 +25,7 @@ function face(i){
  <path fill="#292137" d="M12 15h2v3h-2zm6 0h2v3h-2z"/>
  ${beard?'<path fill="'+(i===3?'#9e8272':'#573538')+'" d="M9 18h2v2h10v-2h2v5h-3v2h-8v-2H9z"/>':''}
  <path fill="#bd6551" d="M15 20h3v1h-3z"/>
- <path fill="${c}" d="${veil?'M5 25V10h2V6h4V3h10v3h4v4h2v15h-5V12h-3V9h-6v3h-3v13z':i===0||i===5?'M7 4l5 4 4-7 4 7 5-4-2 8H9z':'M7 9h18v3H7z'}"/>
+ <path fill="${c}" d="${veil?'M5 25V10h2V6h4V3h10v3h4v4h2v15h-5V12h-3V9h-6v3h-3v13z':i===0||i===5||i===16?'M7 4l5 4 4-7 4 7 5-4-2 8H9z':'M7 9h18v3H7z'}"/>
  <path fill="#fff2c6" d="M9 9h12v1H9zM15 8h2v3h-2z"/></svg>`
 }
 function effect(i){
@@ -36,7 +36,7 @@ function teamBar(){
  const {met,party,wins}=journey()
  return `<section class="party"><div><small>성경 동료 ${met.length}/${allies.length}　·　시련 ${wins.length}/10</small><h3>함께하는 동료 ${party.length}/2</h3></div>
  ${party.map(i=>`<button onclick="toggleAlly(${i})" aria-label="${allies[i][0]} 동행 해제">${face(i)}${allies[i][0]} ×</button>`).join('')}
- <div class="hint">${party.length===2?'동료를 눌러 교대할 자리를 만들어 줘.':'지도에서 마을을 눌러 동료를 만나 봐.'}<br>첫 승리마다 30 XP와 15 G를 받아.</div>
+ <div class="hint">${party.length===2?'동료를 눌러 교대할 자리를 만들어 줘.':'마을을 눌러 새 동료를 만나 봐.'}<br>첫 승리마다 30 XP와 15 G를 받아.</div>
  <label class="quickPlace">지역 이동 <select onchange="visit(+this.value)">${places.map(([name],k)=>`<option value="${k}" ${k===chosen?'selected':''}>${name} · ${allies[k][0]}</option>`).join('')}</select></label>
  ${met.length?`<details><summary>영입한 동료 보기</summary><div class="roster">${met.map(i=>`<button onclick="toggleAlly(${i})">${face(i)}<span>${allies[i][0]} · ${party.includes(i)?'해제':'동행'}<br>${effect(i)}</span></button>`).join('')}</div></details>`:''}</section>`
 }
@@ -45,7 +45,7 @@ function encounter(i){
  return `<div class="encounter">${face(i)}<div><b>${name}</b>　${skill}<br><em>${effect(i)}</em></div></div>
  <p>${story}<br><strong>${ref}</strong></p>
  <button class="${met.includes(i)?'':'gold'}" onclick="toggleAlly(${i})">${name} ${!met.includes(i)?'영입하기':party.includes(i)?'동행 해제':'동행하기'}</button>
- <button class="${met.includes(i)?'gold':''}" onclick="startTrial(${i})" ${!party.length?'disabled':''}>${shadows[i]}의 시련 ${wins.includes(i)?'다시 도전':'도전'}</button>`
+ <button class="${met.includes(i)?'gold':''}" onclick="startTrial(${i})" ${!party.length?'disabled':''}>${enemies[i][0]} ${wins.includes(i)?'다시 도전':'도전'}</button>${meetings(i)}`
 }
 function drawTrip(scroll=false){
  save()
@@ -70,14 +70,15 @@ function startTrial(i){
  drawTrip(true)
  document.querySelector(".arena,.atlas").classList.add("arrive")
 }
-const incoming=f=>f.mode?(f.roll??foes[f.i][2][f.turn%foes[f.i][2].length]):[4,5,12,4,8,12][f.turn%6]
+const incoming=f=>previewDamage(f)
 function power(){
- const f=journey().fight,penalty=f?.mode&&(f.i===1||f.i===0&&f.turn%3===2)?2:0
+ const f=journey().fight,penalty=f&&(f.i===1||f.i===0&&f.turn%3===2)?2:0
  return 5+Math.floor((s.bag[s.equip]?.l||0)/5)+synergy()+gearStat('attack')-penalty
 }
 function act(id){
  const j=journey(),f=j.fight
- if(!f||!f.hp||!f.enemy)return
+ if(!f||!f.hp||!f.enemy||document.querySelector('.arena[aria-busy="true"]'))return
+ const oldHp=f.hp,attack=incoming(f)
  let damage=power(),heal=0,block=0,name='공격'
  f.crit=false
  if(id===-3){
@@ -101,7 +102,7 @@ function act(id){
  f.enemy-=damage
  const hit=f.enemy?Math.max(0,incoming(f)-block):0
  f.hp=Math.max(0,f.hp+heal-hit)
- if(f.mode&&f.i===3)f.roll=foes[3][2][Math.floor(Math.random()*5)]
+ if(f.i===3)f.roll=foes[3][2][Math.floor(Math.random()*5)]
  f.turn++
  f.log=name+' · 피해 '+damage+(heal?' · 회복 '+heal:'')+' · 받은 피해 '+hit
  const first=!f.enemy
@@ -110,7 +111,7 @@ function act(id){
   f.log+=' · '+f.prize+(f.mode?' · +50 XP · +25 G':'')
   if(f.mode)growPet()
  }
- save();go(8);battleShow(id,damage,heal,block,hit,f,first)
+ save();go(8);turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack)
 }
 function leaveTrial(){
  const j=journey()
@@ -119,12 +120,12 @@ function leaveTrial(){
 }
 function arena(){
  const {fight:f,party}=journey(),end=!f.hp||!f.enemy
- return `<section class="arena"><small>${region(f)}　/　${end?f.turn:f.turn+1}턴</small>
+ return `<section class="arena ${!f.turn?'entryBattle':''}"><small>${region(f)}　/　${end?f.turn:f.turn+1}턴</small>
  <h2>${!f.enemy?'시련 극복!':!f.hp?'다시 힘을 모아 봐':fightName(f)}</h2>
- <div class="duel"><div>${avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
+ ${end?'':turnHeader(f)}<div class="duel"><div>${avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
  <strong>${end?'✦':(incoming(f)>=8?'강공격':'공격')+' 예고<br>피해 '+incoming(f)}</strong>
- <div>${monster(f)}<b>${f.mode?foes[f.i][0]:shadows[f.i]}　${f.enemy}/${f.max}</b><progress max="${f.max}" value="${f.enemy}"></progress></div></div>
- ${f.mode&&!end?'<small>'+foes[f.i][1]+'</small>':''}<p role="status">${esc(f.log)}</p>
+ <div>${warrior(f.i)}<b>${fightName(f)}　${f.enemy}/${f.max}</b><progress max="${f.max}" value="${f.enemy}"></progress></div></div>
+ <p role="status">${esc(f.log)}</p>
  ${end?'':`<div class="moves"><button onclick="act(-1)">공격<br><em>피해 ${power()}</em></button><button onclick="act(-2)">방어 반격<br><em>피해 2 · ${f.guarded?'방어 2':'전부 방어'}</em></button>
  ${party.map(i=>`<button onclick="act(${i})" ${sealed(f)||f.used.includes(i)?'disabled':''}>${face(i)}${allies[i][0]} · ${allies[i][1]}<br><em>${sealed(f)?'봉인':f.used.includes(i)?'사용 완료':effect(i)}</em></button>`).join('')}<button class="gold" style="grid-column:1/-1" onclick="act(-3)" ${(f.charge||0)<3?'disabled':''}>빛의 일격 ${f.charge||0}/3 · 공격 3배 + 완전 방어</button></div>
  <p>동료 능력은 전투마다 한 번씩 쓸 수 있어. 연속 방어는 두 번째부터 피해를 2만 막아.</p>`}

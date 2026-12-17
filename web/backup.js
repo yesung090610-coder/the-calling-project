@@ -44,7 +44,7 @@ function validatePack(raw){
  if(![g.pity,g.rare,g.box??0].every(nat)||!indexes([g.topic??0],4))throw Error()
  if(g.journey?.fight){
   const f=g.journey.fight
-  if(!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip'].includes(f.mode)||f.i>=5||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
+  if(!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip'].includes(f.mode)||f.i>=10||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
  }
  if(!indexes([g.rank??0,g.weapon??0],7)||!indexes([g.pet??0,g.hair??0],4)||!indexes([g.cape??0],5)||!indexes([g.unit??0],3))throw Error()
  if([g.equip,g.armor].some(i=>i!=null&&i!==-1&&(!nat(i)||!g.bag[i])))throw Error()
@@ -62,10 +62,10 @@ async function importStudy(file,undo=false){
   localStorage.setItem(rollbackKey,before)
   try{localStorage.setItem(clockKey,clock);localStorage.setItem('callingLabV1',game)}
   catch(e){localStorage.setItem(clockKey,JSON.stringify(JSON.parse(before).clock));throw e}
-  location.reload()
+  meta.pending=true;rememberSync();location.reload()
  }catch(e){msg('복원하지 못했어. 백업 형식과 브라우저 저장 공간을 확인해 줘.')}
 }
 function backupPanel(){
- return `<section><h3>기록 백업 · 복원</h3><p>학습 노트, 기도, 공부 시간과 게임 진행을 한 파일에 저장해. 복원할 때 타이머는 일시정지돼. 개인 기록이 들어 있으니 파일을 안전하게 보관해 줘.</p>
+ return `<section><h3>기록 백업 · 복원</h3><p>같은 ChatGPT 계정으로 이 테스트룸에 로그인하면 게임과 학습 기록이 동기화돼. 기기를 바꾸기 전에 위쪽의 계정 저장 완료 표시를 확인해 줘.</p><p>학습 노트, 기도, 공부 시간과 게임 진행을 한 파일에 저장해. 복원할 때 타이머는 일시정지돼. 개인 기록이 들어 있으니 파일을 안전하게 보관해 줘.</p>
  <div class="actions"><button onclick="exportStudy()">백업 저장</button><button onclick="document.getElementById('restoreStudy').click()">파일에서 복원</button><input type="file" hidden id="restoreStudy" accept=".json" onchange="importStudy(this.files[0]);this.value=''">${localStorage.getItem(rollbackKey)?'<button onclick="importStudy(null,true)">복원 되돌리기</button>':''}</div></section>`
 }

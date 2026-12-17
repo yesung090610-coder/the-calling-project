@@ -20,24 +20,18 @@ const chapters=[
  ['다메섹',15,'변화','사울이 다메섹으로 가는 길에서 예수님을 만났어.','사도행전 9:3–9'],
  ['로마',15,'사명','바울은 로마에서도 찾아오는 이들을 맞아 복음을 전했어.','사도행전 28:30–31']
 ]
-const foes=[
- ['나태의 거인','3턴마다 다음 일반 공격 −2',[3,5,13,4]],
- ['불안의 그림자','일반 공격 −2',[5,4,11,6]],
- ['망각의 군주','짝수 턴에 동료 스킬 봉인',[4,10,5,8]],
- ['유혹의 마물','매 턴 달라지는 공격 순서',[10,3,11,4,6]],
- ['절망의 용','3턴마다 파티 전체 공격',[4,7,16,5,11]]
-]
+const foes=[]
 const bossId=()=>progression().boss%foes.length
 function campaign(){
  const p=progression(),j=journey(),r=weekKey(todayNum()),c=chapters[p.chapter]
- return `<section><small>믿음의 여정 · ${p.chapter}/12장 완료</small>
+ return codexFoes()+`<section><small>믿음의 여정 · ${p.chapter}/12장 완료</small>
  ${j.fight?'<button class="gold" onclick="openPage(8)">진행 중인 전투로</button>':''}
  ${c?`<div class="encounter">${face(c[1])}<div><h2>${p.chapter+1}장 · ${c[0]}</h2>${allies[c[1]][0]}와 함께하는 여정 · ${c[2]}</div></div><p>${c[3]}　<strong>${c[4]}</strong></p>
  <button class="gold" onclick="mission('story')" ${j.fight?'disabled':''}>도전 · ${j.met.includes(c[1])?'친밀도 +3':allies[c[1]][0]+' 영입'}</button>`:'<h2>✦ 로마까지의 여정 완료</h2>'}
  <p>성경 일화를 따라가는 창작 전투야. 동료가 없어도 시작할 수 있어.</p>
  <details><summary>전체 여정 보기</summary>${chapters.map(([n,a,t,line,ref],i)=>`<p>${i<p.chapter?'✓':i===p.chapter?'▶':'◇'} ${i+1}. ${n} · ${t}　${allies[a][0]}${i<p.chapter?'<br>'+line+' '+ref:''}</p>`).join('')}</details></section>
  <div class="pairGrid"><section><small>보스 도전권 ×${p.tickets}</small><h3>${foes[bossId()][0]}</h3><p>${foes[bossId()][1]} · 승리 시 희귀 이상 상자</p><button onclick="mission('boss')" ${!p.tickets||j.fight?'disabled':''}>도전권 1장 사용</button></section>
- <section><small>주간 레이드 · ${r} 시작</small><h3>절망의 용</h3><p>월요일 갱신 · 주 1회 전설 이상 상자</p><button onclick="mission('raid')" ${j.fight||p.raid[r]?'disabled':''}>${p.raid[r]?'이번 주 완료':'레이드 시작'}</button></section>
+ <section><small>주간 레이드 · ${r} 시작</small><h3>느부갓네살</h3><p>월요일 갱신 · 주 1회 전설 이상 상자</p><button onclick="mission('raid')" ${j.fight||p.raid[r]?'disabled':''}>${p.raid[r]?'이번 주 완료':'레이드 시작'}</button></section>
  <section><small>원정 · 행동력 ${p.energy}</small><h3>장비 탐색</h3><p>승리 시 부위 장비 1개와 강화석 2개</p><button onclick="mission('trip')" ${p.energy<5||j.fight?'disabled':''}>행동력 5 사용</button></section>
  <section><h3>전투 준비</h3><p>진행 중인 전투는 자동 저장돼. 포기하면 사용한 행동력과 도전권은 돌아오지 않아.</p><button onclick="openPage(11)">동료 편성</button> <button onclick="openPage(4)">무기고</button></section></div>`
 }
@@ -48,13 +42,13 @@ function mission(mode){
  if(mode==='raid'&&p.raid[week])return
  if(mode==='trip'){if(p.energy<5)return;p.energy-=5}
  if(mode==='story'&&!chapters[p.chapter])return
- const i=mode==='story'?p.chapter%5:mode==='boss'?bossId():mode==='raid'?4:p.expeditions%5
+ const i=mode==='story'?[9,8,7,1,1,8,0,9,4,5,2,6][p.chapter]:mode==='boss'?bossId():mode==='raid'?4:p.expeditions%10
  const max={story:18+p.chapter*4,boss:48,raid:80,trip:32}[mode]
  j.fight={mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  openPage(8)
 }
 function fightName(f){
- return f.mode?foes[f.i][0]:shadows[f.i]+'의 시련'
+ return enemies[f.i][0]
 }
 function region(f){
  return f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
@@ -82,8 +76,4 @@ function victoryPrize(f){
  if(f.mode==='boss'){p.boss++;p.chests[1]++;return '희귀 이상 상자 +1'}
  p.raid[f.week]=true;p.chests[2]++;return '전설 이상 상자 +1'
 }
-function sealed(f){return f.mode&&f.i===2&&f.turn%2===1}
-function monster(f){
- const shapes=['M4 11h8V6h24v5h8v29H4z','M5 42L9 9l15 6L39 9l4 33-19-8z','M5 6l10 8 9-11 9 11L43 6l-4 31-15 7-15-7z','M2 25l14-8 8-14 8 14 14 8-11 5-11 15-11-15z','M1 4l16 12 7-11 7 11L47 4l-4 34-12-4-7 11-7-11-12 4z']
- return `<svg viewBox="0 0 48 48" role="img" aria-label="${fightName(f)}"><path d="${shapes[f.i%5]}" fill="#1c1537" stroke="${allies[f.i][7]}" stroke-width="1.5"/><path fill="#633c77" d="M10 17l14 4 14-4-5 14-9 5-9-5z"/><path fill="#ff9779" d="M12 19l9 3v4h-6zm24 0-9 3v4h6z"/><path fill="#ffe7ae" d="M17 30h3v5zm14 0h-3v5z"/></svg>`
-}
+function sealed(f){return f.i===2&&f.turn%2===1}

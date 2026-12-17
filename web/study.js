@@ -33,7 +33,7 @@ function changeTimer(action){
  if(typeof action==='number')clock.subject=action
  if(action==='pause'||action==='end')clock.since=null
  if(action==='end')clock.session=0
- localStorage.setItem(clockKey,JSON.stringify(clock))
+ localStorage.setItem(clockKey,JSON.stringify(clock));dirtyCloud()
  renderTimer()
  if(action==='end')msg('공부 종료 · 날짜별 기록에 저장했어.')
 }
@@ -46,7 +46,7 @@ function renderTimer(){
  <div class="currentRun"><span>${running?'공부 중':c.session?'일시정지':'이번 공부'}</span><output id="sessionTime"></output></div>
  <div class="clockBtns"><select aria-label="공부 과목" onchange="changeTimer(this.selectedIndex)">${selectList(studyNames,c.subject??0)}</select><button class="gold" onclick="changeTimer('${running?'pause':'start'}')">${running?'Ⅱ　일시정지':c.session?'▶　계속하기':'▶　공부 시작'}</button>
  ${running||c.session?'<button onclick="changeTimer(\'end\')">종료</button>':''}<button onclick="go(5);document.getElementById('studyLog').scrollIntoView({block:'nearest'})">시간 기록</button></div>
- <div class="clockNote">${running?'창을 닫아도 계속 측정돼. 쉬는 동안에는 일시정지를 눌러 줘.':'기기 날짜 기준 · 이 브라우저에 자동 저장'}${date!==todayNum()?' · 테스트 날짜와 별도로 기록돼.':''}</div>`
+ <div class="clockNote">${running?'창을 닫아도 계속 측정돼. 쉬는 동안에는 일시정지를 눌러 줘.':'기기 날짜 기준 · 계정 동기화 상태는 화면 위에서 확인'}${date!==todayNum()?' · 테스트 날짜와 별도로 기록돼.':''}</div>`
  tickStudy()
 }
 function tickStudy(){
