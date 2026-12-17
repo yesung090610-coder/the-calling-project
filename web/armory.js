@@ -48,7 +48,7 @@ function switchBook(v){
  book=v;selectedGear=null;gearFilter=0;previewStep=0;repaintGear()
 }
 function pickGear(i){
- selectedGear=s.bag[i];previewStep=selectedGear.l;repaintGear()
+ selectedGear=s.bag[i];selectedGear.fresh=false;save();previewStep=selectedGear.l;repaintGear()
 }
 function pickPage(i){
  const n=ranks[bookRank]+' · '+weapons[i]
@@ -82,7 +82,7 @@ function bag(){
  <div class="anvil">${relic(a.n,l)}</div>
  <h2>${gearName(a)} <em>+${l}</em></h2>
  ${book?`<div>외형 미리보기 · ${stages[phase(l)]}</div><div class="steps">${[0,5,10,15].map(v=>`<button class="${l===v?'on':''}" onclick="previewStep=${v};repaintGear()">+${v}</button>`).join('')}</div>`:
- `<div class="ticks">${Array.from({length:15},(_,j)=>'<i class="'+(j<l?'lit':'')+'"></i>').join('')}</div>
+ `${compareGear(a)}<div class="ticks">${Array.from({length:15},(_,j)=>'<i class="'+(j<l?'lit':'')+'"></i>').join('')}</div>
  <div>${stages[phase(l)]}　·　${l===15?'최대 강화':('+'+(phase(l)+1)*5+'에서 '+stages[phase(l)+1])}</div>
  <div class="steps"><button class="${wearing(a)?'':'equipAction'}" onclick="equipAt(${s.bag.indexOf(a)})">${wearing(a)?'해제':'장착'}</button>
  <button class="gold" onclick="temper()" ${l===15||(!s.free&&s.g<20)?'disabled':''}>${l===15?'강화 완료':!s.free&&s.g<20?'골드 부족 · 20 G 필요':'강화 · '+(s.free?'무료':'20 G')}</button></div>`}
@@ -90,7 +90,7 @@ function bag(){
  <div class="storeGear"><div class="filters">${(book?ranks:['전체','손 장비','갑옷','장착 중']).map((n,i)=>`<button aria-pressed="${i===(book?bookRank:gearFilter)}" onclick="${book?'bookRank':'gearFilter'}=${i};repaintGear()">${n}</button>`).join('')}
  ${book?'':`<select aria-label="장비 정렬" onchange="gearOrder=this.selectedIndex;repaintGear()">${selectList(['최신순','등급순','강화순'],gearOrder)}</select>`}</div>
  <div class="gearGrid">${items.map((v,j)=>`<button style="--tone:${colors[v.k]}" aria-pressed="${a===v}" onclick="${book?'pickPage('+j+')':'pickGear('+s.bag.indexOf(v)+')'}">
- <span>${ranks[v.k]} ${book?'':('+'+v.l)}</span>${relic(v.n,book?found.get(v.n)?.l||0:v.l)}<b>${gearName(v)}</b>
+ <span>${!book&&v.fresh?'<b class="newTag">NEW</b> ':''}${ranks[v.k]} ${book?'':('+'+v.l)}</span>${relic(v.n,book?found.get(v.n)?.l||0:v.l)}<b>${gearName(v)}</b>
  <em>${book?(found.has(v.n)?'✓ 수집':'미수집'):wearing(v)?'◆ 장착 중':''}</em></button>`).join('')}</div>
  </div></div>
  <div class="bar bottomGear"><button onclick="go(7)">내 캐릭터 꾸미기</button><button class="claimAction" onclick="draw()">상자 열기 ∞</button></div>

@@ -58,6 +58,7 @@ function presetDeck(index,load){
 }
 function artValues(i,awake){
  const a=arts[i],v=awake?a.slice(5,8):a.slice(2,5)
+ if(v[1]&&linked(2))v[1]+=3
  v[0]+=gearStat('skill')+Math.floor((s.bag[s.equip]?.l||0)/5)
  return v
 }
@@ -72,6 +73,7 @@ function forwardGuard(){return formation().slice(0,2).filter(i=>i!==null).length
 function battleStats(i){
  const v=skillStats(i)
  if(rankBonus(i)==='후열')v[v[0]?0:1]+=3
+ if(v[1]&&linked(2))v[1]+=3
  v[0]+=gearStat('skill')
  return v
 }
@@ -88,8 +90,8 @@ function deckPage(){
  <div class="unitRow">${line.slice(2).map((i,k)=>slot(i,k+2)).join('')}</div></div>
  <div class="bar"><b>받는 피해 −${forwardGuard()}　연계 공격 +${synergy()}</b><button onclick="placeMember(null)">선택 자리 비우기</button></div>
  <p><b class="cursorLabel">선택 중 · ${slotPick<2?'전열 '+(slotPick+1):'후열 '+(slotPick-1)}</b> 아래 동료를 누르면 선택한 자리에 배치돼. 이미 출전 중인 동료를 누르면 두 자리가 바뀌어.</p>
- <div class="bench">${j.met.map(i=>`<button aria-pressed="${line.includes(i)}" onclick="placeMember(${i})">${face(i)}<b>${allies[i][0]} ${rankBonus(i)}</b><br>${allies[i][1]}<br><em>${statLine(battleStats(i))}</em></button>`).join('')||'<button onclick="openPage(8)">지도에서 동료 영입</button>'}</div>
- <h3>순례자 기술 · 두 개 선택</h3><div class="unitRow">${pair.map((i,k)=>`<button aria-pressed="${skillPick===k}" onclick="skillPick=${k};updateDeck()">${k+1} · ${arts[i][0]}</button>`).join('')}</div>
+ <div class="bench">${j.met.map(i=>`<button aria-pressed="${line.includes(i)}" onclick="placeMember(${i})">${face(i)}<b>${allies[i][0]} ${rankBonus(i)} · ${roleOf(i)}</b><br>${allies[i][1]}<br><em>${statLine(battleStats(i))}</em></button>`).join('')||'<button onclick="openPage(8)">지도에서 동료 영입</button>'}</div>
+ ${linkPanel()}<h3>순례자 기술 · 두 개 선택</h3><div class="unitRow">${pair.map((i,k)=>`<button aria-pressed="${skillPick===k}" onclick="skillPick=${k};updateDeck()">${k+1} · ${arts[i][0]}</button>`).join('')}</div>
  <div class="pairGrid">${arts.map((a,i)=>`<button class="skillChoice" aria-pressed="${pair.includes(i)}" style="--a:${a[8]}" onclick="equipArt(${i})"><b>${a[9]} ${a[0]}${pair.includes(i)?' ✓':''}</b><br>${statLine(artValues(i,false))}<br><strong>각성 · ${a[1]}</strong><br>${statLine(artValues(i,true))}</button>`).join('')}</div>
  <p>기술 칸을 누르고 원하는 기술을 골라. 위력에는 현재 장비가 반영돼.</p>
  <h3>저장한 편성</h3>${[0,1,2].map(k=>`<div class="row"><span>${k+1}번　${j.presets?.[k]?j.presets[k].line.filter(i=>i!==null).map(i=>allies[i][0]).join(' · ')||'단독':'비어 있음'}</span><button onclick="presetDeck(${k},false)">저장</button><button ${j.presets?.[k]?'':'disabled'} onclick="presetDeck(${k},true)">불러오기</button></div>`).join('')}
@@ -104,12 +106,13 @@ function practiceBattle(){
 function ascended(){
  return avatar().replace('<g class="cloak">',wingArt(15,'#fff1a6')+'<g class="cloak">').replace('</g></svg>', '<path fill="#fff4ad" stroke="#b3743a" stroke-width=".5" d="M14 10L12 3l7 4 5-6 5 6 7-4-2 7Z"/><path fill="#fff" d="M22 6h4v3h-4z"/></g></svg>')
 }
-function awaken(){
+function awaken(silent=false){
  const f=journey().fight
  if(!f||!f.enemy||!f.hp||f.transformed||f.charge!==3||document.querySelector('.arena[aria-busy="true"]'))return
  f.transformed=true;f.awake=3;f.charge=0;f.cool={};f.used=[]
  f.log='새벽의 서약 · 기술 대기시간 초기화, 3턴 동안 각성'
  go(8)
+ if(silent)return
  showcase('#ffe397','각성 · 3턴','새벽의 서약',ascended(),'<strong>'+equippedArts().map(i=>arts[i][1]).join('　·　')+'</strong><p>이번 턴을 그대로 이어가. 각성 중에는 기본 공격도 +4.</p>','각성 기술 사용하기')
  document.getElementById('moment').classList.add('dawnShow')
  if(s.fx)[392,494,587,784].forEach((hz,k)=>setTimeout(()=>noteHz(hz,.65),k*95))

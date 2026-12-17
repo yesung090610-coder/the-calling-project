@@ -11,6 +11,7 @@ function initHero(){
 }
 function equipAt(i){
  let slot=suitNo(s.bag[i])<0?'equip':'armor'
+ s.bag[i].fresh=false
  s[slot]=s[slot]===i?-1:i
  let y=window.scrollY
  go(tab);window.scrollTo(0,y)

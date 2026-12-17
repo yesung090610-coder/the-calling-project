@@ -1,7 +1,7 @@
 const places=[
  ['예루살렘',46,73,'묵상','제자들이 함께 모여 기도하던 성이야.','사도행전 1:12–14',1],
  ['베들레헴',45,84,'여정의 시작','예수님이 태어나신 마을이야.','누가복음 2:4–7',7],
- ['나사렛',51,28,'개인 영지','예수님이 어린 시절을 보내며 자라신 곳이야.','누가복음 2:51–52',7],
+ ['나사렛',51,28,'성장의 마을','예수님이 어린 시절을 보내며 자라신 곳이야.','누가복음 2:51–52',7],
  ['가버나움',72,17,'퀘스트 길드','예수님이 갈릴리 호숫가에 자리 잡고 사역하셨어.','마태복음 4:13–17',0],
  ['여리고',69,65,'던전','이스라엘 백성이 성을 돌고 외치자 성벽이 무너졌어.','여호수아 6:15–20',3],
  ['헤브론',34,94,'명예의 전당','다윗이 이스라엘의 왕으로 기름 부음을 받은 곳이야.','사무엘하 5:1–3',5],
@@ -30,7 +30,7 @@ function atlas(){
  const x=6+i*31%89,y=3+i*17%94
  return x<48-y*.53||Math.abs(x-77)<8?'':'<use href="#'+(i%4?'pine':'peak')+'" x="'+x+'" y="'+y+'"/>'
  }).join('')
- return teamBar()+`<section class="atlas"><div class="land">
+ return teamBar()+routeHistory()+`<section class="atlas"><div class="land">
  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">
  <defs><pattern id="waves" width="9" height="6" patternUnits="userSpaceOnUse"><path d="M1 2h3v-.4h1" stroke="#6297ad" opacity=".4" stroke-width=".35" fill="none"/></pattern>
  <g id="pine"><path fill="#183e40" d="M0 4l1.6-4 1.6 4H2v1H1V4z"/><path fill="#739263" d="M0 3l1.6-3v3z"/></g>

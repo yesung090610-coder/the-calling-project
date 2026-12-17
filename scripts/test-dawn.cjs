@@ -1,0 +1,127 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert')
+process.chdir(require("node:path").resolve(__dirname,"../web"))
+const html=fs.readFileSync('index.html','utf8')
+const el=()=>({classList:{add(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
+const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
+const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=14"/g)){
+ if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
+ vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
+}
+vm.runInContext(`
+const j=journey()
+for(let i=0;i<32;i++)j.met.push(i)
+j.party=[0,5,13,26,27]
+const art=allies.map((a,i)=>figure(i))
+assert.equal(new Set(art).size,32)
+assert.equal(new Set(allies.map((a,i)=>sigArt(i))).size,32)
+assert(!art.join('').match(/undefined|NaN/))
+go(9);assert(village().includes('모세의 지팡이'))
+for(let i=0;i<32;i++){
+ progression().ore=12
+ const before=battleStats(i)
+ for(let k=0;k<6;k++)forgeSignature(i)
+ assert.equal(progression().ore,2);assert.equal(signatureRank(i),5)
+ assert(battleStats(i).some((v,k)=>v>before[k]))
+}
+validatePack(snapshot())
+for(const t of [0,1,2,3,4,5,6,7,8,9,10,11,12])go(t)
+soundSwitch();assert(document.getElementById('praisePlayer').innerHTML.includes('c_KRFOS32Ao'));go(8);assert(!document.getElementById('praisePlayer').hidden);soundSwitch()
+console.log('PASS: 32 unique weapons & companions, upgrade limits, saves, 13 views, music toggle')
+`,ctx)
+vm.runInContext(`
+const nowG=progression()
+nowG.energy=0;nowG.tickets=0
+go(10)
+assert(campaign().includes('1장 시작하기'))
+assert(campaign().includes('잠김 · 보스전'))
+assert(campaign().includes('잠김 · 원정'))
+nowG.raid[weekKey(todayNum())]=true
+assert(campaign().includes('이번 주 완료'))
+nowG.energy=5;nowG.tickets=1
+assert(!campaign().includes('잠김 · 원정'))
+assert(!campaign().includes('잠김 · 보스전'))
+mission('story')
+assert(campaign().includes('전투 이어하기')&&!campaign().includes('1장 시작하기'))
+assert(arena().includes('충전 중'))
+journey().fight.charge=3
+assert(arena().includes('각성 발동'))
+journey().fight.enemy=0
+assert(campaign().includes('전투 결과 보기'))
+journey().fight=null
+go(0)
+let initial=nextQuest()
+assert(quests().includes('id="mission'+initial+'" class="row taskRow currentTask'))
+day.done.push(initial);assert(nextQuest()!==initial)
+tasks.forEach((t,i)=>{if(t&&!day.done.includes(i))day.done.push(i)})
+assert(quests().includes('오늘의 퀘스트 완료'))
+assert(rewardsPanel().includes('받을 시간 보상 없음'))
+for(let i=0;i<13;i++){go(i);assert(app.dataset.zone);assert(!document.getElementById('panel').innerHTML.includes('undefined'))}
+console.log('PASS: locked / ready / resume / victory, quest selection, rewards and 13 layouts')
+`,ctx)
+ctx.confirm=()=>true;ctx.toast=el();ctx.clearTimeout=()=>{};ctx.timer=0
+ctx.document.querySelector=()=>null
+ctx.localStorage.getItem=k=>ctx.localStorage[k]||null;ctx.localStorage.setItem=(k,v)=>ctx.localStorage[k]=v
+els.focusRoom=el();els.optionsRoom=el()
+vm.runInContext(`
+function handlers(html){
+ for(const [,js] of html.matchAll(/(?:onclick|onchange|oninput)="([^"]*)"/g))new Function(js)
+}
+for(let i=0;i<13;i++){go(i);handlers(document.getElementById('panel').innerHTML);handlers(document.getElementById('studyClock').innerHTML)}
+let mid=new Date(2026,10,10,23,30)
+let clock=accrue({since:+mid,session:0,days:{},subject:3},+mid+3600000)
+assert.equal(clock.days['2026-11-10'],1800000)
+assert.equal(clock.subjects['2026-11-11'][3],1800000)
+const todayKey=localKey(new Date())
+clock={since:null,session:0,days:{[todayKey]:28800000},subjects:{[todayKey]:[28800000,0,0,0,0,0]},subject:0}
+localStorage.setItem(clockKey,JSON.stringify(clock))
+const p14=progression(),previous=p14.energy,ore14=p14.ore
+collectTime()
+assert.equal(p14.energy-previous,80);assert.equal(p14.ore-ore14,3);assert(p14.scholar&&p14.shards===1);assert.equal(unclaimed().length,0)
+assert.equal(p14.chests.join(), '1,1,1')
+assert(collection().includes('새벽의 학자'))
+focusRoomOpen();handlers(byId('focusRoom').innerHTML)
+optionsOpen();handlers(byId('optionsRoom').innerHTML)
+const oldEffects=turnEffects
+turnEffects=()=>{}
+for(let k=0;k<5;k++){
+ j.party=bonds14[k].slice(0,2);formation();assert(linked(k));assert(!sealed({i:2,turn:1})===linked(3));handlers(deckPage())
+}
+j.party=[13,28,4,21,30];formation()
+assert(linked(0)&&linked(4))
+for(let n=0;n<12;n++){
+ p14.chapter=n;mission('story');const f=j.fight
+ handlers(arena())
+ for(let u=0;u<55&&f.enemy&&f.hp;u++){
+  if(f.charge===3&&!f.transformed)awaken(true)
+  act(chooseMove(f))
+ }
+ assert(!f.enemy||!f.hp);assert(Number.isFinite(f.hp))
+ assert.equal(f.enemy,0)
+ if(!f.enemy){assert(arena().includes('묵상 한 줄'));handlers(routeHistory())}
+ validatePack(snapshot());j.fight=null
+}
+p14.tickets=1;mission('boss');j.fight.enemy=48
+assert(secondPhase(j.fight));assert.equal(incoming(j.fight),previewDamage(j.fight)+2)
+act(-1);assert(j.fight.enemy<=48-5-3)
+validatePack(snapshot())
+console.log('PASS: button syntax, midnight split, rewards, five links, 12 chapters, boss, backup')
+`,ctx)
+els.studyTime=el();els.realDate=el();els.sessionTime=el();els.largeClock=el();els.dailyLabel=el();els.dailyFill=el()
+els.focusRoom.close=function(){this.open=false}
+els.newMinutes={value:'55'};els.studyLog=el()
+vm.runInContext(`
+correctTime(todayKey,0,28800000)
+assert.equal(readTimer().days[todayKey],55*60000)
+assert.equal(unclaimed().length,0)
+changeTimer('start');assert(readTimer().since!==null)
+changeTimer('pause');assert.equal(readTimer().since,null)
+changeTimer('end');assert.equal(readTimer().session,0)
+assert(byId('moment').innerHTML.includes('기록 저장 완료'))
+assert(!byId('focusRoom').open)
+rememberVerse(0,'오늘의 묵상');assert(routeHistory().includes('오늘의 묵상'))
+validatePack(snapshot())
+go(8);autoTarget=j.fight;const turns=j.fight.turn;advanceAuto();assert.equal(j.fight.turn,turns+1)
+go(0);assert(!autoTarget)
+console.log('PASS: edit time, focus, reflection, automation and navigation stop')
+`,ctx)

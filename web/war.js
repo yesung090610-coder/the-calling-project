@@ -12,6 +12,12 @@ const guests=[
  ['삼손','사자의 힘','맨손으로 사자를 이겨 냈어.','사사기 14:5–6',18,0,0,'#d67451','힘의 허리띠'],
  ['미리암','소고의 노래','바다를 건넌 뒤 소고를 들고 찬양했어.','출애굽기 15:20–21',7,7,4,'#5de2c7','소고']
 ]
+guests.push(
+ ['아론','두 손의 수호','훌과 함께 모세의 손을 붙들었어.','출애굽기 17:12',3,3,10,'#ffce87','싹 난 지팡이'],
+ ['요나단','우정의 화살','다윗에게 활과 무기를 건네며 언약을 맺었어.','사무엘상 18:3–4',12,0,2,'#89bafa','언약의 활'],
+ ['요한','함께 드린 기도','베드로와 함께 기도하러 성전에 올라갔어.','사도행전 3:1',3,12,0,'#82eecf','기도의 두루마리'],
+ ['실라','한밤의 찬송','옥중에서 바울과 함께 기도하고 찬송했어.','사도행전 16:25',7,5,5,'#d8acff','풀린 사슬']
+)
 for(const guest of guests){allies.push(guest.slice(0,8));tokens.push(guest[8])}
 const enemies=[
  ['골리앗','거인의 창','사무엘상 17:4–7','#e87958',[3,5,13,4],'3턴마다 일반 공격 −2'],
@@ -30,7 +36,7 @@ const rival=f=>enemies[f.i]
 const previewDamage=f=>f.roll??rival(f)[4][f.turn%rival(f)[4].length]
 function meetings(k){
  const j=journey()
- return [k+16,...(k<2?[26+k]:[])].map(i=>`<div class="guest"><div class="encounter">${face(i)}<div><b>${allies[i][0]}</b> · ${allies[i][1]}<br><em>${effect(i)}</em></div></div>
+ return [k+16,...(k<2?[26+k]:[]),...([6,5,3,7].includes(k)?[28+[6,5,3,7].indexOf(k)]:[])].map(i=>`<div class="guest"><div class="encounter">${face(i)}<div><b>${allies[i][0]}</b> · ${allies[i][1]}<br><em>${effect(i)}</em></div></div>
  <p>${allies[i][2]} <strong>${allies[i][3]}</strong></p>
  <button class="${!j.met.includes(i)?'equipAction':''}" onclick="toggleAlly(${i})">${allies[i][0]} ${!j.met.includes(i)?'영입하기':j.party.includes(i)?'동행 해제':'동행하기'}</button></div>`).join('')
 }
@@ -75,8 +81,9 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const [name,move,,tone]=rival(f)
  const opposition=stage.lastElementChild
+ const pace=fastMode?2:1
  board.setAttribute('aria-busy','true')
- board.querySelectorAll('button:not(:disabled)').forEach(b=>{b.disabled=true;b.dataset.wait='1'})
+ board.querySelectorAll('button:not(:disabled):not(.fightTools button)').forEach(b=>{b.disabled=true;b.dataset.wait='1'})
  const hp=stage.firstElementChild.querySelector('progress')
  const hpName=stage.firstElementChild.querySelector('b')
  const log=board.querySelector('[role=status]')
@@ -87,6 +94,9 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
  log.textContent='① '+cue+' · '+(f.crit?'치명타! ':'')+'피해 '+damage+(heal?' · 회복 '+heal:'')
  if(round)round.innerHTML='<span>① '+cue+'</span><span>② '+name+' · '+move+' '+attack+'</span>'
  battleShow(id,damage,heal,block,0,f,first)
+ if(id>=0&&!reduced){
+  stage.insertAdjacentHTML('beforeend',`<aside class="cutIn" style="--a:${allies[id][7]}">${awakenedArt(id,f)}<div>${bondLevel(id)===4||f.allyBurst?'✦ 각성 · ':''}${allies[id][0]}<br><b>${allies[id][1]}</b></div></aside>`)
+ }
  if(id<=-10){
   const moveId=-10-id
   stage.classList.add(['bladeArc','aegis','spring','comets'][moveId])
@@ -120,6 +130,6 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
   stage.firstElementChild.insertAdjacentHTML('beforeend','<span class="floatNum counterLoss">'+(hit?'−'+hit:'막음')+'</span>')
   stage.insertAdjacentHTML('beforeend','<div class="enemyWave"></div>')
   if(s.fx)noteHz(hit?130:528,.28)
-  setTimeout(finish,reduced?0:780)
- },reduced?0:820)
+  setTimeout(finish,reduced?0:780/pace)
+ },reduced?0:820/pace)
 }

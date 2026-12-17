@@ -38,6 +38,7 @@ function encounter(i){
 function drawTrip(scroll=false){
  save()
  const panel=document.getElementById('panel')
+ app.dataset.zone=journey().fight?'battle':'map'
  panel.innerHTML=atlas()
  if(scroll)panel.scrollIntoView({block:'start'})
 }
@@ -57,7 +58,7 @@ function startTrial(i){
  drawTrip(true)
  document.querySelector(".arena,.atlas").classList.add("arrive")
 }
-const incoming=f=>previewDamage(f)
+const incoming=f=>previewDamage(f)+(secondPhase(f)?2:0)
 function power(){
  const f=journey().fight,penalty=f&&(f.i===1||f.i===0&&f.turn%3===2)?2:0
  return 5+Math.floor((s.bag[s.equip]?.l||0)/5)+synergy()+gearStat('attack')-penalty
@@ -83,16 +84,17 @@ function act(id){
  }
  f.cool??={}
  if(id<=-10||id>=0)f.cool[id]=f.turn+(id>=0?3:2)
- f.crit=false;f.burst=live&&id<=-10
+ f.crit=false;f.burst=live&&id<=-10;f.allyBurst=live&&id>=0
  f.guarded=id===-2
  if(!f.transformed)f.charge=Math.min(3,(f.charge||0)+(id<=-10||id>=0?2:1))
  if(live)f.awake--
- if(id===-1&&Math.random()<.12+gearStat('crit')*.06){damage*=2;f.crit=true;name='치명타'}
- block+=gearStat('guard')+forwardGuard()
+ if(id===-1&&Math.random()<.12+(linked(1)?.2:0)+gearStat('crit')*.06){damage*=2;f.crit=true;name='치명타'}
+ block+=(linked(0)?2:0)+gearStat('guard')+forwardGuard()
  heal=Math.min(24-f.hp,heal)
+ if(isBoss(f)&&linked(4)&&damage)damage+=3
  damage=Math.min(damage,f.enemy)
  f.enemy-=damage
- const hit=f.enemy?Math.max(0,incoming(f)-block):0
+ const hit=f.enemy?Math.max(0,attack-block):0
  f.hp=Math.max(0,f.hp+heal-hit)
  if(f.i===3)f.roll=foes[3][2][Math.floor(Math.random()*5)]
  f.turn++
@@ -107,18 +109,19 @@ function act(id){
 }
 function leaveTrial(){
  const j=journey()
+ autoTarget=null
  if(j.fight.practice){j.fight=null;openPage(12);return}
  if(j.fight.mode){j.fight=null;openPage(10);return}
  chosen=j.fight.i;j.fight=null;drawTrip(true)
 }
 function arena(){
  const {fight:f,party}=journey(),end=!f.hp||!f.enemy
- return `<section class="arena ${f.awake?'awakened':''} ${!f.turn?'entryBattle':''}"><small>${region(f)}　/　${end?f.turn:f.turn+1}턴</small>
+ return `<section style="--land:${sceneTone(f)}" class="arena ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''} ${!f.turn?'entryBattle':''}"><small>${region(f)}　/　${end?f.turn:f.turn+1}턴</small>
  <h2>${!f.enemy?'시련 극복!':!f.hp?'다시 힘을 모아 봐':fightName(f)}</h2>
- ${end?'':turnHeader(f)}<div class="duel"><div>${f.awake?ascended():avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
- <strong>${end?'✦':(incoming(f)>=8?'강공격':'공격')+' 예고<br>피해 '+incoming(f)}</strong>
+ ${end?'':fightTools(f)+turnHeader(f)}<div class="duel"><div>${f.awake?ascended():avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
+ ${landscape14(f)}<strong>${end?'✦':(incoming(f)>=8?'강공격':'공격')+' 예고<br>피해 '+incoming(f)}</strong>
  <div>${warrior(f.i)}<b>${fightName(f)}　${f.enemy}/${f.max}</b><progress max="${f.max}" value="${f.enemy}"></progress></div></div>
  <p role="status">${esc(f.log)}</p>
- ${end?'':deckMoves(f)}
+ ${end?storyEnding(f):deckMoves(f)}
  <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
 }

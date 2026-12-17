@@ -1,0 +1,48 @@
+#app header{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#app header strong{margin-right:auto}
+#app button:active:not(:disabled){transform:scale(.97);filter:brightness(1.23)}
+#app .attention{position:relative;overflow:visible}
+.attention:after{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border:2px solid #20263b;background:#ff596a;border-radius:50%}
+#app .newTag{color:#96ffe3;display:inline;font:bold 10px system-ui;letter-spacing:.06em}
+#app .comparison{color:#a5eaff;font-size:13px;margin:6px}
+#app #priority{border-left:4px solid #ffca77;margin:10px 0 16px}
+#app .panorama{height:clamp(354px,40vw,460px)}
+.nightfall:after,.daylight:after,.dusk:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 64% 24%,#fff5bd70,transparent 26%)}
+.nightfall:after{background:radial-gradient(1px 1px at 18% 15%,white,transparent) 0 0/61px 39px,radial-gradient(2px 2px at 68% 30%,#ffedae,transparent) 0 0/83px 53px;bottom:60%}
+.dusk:after{background:linear-gradient(#ff866522 35%,#ff7a3655 57%,transparent 80%)}
+#app .heroLine .playerStand svg{filter:drop-shadow(0 0 12px #ffe09f7d);animation:idle14 3s ease-in-out infinite}
+.heroLine .held{filter:drop-shadow(0 0 2px var(--a));animation:glow14 2.4s infinite alternate}
+.laureate .playerStand:before{content:'';position:absolute;top:6%;left:15%;width:70%;aspect-ratio:1;border-radius:50%;border:3px double #fff5c8;box-shadow:0 0 32px #ffdb72,inset 0 0 20px #ffcb51;background:repeating-conic-gradient(#ffe07d66 0deg 3deg,transparent 3deg 12deg)}
+@keyframes idle14{50%{transform:translateY(-5px)}}
+@keyframes glow14{to{filter:drop-shadow(0 0 4px var(--a)) brightness(1.32)}}
+#focusRoom,#optionsRoom{color:#eaf4ff;background:#10192b;border:1px solid #445572;border-radius:18px;width:min(520px,94vw);padding:22px}
+#focusRoom[open]{width:100vw;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;margin:0;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at top,#16373c,#0d1423 68%)}
+#focusRoom .actions{justify-content:center;margin-top:36px;gap:10px}
+#focusRoom small{color:#8ee1ca;letter-spacing:.16em}
+#largeClock{display:block;font:600 clamp(41px,13vw,144px)/1.35 monospace;color:#f2f9f7;letter-spacing:-.045em}
+#dailyFill{width:90%;accent-color:#7de9c4}
+#focusRoom input,#goals input[type=number]{width:82px;padding:8px;text-align:center}
+.goalRow,.fightTools{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0;flex-wrap:wrap}
+#goals details,.links14,.path14{padding:14px;margin:12px 0;background:#131c30;border:1px solid #424b69;border-radius:12px}
+#goals input,#goals select{max-width:100%;margin:4px}
+#app .links14 .activePair,.path14 details summary{color:#7eebc9}
+.path14>div{border-left:2px solid #697da1;padding-left:14px;margin:14px}
+.path14 details,.path14 p{margin:7px 0}
+.reflection14 textarea{width:100%;min-height:80px}
+#app .fightTools button{padding:6px 12px;font-size:14px}
+#app .fightTools button[aria-pressed=true]{background:#80eacc;color:#0a2231}
+.fightTools b{margin-right:auto;color:#ffe7ac;font-size:13px}
+#app .arena .duel{background:radial-gradient(ellipse at 75% 22%,var(--land),transparent 58%),linear-gradient(170deg,#14162d 5%,var(--land) 68%,#232542 69%,#111328)}
+#app .secondPhase .duel{background:radial-gradient(ellipse at 78% 44%,#ce453e,#431e3c 56%,#151329)}
+#app .secondPhase .duel>div:nth-child(3) svg{transform:scale(1.17);filter:drop-shadow(0 0 9px #ffbd66) saturate(1.8)}
+#app .secondPhase .fightTools b{color:#ffa08f}
+.cutIn{position:absolute;z-index:8;inset:8% 0;display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none;background:linear-gradient(105deg,transparent,#12162ded 25% 72%,transparent);border-block:2px solid var(--a);animation:banner14 .74s both}
+#app .cutIn svg{width:32%;height:100%;filter:drop-shadow(0 0 8px var(--a))}
+.cutIn b{font-size:clamp(16px,3vw,28px);color:var(--a)}
+@keyframes banner14{0%{transform:translateX(-60%);opacity:0}24%,72%{transform:none;opacity:1}100%{transform:translateX(50%);opacity:0}}
+#app .accelerate .duel *{animation-duration:.35s!important}
+@media(max-width:590px){#app header strong{font-size:16px!important}#app header button{font-size:11px;padding:6px}#app .panorama{height:356px}.heroLine .playerStand>svg{height:128px}.heroLine .allyStand>svg{height:109px}}
+@media(prefers-reduced-motion:reduce){#app .heroLine * ,#app .accelerate .duel *{animation:none!important}}
+#app .duel svg.backdrop14{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#app .duel>div:first-child,#app .duel>div:nth-child(4){position:relative;z-index:1}
+#app .cutIn svg{margin:0}

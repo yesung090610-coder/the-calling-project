@@ -39,7 +39,7 @@ function battleShow(id,damage,heal,block,hit,f,first){
  if(id<=-10)fx(stage.querySelector('strong'),'<span class="cast">'+arts[-10-id][9]+' '+arts[-10-id][f.burst?1:0]+'</span>')
  if(damage){
   foe.classList.add('stagger')
-  fx(foe,`<span class="cut"></span><span class="impact">${glitter(16)}</span><span class="floatNum">−${damage}</span>`)
+  fx(foe,`<span class="cut"></span><span class="impact">${glitter(16)}</span><span class="floatNum">${f.crit?'치명! ':''}−${damage}</span>`)
  }
  if(block)fx(hero,'<span class="ward">방어</span>')
  if(heal)fx(hero,`<span class="floatNum restore">+${heal}</span>`)
@@ -51,7 +51,7 @@ function battleShow(id,damage,heal,block,hit,f,first){
    if(s.fx)noteHz(784,.65)
    const recruit=f.recruit
    showcase('#ffd578',recruit!=null?'시련 극복 · 동료 영입':'시련 극복',region(f),recruit!=null?figure(recruit):avatar(),`<strong>${fightName(f)} · ${f.turn}턴</strong><p>${esc(f.prize)}　${f.mode?'+50 XP · +25 G':journey().wins.length+'/10 완료'}</p>`,'결과 보기')
-  },650)
+  },fastMode?325:650)
  }
  setTimeout(()=>stage.querySelectorAll('.cast,.cut,.impact,.floatNum,.ward').forEach(e=>e.remove()),1500)
 }

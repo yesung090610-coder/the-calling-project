@@ -41,7 +41,7 @@ function adventurePanel(){
  ${card('redRoute',3,'보스전',foes[bossId()][0],'도전권 '+p.tickets+'장 보유 · 희귀 이상 상자','boss','도전권 1장 사용',wait||(!p.tickets?'일일 퀘스트를 모두 완료하면 도전권 1장을 받아.':''))}
  ${card('violetRoute',11,'주간 레이드','느부갓네살','매주 월요일 갱신 · 전설 이상 상자','raid','레이드 시작',raidDone?'완료':wait,raidDone)}
  ${card('greenRoute',8,'원정','장비 탐색','행동력 '+p.energy+' 보유 · 장비와 강화석 2개','trip','행동력 5 사용',wait||(p.energy<5?'30분 공부한 뒤 홈에서 행동력 5를 받아.':''))}
- </div><section class="prep"><h3>전투 준비</h3><p>전투를 포기하면 사용한 행동력과 도전권은 돌아오지 않아.</p><div class="actions"><button onclick="openPage(12)">덱 편성 →</button><button onclick="openPage(4)">무기고 →</button></div></section>${codexFoes()}`
+ </div><section class="prep"><h3>전투 준비</h3><p>전투를 포기하면 사용한 행동력과 도전권은 돌아오지 않아.</p><div class="actions"><button onclick="openPage(12)">덱 편성 →</button><button onclick="openPage(4)">무기고 →</button></div></section>${routeHistory()}${codexFoes()}`
 }
 function nextQuest(){
  for(const group of schedule(date)){

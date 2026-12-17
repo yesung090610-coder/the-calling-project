@@ -37,7 +37,7 @@ function forced(keep){
  if(!keep)loot.querySelector('.caption b').prepend('미리보기　')
 }
 function giveItem(n,k){
- s.bag.unshift({n,k,l:0});selectedGear=s.bag[0];gearFilter=0
+ s.bag.unshift({n,k,l:0,fresh:true});selectedGear=s.bag[0];gearFilter=0
  if(s.equip>=0)s.equip++;if(s.armor>=0)s.armor++
 }
 function unlock(){

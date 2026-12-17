@@ -11,7 +11,7 @@
 .turnOrder:not(.reply) span:first-child{background:#264f55;color:#adffe8}
 .turnOrder.reply span:last-child{border-color:var(--enemy);color:var(--enemy);box-shadow:0 0 14px #fba68e45}
 .arena .duel{margin-top:12px;background:radial-gradient(ellipse at 78% 20%,#6436526b,transparent 50%),linear-gradient(170deg,#19162b 8%,#394170 70%,#27223f 71%,#15142d)}
-.duel>div:nth-child(3) progress{accent-color:#ff867a}
+.duel>div:nth-of-type(2) progress{accent-color:#ff867a}
 .duel .skillRays,.duel .enemyWave{position:absolute;inset:0;width:100%;pointer-events:none}
 .skillRays{background:repeating-conic-gradient(from 8deg at 75% 42%,transparent 0deg 9deg,var(--a) 10deg 12deg,transparent 13deg 22deg);animation:waveIn .68s both;mix-blend-mode:screen;mask-image:radial-gradient(ellipse at 75% 42%,#000,transparent 53%)}
 .ultimate .cut{box-shadow:0 0 20px 15px #fac96f,0 28px 4px #fff,-10px -28px 4px #fff}
@@ -28,7 +28,7 @@
 @media(max-width:620px){.turnOrder span{font-size:12px;padding:5px}.arena small{font-size:11px;letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){.enemyWave,.skillRays,.deflect:after{display:none}}
 .duel .spellGlyph{position:absolute;width:auto;font-size:50px;left:19%;top:26%;color:var(--a);text-shadow:0 0 16px var(--a);pointer-events:none;animation:bolt .62s both}
-.entryBattle .duel>div:nth-child(3)>svg{animation:foeIn .65s cubic-bezier(.18,.93,.27,1.16) both}
+.entryBattle .duel>div:nth-of-type(2)>svg{animation:foeIn .65s cubic-bezier(.18,.93,.27,1.16) both}
 @keyframes foeIn{0%{transform:translateX(110%) scale(.5);opacity:0}75%{filter:drop-shadow(0 0 14px #fb966c)}}
 @keyframes bolt{from{opacity:0;transform:rotate(-60deg)}40%{opacity:1}to{opacity:0;left:78%;transform:rotate(110deg) scale(1.6)}}
-@media(prefers-reduced-motion:reduce){.spellGlyph{display:none}.entryBattle .duel>div:nth-child(3)>svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.spellGlyph{display:none}.entryBattle .duel>div:nth-of-type(2)>svg{animation:none}}

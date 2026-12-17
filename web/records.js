@@ -40,7 +40,7 @@ function addScore(form){
 }
 function refreshScores(){document.getElementById('scoresBox').innerHTML=scorePanel()}
 function records(){
- return `<details class="fileFold"><summary>백업 · 복원</summary>${backupPanel()}</details><section class="targetCard"><h3>목표 설정　${countdown()}</h3>
+ return `<section class="targetCard"><h3>목표 설정　${countdown()}</h3>
  <label>목표 대학 · 학과<input value="${esc(s.school||'도시샤대학교 심리학부')}" maxlength="60" onchange="s.school=this.value;save()"></label>
  <label>목표 시험일<input type="date" value="${esc(s.exam)}" onchange="s.exam=this.value;save();go(5)"></label></section>
  <div id="calendarBox">${calendarView(accrue(readTimer(),Date.now()))}</div><section id="scoresBox">${scorePanel()}</section>`

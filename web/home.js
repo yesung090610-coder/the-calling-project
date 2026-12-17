@@ -23,7 +23,7 @@ document.addEventListener('click',e=>{if(s.fx&&e.target.closest('button'))noteHz
 function village(){
  const hour=new Date().getHours(),skyColor=hour<6||hour>=20?['#181c4e','#785998','#fff6cb']:hour<9||hour>=17?['#6a528f','#ffaf77','#fff6be']:['#397ebe','#c1eef5','#ffe8a2']
  const homes=[25,73,112,172,375,423,474,520,561].map((x,i)=>`<g transform="translate(${x} ${150-i%3*12})"><path fill="#dbaf84" d="M0 0h40v40H0z"/><path fill="#714553" d="M-5 3l24-24L45 3z"/><path fill="#4c3854" d="M14 18h10v22H14zM27 8h9v12h-9Z"/><path fill="#ffe9a3" d="M28 9h6v9h-6z"/></g>`).join('')
- return `<div class="panorama"><svg viewBox="0 0 600 234" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
+ return `<div class="panorama ${hour<6||hour>=20?'nightfall':hour<9||hour>=17?'dusk':'daylight'} ${progression().halo?'laureate':''}"><svg viewBox="0 0 600 234" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
  <defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="${skyColor[0]}"/><stop offset="1" stop-color="${skyColor[1]}"/></linearGradient></defs>
  <path fill="url(#dawn)" d="M0 0h600v234H0z"/><circle cx="383" cy="63" r="29" fill="${skyColor[2]}"/>
  <path class="clouds" opacity=".46" fill="#fff" d="M45 49h26V37h31v-9h40v14h19v9H45zM415 74h22V62h42v-9h40v15h27v8H415z"/>
@@ -36,11 +36,11 @@ function village(){
 }
 function home(){
  const [ref,line]=verses[day.v].split('|'),p=progression()
- return `${village()}<div class="homeGrid"><section class="todayGoal"><small>${stamp(date)} · ${date===todayNum()?'오늘의 목표':'테스트 날짜'}</small><h2>${esc(s.school||'도시샤대학교 심리학부')} ${countdown()}</h2>
+ return `${village()}${priorityCard()}<div class="homeGrid"><section class="todayGoal"><small>${stamp(date)} · ${date===todayNum()?'오늘의 목표':'테스트 날짜'}</small><h2>${esc(s.school||'도시샤대학교 심리학부')} ${countdown()}</h2>
  <p>퀘스트 ${doneCount()} / ${activeCount()}　·　${progressXP()} / ${need()} XP</p><progress max="${activeCount()}" value="${doneCount()}"></progress>
- <div class="actions"><button class="gold" onclick="openPage(0)">오늘의 퀘스트 →</button><button class="goStory" onclick="openPage(10)">스토리 →</button></div></section>
+ <div class="actions"><button onclick="openPage(0)">오늘의 퀘스트 →</button><button class="goStory" onclick="openPage(10)">스토리 →</button></div></section>
  <section class="verseCard"><small>오늘의 말씀 · 의역</small><blockquote>${line}</blockquote><button onclick="openPage(1)">${ref}　묵상하기</button></section></div>
- ${rewardsPanel()}<section class="actions"><button id="musicToggle" onclick="soundSwitch()">${musicLoop?'음악 끄기':'♪ 베드로의 고백 재생'}</button><button onclick="s.fx=!s.fx;go(9)">효과음 ${s.fx?'켜짐':'꺼짐'}</button><button onclick="openPage(11)">업적 · 칭호</button></section><details class="fileFold"><summary>백업 · 복원</summary>${backupPanel()}</details>`
+ ${rewardsPanel()}<section class="actions"><button id="musicToggle" onclick="soundSwitch()">${musicLoop?'음악 끄기':'♪ 베드로의 고백 재생'}</button><button onclick="openPage(11)">업적 · 칭호</button></section>`
 }
 function countdown(){
  if(!s.exam)return ''

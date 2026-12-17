@@ -34,6 +34,7 @@ function mission(mode){
  const max={story:46+p.chapter*6,boss:96,raid:135,trip:72}[mode]
  j.fight={mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  openPage(8)
+ if(mode==='story')chapterIntro(p.chapter)
 }
 function fightName(f){
  return enemies[f.i][0]
@@ -65,4 +66,4 @@ function victoryPrize(f){
  if(f.mode==='boss'){p.boss++;p.chests[1]++;return '희귀 이상 상자 +1'}
  p.raid[f.week]=true;p.chests[2]++;return '전설 이상 상자 +1'
 }
-function sealed(f){return f.i===2&&f.turn%2===1}
+function sealed(f){return !linked(3)&&f.i===2&&f.turn%2===1}
