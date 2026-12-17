@@ -52,6 +52,9 @@ function sideTime18(){
  const node=document.getElementById('sideClock18')
  if(!node)return
  const c=accrue(readTimer(),Date.now()),key=localKey(new Date())
+ const stamp19=[key,Math.floor((c.days[key]||0)/1000),...(c.subjects?.[key]||[]).map(n=>Math.floor(n/60000)),...studyNames.map((_,i)=>goal(i))].join('/')
+ if(node.dataset.stamp19===stamp19)return
+ node.dataset.stamp19=stamp19
  node.innerHTML='<strong>'+duration(c.days[key]||0)+'</strong>'+studyNames.map((n,i)=>`<p>${n} <b>${Math.floor((c.subjects?.[key]?.[i]||0)/60000)}분</b></p><progress value="${(c.subjects?.[key]?.[i]||0)/60000}" max="${goal(i)}"></progress>`).join('')
 }
 let railOpen18=false

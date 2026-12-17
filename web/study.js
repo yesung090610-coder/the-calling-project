@@ -53,7 +53,7 @@ function renderTimer(){
  tickStudy()
 }
 function tickStudy(){
- sideTime18()
+ sideTime18();refresh19()
  const display=document.getElementById('studyTime')
  if(!display)return
  const now=Date.now(),clock=accrue(readTimer(),now),today=localKey(new Date(now))

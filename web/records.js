@@ -27,7 +27,7 @@ function dateDetail(k){
 function scorePanel(){
  const scores=(s.scores||[]).map((a,i)=>({...a,i})).filter(a=>a.k===examChoice).sort((a,b)=>a.d.localeCompare(b.d))
  const goal=s.targets?.[examChoice],max=Math.max(1,goal||0,...scores.map(a=>a.v))
- return `<h3>모의고사 추이</h3><select aria-label="시험 과목" onchange="examChoice=this.selectedIndex;refreshScores()">${selectList(scoreNames,examChoice)}</select>
+ return `<h3>모의고사 추이</h3>${trend19(scores)}<select aria-label="시험 과목" onchange="examChoice=this.selectedIndex;refreshScores()">${selectList(scoreNames,examChoice)}</select>
  <form class="scoreForm" onsubmit="event.preventDefault();addScore(this)">
  <label>시험일<input name="when" type="date" required value="${localKey(new Date())}"></label>
  <label>점수<input name="points" type="number" min="0" step="0.1" required></label>

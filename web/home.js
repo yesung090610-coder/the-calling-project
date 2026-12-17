@@ -29,14 +29,14 @@ function village(){
  <path class="clouds" opacity=".46" fill="#fff" d="M45 49h26V37h31v-9h40v14h19v9H45zM415 74h22V62h42v-9h40v15h27v8H415z"/>
  <path fill="#514b7b" d="M0 105L80 50l70 58 66-39 84 71 37-30 32 14 105-51 39 26 87-36v148H0Z"/>
  <path fill="#313e5c" d="M0 106l140 28 62-12 111 35 122-27 115 17 50-25v88H0Z"/>
- ${homes}<path fill="#426858" d="M0 180h600v54H0z"/><path fill="#aa8764" d="M280 180h40l108 54H145Z"/>
+ ${city19()}${homes}<path fill="#426858" d="M0 180h600v54H0z"/><path fill="#aa8764" d="M280 180h40l108 54H145Z"/>
  ${[11,62,135,464,530,582].map((x,i)=>`<g transform="translate(${x} ${195+i%2*14})"><path fill="#533e46" d="M-5 0v-60H5V0z"/><path class="treetop" fill="#244856" d="M-36-32v-29h11v-18h13v-21h25v17h14v22h9v29z"/><path fill="#598079" d="M-26-60v-18h13v-23h26v17H0v12h-13v12z"/></g>`).join('')}
- </svg>${petArt()}${lobbyGroup()}
+ </svg><div id="air19" aria-hidden="true">${weather19()}</div>${petArt()}${lobbyGroup()}
  <div class="homeName">${esc(s.title||'THE CALLING')} · Lv. ${levelAt(s.xp)}　${esc(s.role||'순례자')}　◆ ${s.g} G</div></div>`
 }
 function home(){
  const [ref,line]=verses[day.v].split('|'),p=progression()
- return `${village()}${linkStrip()}${priorityCard()}<div class="homeGrid"><section class="todayGoal"><small>${stamp(date)} · ${date===todayNum()?'오늘의 목표':'테스트 날짜'}</small><h2>${esc(s.school||'도시샤대학교 심리학부')} ${countdown()}</h2>
+ return `${village()}${lobbyBar19()}${linkStrip()}${priorityCard()}<div class="homeGrid"><section class="todayGoal"><small>${stamp(date)} · ${date===todayNum()?'오늘의 목표':'테스트 날짜'}</small><h2>${esc(s.school||'도시샤대학교 심리학부')} ${countdown()}</h2>
  <p>퀘스트 ${doneCount()} / ${activeCount()}　·　${progressXP()} / ${need()} XP</p><progress max="${activeCount()}" value="${doneCount()}"></progress>
  <div class="actions"><button onclick="openPage(0)">오늘의 퀘스트 →</button><button class="goStory" onclick="openPage(10)">스토리 →</button></div></section>
  <section class="verseCard"><small>오늘의 말씀 · 의역</small><blockquote>${line}</blockquote><button onclick="openPage(1)">${ref}　묵상하기</button></section></div>

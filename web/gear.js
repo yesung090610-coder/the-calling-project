@@ -29,6 +29,9 @@ function gearStat(key){
  if(key==='guard')total+=Math.floor((s.bag[s.armor]?.l||0)/5)
  if(key==='attack'&&setCount()>=3)total+=2
  if(key==='skill'&&setCount()>=5)total+=4
+ if(active19(0)){if(key==='crit')total+=2;if(key==='attack')total++}
+ if(active19(1)&&key==='skill')total+=2
+ if(active19(4)&&['guard','skill','attack'].includes(key))total++
  return total
 }
 function changeSacred(i,upgrade=false){
@@ -47,7 +50,7 @@ function relicPanel(){
  return `<section><small>원정 장비 · ${p.pieces.filter(Boolean).length}/13　강화석 ${p.ore}</small>
  <h2>성경 속 장비</h2><p>스토리의 원정에서 순서대로 얻어. 기존 손 장비와 갑옷 위에 부위별로 한 개씩 적용돼. 강화석 3개로 4단계까지 성장해.</p>
  <p>전신갑주 ${setCount()}/5 · 3개 공격 +2 · 5개 스킬 +4<br>총 보너스　공격 +${gearStat('attack')} · DEF +${gearStat('guard')} · 스킬 +${gearStat('skill')} · 치명타 +${gearStat('crit')*6}%p</p>
- <div class="pairGrid">${sacred.map(([slot,n,key,stat,path],i)=>{
+ ${setsPanel19()}<div class="pairGrid">${sacred.map(([slot,n,key,stat,path],i)=>{
  const l=p.pieces[i]||0,on=p.slots[slot]===i
  return `<section id="sacred${i}" class="holy ${on?'worn':''}">${sacred18(i,l,path)}
  <small>${slot}${setIds.includes(i)?' · 전신갑주':''}</small><h3>${n}</h3>${l?`${stat} +${key==='crit'?l*6+'%p':l} · ${l}단계<div class="actions"><button class="${on?'':'equipAction'}" onclick="changeSacred(${i})">${on?'장착 해제':'장착'}</button><button onclick="changeSacred(${i},true)" ${l===4||p.ore<3?'disabled':''}>${l===4?'최대 강화':p.ore<3?'강화석 '+(3-p.ore)+'개 부족':'강화 ◆3'}</button></div>`:'원정 '+(i+1)+'회 승리 시 획득'}</section>`

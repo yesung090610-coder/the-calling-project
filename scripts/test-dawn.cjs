@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=18"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=19"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -284,4 +284,40 @@ for(const [index,rank] of ranks.entries()){
 }
 for(let n=0;n<13;n++)assert(!/undefined|NaN/.test(sacred18(n,4,sacred[n][4])))
 console.log('PASS: 13 side panels, boss protection, opening, 196 gear renders, 13 artifacts and 7 chest tiers')
+`,ctx)
+vm.runInContext(`
+j.fight=null
+for(let i=0;i<32;i++){
+ const before=figure(i,false,false),after=figure(i,false,true)
+ assert.notEqual(before,after);assert(!/NaN|undefined/.test(after+signatureDetail(i)));handlers(signatureDetail(i))
+}
+for(let k=0;k<=5;k++){s.weather19=k;assert(!/undefined/.test(weather19()));handlers(lobbyBar19())}
+for(let i=0;i<5;i++){
+ p14.slots={}
+ for(const n of sets19[i][1]){p14.slots[sacred[n][0]]=n;p14.pieces[n]=1}
+ assert(active19(i));assert(avatar().includes('aura19'));handlers(setsPanel19())
+ if(i===0)assert(gearStat('crit')>=2)
+ if(i===1)assert(gearStat('skill')>=2)
+ if(i===2){practiceBattle();act(-10);assert.equal(restTime(j.fight,-10),0);j.fight=null}
+ if(i===3)assert(!sealed({turn:1,i:2}))
+ if(i===4)assert(gearStat('attack')&&gearStat('skill')&&gearStat('guard'))
+ validatePack(snapshot())
+}
+p14.slots={}
+for(let i=0;i<10;i++){
+ p14.boss=i;p14.tickets=1;mission('boss');const f=j.fight
+ f.turn=3;assert.equal(surge19(f),4)
+ f.field.escorts=[0,9];assert.equal(surge19(f),2)
+ f.field.escorts=[0,0];assert.equal(surge19(f),0)
+ assert(arena().includes('연계 해제'))
+ j.fight=null
+}
+const sunday=new Date(2026,0,4,14)
+const sample={days:{'2025-12-28':3600000,'2025-12-29':3600000,'2026-01-04':1800000},subjects:{'2026-01-04':[0,0,1800000,0,0,0]}}
+const checkWeek19=weekStats19(sample,sunday)
+assert.equal(checkWeek19.sum,5400000);assert.equal(checkWeek19.values[2],1800000)
+assert(weekly19(sample,sunday).includes('+50.0%'));handlers(weekly19(sample,sunday))
+assert(trend19([{d:'2026-01-01',v:32},{d:'2026-01-02',v:37}]).includes('+5점'))
+validatePack(snapshot())
+console.log('PASS: 64 forms, 6 weather options, 5 sets, 10 legions, week across year boundary, score changes')
 `,ctx)

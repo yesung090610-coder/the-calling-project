@@ -43,6 +43,7 @@ function validatePack(raw){
  !p.pieces.every(v=>v===null||nat(v)&&v<=4)||!dict(p.slots)||!Object.entries(p.slots).every(([k,i])=>nat(i)&&sacred[i]?.[0]===k&&p.pieces[i])||
  !dict(p.bond)||!Object.values(p.bond).every(nat)))throw Error()
  if(!indexes([c.subject??0],6)||c.subjects&&Object.values(c.subjects).some(v=>v.length!==6))throw Error()
+ if(g.weather19!=null&&!indexes([g.weather19],6)||g.weekSeen!=null&&!validDay(g.weekSeen))throw Error()
  if(g.minutes&&(!dict(g.minutes)||Object.values(g.minutes).some(n=>!nat(n)||n<1||n>1440)))throw Error()
  if(g.reflections&&(!dict(g.reflections)||Object.values(g.reflections).some(v=>typeof v!=='string'||v.length>1000)))throw Error()
  if(p&&!nat(p.shards??0))throw Error()

@@ -23,6 +23,7 @@ function avatar(){
  const tool=hand?relic(hand.n,hand.l).replace('class="relic"','x="3" y="16" width="15" height="23" style="color:'+colors[hand.k]+'"'):''
  return `<svg class="knight" role="img" aria-label="픽셀 순례자" viewBox="0 0 48 48" shape-rendering="crispEdges">
  <ellipse cx="24" cy="44" rx="15" ry="2" fill="#0a0927" opacity=".7"/>
+ ${aura19()}
  ${s.progress?.slots?.날개===6?wingArt(15,"#abfaff"):""}
  ${armor?.l>=10?wingArt(armor.l,edge):""}
  <g class="cloak"><path fill="#16142c" d="M15 23h18v4h2v4h2v2h3v3h3v3h-4v2h-7v-2H14v2H7v-3h3v-5h2v-6h3z"/>

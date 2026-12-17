@@ -84,7 +84,7 @@ function sigArt(i){
  sigCache.push(...arms)
  return sigCache[i]
 }
-function figure(i,mini=false){
+function figure(i,mini=false,awake=bondLevel(i)===4){
  const [weapon,,,look,cloth,hair]=signatures[i],c=allies[i][7]
  const ink='#19162d',trim='#ffdf96',skin=['#e1a074','#bd7954','#d69564','#eab084'][i%4]
  const shape=(d,fill,edge=false)=>`<path fill="${fill}" ${edge?'stroke="#19162d" stroke-width="1.2" stroke-linejoin="round"':''} d="${d}"/>`
@@ -110,7 +110,11 @@ function figure(i,mini=false){
  ,'M24 39h16v5H24zm2 13h12v3H26Z','M21 35l18 22h4L24 35Z','M34 41l4-4 4 4-4 4Z','M21 51l6 4 6-4 6 4 5-4-5 8-6-4-6 4Z'
  ][i]
 
- const graphic=`<ellipse cx="32" cy="66" rx="23" ry="3" fill="#101025" opacity=".6"/>
+ const width=[4,7,26,28].includes(i)?1.1:[1,2,5,8,17,30].includes(i) ? .88 : 1
+ const graphic=`<g transform="translate(32 0) scale(${width} 1) translate(-32 0)">
+ ${awake?mantle19(i,c):''}
+ <path class="cape19" d="M21 30L8 53l6-2-3 9 17-6 17 4 11-3-9-6 4 1-9-21Z" fill="${cloth}" stroke="${c}" stroke-width="1"/>
+ <ellipse cx="32" cy="66" rx="23" ry="3" fill="#101025" opacity=".6"/>
  ${shape('M22 49h21v17h-10v-8h-3v8H19v-4h3Z','#563748',true)}
  ${shape('M20 61h9v2h-9zm15 0h8v2h-8Z',trim)}
  ${shape('M20 31h25l8 28-10 3H20l-7-3Z',cloth,true)}
@@ -130,12 +134,14 @@ function figure(i,mini=false){
  ${shape('M19 22V12l6-6 12-2 9 7v'+(long?'24l-10-5H24l-7 5Z':'12Z'),hair,true)}
  ${shape('M21 16l11-6 11 5v11l-5 5H26l-5-5Z',skin,true)}
  ${shape('M23 18l8-5 8 3-2 10H24Z','#ffcf9b')}
- ${shape('M24 19l5 1v1h-5zm11 1 6-1v2h-6zm-9 2h3v4h-3zm9 0h3v4h-3Z',ink)}
- ${shape('M26 22h1v1h-1zm9 0h1v1h-1Z','#fff')}
+ ${faceDetail19(i,hair,ink,awake)}
+ <g class="eyes19">${shape('M26 22h3v4h-3zm9 0h3v4h-3Z',ink)}
+ ${shape('M26 22h1v1h-1zm9 0h1v1h-1Z','#fff')}</g>
  ${beard?shape('M21 24l5 3h13l4-3-2 8-8 '+(['elder','turban'].includes(look)?'8':'3')+'-10-4Z',hair,true)+shape('M28 28h9v1h-9Z','#a27458'):shape('M30 27h5v1h-5Z','#a94d47')}
  ${hat}
  ${!hat?shape('M19 17l3-9h19l5 9-7-3-4 3-6-4-3 3Z',hair):''}
- <g class="held" transform="translate(4 17) scale(1.12)">${sigArt(i)}</g>
+ ${awake?shape('M19 35l12 7 14-8-6 9-7 2-8-2Z',trim,true)+regalia19(i,c):''}
+ </g><g class="held" transform="translate(4 17) scale(1.12)">${sigArt(i)}</g>
  ${shape('M10 44h7v5h-7Z',skin,true)}
  ${shape('M10 45h6v1h-6Z','#ffe1bd')}
  ${signatureRank(i)>0?shape('M6 10l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z',trim):''}`
@@ -144,6 +150,8 @@ function figure(i,mini=false){
 function signatureDetail(i){
  const [w,m,r]=signatures[i],a=allies[i],rank=signatureRank(i),p=progression()
  return `<small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
+ <button onclick="preview19(this,${i})">각성 전후 비교</button>
+ <blockquote class="line19">“${linesComp19[i]}”<small>창작 대사 · ${a[3]}</small></blockquote>
  <p>${m}<br><strong>${r}</strong></p>
  <p>${a[1]}　·　${statLine(battleStats(i))}</p>
  <p class="loreNote">외형과 무기는 성경 일화를 바탕으로 한 게임 디자인이야.</p>

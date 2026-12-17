@@ -56,7 +56,7 @@ function startTrial(i){
  drawTrip(true)
  document.querySelector(".arena,.atlas").classList.add("arrive")
 }
-const incoming=f=>previewDamage(f)+(secondPhase(f)?2:0)+escortPower(f)+pressure(f)
+const incoming=f=>previewDamage(f)+(secondPhase(f)?2:0)+escortPower(f)+pressure(f)+surge19(f)
 function power(){
  const f=journey().fight,penalty=f&&(f.i===1||f.i===0&&f.turn%3===2)?2:0
  return 5+Math.floor((s.bag[s.equip]?.l||0)/5)+synergy()+gearStat('attack')-penalty
@@ -81,7 +81,7 @@ function act(id){
   ;[damage,heal,block]=battleStats(id)
  }
  f.cool??={}
- if(id<=-10||id>=0)f.cool[id]=f.turn+(id>=0?3:2)
+ if(id<=-10||id>=0)f.cool[id]=f.turn+(id>=0?3:2)-(active19(2)?1:0)
  f.crit=false;f.burst=live&&id<=-10;f.allyBurst=live&&id>=0
  f.guarded=id===-2
  if(!f.transformed)f.charge=Math.min(3,(f.charge||0)+(id<=-10||id>=0?2:1))
@@ -103,6 +103,9 @@ function act(id){
   const extra=Math.min(heal,24-f.hp)-Math.min(heal-3,24-f.hp)
   if(extra>0)procs[2]='HP +'+extra
  }
+ const ultimate=surge19(f)
+ const weakness=f.legion&&!mark&&id===enemyLinks19[f.i][3]
+ if(weakness)damage+=4
  const resisted=Math.min(Math.max(0,damage-1),enemyArmor(f))
  damage-=resisted
  if(isBoss(f)&&linked(4)&&damage>0&&damage<enemyHp)procs[4]='ATK +'+Math.min(3,enemyHp-damage)
@@ -122,7 +125,7 @@ function act(id){
   const saved=Math.max(0,attack-block+2)-hit
   if(saved)procs[0]='DMG −'+saved
  }
- f.summary={name,damage,heal,hit,resisted,absorbed:f.enemy?attack-hit:0,procs}
+ f.summary={name,ultimate,weakness,damage,heal,hit,resisted,absorbed:f.enemy?attack-hit:0,procs}
  f.events=[...(f.events||[]).slice(-3),f.turn+"T · "+name+"　−"+damage+" / HP −"+hit]
  if(f.field)resolveField(f,id,mark,exposed,patient,support)
  const first=!f.enemy

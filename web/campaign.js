@@ -32,9 +32,10 @@ function mission(mode){
  if(mode==='story'&&!chapters[p.chapter])return
  const i=mode==='story'?[9,8,7,1,1,8,0,9,4,5,2,6][p.chapter]:mode==='boss'?bossId():mode==='raid'?4:p.expeditions%10
  const max={story:46+p.chapter*6+Math.max(0,p.chapter-5)*3,boss:118,raid:142,trip:78}[mode]
- j.fight={tactics:mode==='boss'||mode==='raid',field:deployLine(mode==='boss'||mode==='raid'),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
+ j.fight={legion:mode==='boss'||mode==='raid',tactics:mode==='boss'||mode==='raid',field:deployLine(mode==='boss'||mode==='raid'),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  openPage(8)
  if(mode==='story')chapterIntro(p.chapter)
+ else if(isBoss(j.fight))arrival19(j.fight)
 }
 function fightName(f){
  return enemies[f.i][0]
@@ -66,4 +67,4 @@ function victoryPrize(f){
  if(f.mode==='boss'){p.boss++;p.chests[1]++;return '희귀 이상 상자 +1'}
  p.raid[f.week]=true;p.chests[2]++;return '전설 이상 상자 +1'
 }
-function sealed(f){return !linked(3)&&f.i===2&&f.turn%2===1}
+function sealed(f){return !active19(3)&&!linked(3)&&f.i===2&&f.turn%2===1}

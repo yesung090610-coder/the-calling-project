@@ -1,0 +1,84 @@
+/* Jerusalem and the gallery */
+#app .lobby19{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#ffdb9e;font-size:14px;margin:0 0 12px}
+#app .lobby19 select{padding:6px 10px;margin-left:6px;color:#f0f5ff}
+#air19,.sky19{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.mood0{background:linear-gradient(transparent 40%,#d6e9ff2c 66%,transparent 89%)}
+.mood1{background:linear-gradient(120deg,transparent 18%,#ffe49745 30%,transparent 56%)}
+.mood2{background:radial-gradient(ellipse at 52% 13%,#ffe9826b,transparent 72%)}
+.mood3{background:radial-gradient(#fff5bb 1px,transparent 1.6px) 5px 0/73px 83px,radial-gradient(ellipse at 50% 0,#edcaff57,transparent 72%)}
+.sky19 i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff8a6;box-shadow:0 0 10px 3px #ffce61;animation:fly19 var(--speed) infinite alternate}
+.w2 i,.w3 i,.w4 i{animation:fall19 var(--speed) linear infinite;top:-8%!important;box-shadow:none}
+.w2 i{background:#c4e6ff90;width:1px;height:22px;animation-duration:.86s;rotate:12deg}
+.w3 i{background:white;opacity:.85}
+.w4 i{background:#fda456;width:12px;height:6px;border-radius:100% 0 100% 0;animation-name:leaf19}
+@keyframes fly19{from{opacity:.1;translate:-18px 22px}50%{opacity:1}to{opacity:.5;translate:16px -34px}}
+@keyframes fall19{to{translate:-60px 560px}}
+@keyframes leaf19{50%{translate:36px 235px;rotate:190deg}to{translate:-10px 530px;rotate:390deg}}
+#app .heroLine .allyStand{animation:walk19 14s ease-in-out infinite}
+#app .heroLine .allyStand:nth-child(even){animation-delay:-7s}
+#app .heroLine .allyStand:nth-child(3n){animation-delay:-4s}
+#app .heroLine .allyStand:hover,#app .heroLine .allyStand:focus-visible{animation-play-state:paused}
+.heroLine .held,.relicView .held{transform-box:fill-box;transform-origin:center 74%;animation:maintain19 7s ease-in-out infinite;filter:drop-shadow(0 0 2px var(--a))}
+.heroLine .cape19,.relicView .cape19,.duel .unit17 .cape19{transform-origin:32px 30px;animation:wind19 2.7s ease-in-out infinite alternate}
+.heroLine .eyes19,.relicView .eyes19{animation:blink19 5.3s infinite;transform-origin:32px 24px}
+.heroLine .lock19,.relicView .lock19{animation:wind19 2s ease-in-out infinite alternate;transform-origin:32px 15px}
+@keyframes walk19{0%,30%,55%,100%{translate:0 0}36%,48%{translate:6px -3px}40%,44%{translate:11px 0}}
+@keyframes maintain19{0%,60%,100%{rotate:0deg}76%{rotate:19deg}82%{rotate:10deg}87%{rotate:17deg}}
+@keyframes wind19{from{transform:skewX(-5deg)}to{transform:skewX(7deg)}}
+@keyframes blink19{0%,59%,64%,100%{scale:1}61%{scale:1 .05}}
+#moment.signatureInfo{width:min(95vw,610px);max-height:90dvh;overflow-y:auto}
+#moment .relicView{border-radius:16px;border:1px solid #685077;background:radial-gradient(ellipse at 26% 36%,color-mix(in srgb,var(--a) 27%,#11182d),#101528 78%);padding:8px;gap:8px}
+#moment .relicView .traveler{width:48%;max-height:35dvh}
+#moment .compare19>div{flex:1}
+#moment .compare19 .traveler{display:block;width:100%}
+#moment .line19{margin:12px 0;padding:12px;border-block:1px solid #60546b;color:#fff0c4;line-height:1.6}
+#moment .line19 small{display:block;font-size:12px;color:#c3cbeb}
+#app .sets19{padding:12px 0}
+#app .sets19 section{border-left:3px solid var(--tone);padding:12px;margin:8px 0}
+.sets19 b{color:var(--tone)}
+#app .sets19 button{font-size:13px;margin:3px;padding:7px 10px}
+.aura19{animation:orbit19 6s linear infinite;filter:drop-shadow(0 0 1px #fff6cf)}
+@keyframes orbit19{to{stroke-dashoffset:-70}}
+/* Battle motion */
+.enemy19{font-size:13px;color:#ffdec0;margin:7px auto;padding:7px;border-radius:8px;background:linear-gradient(90deg,transparent,#54313b,transparent)}
+.blaze19{box-shadow:inset 0 0 0 1px #e99364;color:white;background:#782e28}
+.ultimate19{position:absolute;inset:8% 0 auto;pointer-events:none;z-index:12;font:bold 21px/2.4 system-ui;background:linear-gradient(90deg,transparent,#2b1329eb,transparent);color:#fff1e8;text-shadow:0 0 12px var(--tone);animation:enemy19 var(--t) both}
+@keyframes enemy19{0%{opacity:0;translate:30% 0}20%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:-20% 0}}
+.scatter19{position:absolute;inset:0;pointer-events:none;z-index:9}
+.scatter19 i{position:absolute;top:50%;left:49%;width:6px;height:9px;box-shadow:0 0 9px #ffd673;background:#ffefb2;animation:shard19 ease-out both}
+.scatter19 i:nth-child(even){background:#f7fcff;width:4px;height:5px}
+@keyframes shard19{0%{opacity:0}18%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(225deg) scale(.16)}}
+#app .stage17 .duel{overflow:clip}
+#app .duel div.fallen>svg{animation:finish19 .75s ease-out both}
+@keyframes finish19{18%,32%{filter:brightness(3);opacity:.95}100%{opacity:0;scale:.84;translate:0 -10px}}
+/* Study */
+.report19 strong{font:700 clamp(25px,3vw,36px) ui-monospace,monospace;color:#8deac8}
+.legend19{font-size:12px;color:#cfdaed;margin:12px 0}
+.bars19{display:grid;grid-template-columns:105px minmax(30px,1fr) 77px;align-items:center;gap:9px;margin:12px 0;font-size:13px}
+.bars19 i{display:block;height:7px;background:linear-gradient(90deg,#47afa0,#9efbd8);border-radius:4px}
+.bars19 i+i{margin-top:3px;height:4px;background:#8391ad}
+.bars19 span{text-align:right;font:14px monospace}
+.report19 button{font-size:13px;margin:3px;padding:8px}
+.report19 button[aria-pressed=true]{background:#b4f4d2;color:#101d2b}
+.trend19{width:100%;max-height:190px;display:block;background:#10192b;border-radius:10px;margin:8px 0}
+#moment.summary19{width:min(96vw,630px);max-height:92dvh;overflow:auto;--a:#acead3}
+.summary19 .report19{text-align:left}
+@media(min-width:760px) and (max-width:1210px){#app .stage17 .battleDeck{grid-template-columns:repeat(auto-fit,minmax(107px,1fr))}}
+@media(max-width:580px){
+ #app{padding-inline:10px}
+ #app .workspace18,#app #panel,#app .row>*,#app .bar>*,#app .pairGrid>*{min-width:0}
+ #app .row,#app .bar,#app .clockBtns{flex-wrap:wrap}
+ #app .battleDeck .member17{overflow-wrap:anywhere}
+ #app #panel .battleDeck .metric15{margin:0 1px}
+ #app .stage17 .moves button{min-height:53px}
+ #app .stage17 .duel{height:clamp(242px,70vw,300px)}
+ #app .heroLine button span{padding-inline:4px}
+ #app .panorama .homeName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bars19{grid-template-columns:86px 1fr 64px;font-size:12px;gap:5px}
+ .bars19 span{font-size:12px}
+ #app .report19,.summary19 .report19{padding:12px}
+ #app .weekdays button{padding-inline:0}
+ #app .scoreForm input{max-width:100%}
+ #app .gearGrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+}
+@media(prefers-reduced-motion:reduce){#app .heroLine .allyStand,.sky19 i,.aura19,.relicView *,.unit17 .cape19,.scatter19 i,.ultimate19{animation:none!important}}

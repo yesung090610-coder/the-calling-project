@@ -15,7 +15,7 @@ function metric(key,value){
 function turnSummary(f){
  const v=f.summary
  if(!v||!f.enemy)return esc(f.log).replaceAll('방어 반격','GUARD')
- return `<b>${esc(v.name)}</b> ${v.resisted?'<small>적 DEF −'+Number(v.resisted)+'</small>':''} ${statLine([v.damage,v.heal,v.absorbed])} ${v.hit?metric('loss','−'+v.hit):''}`
+ return `<b>${esc(v.name)}</b> ${v.weakness?'✦ WEAK +4':''} ${v.resisted?'<small>적 DEF −'+Number(v.resisted)+'</small>':''} ${statLine([v.damage,v.heal,v.absorbed])} ${v.hit?metric('loss','−'+v.hit):''}`
 }
 // Normalized time within a strike. Geometry is relative to the two character centers.
 function renderStrike(ctx,w,h,t,side,tone,kind,strong){
@@ -165,14 +165,20 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
  }
  later(lead+wind,()=>{for(const k of [1,2,3,4])proc(k)})
  later(lead+wind,()=>{
-  move(actor,damage?24:0,400)
+  if(!reduced){
+   const melee=id===-1||id===-10||[4,21,26].includes(id)
+   if(!melee)move(actor,damage?16:0,400)
+   impact19(stage,actor,foe,pace,first,melee)
+   if(f.burst||f.allyBurst)stage.animate([{scale:'1'},{scale:'1.055',offset:.35},{scale:'1'}],{duration:540/pace})
+  }
   if(damage&&id<0)paint(false,tone,id===-13?'star':'slash',burst)
   if(heal)paint(true,'#56f6bd','heal',false)
  })
  later(lead+wind+172,()=>{
   update(hero,'순례자',oldHp+heal,24);update(foe,mark?'호위병':fightName(f),targetHP,f.max)
   if(damage){
-   move(foe,burst?16:8,290)
+   if(!reduced)foe.animate([{filter:'brightness(2)',transform:'none'},{filter:'brightness(2)',transform:'none',offset:.23},{filter:'brightness(1.1)',transform:'translateX('+(burst?17:9)+'px)',offset:.48},{transform:'none'}],{duration:(first?610:320)/pace})
+   if(!reduced&&!targetHP)scatter19(foe,pace,first)
    number(foe,(f.crit?'✦ ':'')+'−'+damage,burst?'critical':'strike')
    if(!reduced&&burst)stage.animate([{transform:'translateX(-4px)'},{transform:'translateX(3px)'},{transform:'none'}],{duration:135/pace})
   }
@@ -195,9 +201,17 @@ function turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack){
   stage.querySelector('strong').innerHTML=first||!f.hp?'✦':metric('danger',incoming(f))
   if(first)wonShow(f)
  }
- if(first){later(lead+wind+820,finish);return}
+ if(first){later(lead+wind+1160,finish);return}
  later(lead+wind+715,()=>{
   proc(0)
+  if(f.summary.ultimate){
+   const title=enemyLinks19[f.i][1]
+   log.textContent=title
+   if(!reduced){
+    stage.insertAdjacentHTML('beforeend','<aside class="ultimate19" style="--t:'+650/pace+'ms;--tone:'+rival(f)[3]+'">'+title+'</aside>')
+    later(660,()=>stage.querySelector('.ultimate19')?.remove())
+   }
+  }
   round?.classList.add('reply')
   move(major,-16,420)
   paint(true,block?'#5adfff':'#ff684d',block?'guard':'slash',hit>=8)

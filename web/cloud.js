@@ -116,7 +116,7 @@ async function bootGame(){
  root.innerHTML='<p>☁　저장된 여정을 확인하고 있어…</p>'
  await pullCloud(true)
  if(lockedTab){root.textContent='이 기기에 다른 계정의 기록이 있어. 원래 계정으로 다시 접속해 줘.';return}
- readyCloud=true;go(9)
+ readyCloud=true;go(9);sunday19()
  if(meta.pending&&checkedAccount)syncNow()
  window.addEventListener('storage',e=>{
   if(![gameKey,clockKey,syncKey].includes(e.key))return
