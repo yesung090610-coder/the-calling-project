@@ -15,6 +15,7 @@ function equipAt(i){
  s[slot]=s[slot]===i?-1:i
  let y=window.scrollY
  go(tab);window.scrollTo(0,y)
+ cue34(document.querySelector('.anvil'),s[slot]<0?'#a6c1dd':'#ffc265',s[slot]<0?[330,220]:[392,784])
  msg(s[slot]<0?'장착 해제':s.bag[i].n+' 장착')
 }
 function avatar(){

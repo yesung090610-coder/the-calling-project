@@ -23,6 +23,9 @@ function showcase(tone,label,title,portrait,description,button){
  el.innerHTML=`<small>✦　${label}　✦</small><div class="summon"><div class="sun"></div><div class="circle"></div>${glitter(48)}${portrait}</div><h2 id="momentTitle">${title}</h2>${description}
  <button class="gold" autofocus onclick="this.closest('dialog').close()">${button}</button>`
  el.showModal()
+ if(['학습 보상 수령','공부 기록 저장 완료','친밀도 +4','시련 극복'].includes(label)){
+  cue34(el.querySelector('.summon'),tone,label==='시련 극복'?[262,392,523,659,784]:[392,523,659],true)
+ }
 }
 function wonShow(f){
  if(document.querySelector('dialog[open]'))return

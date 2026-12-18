@@ -14,6 +14,8 @@ function levelUp25(i){
  const dialog=byId('moment')
  go(tab)
  if(dialog.open)viewSignature(i)
+ cue34(dialog.querySelector('.train25'),'#9eefff',[],true)
+ signal34(allies[i][0]+'　Lv. '+lv+' → '+(lv+1)+'　✦　HP +2 · 평타 +1','#8df5ce')
  if(s.fx)chord24(i,false)
  msg(allies[i][0]+' Lv. '+(lv+1)+' · HP +2 · 평타 +1')
 }
@@ -81,7 +83,7 @@ function companyMoves25(f){
  return comboPanel27(f)+`<div class="order25">${active.map(i=>{
  const wait=dungeon26(f)&&order26(f)[0]!==i,hp=f.field.hp[i],m=meter25(f,i),max=unitMax(i),ready=full25(f,i),charged=charged25(f,i)
  const title=charged?finals24[i]||allies[i][1]:allies[i][1]
- return `<div class="unit25 ${wait?'wait26':''} ${hp?'':'ko25'} ${ready&&hp?'ready25':''}" style="--c:${allies[i][7]}">
+ return `<div data-action34="${i}" class="unit25 ${wait?'wait26':''} ${hp?'':'ko25'} ${ready&&hp?'ready25':''}" style="--c:${allies[i][7]}">
  <div>${cardArt24(i)}<span><b>${allies[i][0]}　Lv.${level25(i)}</b>${badge32(i)}<small>HP ${hp} / ${max}</small><progress value="${hp}" max="${max}"></progress></span></div>
  <button onclick="act(${i},false)" ${hp&&!wait?'':'disabled'}>${sigil('blade')} 평타 · ${basic25(i)}</button>
  <div class="gauge25" aria-label="스킬 게이지 ${m}/2"><i class="${m?'fill25':''}"></i><i class="${ready?'fill25':''}"></i></div>
@@ -113,6 +115,7 @@ function act(i,skill=false,pair=-1){
  const duo=duos27[pair]
  if(pair!==-1&&(!skill||!duo||duoActor27(f,pair)!==i))return
  if(skill&&(!full25(f,i)||sealed(f)&&!duo))return
+ const wasFull=full25(f,i),guarded=shield32(f)
  const mark=targetIndex(f),enemyHP=mark?f.field.escorts[mark-1]:f.enemy,attack=incoming(f)
  const target=frontTarget(f),patient=injured(f),procs={},burst=skill&&(!!duo||charged25(f,i))
  let [d,h,b]=skill?battleStats(i):[basic25(i),0,0]
@@ -160,7 +163,7 @@ function act(i,skill=false,pair=-1){
  b+=gearStat('guard')+forwardGuard()
  if(!f.enemy&&dungeon26(f)&&f.depth===5&&f.wave<3){f.wave++;f.enemy=f.max;tags.push('시험 '+f.wave+' 진입')}
  const reply=f.army&&mark&&!f.field.escorts[mark-1]?incoming(f):attack
- const move=intent31(f);move.stopped=!!f.stun
+ const move=intent31(f);move.breach=guarded&&!shield32(f);move.ready=!wasFull&&full25(f,i);move.stopped=!!f.stun
  const counter=f.enemy&&dungeon26(f)?retaliate26(f,i,reply,b,tags):reply
  const hit=f.enemy?Math.min(f.field.hp[target],Math.max(0,counter-b)):0
  move.blows=blows31(f,move,hit)
@@ -243,6 +246,11 @@ function turnEffects(f,move){
   if(heal)number(stage.querySelector('[data-unit="'+v.patient+'"]'),'+'+heal,'#8effbc')
   if(!reduced&&(win||mark&&!f.field.escorts[mark-1]))scatter19(foe,pace,win)
   if(s.fx)noteHz(skill?660:196,.24)
+  if(!reduced&&heal)cue34(stage.querySelector('[data-unit="'+v.patient+'"]'),'#74ffc4',[])
+  if(!reduced&&move.breach&&!win){
+   callout34(stage,'전열 돌파　✦　후열 조준 가능','#ffe095',pace)
+   cue34(board.querySelector('.aim32')||major,'#ffe095',[196,392,587],true)
+  }
  })
  if(!win)later(impact+(skill?610:435),()=>{
   if(!mark&&isBoss(f)&&secondPhase(f)&&f.enemy+damage>f.max/2){
@@ -250,6 +258,10 @@ function turnEffects(f,move){
   }
   if(!reduced)counterFX31(stage,target,f,move,pace,later,number,shake)
   later(move.special?630:390,()=>{
+  if(!reduced&&v.absorbed>0&&!move.stopped){
+   burst34(target,'#82e5ff')
+   number(target,'◆ '+v.absorbed,'#96ebff',-32)
+  }
   if(!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})
   })
  })
@@ -257,6 +269,13 @@ function turnEffects(f,move){
   if(mark&&!f.field.escorts[mark-1])foe.hidden=true
   if(skill&&!reduced){
    actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')
+  }
+  if(!reduced&&!win){
+   if(!f.hp){callout34(stage,'전투 패배','#ff938c',pace);score34(stage,[294,220,147])}
+   else if(move.ready&&f.field.hp[i]){
+    cue34(board.querySelector('[data-action34="'+i+'"] .magic25'),allies[i][7],[659,988])
+    number(actor,'스킬 준비','#fff29c')
+   }
   }
   board.removeAttribute('aria-busy')
   if(win)wonShow(f)

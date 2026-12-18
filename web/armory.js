@@ -63,6 +63,7 @@ function temper(){
  a.l++;save();repaintGear()
  const el=document.querySelector('.anvil')
  el.classList.add('strike')
+ cue34(el,colors[a.k],a.l%5?[196,392]:[196,294,392,587,784],a.l%5===0)
  el.insertAdjacentHTML('beforeend','<b role="status">+'+(a.l-1)+' → +'+a.l+'　'+(a.l%5?'강화 성공':stages[phase(a.l)]+' 해금')+'</b>'+Array.from({length:22},(_,j)=>'<i style="--angle:'+j*360/22+'deg;--dist:'+(68+j%4*15)+'px"></i>').join(''))
  setTimeout(()=>el.querySelectorAll('b,i').forEach(e=>e.remove()),1500)
 }

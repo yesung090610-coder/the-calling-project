@@ -55,6 +55,7 @@ function drink26(){
  f.water=true
  for(const i of journey().party.filter(standing))f.field.hp[i]=Math.min(unitMax(i),f.field.hp[i]+10)
  f.hp=teamHP25(f);go(8)
+ cue34(document.querySelector('.crew25'),'#88f4da',[392,523,659],true)
 }
 const wall26=f=>Math.max(0,(standing(4)&&journey().party.includes(4)?4:6)-f.turn)
 function status26(f){
@@ -164,4 +165,5 @@ function lead26(i){
  if(q.indexOf(i)<1)return
  f.queue=[i,...q.filter(id=>id!==i)];f.changed=true;autoTarget=null
  const y=window.scrollY;go(8);window.scrollTo(0,y)
+ cue34(document.querySelector('[data-unit="'+i+'"]'),'#9cefff',[392,523])
 }

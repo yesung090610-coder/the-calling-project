@@ -176,7 +176,8 @@ function forgeSignature(i){
  p.ore-=2;p.relicRanks??={};p.relicRanks[i]=signatureRank(i)+1
  go(tab);viewSignature(i)
  document.querySelector('#moment .relicView').classList.add('forgeFlash')
- if(s.fx)noteHz(830,.6)
+ cue34(document.querySelector('#moment .relicView'),'#ffc76c',[220,440,660,880],true)
+ signal34(signatures[i][0]+'　✦　+'+signatureRank(i),'#ffda90')
 }
 function lobbyGroup(){
  const group=journey().party

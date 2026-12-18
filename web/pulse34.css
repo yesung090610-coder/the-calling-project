@@ -1,0 +1,74 @@
+
+#moment.finish34{--a:#99ddff;padding:0;max-height:94dvh;width:min(94vw,565px);overflow:auto;background:#0f1429;border:3px double var(--a);border-radius:12px;animation:none;box-shadow:0 0 64px #2b93d865}
+#moment.finish34.six34{--a:#ffe5a2;box-shadow:0 0 65px #f8af5366}
+#moment .ceremony34{isolation:isolate;margin:0;padding:16px 5%;overflow:hidden;border:0;background:radial-gradient(ellipse at 50% 26%,#3a78a5,transparent 48%),linear-gradient(#080d1d96,#0d1425 67%),url(jerusalem.webp) center/cover}
+#moment.six34 .ceremony34{background:radial-gradient(ellipse at 50% 26%,#c38342a8,transparent 52%),linear-gradient(#1d11338a,#101328 67%),url(jerusalem.webp) center/cover}
+#moment .ceremony34>small{font:700 13px var(--epic);text-shadow:0 1px 7px #06091f}
+.sky34{position:relative;display:grid;place-items:center;isolation:isolate;height:clamp(127px,27dvh,244px);margin:6px 0;color:var(--a);pointer-events:none}
+.sky34>*{position:absolute}
+.sky34:before,.sky34:after{content:"";position:absolute;aspect-ratio:1;border-radius:50%;height:130%;z-index:-1}
+.sky34:before{background:repeating-conic-gradient(#ffdd942e,transparent 6deg 14deg);scale:2;mask-image:radial-gradient(black,transparent 68%)}
+.sky34:after{opacity:0;background:radial-gradient(white 5%,var(--a) 22%,transparent 66%);z-index:3}
+.disk34{height:100%;aspect-ratio:1;filter:drop-shadow(0 0 5px currentColor)}
+#moment .disk34 svg{width:100%;height:100%;display:block}
+.sky34 .orbit34,.champion34{aspect-ratio:3/4;height:45%;opacity:0;border:1px solid var(--a);box-shadow:0 0 15px var(--a);border-radius:6px;background:#0d1529}
+.sky34 .champion34{height:76%;opacity:1;border:3px double var(--a);z-index:2}
+#moment .sky34 .hero24{display:block;width:100%;height:100%;border-radius:4px}
+.sky34 i{height:16px;width:3px;opacity:0;background:white;box-shadow:0 0 10px 3px var(--a);border-radius:100%;z-index:4}
+#moment .triumph34 h2{animation:none;color:#fff1ca;font:700 clamp(19px,3dvh,29px) var(--epic);margin:6px 0}
+.triumph34 b{font:700 14px var(--epic);color:var(--a)}
+.ledger34{overflow:auto;max-height:29dvh;margin:12px 0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ae8e65 #161930}
+.ledger34>div{display:grid;align-items:center;grid-template-columns:46px 1fr auto 50px;gap:8px;text-align:left;padding:5px 12px;background:linear-gradient(90deg,#5c4d6144,#070b1b99);border-bottom:1px solid #c8ab744f}
+#moment .ledger34 .hero24{width:38px;height:50px}
+#moment .ledger34 small{display:block;font-size:12px;color:#dbd6ed}
+#moment .ledger34 strong{font:700 17px Georgia;color:#ffdc7b;text-align:right}
+#moment .ledger34 .stars29{font-size:clamp(12px,3vw,20px);gap:2px}
+#moment .ceremony34 footer{display:flex;justify-content:center;gap:10px}
+#moment .ceremony34 footer button{width:auto;min-width:30%;padding:9px 16px}
+#moment .ceremony34 footer .gold{min-width:44%}
+#moment .fast34[hidden]{display:none}
+#moment .ceremony34 .triumph34 .stars29{font-size:clamp(20px,3.7dvh,32px)}
+#moment.plan34 .gold{position:relative;overflow:hidden}
+#moment.plan34 h2{animation:none;font:700 22px var(--epic)}
+#moment .plan34 article,.plan34 article{--s:0s}
+#moment.plan34 article:nth-child(2){--s:.04s}
+#moment.plan34 article:nth-child(n+3){--s:.08s}
+.pulse34{position:fixed;display:grid;place-items:center;translate:-50% -50%;width:var(--size);height:var(--size);z-index:2147483646;pointer-events:none;color:var(--hue)}
+.pulse34:before,.pulse34:after{content:'';position:absolute;inset:0;border:2px solid currentColor;box-shadow:0 0 10px currentColor,inset 0 0 10px currentColor;border-radius:50%;animation:wave34 .5s both}
+.pulse34:after{animation-delay:85ms;border-width:1px}
+.pulse34 i{position:absolute;width:3px;height:10px;background:currentColor;box-shadow:0 0 8px currentColor;animation:ray34 .56s ease-out both}
+#app .duel .callout34,.signal34,#moment .signal34{display:block;position:absolute;top:71%;left:50%;translate:-50% 0;width:max-content;max-width:96%;padding:7px clamp(14px,3vw,40px);font:700 clamp(13px,1.45vw,19px) var(--epic);text-align:center;letter-spacing:.04em;color:var(--ink);background:linear-gradient(90deg,transparent,#0e1026ee 13% 87%,transparent);border-block:1px solid;border-image:linear-gradient(90deg,transparent,var(--ink),transparent) 1;z-index:42;pointer-events:none;animation:flag34 1.1s both}
+.signal34,#moment .signal34{position:fixed;top:15%;z-index:2147483646;animation-duration:1.5s}
+@keyframes wave34{from{opacity:0;scale:.17}25%{opacity:.95}to{opacity:0;scale:1.4}}
+@keyframes ray34{from{transform:rotate(var(--deg)) translateY(0);opacity:1}to{transform:rotate(var(--deg)) translateY(calc(var(--size)*.8)) scale(.2);opacity:0}}
+@keyframes flag34{from{opacity:0;transform:translateY(8px) scale(.82)}17%,74%{opacity:1;transform:none}to{transform:translateY(-10px);opacity:0}}
+@keyframes converge34{
+ 0%{opacity:0;transform:rotate(var(--turn)) translateY(-175%) scale(.5)}
+ 26%,52%{opacity:1;transform:rotate(var(--turn)) translateY(-83%) rotate(calc(-1 * var(--turn)))}
+ 85%{opacity:1;filter:brightness(1.8)}
+ 100%{transform:rotate(calc(var(--turn) + 75deg)) translateY(0) scale(.16);opacity:0;filter:brightness(3)}
+}
+@keyframes burst34{0%{opacity:0;scale:.14}29%{opacity:1}100%{opacity:0;scale:1.85}}
+@keyframes spark34{0%{opacity:0;transform:rotate(var(--turn)) translateY(14px)}18%{opacity:1}100%{opacity:0;transform:rotate(var(--turn)) translateY(var(--length)) scale(.3)}}
+@keyframes hero34{0%{opacity:0;transform:scale(.25) rotateY(95deg);filter:brightness(4)}60%{opacity:1}70%{transform:scale(1.12);filter:brightness(1.5)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ #moment.plan34 article{animation:drop33 .29s var(--s) both}
+ #moment.plan34 .gold:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#fffc,transparent 65%);animation:shine33 .65s .23s both}
+ .finish34:not(.skip34) .disk34{animation:form33 .6s both,turn33 24s .6s linear infinite}
+ .finish34:not(.skip34) .orbit34{animation:converge34 .84s var(--wait) cubic-bezier(.25,.85,.4,1) both}
+ .finish34:not(.skip34) .sky34:after{animation:burst34 .55s .79s both}
+ .finish34:not(.skip34) .sky34 i{animation:spark34 .85s .97s both}
+ .finish34:not(.skip34) .champion34{animation:hero34 .64s .86s both}
+ .finish34:not(.skip34) .triumph34{animation:drop33 .38s 1.03s both}
+ .finish34:not(.skip34) .ledger34>div{animation:drop33 .38s calc(1.19s + var(--row)) both}
+ .finish34:not(.skip34) .rise34{animation:star29 .46s calc(1.34s + var(--when) + var(--row,0ms)) both}
+}
+@media(max-width:480px){
+ #moment .ceremony34{padding:12px 3%}
+ .ledger34>div{grid-template-columns:30px 1fr auto 28px;gap:5px;padding:5px 3px;font-size:13px}
+ #moment .ledger34 .hero24{width:29px;height:39px}
+ #moment .ledger34 strong{font-size:13px}
+ #moment .ledger34 .stars29{gap:0;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.signal34,#moment .signal34{animation:none}.pulse34{display:none}}
+

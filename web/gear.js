@@ -48,6 +48,7 @@ function changeSacred(i,upgrade=false){
  }else if(p.slots[slot]===i)delete p.slots[slot]
  else p.slots[slot]=i
  const y=scrollY;go(4);scrollTo(0,y)
+ cue34(document.getElementById('sacred'+i),upgrade?'#ffbf5f':'#8aeaff',upgrade?[196,392,587,784]:[392,587],upgrade)
  if(upgrade){document.getElementById('sacred'+i)?.classList.add('bigStrike');msg(sacred[i][1]+' 강화 성공')}
 }
 function relicPanel(){

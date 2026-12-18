@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -665,6 +665,10 @@ j.fight={};batch31();assert.equal(pending31,null);j.fight=null
 batch31();handlers(byId('moment').innerHTML);assert.equal(stars26(13),1)
 l29.bits[28]=3;batch31(true);assert.equal(stars26(13),1)
 batch31(true);assert.equal(stars26(13),6);assert.equal(stars26(28),5);assert.equal(l29.wild,before31+2)
+assert(byId('moment').className.includes('six34'))
+assert(byId('moment').innerHTML.includes('6성 달성 1명'))
+assert(byId('moment').innerHTML.includes('공용 조각 +2'))
+handlers(byId('moment').innerHTML)
 batch31(true);assert.equal(l29.wild,before31+2);assert.equal(plan31().length,0)
 validatePack(snapshot())
 console.log('PASS: ten enemy kits, target priority, multi-hit totals and bulk merge replay protection')
@@ -721,3 +725,23 @@ assert.equal(validatePack(snapshot()).game.progress.rewardLevel32,10)
 assert.equal(new Set(Object.keys(materials32).map(icon32)).size,11)
 console.log('PASS: front gate, free targeting, duo, 32 classes, past levels and one-time payouts')
 `,ctx)
+
+for(const reduced34 of [true,false]){
+ ctx.matchMedia=()=>({matches:reduced34})
+ ctx.reduce34=reduced34
+ vm.runInContext(`{
+ const old=JSON.stringify(s)
+ demo34()
+ const box=byId('moment')
+ assert(box.innerHTML.includes('미리보기 · 카드 소모 및 지급 없음'))
+ assert.equal(box.innerHTML.includes('건너뛰기'),!reduce34)
+ assert.equal((box.innerHTML.match(/class="orbit34"/g)||[]).length,9)
+ assert.equal(JSON.stringify(s),old)
+ handlers(box.innerHTML)
+ finish34([{i:5,star:1,gain:1,cards:1}])
+ assert(!box.className.includes('six34'))
+ assert(!box.innerHTML.includes('undefined'))
+ assert.equal(JSON.stringify(s),old)
+}`,ctx)
+}
+console.log('PASS: fusion ceremony, 6-star overflow, preview isolation, reduced motion and normal playback')

@@ -67,6 +67,8 @@ function transcend27(i){
  if(lockedTab||journey().fight||!journey().met.includes(i)||signatureRank(i)<5||exalt27(i)>=3||!(p.shards>=2))return
  p.shards-=2;ascent27().exalt[i]=exalt27(i)+1
  go(tab);viewSignature(i);byId('moment').classList.add('ascend26')
+ cue34(document.querySelector('.master27'),'#d399ff',[],true)
+ signal34('전용 무기 초월　✦　'+exalt27(i)+'단계','#e6c1ff')
  if(s.fx)chord24(i,false)
 }
 function greet27(i,btn){
@@ -101,6 +103,7 @@ function climb27(){
  army30(j.fight,Math.min(11,Math.floor(n/10)+(n%5===0?1:0)),6+Math.floor(n*.38))
  openPage(8)
  if(boss)arrival19(j.fight)
+ else callout34(document.querySelector('.duel'),'시련의 탑　·　'+n+'층','#bfccff',1)
 }
 function summit27(n){
  const l=ledger25(),a=ascent27(),p=progression()

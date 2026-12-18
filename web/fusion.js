@@ -97,15 +97,15 @@ function batch31(confirm=false){
    l.bits[i]-=gain;l.stars[i]=star+gain;settle29(i)
   }
   go(tab)
-  if(s.fx)[262,392,523,784].forEach((hz,k)=>setTimeout(()=>{if(box.open&&s.fx)noteHz(hz,.42)},130*k))
+  return finish34(rows)
  }
- box.className='batch31'+(done?' crowned31':'')
- box.innerHTML=`<h2 id="momentTitle">${rows.length}명 일괄 합성${done?' 완료':''}</h2>
+ box.className='batch31 plan34'
+ box.innerHTML=`<h2 id="momentTitle">${rows.length}명 일괄 합성</h2>
  ${changed?'<p>보유 카드가 바뀌었어. 다시 확인해 줘.</p>':''}
  <p>중복 ${spent}장 사용 · 공용 조각 ${extra?'+'+extra+'개 (남은 카드 전환)':'소모 없음'}</p>
- <div>${rows.map(({i,star,gain})=>`<article>${cardArt24(i,done?star+gain:star)}<b>${allies[i][0]}<br>${star}성 → ${star+gain}성</b>${starLine29(star+gain)}<small>−${gain}장</small></article>`).join('')}</div>
- ${done?'':'<button class="gold" onclick="batch31(true)">중복 카드로 모두 합성</button>'}
- <button onclick="pending31=null;this.closest('dialog').close()">${done?'확인':'취소'}</button>`
+ <div>${rows.map(({i,star,gain})=>`<article>${cardArt24(i,star)}<b>${allies[i][0]}<br>${star}성 → ${star+gain}성</b>${starLine29(star+gain)}<small>−${gain}장</small></article>`).join('')}</div>
+ <button class="gold" onclick="batch31(true)">중복 카드로 모두 합성</button>
+ <button onclick="pending31=null;this.closest('dialog').close()">취소</button>`
  box.scrollTop=0
  if(!box.open)box.showModal()
 }

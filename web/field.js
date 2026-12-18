@@ -14,6 +14,8 @@ function pickTarget(k){
  if(!Number.isInteger(k)||k<0||!f?.field||!f.enemy||!f.hp||!canAim32(f,k)||document.querySelector('.arena[aria-busy="true"]'))return
  f.field.mark=k;autoTarget=null
  const y=window.scrollY;go(8);window.scrollTo(0,y)
+ cue34(document.querySelector('.duel .foe'+k),'#ffc467',[440,660])
+ cue34(document.querySelector('.aim32 [aria-pressed=true]'),'#ffe597',[])
 }
 function frontTarget(f){
  if(!f.field)return null

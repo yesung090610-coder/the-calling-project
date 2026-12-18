@@ -27,12 +27,19 @@ function updateDeck(){
 function placeMember(i){
  const j=journey()
  if(j.fight||i!==null&&!j.met.includes(i))return
+ const formed=slotPick,oldLinks=bonds14.map((_,k)=>linked(k))
  const line=formation(j),prev=i===null?-1:line.indexOf(i)
  if(prev>=0)line[prev]=line[slotPick]
  line[slotPick]=i
  syncLine(j)
  if(i!==null&&line.includes(null))slotPick=line.indexOf(null)
  updateDeck()
+ const pair=bonds14.findIndex((_,k)=>!oldLinks[k]&&linked(k))
+ if(pair>=0){
+  const [a,b]=bonds14[pair]
+  signal34('✦ '+allies[a][0]+' × '+allies[b][0]+'　시너지 발동','#ffda89')
+ }
+ cue34(document.querySelector('[data-slot34="'+formed+'"]'),pair>=0?'#ffd475':'#82dfff',pair>=0?[330,494,659,988]:[330,494],pair>=0)
 }
 function equipArt(i){
  const j=journey()
@@ -54,7 +61,7 @@ function presetDeck(index,load){
   if(j.presets[index]&&!confirm('저장한 '+(index+1)+'번 덱을 지금 편성으로 바꿀까?'))return
   j.presets[index]={line:[...formation()],arts:[...equippedArts()]}
  }
- updateDeck();msg((index+1)+'번 덱 '+(load?'불러오기':'저장')+' 완료')
+ updateDeck();cue34(document.querySelector(".lineup"),"#9beaff",[392,523,784]);msg((index+1)+'번 덱 '+(load?'불러오기':'저장')+' 완료')
 }
 function artValues(i,awake){
  const a=arts[i],v=awake?a.slice(5,8):a.slice(2,5)
@@ -81,7 +88,7 @@ function battleStats(i){
 }
 function deckPage(){
  const j=journey(),line=formation(),pair=equippedArts()
- const slot=(i,n)=>`<button aria-pressed="${slotPick===n}" onclick="slotPick=${n};updateDeck()">${i===null?'<span>＋</span>':face(i)}${i===null?'빈 자리':allies[i][0]+' Lv.'+level25(i)+badge32(i)}</button>`
+ const slot=(i,n)=>`<button data-slot34="${n}" aria-pressed="${slotPick===n}" onclick="slotPick=${n};updateDeck()">${i===null?'<span>＋</span>':face(i)}${i===null?'빈 자리':allies[i][0]+' Lv.'+level25(i)+badge32(i)}</button>`
  return `<section class="setupDeck">
  <div class="bar"><div><small>THE CALLING　/　FORMATION</small><h2>출전 덱　${j.party.length}/5</h2></div>
  ${j.fight?'<button class="gold" onclick="openPage(8)">전투로 복귀</button>':'<button onclick="summon25()">뽑기</button><button class="gold" onclick="practiceBattle()">연습 전투 →</button>'}</div>
