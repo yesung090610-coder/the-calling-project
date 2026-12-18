@@ -80,6 +80,7 @@ function validatePack(raw){
   if(f.depthCurve36!=null&&(f.mode!=='depth'||f.depthCurve36!==true))throw Error()
   if(f.mode==='depth'&&(!indexes([f.depth],6)||!Array.isArray(f.queue)||!f.queue.every(i=>g.journey.party.includes(i))||!nat(f.wave)||f.wave<1||f.wave>3||![f.bleed??0,f.silence??0,f.shield??0].every(nat)))throw Error()
   if(!validAil46(f,g.journey.party))throw Error()
+  if(f.gap47!=null&&(!giant47(f)||!f.enemy||!nat(f.gap47)||f.gap47!==f.turn))throw Error()
   if(f.exodus45!=null&&(!nat(f.exodus45)||f.exodus45>exodusMax45||!g.journey.party.includes(moses45)))throw Error()
   if(f.meters){
    const ids=g.journey.party

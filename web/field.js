@@ -79,7 +79,7 @@ function arena(){
  <header class="head17"><div><small>${region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${title}</h2></div>
  ${end?'':fightTools(f)}</header>
  ${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}
- ${isBoss(f)?bossBar27(f)+(end?'':telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
+ ${isBoss(f)?bossBar27(f)+(end?'':giant47(f)?giantCue47(f):telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="duel crew25 ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
  ${bronzeSky43(f)}${frontVfx44(f)}${partyField(f,end)}
 

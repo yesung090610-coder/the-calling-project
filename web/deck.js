@@ -84,7 +84,7 @@ function battleStats(i){
  if(rankBonus(i)==='후열')v[v[0]?0:1]+=3
  if(v[1]&&linked(2))v[1]+=3
  v[0]+=gearStat('skill')+(equippedIds().includes(14)?2:0)
- return v
+ return tierStats47(i,v)
 }
 function deckPage(){
  const j=journey(),line=formation(),pair=equippedArts()

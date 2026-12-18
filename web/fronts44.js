@@ -55,7 +55,7 @@ function setupFront44(f,w){
  f.legion=f.tactics=count>0
  f.max=f.enemy=max
  f.opening=false
- delete f.phaseTurn35;delete f.roll;delete f.ail46;delete f.stun;delete f.silence;delete f.bleed
+ delete f.gap47;delete f.phaseTurn35;delete f.roll;delete f.ail46;delete f.stun;delete f.silence;delete f.bleed
  if(f.fx35){f.fx35.en={};delete f.fx35.stunReady}
 }
 function intent44(f,muted){

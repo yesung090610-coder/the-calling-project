@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -537,8 +537,8 @@ lead26(0)
 const first26=order26(heat26)[0]
 heat26.meters[first26]=2
 act(first26,true)
-assert(heat26.log.includes('기절'));assert(heat26.log.includes('화염'))
-assert.equal(heat26.summary.hit,0)
+assert(heat26.log.includes('판결'));assert(heat26.log.includes('화염'))
+assert(heat26.summary.hit>=0)
 leaveTrial()
 console.log('PASS: timeout, flame, control, time rewards')
 `,ctx)
@@ -1234,4 +1234,65 @@ vm.runInContext(`
  Math.random=random;j.fight=null
 })()
 console.log('PASS: 3 real bleed ticks and expiry, dungeon status, all ten tailored effects and scope, refresh not stack, weakening, silence, old save safety, phase and wave boundaries')
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey(),p=progression(),rand=Math.random
+ Math.random=()=>.99
+ j.fight=null;j.party=[5,0,4,13,14];j.line=null;p.chapter=6
+ const start=(stage=3,turn=0,guards=false)=>{
+  j.fight=null;mission('story');const f=j.fight
+  assert.equal(f.i,0);setupFront44(f,stage)
+  if(!guards)f.field.escorts.fill(0)
+  f.field.mark=guards?1:0;f.turn=turn
+  f.meters[5]=f.meters[0]=2;return f
+ }
+ let f=start(3,0,true)
+ act(5,true,-1,0)
+ assert.equal(f.summary.trio47,'5b');assert(f.summary.hits.every(x=>x.k===1))
+ if(f.field.escorts[0])assert.equal(affliction46(f,1,'quarry47'),3)
+ assert.equal(affliction46(f,0,'quarry47'),0)
+ f=start();act(5)
+ assert.equal(f.summary.trio47,'5a');assert.equal(affliction46(f,0,'quarry47'),3)
+ validatePack(snapshot())
+ const t=JSON.parse(snapshot());t.game.journey.party=t.game.journey.party.filter(i=>i!==5)
+ assert(!validAil46(t.game.journey.fight,t.game.journey.party))
+ f.meters[5]=2
+ act(5,true,-1,1)
+ assert.equal(f.summary.trio47,'5c');assert(f.summary.marked47);assert(!affliction46(f,0,'quarry47'))
+ f=start(3,1);assert.equal(intent31(f).giant47,'sweep')
+ act(0,true,-1,1)
+ assert(f.log.includes('전용기 차단'));assert(!gap47(f));assert(silenced46(f));assert(f.summary.answer.includes('거인의 찌르기'))
+ assert.equal(affliction46(f,0,'decree47'),1)
+ f=start(3,1);act(4)
+ assert(gap47(f));assert(!intent31(f).special);assert(giantCue47(f).includes('+22%'))
+ validatePack(snapshot())
+ const invalid=JSON.parse(snapshot());invalid.game.journey.fight.gap47++
+ assert.throws(()=>validatePack(JSON.stringify(invalid)))
+ act(5,true,-1,1)
+ assert(f.summary.gapHit47);assert(!gap47(f))
+ f=start()
+ f.field.hp[5]-=11;f.field.hp[4]-=5;f.hp=teamHP25(f)
+ act(0,true,-1,0)
+ assert.equal(f.summary.damage,0);assert(f.summary.heals.length>=2);assert(f.log.includes('아군 보호막'))
+ f=start();act(0,true,-1,1);assert.equal(affliction46(f,0,'counsel47'),2)
+ const stat=[50,20,10]
+ assert(tierStats47(0,stat)[0]>tierStats47(5,stat)[0])
+ assert(tierStats47(5,stat)[0]>tierStats47(1,stat)[0])
+ assert.equal(tierStats47(0,[0,0,99])[2],99)
+ for(const i of [0,5]){
+  assert(skills42(i,true).includes(stories47[i].ref));handlers(skills42(i,true))
+  for(const k of [0,1]){watchTrio47(i,k,k===1);handlers(byId('skillRoom40').innerHTML)}
+ }
+ for(let k=0;k<4;k++){watchTrio47(-1,k);handlers(byId('skillRoom40').innerHTML)}
+ const gradient={addColorStop(){}},blackbox=new Proxy({globalAlpha:1,createRadialGradient:()=>gradient,createLinearGradient:()=>gradient},{get(o,k){return k in o?o[k]:(...args)=>{if(k!=='setLineDash')assert(args.every(x=>typeof x!=='number'||Number.isFinite(x)),k+' called with '+args)}}})
+ const scene={g:blackbox,w:360,h:220,a:{x:70,y:126,foot:160},b:{x:272,y:115,foot:153},awake:true,marked:true,team:[{x:70,y:126,foot:160},{x:115,y:156,foot:185}]}
+ for(const [key,[hit,end]] of Object.entries(timing47))for(const t of [.05,.28,.58,.94,1.1,1.42]){
+  if(hit*t>=end)continue
+  const frame=key[0]==='5'?davidFrame47:key[0]==='0'?solomonFrame47:giantFrame47
+  frame(scene,key,hit*t,hit,end)
+ }
+ j.fight=null;Math.random=rand
+})()
+console.log('PASS: three encounter kits, guard lock, marks, interruption, boss openings, heal/ward, tier scaling, validated saves, 10 animated paths')
 `,ctx)

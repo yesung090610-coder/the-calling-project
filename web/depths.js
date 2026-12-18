@@ -4,7 +4,7 @@ const depths26=[
  ['여리고 성','여호수아 6장',5,6,65,'성벽','성벽 위 화살',[4,4,7],'마지막 웨이브에서 일곱 번째 행진에 성벽이 무너져. 여호수아가 있으면 두 턴 단축.','강화석 5','#ffc581'],
  ['사자굴','다니엘 6장',8,7,79,'굶주린 사자','발톱 습격',[6,8,12],'세 턴마다 맹공이 와. 다니엘과 함께하면 매 턴 피해 −3.','공용 돌파 조각 2','#c7b1ff'],
  ['풀무불','다니엘 3장',3,4,74,'느부갓네살','불꽃 채찍',[4,5,9],'마지막 웨이브에서 짝수 턴마다 모두 HP −1. 치유 특기 동료가 그 턴 불길을 꺼.','각성석 2','#ff9873'],
- ['골리앗의 전장','사무엘상 17장',6,0,108,'골리앗','거인의 창',[4,6,14],'세 번째 턴마다 약점 노출. 그때 피해 2배, 다윗은 항상 2배.','다윗의 물매','#ffd47a'],
+ ['골리앗의 전장','사무엘상 17장',6,0,108,'골리앗','거인의 창',[4,6,14],'골리앗의 강공격 직후, 갑옷의 빈틈을 노리면 피해 +22%.','다윗의 물매','#ffd47a'],
  ['광야 40일','마태복음 4장',10,9,36,'광야의 시험','모래 폭풍',[4,6,8],'체력과 게이지를 이어서 세 번의 시험을 넘어. 식수는 한 번만 쓸 수 있어.','공용 뽑기권 2','#ffe2a6']
 ]
 let gate26=0
@@ -14,7 +14,7 @@ function gatePage26(){
  const k=gate26,a=depths26[k],f=journey().fight
  return `<section class="gates26" style="--glow:${a[10]}"><div class="land26" style="${vista22(a[2])}"><div><small>THE CALLING　/　0${k+1}　·　${a[1]}</small><h2>${a[0]}</h2><p>${a[8]}</p><b>난이도 ${k+1} / 6 · 권장 동료 Lv.${depthLevel36(k)} · ${k===5?'3연전 · HP '+[1,2,3].map(w=>depthHP36(5,w)).join(' / '):'3웨이브 · 최종 HP '+lineSpec44('depth',k,3,size30()).max}</b>
  ${frontPreview44('depth',k)}${comparePower41('depth',k)}<div class="entrySet36">${entryRule36('depth')}${depthReward36(k)}</div>
- <div><button class="gold" onclick="${f?'openPage(8)':'enter26('+k+')'}">${f?'전투로 복귀':cleared26(k)?'연습 입장':'던전 입장'}　→</button> <button onclick="openPage(12)">덱 편성</button></div></div></div>
+ <div><button class="gold" onclick="${f?'openPage(8)':'enter26('+k+')'}">${f?'전투로 복귀':cleared26(k)?'연습 입장':'던전 입장'}　→</button> <button onclick="openPage(12)">덱 편성</button>${k===4?` <button onclick="watchTrio47(-1,1)">골리앗 연출 보기</button>`:''}</div></div></div>
  <button class="jump27" onclick="byId('tower27').scrollIntoView({block:'center'})">시련의 탑　·　${ascent27().floor} / 100층　↓</button><div class="paths26">${depths26.map((v,n)=>`<button aria-pressed="${n===k}" onclick="gate26=${n};go(3)" style="--glow:${v[10]}"><i style="${vista22(v[2])}"></i><span>${cleared26(n)?'✓ ':'0'+(n+1)+' '}${v[0]}</span>${depthReward36(n)}</button>`).join('')}</div>
  <details><summary>전투 안내 · 속도와 역할</summary><p>속도가 빠른 동료부터 한 번씩 행동해. 같은 속도면 배치 순서가 먼저야. 전열 두 명이 적의 공격을 주로 받아. 각자 평타 두 번으로 스킬을 열고, 스킬을 쓰면 동료별 특기가 발동해.</p><p>출혈 · 이후 2턴 출혈 피해 +3<br>보호막 · 피해 10을 막는 보호막<br>기절 · 이번 반격 기절로 취소<br>침묵 · 2턴 침묵으로 적 위력 최대 5<br>불길 억제 · 풀무불의 광역 화염 차단</p></details><small>지역마다 하루 첫 승리에 보상 지급 · 입장 무료 · 성경 사건을 바탕으로 재구성한 전투</small></section>${towerPanel27()}<details ${day.hit?"open":""}><summary>지식의 수호자 · 복습 퀴즈</summary>${battle()}</details>`
 }
@@ -63,7 +63,7 @@ function drink26(){
 const wall26=f=>Math.max(0,(standing(4)&&journey().party.includes(4)?4:6)-waveTurn44(f))
 function status26(f){
  const t=waveTurn44(f)+1,k=f.depth
- const tip=['탈출까지 '+(13-t)+'턴 · 모세 +6',wall26(f)?'성벽 유지 · '+wall26(f)+'턴 후 붕괴':'성벽 붕괴 · 피해 +5',t%3?'맹공까지 '+(3-t%3)+'턴':'맹공 경고',t%2?'다음 턴 불길':'🔥 전원 −1 · 치유형으로 해제',t%3?'약점까지 '+(3-t%3)+'턴':'✦ 약점 노출 ×2','시험 '+f.wave+' / 3'][k]
+ const tip=['탈출까지 '+(13-t)+'턴 · 모세 +6',wall26(f)?'성벽 유지 · '+wall26(f)+'턴 후 붕괴':'성벽 붕괴 · 피해 +5',t%3?'맹공까지 '+(3-t%3)+'턴':'맹공 경고',t%2?'다음 턴 불길':'🔥 전원 −1 · 치유형으로 해제',giant47(f)?gap47(f)?'✦ 약점 노출 · 피해 +22%':'다음 공격 · '+intent31(f).name:t%3?'약점까지 '+(3-t%3)+'턴':'✦ 약점 노출 ×2','시험 '+f.wave+' / 3'][k]
  return `<div class="flow26"><b>${beforeFinal44(f)&&k!==5?'다음 기술 · '+intent31(f).name:tip}</b>${k===5?`<button onclick="drink26()" ${f.water||injured(f)==null?'disabled':''}>${f.water?'식수 소진':'식수 · 전원 HP +10'}</button>`:''}<span>행동 순서　${order26(f).map((i,n)=>n&&!f.changed?`<button onclick="lead26(${i})" title="이번 차례로 당기기">${allies[i][0]} ${speed26(i)} ↑</button>`:allies[i][0]+' '+speed26(i)).join(' › ')}</span>
  <small>${f.changed?'이번 라운드 순서 변경 완료':'라운드당 한 번 ↑로 순서 변경'}　${f.bleed?'출혈 '+f.bleed+'턴 ':''}${f.silence?'침묵 '+f.silence+'턴 ':''}${f.shield?'보호막 '+f.shield:''}</small></div>`
 }
@@ -78,7 +78,7 @@ function rules26(f,i,skill,d){
  }
  if(k===0&&i===13){d+=6;tags.push('바다의 길 +6')}
  if(k===1&&!beforeFinal44(f)&&targetIndex(f)===0){if(wall26(f))d=Math.min(d,2);else if(d){d+=5;tags.push('성벽 붕괴 +5')}}
- if(k===4&&!beforeFinal44(f)&&(i===5||waveTurn44(f)%3===2)){d*=2;tags.push('약점 ×2')}
+ if(k===4&&!giant47(f)&&!beforeFinal44(f)&&(i===5||waveTurn44(f)%3===2)){d*=2;tags.push('약점 ×2')}
  f.queue=order26(f).slice(1)
  if(!f.queue.length)f.changed=false
  return [d,tags]

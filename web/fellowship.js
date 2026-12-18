@@ -86,7 +86,7 @@ function companyMoves25(f){
  return `<div data-action34="${i}" ${i!==chosen?'hidden':''} class="unit25 ${wait?'wait26':''} ${hp?'':'ko25'} ${ready&&hp?'ready25':''}" style="--c:${allies[i][7]}">
  <div>${cardArt24(i)}<span><b>${allies[i][0]}　Lv.${level25(i)}</b>${badge32(i)}<small>HP ${hp} / ${max}</small><progress value="${hp}" max="${max}"></progress></span></div>
  <button onclick="act(${i},false)" ${hp&&!wait?'':'disabled'}>${sigil('blade')} 평타 · ${basic25(i)}</button>
- ${i===moses45?mosesControls45(f,hp,wait):`<div class="gauge25" aria-label="스킬 게이지 ${m}/2"><i class="${m?'fill25':''}"></i><i class="${ready?'fill25':''}"></i></div>
+ ${i===moses45?mosesControls45(f,hp,wait):stories47[i]?kitButtons47(f,i,hp,wait):`<div class="gauge25" aria-label="스킬 게이지 ${m}/2"><i class="${m?'fill25':''}"></i><i class="${ready?'fill25':''}"></i></div>
  <button class="magic25" onclick="act(${i},true)" ${wait||!hp||!ready||sealed(f)?'disabled':''}><b>${title}</b><span class="scope35">${skillInfo35(i)}</span><small>${!hp?'OUT':sealed(f)?'봉인':wait&&ready?"충전 완료":ready?(charged?'✦ 각성':'사용 가능'):'충전 '+m+' / 2'}</small></button>`}</div>`
  }).join('')}</div></div>${comboPanel27(f)}<details><summary>개인 게이지와 스킬 효과</summary>평타 두 번으로 해당 동료의 스킬을 충전해. 스킬을 쓰면 그 동료만 0으로 돌아가. 두 번째 스킬마다 각성하며 친밀도 4단계는 매번 각성해. 전체 지원은 살아 있는 모든 아군에게 적용돼. 다른 회복 기술은 가장 많이 다친 생존 동료를 회복해.
  ${active.map(i=>'<p>'+allies[i][0]+' · '+allies[i][1]+' '+statLine(battleStats(i))+'</p>').join('')}</details>`
@@ -110,6 +110,20 @@ function chooseMove(f){
    }
    continue
   }
+  if(stories47[i]){
+   if(full25(f,i)&&!sealed(f)){
+    const k=targetIndex(f),a=customStats47(i,0),b=customStats47(i,1)
+    if(i===5){
+     moves.push({i,skill:true,kit47:0,score:a[0]+(affliction46(f,k,'quarry47')?0:5)})
+     moves.push({i,skill:true,kit47:1,score:b[0]*(affliction46(f,k,'quarry47')?1.30:1)+(gap47(f)&&!k?5:0)})
+    }else{
+     const heal=journey().party.filter(standing).reduce((total,n)=>total+Math.min(n===patient?a[1]:Math.ceil(a[1]/2),unitMax(n)-f.field.hp[n]),0)
+     moves.push({i,skill:true,kit47:0,score:heal*1.45+Math.min(incoming(f),a[2])+3})
+     moves.push({i,skill:true,kit47:1,score:b[0]+(intent31(f).special&&!k?12:3)})
+    }
+   }
+   continue
+  }
   if(full25(f,i)&&!sealed(f)){
    const restored=patient==null?0:scope==='allies'?journey().party.filter(standing).reduce((n,a)=>n+Math.min(Math.ceil(h*.5),unitMax(a)-f.field.hp[a]),0):Math.min(h,unitMax(patient)-f.field.hp[patient])
    const spread=enemyTargets35(f,targetIndex(f),scope).length-1
@@ -125,7 +139,9 @@ function act(i,skill=false,pair=-1,moses=null){
  const duo=duos27[pair]
  if(pair!==-1&&(!skill||!duo||duoActor27(f,pair)!==i))return
  selected43={fight:f,i}
- if(moses!=null&&(i!==moses45||!skill||duo||![0,1,2].includes(moses)))return
+ if(moses!=null&&(!skill||duo||!(i===moses45?[0,1,2].includes(moses):artAct47(i,moses))))return
+ const kit=stories47[i]&&skill&&!duo?(moses??(i===5?0:1)):null
+ const artKey=stories47[i]&&!duo&&(!skill||kit!=null)?String(i)+(!skill?"a":kit?"c":"b"):null
  const mKind=i===moses45&&skill&&!duo?(moses??1):null
  const ultimate=mKind===2
  if(skill&&(ultimate?!exodusReady45(f)||sealed(f):!full25(f,i)||sealed(f)&&!duo))return
@@ -134,10 +150,10 @@ function act(i,skill=false,pair=-1,moses=null){
  else if(i===moses45||duo&&duo.slice(0,2).includes(moses45))addExodus45(f,skill?2:1)
  const wasFull=full25(f,i),guarded=shield32(f),newArmy36=f.army&&Object.hasOwn(f.army,'elite36'),escortBefore35=newArmy36?troopsPower36(f):escortPower(f)
  const mark=targetIndex(f),phaseBefore=secondPhase(f),planned=intent31(f),attack=incoming(f)
- const [scope,fx]=mKind!=null?[mosesScope45(mKind,plague),mKind===1?'stun':'']:skill&&!duo?spellBook35[i]:['single','']
+ const [scope,fx]=mKind!=null?[mosesScope45(mKind,plague),mKind===1?'stun':'']:kit!=null?[i===0&&kit===0?'allies':'single','']:skill&&!duo?spellBook35[i]:['single','']
  const target=frontTarget(f),patient=injured(f),procs={},burst=skill&&!ultimate&&(!!duo||charged25(f,i))
- let [d,h,b]=mKind!=null?mosesStats45(i,mKind,plague):skill?battleStats(i):[basic25(i),0,0]
- let name=allies[i][0]+' · '+(mKind==null?skill?name40(i,burst):'평타':mosesName45(mKind,burst)+(ultimate?' · '+calamities45[plague][0]:''))
+ let [d,h,b]=mKind!=null?mosesStats45(i,mKind,plague):kit!=null?customStats47(i,kit):skill?battleStats(i):[basic25(i),0,0]
+ let name=allies[i][0]+' · '+(mKind==null?kit!=null?artName47(i,kit,burst):artKey?stageNames47[artKey]:skill?name40(i,burst):'평타':mosesName45(mKind,burst)+(ultimate?' · '+calamities45[plague][0]:''))
  if(skill&&!ultimate){f.meters[i]=equippedIds().includes(16)?1:0;f.casts[i]=(f.casts[i]||0)+1}
  else if(!skill)f.meters[i]=Math.min(2,meter25(f,i)+1+(!f.turn&&equippedIds().includes(15)?1:0))
  if(duo){
@@ -158,7 +174,7 @@ function act(i,skill=false,pair=-1,moses=null){
  if(d)d+=friend+(skill?spell:basic)+(!f.turn?first:0)
  if(!f.turn)b+=guard
  if(equippedIds().includes(13))h++
- if(!dungeon26(f)&&!preBoss43(f)&&!beforeFinal44(f)&&!skill&&(f.i===1||f.i===0&&f.turn%3===2))d=Math.max(1,d-2)
+ if(!dungeon26(f)&&!giant47(f)&&!preBoss43(f)&&!beforeFinal44(f)&&!skill&&(f.i===1||f.i===0&&f.turn%3===2))d=Math.max(1,d-2)
  if(!skill&&Math.random()<.12+gearStat('crit')*.06+(linked(1)?.2:0)){
   d*=2;name+=" · CRIT";if(linked(1))procs[1]='CRIT'
  }
@@ -171,7 +187,9 @@ function act(i,skill=false,pair=-1,moses=null){
  const land=activate22(f,skill?i:-1)
  if(land){d+=land[4];h+=land[5]}
  let tags=[]
- if(dungeon26(f))[d,tags]=rules26(f,i,skill&&!ultimate,d)
+ if(dungeon26(f))[d,tags]=rules26(f,i,skill&&!ultimate&&kit==null,d)
+ if(i===0&&kit===0)d=0
+ const quarry=i===5&&kit===1&&affliction46(f,mark,'quarry47')>0,open=gap47(f)
  // Lock reachable targets before dealing damage; a spell cannot spill through a line it just broke.
  const targets=enemyTargets35(f,mark,scope)
  const ailHits=tickAil46(f)
@@ -179,7 +197,20 @@ function act(i,skill=false,pair=-1,moses=null){
  const boundary=!phaseBefore&&secondPhase(f)
  const connected=targets.filter(k=>(k||!boundary)&&canAim32(f,k))
  const target35=connected.includes(mark)?mark:connected[0]
- const strikes=connected.map(k=>strike35(f,k,boostAil46(f,k,k===target35?d:Math.ceil(d*(mKind===1?.73:ultimate?calamities45[plague][6]:.55)))))
+ const strikes=connected.map(k=>{
+  let force=k===target35?d:Math.ceil(d*(mKind===1?.73:ultimate?calamities45[plague][6]:.55))
+  if(quarry&&k===mark)force=Math.ceil(force*1.3)
+  if(open&&!k&&force>0)force=Math.ceil(force*1.22)
+  return strike35(f,k,boostAil46(f,k,force))
+ })
+ const gapHit=open&&strikes.some(v=>v.k===0&&v.damage)
+ const marked=quarry&&strikes.some(v=>v.k===mark&&v.damage)
+ if(marked){delete f.ail46[mark].quarry47;tags.push('표식 적중 +30%')}
+ if(gapHit)tags.push('갑옷의 빈틈 +22%')
+ const ruling=i===0&&kit===1&&planned.special&&!mark&&strikes.some(v=>v.k===0&&v.damage)&&phaseBefore===secondPhase(f)&&addAil46(f,0,'decree47')
+ if(ruling)tags.push('판결 · 전용기 차단')
+ if(i===0&&kit===0){ward35(f,b);tags.push('아군 보호막')}
+
  const hits=[...ailHits,...bleedHits,...strikes].filter(v=>v.damage)
  const damage=hits.reduce((sum,v)=>sum+v.damage,0),resisted=strikes.reduce((sum,v)=>sum+v.resisted,0)
  if(skill&&!duo&&!dungeon26(f)){
@@ -202,11 +233,12 @@ function act(i,skill=false,pair=-1,moses=null){
  const move=threatened35(f,'silence')||silenced46(f)?intent31(f,true):planned
  if(entering){f.phaseTurn35=f.turn+1;tags.push('Ⅱ '+phase35(f)[0])}
  else if(phaseBefore&&f.phaseTurn35==null)f.phaseTurn35=f.turn
- const reply=Math.max(0,attack-(f.army?Math.max(0,escortBefore35-(newArmy36?troopsPower36(f):escortPower(f))):0))
+ const heavy47=giant47(f)?move.special?(phaseBefore?4:3):gap47(f)?-2:0:0
+ const reply=Math.max(0,attack+heavy47-(f.army?Math.max(0,escortBefore35-(newArmy36?troopsPower36(f):escortPower(f))):0))
  move.breach=guarded&&!shield32(f);move.ready=!wasFull&&full25(f,i);move.stopped=!!f.stun||threatened35(f,'stun')||entering
  const result=(preBoss43(f)||beforeFinal44(f))&&!f.enemy?{counter:0,blocked:0}:counterFx35(f,entering?0:reply,b)
  ageAil46(f)
- const status=mKind===0?'bite':mKind===1?'soak':ultimate?calamities45[plague][3]:''
+ const status=mKind===0?'bite':mKind===1?'soak':ultimate?calamities45[plague][3]:i===5&&artKey&&kit!==1?'quarry47':i===0&&kit===1&&!ruling?'counsel47':''
  if(status){
   const inflicted=strikes.filter(({k,damage})=>damage&&addAil46(f,k,status)).length
   if(inflicted)tags.push(ailDefs46[status][0]+' '+ailDuration46(status)+'턴'+(inflicted>1?' ×'+inflicted:''))
@@ -221,12 +253,14 @@ function act(i,skill=false,pair=-1,moses=null){
  f.field.hp[target]-=hit;f.hp=teamHP25(f);if(dungeon26(f)&&!f.queue.some(standing))f.changed=false
  if(f.tactics)f.opening=previewDamage(f)>=10
  if(f.i===3)f.roll=foes[3][2][Math.floor(Math.random()*5)]
+ if(giant47(f)){delete f.gap47;if(f.enemy&&move.special&&!move.stopped)f.gap47=f.turn+1}
  f.turn++
  if(dungeon26(f)&&f.depth===0&&!beforeFinal44(f)&&waveTurn44(f)>=12&&f.enemy){for(const n of j.party)f.field.hp[n]=0;f.hp=0;name+=' · 시간 초과'}
  f.log=name+' · 피해 '+damage+(heal?' · '+(heals.length>1?'아군 '+heals.length+'명':allies[heals[0].n][0])+' HP +'+heal:'')+(hit?' · '+allies[target][0]+' HP −'+hit:'')
  const answer=f.enemy?fightName(f)+" · "+(move.stopped?(entering?"2페이즈 전환":"기절"):(move.special?"✦ ":"평타 ")+move.name)+" → "+allies[target][0]:""
  if(answer)f.log+=" · "+answer
  f.summary={answer,name,pair,weakness:weak,damage,heal,hit,resisted,absorbed:f.enemy&&!move.stopped?Math.min(counter,b)+result.blocked:0,procs,patient,exposed:target,mark:target35??mark,hits,heals,entering,burst,skill,i,land:!!land}
+ if(artKey){f.summary.trio47=artKey;f.summary.marked47=marked;f.summary.gapHit47=gapHit}
  if(mKind!=null){f.summary.moses45=mKind;if(ultimate)f.summary.plague45=plague}
  const row=f.field.stats[i]??=[0,0,0]
  row[0]+=damage-periodic;row[1]+=heal;row[2]+=f.summary.absorbed
@@ -262,8 +296,8 @@ function turnEffects(f,move){
  const switched=!!v.wave43
  const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const duo=duos27[v.pair]
- const [windup,travel]=spellTime40[signatures40[i][1]],mKind=v.moses45
- const lead=duo?1320:skill?windup+(burst?500:0):0,impact=mKind==null?lead+(skill?(duo?497:travel):175):mosesTiming45[mKind][1],win=!f.enemy
+ const [windup,travel]=spellTime40[signatures40[i][1]],mKind=v.moses45,artKey=v.trio47
+ const lead=duo?1320:skill?windup+(burst?500:0):0,impact=artKey?timing47[artKey][0]:mKind==null?lead+(skill?(duo?497:travel):175):mosesTiming45[mKind][1],win=!f.enemy
  const later=(ms,fn)=>setTimeout(()=>{if(board.isConnected)fn()},reduced?0:ms/pace)
  const flash=(html,selector,duration)=>{
   if(reduced)return
@@ -283,7 +317,7 @@ function turnEffects(f,move){
  const receiver=heal?(stage.querySelector('[data-unit="'+(v.heals?.[0]?.n??v.patient)+'"]')||actor):actor
  const aim=damage?foe:receiver
  const sky=stage.querySelector('.warSky20')
- if(skill&&!reduced&&mKind==null){
+ if(skill&&!reduced&&mKind==null&&!artKey){
   sky?.style.setProperty('--cast28',(lead+1040)/pace+'ms')
   sky?.classList.add('charging28')
   actor.style.setProperty('--glow28',tint28[i]);actor.classList.add('caster28')
@@ -297,6 +331,13 @@ function turnEffects(f,move){
    if(burst){const spr=actor.querySelector('svg.traveler');if(spr?.outerHTML)spr.outerHTML=figure(i,false,true,true)}
    renderMoses45(stage,actor,foe,mKind,v.plague45,burst,pace,false)
   }
+ }else if(artKey){
+  if(skill)flash(stamp47(artKey,burst),'.trioStamp47',timing47[artKey][1]+100)
+  if(!reduced){
+   if(burst){const unit=actor.querySelector('svg.traveler');if(unit?.outerHTML)unit.outerHTML=figure(i,false,true,true)}
+   const team=Array.from(stage.querySelectorAll('[data-unit]')).filter(u=>f.field.hp[u.dataset.unit]>0)
+   renderTrio47(stage,actor,artKey==='0b'?receiver:foe,artKey,{pace,awake:burst,marked:v.marked47,team,reduced})
+  }
  }else if(!reduced&&duo){flash(duet27(v.pair,pace),'.duet27',1360);if(s.fx)chord24(i,false)}
  else if(!reduced&&skill){
   flash(castCard40(i,burst,pace),'.castCard40',burst?1080:750)
@@ -308,22 +349,24 @@ function turnEffects(f,move){
  }
  later(lead,()=>{
   if(duo&&!reduced)strike27(stage,v.pair,pace)
-  if(skill&&mKind==null){
+  if(skill&&mKind==null&&!artKey){
    if(duo){if(!reduced)launch28(stage,spellId,actor,aim,burst,v.pair,pace);castMiracle(stage,spellId,pace,burst,reduced,aim,actor)}
    else if(!reduced)flash(spellNodes40(stage,actor,aim,i,burst,pace),'.spell40',1050)
    sound40(i,'release',burst)
   }
-  if(!skill&&!reduced){swing27(actor,foe,i,pace,false);impact19(stage,actor,foe,pace,win,true)}
+  if(!skill&&!reduced&&!artKey){swing27(actor,foe,i,pace,false);impact19(stage,actor,foe,pace,win,true)}
   if(v.land)flash(landFlash22(f),'.flash22',960)
  })
  later(impact,()=>{
   for(const k of Object.keys(v.procs))flash(linkFlash(+k,v.procs[k],pace),'[data-flash="'+k+'"]',850)
   if(!reduced&&v.name?.includes('CRIT')){punch27(stage,foe,pace);number(foe,'CRITICAL','#fff6b7')}
-  if(skill&&!reduced&&damage&&(burst||duo))hit28(stage,burst,pace)
+  if(skill&&!reduced&&damage&&(burst||duo)&&!artKey)hit28(stage,burst,pace)
   if(mKind!=null)mosesSound45(mKind,v.plague45)
+  else if(artKey)stageAudio47(artKey)
   else if(skill)sound40(i,'hit',burst)
+  if(v.gapHit47&&!reduced&&!switched){callout34(stage,'갑옷의 빈틈','#ffd084',pace);major.animate([{filter:'brightness(1.65)'},{filter:'brightness(1)'}],{duration:460/pace})}
   const markHit=unit=>{
-   if(!unit||!skill||reduced||duo||mKind!=null)return
+   if(!unit||!skill||reduced||duo||mKind!=null||artKey)return
    unit.insertAdjacentHTML('beforeend',ringHit40(i,burst,pace))
    later(810,()=>unit.querySelector('.hitSeal40')?.remove())
   }
@@ -340,7 +383,7 @@ function turnEffects(f,move){
    markHit(unit);number(unit,'+'+amount,'#8effbc')
    if(!reduced)cue34(unit,'#74ffc4',[])
   }
-  if(s.fx&&!skill)noteHz(196,.24)
+  if(s.fx&&!skill&&!artKey)noteHz(196,.24)
   if(switched&&!reduced){
    flash(fronts44(f)?frontCard44(f,pace):waveCard43(f,pace),'.waveCard43',930)
    later(360,()=>stage.classList.remove('arriving43'))
@@ -351,12 +394,24 @@ function turnEffects(f,move){
    cue34(board.querySelector('.aim32')||major,'#ffe095',[196,392,587],true)
   }
  })
- if(!win&&!switched)later(impact+(skill?610:435),()=>{
+ const enemyKey=move.giant47&&!move.stopped?'g'+move.giant47:null
+ const response=artKey?timing47[artKey][1]-90:impact+(skill?610:435)
+ if(!win&&!switched)later(response,()=>{
   if(v.entering){
    flash(phase24(f),'.phase24',850);if(!dungeon26(f)||![1,2,5].includes(f.depth))flash(villainAura40(f.i,pace,true),'.rivalAura40',1050);if(s.fx)chord24(f.i,true)
   }
-  if(!reduced&&!v.entering)counterFX31(stage,target,f,move,pace,later,number,shake)
-  later(move.special?630:390,()=>{
+  if(!reduced&&!v.entering){
+   if(enemyKey){
+    if(move.special)flash(stamp47(enemyKey),'.enemyStamp47',timing47[enemyKey][1]+120)
+    renderTrio47(stage,major,target,enemyKey,{pace})
+    later(timing47[enemyKey][0],()=>{
+     stageAudio47(enemyKey)
+     if(move.special)stage.animate([{translate:'0px 0px'},{translate:'0px 4px',offset:.18},{translate:'0px -2px',offset:.46},{translate:'0px 0px'}],{duration:260/pace})
+     if(hit){number(target,'−'+hit,'#ffa88a');shake(target)}
+    })
+   }else counterFX31(stage,target,f,move,pace,later,number,shake)
+  }
+  later(enemyKey?timing47[enemyKey][0]:move.special?630:390,()=>{
   if(!reduced&&v.absorbed>0&&!move.stopped){
    burst34(target,'#82e5ff')
    number(target,'◆ '+v.absorbed,'#96ebff',-32)
@@ -364,7 +419,7 @@ function turnEffects(f,move){
   if(!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})
   })
  })
- later(impact+(win?980:move.special?1970:1430),()=>{
+ later(Math.max(impact+(win?980:move.special?1970:1430),!win&&!switched?response+(enemyKey?timing47[enemyKey][1]+80:900):0,artKey?timing47[artKey][1]:0),()=>{
   for(const el of stage.querySelectorAll('[data-enemy]'))if(+el.dataset.enemy&&!f.field.escorts[+el.dataset.enemy-1])el.hidden=true
   if(skill&&!reduced){
    actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')

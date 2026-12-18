@@ -16,6 +16,7 @@ function intent31(f,muted=false){
  muted=muted||silenced46(f)
  if(preBoss43(f))return siegeIntent43(f,muted)
  if(beforeFinal44(f))return intent44(f,muted)
+ if(giant47(f))return giantMove47(f,muted)
  if(!muted&&!threatened35(f,'silence')&&phaseSpecial35(f)){
   const [,name,art,hits,tip]=phase35(f)
   return {special:true,art,projectile:art,name,tip,hits}
@@ -142,7 +143,7 @@ function preview31(i,special=true){
  <div class="scene31"><div>${figure(5,false,false)}</div><div data-enemy="0">${warrior(i)}</div></div>
  <p class="rivalBio40"><b>${villains40[i][1]}</b> · ${villains40[i][2]}</p><p>${move.tip}　·　${move.hits}회 타격</p>
  <button onclick="preview31(${i},false)">평타</button><button class="gold" onclick="preview31(${i})">전용기</button>
- <button onclick="this.closest('dialog').close()">닫기</button>`
+ ${i===0?'<button onclick="watchTrio47(-1,1)">골리앗 전용 연출 4종</button>':''} <button onclick="this.closest('dialog').close()">닫기</button>`
  if(!box.open)box.showModal()
  const stage=box.querySelector('.scene31'),target=stage.firstElementChild
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return

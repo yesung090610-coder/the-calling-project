@@ -180,7 +180,7 @@ function advanceAuto(){
   if(manualAim38?.fight===f&&canAim32(f,manualAim38.k))f.field.mark=manualAim38.k
   else{manualAim38=null;f.field.mark=autoMark(f)}
  }
- const move=chooseMove(f);if(move)act(move.i,move.skill,move.pair,move.moses)
+ const move=chooseMove(f);if(move)act(move.i,move.skill,move.pair,move.moses??move.kit47)
 }
 setInterval(advanceAuto,180)
 function awakenedArt(id,f){
