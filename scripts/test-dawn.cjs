@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -701,8 +701,21 @@ route32();handlers(byId('moment').innerHTML)
 assert(byId('moment').innerHTML.includes('Lv. 11'))
 claim32(11);assert.equal(earned32(),1)
 claim32(2);assert.equal(p14.ore,ore32+2)
+assert(byId('moment').className.includes('tier33-1'))
+assert(byId('moment').innerHTML.includes('레벨 보상 획득'))
 claim32(2);assert.equal(p14.ore,ore32+2)
-claim32(10);assert.equal(earned32(),10);assert.equal(p14.tickets,pre32+3);assert(l29.words>word32)
+claim32(10);assert.equal(earned32(),10);
+assert(byId('moment').innerHTML.includes('Lv. 3 – 10'))
+assert(byId('moment').innerHTML.includes('8개 레벨 보상 합산'))
+assert(byId('moment').className.includes('tier33-10'))
+handlers(byId('moment').innerHTML)
+const state33=JSON.stringify(s)
+celebrate33(10,10,prize32(10),true)
+assert(byId('moment').innerHTML.includes('실제 지급 없음'))
+celebrate33(4,6,prize32(5))
+assert(byId('moment').className.includes('tier33-5'))
+assert.equal(JSON.stringify(s),state33)
+assert.equal(p14.tickets,pre32+3);assert(l29.words>word32)
 claim32(10);assert.equal(p14.tickets,pre32+3)
 assert.equal(validatePack(snapshot()).game.progress.rewardLevel32,10)
 assert.equal(new Set(Object.keys(materials32).map(icon32)).size,11)

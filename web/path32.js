@@ -88,14 +88,13 @@ function prize32(l){
 const earned32=()=>progression().rewardLevel32??1
 function claim32(until){
  if(lockedTab||!Number.isSafeInteger(until)||until<=earned32()||until>levelAt(s.xp))return
- const gifts={}
+ const gifts={},first=earned32()+1
  for(let n=earned32()+1;n<=until;n++)for(const [key,v] of Object.entries(prize32(n)))gifts[key]=(gifts[key]||0)+v
  for(const [key,v] of Object.entries(gifts)){
   const w=wallet32(key);w[key]=(w[key]||0)+v
  }
  progression().rewardLevel32=until
- go(tab);route32(undefined,undefined,gifts)
- if(s.fx)noteHz(660,.42)
+ go(tab);celebrate33(first,until,gifts)
 }
 const items32=items=>Object.entries(items).map(([id,n])=>stash32(id,n)).join('')
 function levels32(start,end){
@@ -111,13 +110,13 @@ function levels32(start,end){
  }
  return rows
 }
-function route32(from=Math.max(1,levelAt(s.xp)-1),to=from+14,received){
+function route32(from=Math.max(1,levelAt(s.xp)-1),to=from+14){
  const lv=levelAt(s.xp),box=byId('moment'),ready=lv-earned32()
  box.className='route32'
  box.innerHTML=`<header><button onclick="this.closest('dialog').close()" aria-label="닫기">×</button><h2 id="momentTitle">성장의 여정</h2>
  <b>Lv. ${lv}　·　${progressXP()} / ${need()} XP</b>
  <progress value="${progressXP()}" max="${need()}"></progress>
- ${received?'<div role="status">수령 완료 '+items32(received)+'</div>':''}
+ <button class="preview33" onclick="celebrate33(10,10,prize32(10),true)">✦ 10레벨 수령 연출 미리보기</button>
  ${ready>0?`<button class="gold" onclick="claim32(${lv})">${ready}개 레벨 보상 모두 받기</button>`:'<small>레벨이 오르면 보상이 열려. 5레벨마다 특별 보상!</small>'}</header>
  <div class="scroll32" tabindex="0" aria-label="레벨별 보상">
  ${from>1?`<button onclick="route32(${Math.max(1,from-15)},${from-1})">↑ 이전 레벨 보기</button>`:''}
@@ -132,3 +131,34 @@ function extend32(btn,start){
  btn.setAttribute('onclick','extend32(this,'+(start+15)+')')
 }
 
+
+// Display only. The wallet and claim checkpoint have already been saved.
+function celebrate33(first,last,gifts,demo=false){
+ const box=byId('moment'),list=Object.entries(gifts)
+ const tier=[10,5].find(n=>Math.floor(last/n)>Math.floor((first-1)/n))||1
+ const label=first===last?'Lv. '+last:'Lv. '+first+' – '+last
+ const heading=demo?'보상 미리보기':tier>1?'특별 보상 획득':first===last?'레벨 보상 획득':'일괄 수령 완료'
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ box.className='prize33 tier33-'+tier
+ box.innerHTML=`<div class="reveal33">
+ <small>${demo?'연출 체험 · 실제 지급 없음':first===last?'성장의 여정':(last-first+1)+'개 레벨 보상 합산'}</small>
+ <div class="medal33"><div aria-hidden="true">${seal28()}</div><b>${label}</b>
+ ${Array.from({length:tier===10?40:tier===5?30:20},(_,i)=>`<i style="--angle33:${i*137.5}deg;--reach33:${80+(i*37)%104}px;--lag33:${i%6*32}ms"></i>`).join('')}</div>
+ <h2 id="momentTitle">${heading}</h2>
+ <div class="loot33" role="status">${list.map(([key,value],i)=>`<div style="--in33:${590+i*100}ms;--tint33:${materials32[key][1]}">${icon32(key)}<span>${materials32[key][0]}</span><strong>+${value.toLocaleString()}</strong></div>`).join('')}</div>
+ <button class="gold" onclick="route32()">${demo?'보상표로 돌아가기':'확인'}</button>
+ </div>`
+ if(!box.open)box.showModal()
+ box.scrollTop=0
+ const panel=box.querySelector('.reveal33')
+ box.querySelector('button')?.focus?.({preventScroll:true})
+ if(!s.fx)return
+ if(reduce){noteHz(660,.26);return}
+ const ring=(hz,ms,len=.34)=>setTimeout(()=>{
+  if(s.fx&&box.open&&panel?.isConnected)noteHz(hz,len,.036)
+ },ms)
+ noteHz(196,.38)
+ ring(392,155);ring(587,318);ring(784,445,.52)
+ list.forEach((_,i)=>ring([523,659,784,988,1047,1175,1319,1568,1976,2093][i],590+i*100,.24))
+ if(tier>1)ring(tier===10?1568:1047,630+list.length*100,.64)
+}
