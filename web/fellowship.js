@@ -83,7 +83,7 @@ function companyMoves25(f,part="all"){
  const controls54=`<div class="battleControls43">${roster43(f,chosen)}<div class="order25">${active.map(i=>{
  const wait=dungeon26(f)&&order26(f)[0]!==i,hp=f.field.hp[i],m=meter25(f,i),max=unitMax(i),ready=full25(f,i),charged=charged25(f,i)
  const title=name40(i,charged)
- return `<div data-action34="${i}" ${i!==chosen?'hidden':''} class="unit25 ${wait?'wait26':''} ${hp?'':'ko25'} ${ready&&hp?'ready25':''}" style="--c:${allies[i][7]}">
+ return `<div data-action34="${i}" ${i!==chosen?'hidden':''} class="unit25 ${wait?'wait26':''} ${hp?'':'ko25'} ${ready&&hp?'ready25':''}" style="--c:${allies[i][7]};${abilityStyle56(i)}">
  <div>${cardArt24(i)}<span><b>${allies[i][0]}　Lv.${level25(i)}</b>${badge32(i)}<small>HP ${hp} / ${max}</small><progress value="${hp}" max="${max}"></progress></span></div>
  <button onclick="act(${i},false)" ${hp&&!wait?'':'disabled'}>${sigil('blade')} 평타 · ${basic25(i)}</button>
  ${i===moses45?mosesControls45(f,hp,wait):stories47[i]?kitButtons47(f,i,hp,wait):rosterKits51[i]?rosterButtons51(f,i,hp,wait):`<div class="gauge25" aria-label="스킬 게이지 ${m}/2"><i class="${m?'fill25':''}"></i><i class="${ready?'fill25':''}"></i></div>
@@ -352,6 +352,7 @@ function turnEffects(f,move){
  }
  const number=(unit,text,color,offset=0)=>{
   if(!unit||reduced)return
+  if(typeof combatNumber56==='function'&&combatNumber56(stage,unit,text,color,offset,pace,skill,burst))return
   const tag=document.createElement('em');tag.className='num25';tag.style.color=color;tag.style.marginLeft=offset+'px';tag.textContent=text;unit.append(tag)
   later(790,()=>tag.remove())
  }
@@ -374,13 +375,13 @@ function turnEffects(f,move){
  if(mKind!=null){
   flash(stampMoses45(mKind,v.plague45,burst),'.mosesStamp45',mosesTiming45[mKind][0]+690)
   if(!reduced){
-   if(burst){const spr=actor.querySelector('svg.traveler');if(spr?.outerHTML)spr.outerHTML=figure(i,false,true,true)}
+   if(burst){const spr=actor.querySelector('svg.traveler');if(spr?.outerHTML)spr.outerHTML=figure(i,false,true,true,true)}
    renderMoses45(stage,actor,foe,mKind,v.plague45,burst,pace,false)
   }
  }else if(artKey){
   if(skill)flash(stamp47(artKey,burst),'.trioStamp47',timing47[artKey][1]+100)
   if(!reduced){
-   if(burst){const unit=actor.querySelector('svg.traveler');if(unit?.outerHTML)unit.outerHTML=figure(i,false,true,true)}
+   if(burst){const unit=actor.querySelector('svg.traveler');if(unit?.outerHTML)unit.outerHTML=figure(i,false,true,true,true)}
    const team=Array.from(stage.querySelectorAll('[data-unit]')).filter(u=>f.field.hp[u.dataset.unit]>0)
    const mate=v.charge49==null?null:stage.querySelector('[data-unit="'+v.charge49+'"]')
    const added=rosterCues51[artKey],allySpell=added&&!added.kit[2]
@@ -392,10 +393,12 @@ function turnEffects(f,move){
   flash(castCard40(i,burst,pace),'.castCard40',burst?1080:750)
   if(burst){
    const unit=actor.querySelector('svg.traveler')
-   if(unit?.outerHTML)unit.outerHTML=figure(i,false,true,true)
+   if(unit?.outerHTML)unit.outerHTML=figure(i,false,true,true,true)
   }
   later(lead-windup,()=>pose40(actor,i,burst,pace))
  }
+ if(!reduced&&typeof poseHero56==='function')poseHero56(actor,i,impact,pace,{skill,burst})
+ if(!reduced&&!artKey&&mKind==null&&typeof launchImpact56==='function')launchImpact56(stage,actor,aim,{i,hit:impact,pace,skill,awake:burst,support:!damage,win})
  later(lead,()=>{
   if(duo&&!reduced)strike27(stage,v.pair,pace)
   if(skill&&mKind==null&&!artKey){
@@ -464,7 +467,10 @@ function turnEffects(f,move){
      if(move.special)stage.animate([{translate:'0px 0px'},{translate:'0px 4px',offset:.18},{translate:'0px -2px',offset:.46},{translate:'0px 0px'}],{duration:260/pace})
      if(hit){number(target,'−'+hit,'#ffa88a');shake(target)}
     })
-   }else counterFX31(stage,target,f,move,pace,later,number,shake)
+   }else{
+    if(move.special&&!move.stopped&&typeof launchImpact56==='function')launchImpact56(stage,major,target,{enemy:true,hit:630,pace,skill:true,color:'#ff855c',motif:move.projectile})
+    counterFX31(stage,target,f,move,pace,later,number,shake)
+   }
   }
   later(enemyKey?timing47[enemyKey][0]:move.special?630:390,()=>{
   if(!reduced&&v.absorbed>0&&!move.stopped){
@@ -480,7 +486,7 @@ function turnEffects(f,move){
    actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')
    if(burst&&!duo){
     const sprite=actor.querySelector('svg.traveler')
-    if(sprite?.outerHTML)sprite.outerHTML=figure(i,false,bondLevel(i)===4)
+    if(sprite?.outerHTML)sprite.outerHTML=figure(i,false,bondLevel(i)===4,false,true)
    }
   }
   if(!reduced&&!win){

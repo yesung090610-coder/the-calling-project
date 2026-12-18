@@ -42,6 +42,7 @@ function tactics30(f){
  return `<div class="warning18">${note}${live&&!shield32(f)&&previewDamage(f)>=10?'　·　강공격 후 1턴 노출':''}</div>`
 }
 function guardArt30(f,k){
+ if(!s.simple)return dungeon26(f)&&f.depth===2?enemyPainter56.lion(rank36(f,k),k):enemyPainter56.guard(f,k,false)
  if(fronts44(f)&&dungeon26(f)&&f.depth===2){
   const hue=['#af7856','#db975a','#ebb165'][f.army.elite36]
   return `<svg role="img" aria-label="${rank36(f,k)}" viewBox="0 0 60 68"><ellipse cx="30" cy="61" rx="27" ry="4" fill="#100b18"/><path fill="#513047" d="M7 36l4-17 9 1 10-9 12 8 10-3 2 21-10 17-15 5-16-7Z"/><path fill="${hue}" d="M15 23l10 3 5-6 7 6 9-3-3 18-13 12-13-13Z"/><path stroke="#fff2aa" stroke-width="2" d="M21 33l6 2m6 0 6-2"/><path fill="#272037" d="M25 40h10l-5 6Z"/></svg>`

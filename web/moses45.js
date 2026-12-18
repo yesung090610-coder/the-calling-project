@@ -84,7 +84,7 @@ function renderMoses45(host,actor,target,kind,plague,awake,pace,reduced){
  if(!box.width||!box.height)return
  const layer=document.createElement('canvas')
  layer.className='mosesLayer45';layer.setAttribute('aria-hidden','true')
- const w=box.width,h=box.height,dpr=Math.min(2,window.devicePixelRatio||1)
+ const w=box.width,h=box.height,dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1550000/(w*h)))
  layer.width=Math.round(w*dpr);layer.height=Math.round(h*dpr);host.append(layer)
  const g=layer.getContext('2d')
  if(!g){layer.remove();return}
@@ -92,6 +92,10 @@ function renderMoses45(host,actor,target,kind,plague,awake,pace,reduced){
  const ctx={g,w,h,ax:a.left-box.left+a.width*.59,ay:a.top-box.top+a.height*.59,
   bx:b.left-box.left+b.width*.51,by:b.top-box.top+b.height*.56,aw:awake}
  const end=mosesTiming45[kind][2]
+ const finish=!reduced&&typeof prepareImpact56==='function'&&prepareImpact56(host,actor,
+  {g,w,h,a:aimXY47(box,actor),b:aimXY47(box,target)},
+  {i:13,skill:true,hit:mosesTiming45[kind][1],end,pace,awake:awake||kind===2,
+   color:kind===2?calamities45[plague][1]:kind?'#5be7ff':'#d4df70',motif:kind===0?'green':kind===1?'water':'storm'})
  const now=performance.now()
  function draw(ms){
   const t=clamp45(ms/end),alpha=reduced?1:Math.min(1,(1-t)*7)
@@ -101,6 +105,7 @@ function renderMoses45(host,actor,target,kind,plague,awake,pace,reduced){
   else if(kind===1)seaDraw45(ctx,t)
   else calamityDraw45(ctx,t,plague)
   g.restore()
+  if(finish)finish(ms)
  }
  if(reduced){draw(end*.67);return}
  function frame(ms){

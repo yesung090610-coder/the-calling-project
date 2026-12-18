@@ -31,7 +31,7 @@ function toggleStage52(button){
  button.setAttribute('aria-pressed',String(perspective52))
  const txt=button.querySelector('span')
  if(txt)txt.textContent=perspective52?'2.5D':'기존 시점'
- try{localStorage.setItem(stageKey52,perspective52?'depth':'flat')}catch{}
+ if(!exhibition56)try{localStorage.setItem(stageKey52,perspective52?'depth':'flat')}catch{}
 }
 const groundShadow52=()=>'<i class="contact52" aria-hidden="true"></i>'
 const stageScenery52=f=>perspective52?`<aside class="stagePlate52" aria-hidden="true">${bronzeSky43(f)}</aside>${stageFloor52()}`:bronzeSky43(f)

@@ -58,6 +58,7 @@ function startTrial(i){
 }
 const incoming=f=>beforeFinal44(f)?frontPower44(f):preBoss43(f)?clashPower43(f):dungeon26(f)&&f.depthCurve36?depthAttack36(f):f.army?counter30(f):dungeon26(f)?Math.max(0,Math.min(f.silence?5:99,previewDamage(f)+(secondPhase(f)?2:0)-(f.depth===2&&journey().party.includes(14)&&standing(14)?3:0))):(tower27(f)?Math.floor(f.floor/20)+(law27(f.floor)===3?2:0):0)+previewDamage(f)+(secondPhase(f)?2:0)+escortPower(f)+pressure(f)+surge19(f)
 function leaveTrial(){
+ if(exhibition56){arenaExit56();return}
  const j=journey()
  autoTarget=null;manualAim38=null
  if(tower27(j.fight)){j.fight=null;openPage(3);return}

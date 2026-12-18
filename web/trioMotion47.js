@@ -10,13 +10,14 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
  if(!box?.width||!box.height)return
  const layer=document.createElement('canvas')
  layer.className='trioCanvas47';layer.setAttribute('aria-hidden','true');stage.append(layer)
- const d=Math.min(2,window.devicePixelRatio||1)
+ const d=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1550000/(box.width*box.height)))
  layer.width=Math.ceil(box.width*d);layer.height=Math.ceil(box.height*d)
  const g=layer.getContext('2d')
  if(!g){layer.remove();return}
  g.scale(d,d)
  const scene={g,w:box.width,h:box.height,a:aimXY47(box,actor),b:aimXY47(box,target),awake,marked,team:team.map(u=>aimXY47(box,u)),spread:spread.map(u=>aimXY47(box,u))}
  const [hit,end]=spec
+ const finish=!reduced&&key!=='ggap'&&typeof prepareImpact56==='function'&&prepareImpact56(stage,actor,scene,{key,hit,end,pace,awake,marked})
  function picture(ms){
   g.clearRect(0,0,scene.w,scene.h);g.save()
   g.globalAlpha=reduced?.84:Math.min(1,(end-ms)/145)
@@ -27,6 +28,7 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
   else if(key[0]==='0')solomonFrame47(scene,key,ms,hit,end)
   else giantFrame47(scene,key,ms,hit,end)
   g.restore()
+  if(finish)finish(ms)
  }
  if(reduced){picture(hit+140);return}
  const started=performance.now()

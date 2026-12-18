@@ -39,7 +39,7 @@ function openOutcome39(f,demo=false){
  <h2 id="outcomeTitle39">${win?'전투 승리':'전투 패배'}</h2>
  ${demo?`<p class="outcomeLoot39"><b>${win?'획득 보상':'아군 전원 전투 불능'}</b><span>${win?'말씀 +20 · +50 XP · +25 G':'적 남은 HP 34 / 100 · 보상 없음'}</span></p>`:outcomeStats39(f)}
  <div class="outcomeActions39"><button class="gold" autofocus onclick="this.closest('dialog').close()">${demo?'닫기':'결과 자세히 보기'}</button>
- ${demo?'':next?'<button onclick="outcomeAction39(1)">다음 층</button>':!win?'<button onclick="outcomeAction39(2)">덱 편성</button><button onclick="outcomeAction39(0)">나가기</button>':'<button onclick="outcomeAction39(0)">나가기</button>'}</div>
+ ${demo?'':exhibition56?'<button onclick="this.closest(\'dialog\').close();rehearsal56()">다시 대결</button><button onclick="arenaExit56()">로비</button>':next?'<button onclick="outcomeAction39(1)">다음 층</button>':!win?'<button onclick="outcomeAction39(2)">덱 편성</button><button onclick="outcomeAction39(0)">나가기</button>':'<button onclick="outcomeAction39(0)">나가기</button>'}</div>
  </section>`
  el.showModal()
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches

@@ -84,9 +84,10 @@ function sigArt(i){
  sigCache.push(...arms)
  return sigCache[i]
 }
-function figure(i,mini=false,awake=bondLevel(i)===4,preview=false){
+function figure(i,mini=false,awake=bondLevel(i)===4,preview=false,battle=false){
  awake=awake||!preview&&stars26(i)===6
- // Keep the trial art isolated to David; other companions share the original vector renderer.
+ // Keep the original compact icons and David illustration in collection views.
+ if(!s.simple&&(battle||!mini&&i!==5)&&typeof companionArt56==='function')return companionArt56(i,mini,awake,stars26(i))
  if(i===5)return davidPortrait52(mini,awake,stars26(i))
  const [weapon,,,look,cloth,hair]=signatures[i],c=allies[i][7]
  const ink='#19162d',trim='#ffdf96',skin=['#e1a074','#bd7954','#d69564','#eab084'][i%4]

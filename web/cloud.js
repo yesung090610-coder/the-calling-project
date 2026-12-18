@@ -114,6 +114,11 @@ async function syncNow(){
  }finally{pushing=false}
 }
 async function bootGame(){
+ if(exhibition56){
+  migrateXP();initHero();progression();ledger25();setup()
+  rehearsal56();finishIntro50()
+  return
+ }
  const root=document.getElementById('app')
  root.innerHTML='<p>☁　저장된 여정을 확인하고 있어…</p>'
  await pullCloud(true)

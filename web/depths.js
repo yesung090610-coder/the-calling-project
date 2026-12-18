@@ -99,6 +99,13 @@ function retaliate26(f,i,attack,b,tags){
  return attack
 }
 function foeArt26(f){
+ if(!s.simple){
+  if(dungeon26(f)&&f.depth===2)return enemyPainter56.lion(fightName(f))
+  if(dungeon26(f)&&f.depth===5)return enemyPainter56.storm(fightName(f))
+  if(preBoss43(f)||beforeFinal44(f))return enemyPainter56.guard(f,4,true)
+  if(dungeon26(f)&&f.depth===1)return enemyPainter56.gate(fightName(f),!wall26(f))
+  return warrior(f.i)
+ }
  if(preBoss43(f)||beforeFinal44(f)&&(!dungeon26(f)||![2,5].includes(f.depth)))return guardArt30(f,4)
  if(!dungeon26(f)||![1,2,5].includes(f.depth))return warrior(f.i)
  if(f.depth===1&&!wall26(f))return '<svg viewBox="0 0 100 100"><path fill="#aa6343" stroke="#ffc880" d="M3 96V45H18V60L30 70 38 65 53 78 73 64V52H96V96Z"/><path fill="#f7bb69" d="M12 86l8-12 7 9 15 4 8 8H14ZM57 94l9-13 17-7 12 20Z"/></svg>'

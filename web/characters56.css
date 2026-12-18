@@ -1,0 +1,22 @@
+/* The rig uses a doubled grid. Keep pivot points stable as the sword or
+   cloak moves, independent of each item's bounding box. */
+.champion56.traveler{overflow:visible}
+.champion56 :is(.body56,.head56,.backArm56,.leadArm56,.trailLeg56,.plantLeg56,.gaze56),
+#app .duel .unit17 .champion56 :is(.held,.cape19){transform-box:view-box}
+.champion56 .body56{transform-origin:59px 78px}
+.champion56 .head56{transform-origin:60px 47px}
+.champion56 .leadArm56{transform-origin:71px 54px}
+.champion56 .backArm56{transform-origin:45px 53px}
+.champion56 .trailLeg56{transform-origin:50px 87px}
+.champion56 .plantLeg56{transform-origin:68px 87px}
+#app .duel .unit17 .champion56 .held{transform-origin:95px 68px}
+#app .duel .unit17 .champion56 .cape19,.champion56 .cape19{transform-origin:53px 48px}
+.champion56 .gaze56{transform-origin:68px 32px}
+@media(prefers-reduced-motion:no-preference){
+ .unit17:not(.down17) .champion56 .body56{animation:breathe56 2.65s ease-in-out var(--phase56) infinite}
+ .unit17:not(.down17) .champion56 .leadArm56{animation:ready56 3.3s ease-in-out var(--phase56) infinite}
+ .unit17:not(.down17) .champion56 .gaze56{animation:blink56 4.2s ease-in-out var(--phase56) infinite}
+}
+@keyframes breathe56{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.7px) rotate(-1deg)}}
+@keyframes ready56{0%,100%{transform:rotate(1deg)}50%{transform:rotate(-4deg)}}
+@keyframes blink56{0%,84%,88%,100%{transform:scaleY(1)}86%{transform:scaleY(.09)}}

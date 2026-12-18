@@ -36,6 +36,7 @@ const villainProps40=[
  '<path fill="none" stroke-width="2.5" d="M88 86V12"/><path fill="#a74a65" d="M88 14q-9-6-16 0t-14 0l6 10-6 10q7 6 14 0t16 0Z"/>'
 ]
 function warrior(i){
+ if(!s.simple)return enemyPainter56.commander(i)
  const [kind,epithet,look,dark,tone,light,skin,body,head,trim]=villains40[i]
  if(i===0)return `<svg class="villain40 bronze40 rivalComic52" viewBox="0 0 100 100" role="img" aria-label="${enemies[i][0]}" style="--vc40:${tone};--vl40:${light}" data-art="action-comic">
  <ellipse cx="50" cy="95" rx="38" ry="4" fill="#090b16" opacity=".56"/>
@@ -58,6 +59,15 @@ function rivalCast40(stage,body,f,pace){
  const layer=stage.querySelector('.rivalAura40')
  const actor=body?.querySelector('svg')
  const [gather,release]=villainPoses40[f.i]
+ // Articulated shoulder and shield recoil independently of the whole-body lunge.
+ if(actor&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const wind=(part,back,hit)=>actor.querySelector?.(part)?.animate?.([
+   {transform:'none'},{transform:back,offset:.39},{transform:hit,offset:.65},{transform:'none'}
+  ],{duration:680/pace,easing:'ease-in-out'})
+  wind('.swing56','rotate(-13deg)','rotate(15deg)')
+  wind('.offhand56','translate(3%,1%) rotate(8deg)','translate(-8%,-4%) rotate(-10deg)')
+  wind('.giantSpear56','rotate(20deg)','rotate(-42deg)')
+ }
  actor?.animate?.([{transform:'none'},{transform:gather,offset:.39},{transform:release,offset:.65},{transform:'none'}],{duration:680/pace})
  return layer
 }

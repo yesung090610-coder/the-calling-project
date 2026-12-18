@@ -140,6 +140,7 @@ const fightPrefs38=readFightPrefs38()
 let fastMode=fightPrefs38.fast,autoEnabled38=fightPrefs38.auto,autoTarget=null
 let manualAim38=null
 function saveFightPrefs38(){
+ if(exhibition56)return
  try{localStorage.setItem(fightPrefsKey38,JSON.stringify({auto:autoEnabled38,fast:fastMode}))}catch{}
 }
 function isBoss(f){return !beforeFinal44(f)&&(f?.army&&f.mode==='story'||tower27(f)&&f.floor%10===0||dungeon26(f)||f?.mode==='boss'&&!preBoss43(f)||f?.mode==='raid')}

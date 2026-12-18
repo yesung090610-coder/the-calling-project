@@ -1,0 +1,34 @@
+.enemy17>svg:is(.commander56,.escort56,.rivalComic52,.lion56,.storm56){overflow:visible}
+/* Nested groups use their own pivots; battle movement owns the outer SVG. */
+:is(.commander56,.escort56) :is(.swing56,.offhand56,.chest56,.drape56,.plume56,.banner56,.helm56,.flame56,.glare56),
+.lion56 :is(.lionHead56,.tail56),.storm56 .band56,.gate56 .banner56 {
+ transform-box:fill-box;transform-origin:50% 100%;
+}
+:is(.commander56,.escort56) .swing56{transform-box:view-box;transform-origin:36% 39%}
+:is(.commander56,.escort56) .offhand56{transform-origin:70% 32%}
+.rivalComic52 .giantSpear56{transform-box:view-box;transform-origin:75% 52%}
+@media(prefers-reduced-motion:no-preference){
+ .duel .enemy17 {--offset56:-.75s}
+ .duel .foe1 {--offset56:-1.6s}
+ .duel .foe2 {--offset56:-.15s}
+ .duel .foe3 {--offset56:-1.17s}
+ .duel .foe4 {--offset56:-.44s}
+ .duel .enemy17 .chest56{transform-origin:50% 60%;animation:breatheEnemy56 2.25s ease-in-out var(--offset56) infinite}
+ .duel .enemy17 .drape56{transform-origin:50% 0;animation:clothEnemy56 2.8s ease-in-out var(--offset56) infinite}
+ .duel .enemy17 :is(.plume56,.banner56){transform-origin:0 55%;animation:crestEnemy56 2.5s ease-in-out var(--offset56) infinite}
+ .duel .enemy17 .flame56{animation:torchEnemy56 .63s ease-in-out infinite alternate}
+ .duel .enemy17 .glare56{transform-origin:center;animation:blinkEnemy56 4.8s ease-in var(--offset56) infinite}
+ .duel .enemy17 .giantSpear56{animation:holdEnemy56 3s ease-in-out infinite}
+ .duel .enemy17 .lionHead56{transform-origin:80% 50%;animation:prowl56 2.4s var(--offset56) ease-in-out infinite}
+ .duel .enemy17 .tail56{animation:crestEnemy56 1.25s var(--offset56) ease-in-out infinite}
+ .duel .enemy17 .band56{animation:stormEnemy56 1.05s ease-in-out infinite}
+ .duel .enemy17 .band56:nth-child(odd){animation-delay:-.52s}
+}
+@keyframes breatheEnemy56{50%{transform:translateY(-1.7%) rotate(-1.4deg)}}
+@keyframes clothEnemy56{50%{transform:skewX(4deg) scaleY(.96)}}
+@keyframes crestEnemy56{50%{transform:skewY(-7deg)}}
+@keyframes blinkEnemy56{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.09)}}
+@keyframes holdEnemy56{50%{transform:rotate(-4deg)}}
+@keyframes torchEnemy56{0%{transform:skewX(6deg) scaleY(.84)}100%{transform:skewX(-6deg) scaleY(1.02)}}
+@keyframes prowl56{50%{transform:rotate(6deg) translateY(2%)}}
+@keyframes stormEnemy56{50%{transform:translateX(4%) rotate(-6deg)}}

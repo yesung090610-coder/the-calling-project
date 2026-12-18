@@ -1,0 +1,27 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert')
+process.chdir(require("node:path").resolve(__dirname,"../web"))
+const html=fs.readFileSync('index.html','utf8')
+const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
+const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
+const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
+ctx.location={search:'?arena=56'}
+ctx.URLSearchParams=URLSearchParams
+ctx.document.querySelector=()=>null
+ctx.localStorage.setItem=()=>assert.fail('unexpected save')
+ctx.fetch=()=>assert.fail('unexpected sync')
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=\d+"/g)){
+ if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
+ vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file})
+}
+vm.runInContext(`
+assert(journey().fight)
+assert.equal(journey().party.length,5)
+assert.equal((app.innerHTML.match(/data-enemy=/g)||[]).length,5)
+for(let n=0;n<4;n++){rehearsalScene56=n;go(8);assert(app.innerHTML.includes('data-place="'+theatres56[n][0]+'"'))}
+act(5,true,-1,0)
+assert.equal(journey().fight.turn,1)
+rehearsal56()
+assert.equal(journey().fight.turn,0)
+assert(!readyCloud)
+`,ctx)
+console.log('PASS rehearsal')

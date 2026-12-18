@@ -1,0 +1,78 @@
+/* Project the cast light below the combatants. Only opacity animates. */
+:is(.sample40,.duel)>.light56{
+ position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+ background:
+  radial-gradient(ellipse 15% 11% at var(--ax56) var(--ay56),var(--tone56),transparent),
+  radial-gradient(ellipse 32% 78% at var(--bx56) var(--by56),transparent 5%,#100f206e 71%,#11122aab);
+}
+#app .duel>.strike56{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+ z-index:21;object-fit:fill;image-rendering:auto
+}
+#app .duel>.score56{
+ position:absolute;pointer-events:none;z-index:38;translate:-50% -50%;white-space:nowrap;
+ font:italic 1000 26px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ letter-spacing:-.035em;paint-order:stroke fill;-webkit-text-stroke:.125em #26152b;
+ text-shadow:0 .12em #26152b,0 .15em .22em #0c0817;
+ animation:scoreRise56 var(--duration56) cubic-bezier(.2,.72,.25,1) both
+}
+#app .duel>.heavy56{
+ -webkit-text-stroke:.14em #5d2116;
+ text-shadow:0 .105em #813624,0 .14em .18em #270f13,0 0 .4em #ffac49
+}
+#app .duel>.note56{
+ font-style:normal;font-weight:850;letter-spacing:.01em;
+ -webkit-text-stroke:.12em #181525;padding:.12em .3em;border-radius:4px;
+ background:#191224b8
+}
+#app .duel>.critical56{letter-spacing:.12em;background:#842f20}
+@keyframes scoreRise56{
+ 0%{opacity:0;transform:translateY(.25em) scale(.45)}
+ 15%{opacity:1;transform:translateY(-.22em) scale(1.22)}
+ 33%{transform:translateY(-.33em) scale(1)}
+ 73%{opacity:1;transform:translateY(-.69em)}
+ 100%{opacity:0;transform:translateY(-1.25em)}
+}
+:is(#app .duel,.skillRoom40 .sample40)>:is(.trioStamp47,.mosesStamp45){
+ --tone56:var(--tone45,var(--trio47,#ffe4ad));position:absolute;
+ inset:2.8% auto auto 50%;translate:-50% 0;width:max-content;max-width:94%;
+ z-index:33;display:grid;grid-template-columns:auto 1fr;gap:0 .57rem;
+ text-align:left;align-items:center;box-sizing:border-box;line-height:1.16;
+ padding:.3em clamp(20px,3vw,44px) .32em;
+ border:solid var(--tone56);border-width:1px 0;
+ clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);
+ background:linear-gradient(112deg,color-mix(in srgb,var(--tone56) 40%,#140e1b),#171321ee 32%,#211a26f5 80%,color-mix(in srgb,var(--tone56) 32%,#211724));
+ text-shadow:0 1px 3px #000b;animation:stampIn56 .21s ease-out both
+}
+#app .duel>:is(.trioStamp47,.mosesStamp45):not(.enemyStamp47){
+ animation:stamp56 var(--duration56,1s) ease-out both
+}
+:is(#app .duel,.skillRoom40 .sample40)>:is(.trioStamp47,.mosesStamp45) :is(b,small){color:#fff7de}
+:is(#app .duel,.skillRoom40 .sample40)>:is(.trioStamp47,.mosesStamp45) b{
+ font:800 clamp(15px,min(3.65vw,5cqh),26px)/1.21 var(--epic);word-break:keep-all
+}
+:is(#app .duel,.skillRoom40 .sample40)>:is(.trioStamp47,.mosesStamp45) small{
+ color:color-mix(in srgb,var(--tone56) 58%,#fff);font-size:clamp(10px,1.5vw,13px)
+}
+:is(#app .duel,.skillRoom40 .sample40)>.rosterStamp51:has(.sign56)>i{display:none}
+:is(#app .duel,.skillRoom40 .sample40)>.enemyStamp47::before{
+ content:'◆';font-size:1.4em;grid-row:1/3;color:var(--tone56)
+}
+:is(#app .duel,.skillRoom40 .sample40) .sign56{
+ grid-row:1/3;grid-column:1;width:clamp(30px,5vw,44px);color:var(--tone56);
+ filter:drop-shadow(0 0 5px var(--tone56))
+}
+:is(#app .duel,.skillRoom40 .sample40) .sign56 svg{width:100%;height:auto;display:block}
+@keyframes stampIn56{
+ from{opacity:0;transform:translateY(-28%) scale(.88)}
+ to{opacity:1;transform:none}
+}
+@keyframes stamp56{
+ 0%{opacity:0;transform:translateY(-28%) scale(.88)}
+ 17%,82%{opacity:1;transform:none}
+ 100%{opacity:0;transform:translateY(-10%)}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(#app .duel,.skillRoom40 .sample40)>:is(.trioStamp47,.mosesStamp45){animation:none!important}
+ :is(.duel,.sample40)>:is(.light56,.strike56,.score56){display:none}
+}
