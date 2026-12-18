@@ -1,0 +1,44 @@
+/* Only the scenery receives the camera transform. Keep sprites/aiming/canvases in viewport space. */
+#app .bronze43 .head17 .stageTools52{display:flex;align-items:center;flex-wrap:wrap;gap:.32rem .45rem;justify-content:flex-end}
+#app .bronze43 .head17 .cameraToggle52{display:inline-flex;align-items:center;justify-content:center;gap:.34em;line-height:1.1;white-space:nowrap;padding:.45rem .55rem;font-size:.8rem}
+#app .bronze43 .head17 .cameraToggle52[aria-pressed=true]{color:#fff0c9;background:#624430;border-color:#bd936d;box-shadow:inset 0 0 0 1px #301e1c;}
+#app .bronze43 .head17 .cameraToggle52:focus-visible{outline:2px solid #fff0be;outline-offset:2px}
+#app .bronze43[aria-busy=true] .cameraToggle52{cursor:wait}
+#app .stage17 .duel>.stagePlate52{position:absolute;inset:0;z-index:0;pointer-events:none}
+#app .stage17 .duel>.stagePlate52>.horizon17{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+#app .depthStage52 .duel>.stagePlate52{transform:scale(1.025);transform-origin:center 52%}
+#app .depthStage52 .stagePlate52 .bronzePlate43>.warSky20{position:absolute;inset:0;display:block;background: url(jericho.webp?v=20) center/100% 100%;filter:sepia(.16) saturate(.92) brightness(.92)}
+#app .depthStage52 .stagePlate52 .bronzePlate43>.warSky20.vista22{background-image:url(lands.webp?v=22);background-size:300% 400%;background-repeat:no-repeat}
+#app .depthStage52 .duel .frontBackdrop44{z-index:2;opacity:.32}
+#app .bronze43:not(.depthStage52) :is(.contact52,.ground52,.mist52,.foreground52){display:none}
+#app .depthStage52 :is(.ground52,.mist52,.foreground52){display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:scale(1.025);transform-origin:center 52%}
+#app .depthStage52 .ground52{z-index:1}
+#app .depthStage52 .mist52{z-index:2;background:radial-gradient(ellipse 70% 13% at 49% 35%,#ffd2a846,transparent 91%),radial-gradient(ellipse 110% 55% at 50% 100%,transparent 54%,#241c2760 100%)}
+#app .depthStage52 .foreground52{z-index:7;background:radial-gradient(ellipse 10% 18% at -2% 102%,#130e1cf0,transparent),radial-gradient(ellipse 11% 21% at 105% 101%,#130e1cf5,transparent),linear-gradient(0deg,#160e1ba6,transparent 10%);}
+#app .depthStage52 .duel :is(.unit17,.enemy17){--depth52:1;--z52:4;--sprite52:min(calc(24cqh * var(--depth52)),calc(15cqw * var(--depth52)));z-index:var(--z52)}
+#app .depthStage52 .duel .enemy17:not(.foe0){--sprite52:min(calc(21cqh * var(--depth52)),calc(13cqw * var(--depth52)))}
+#app .depthStage52 .duel.crew25.size1 .unit17{--sprite52:min(40cqh,27cqw);--depth52:1.18;--z52:5}
+#app .depthStage52 .duel .enemy17.foe0{--depth52:1.13;--z52:5;--sprite52:min(41cqh,26cqw)}
+#app .depthStage52 .duel.line30 .enemy17.foe0{--sprite52:min(29cqh,22cqw)}
+#app .depthStage52 .duel.crew25 :is(.unit17,.enemy17)>svg{height:var(--sprite52);position:relative;z-index:1;filter:drop-shadow(0 2px 4px #1e142ab8)}
+#app .depthStage52 .duel.crew25 .enemy17.foe0>svg{filter:drop-shadow(0 7px 9px #20121cdd) drop-shadow(0 -1px 5px #eab17985)}
+#app .depthStage52.secondPhase .duel.crew25 .enemy17.foe0>svg{filter:drop-shadow(0 7px 9px #20121cdd) drop-shadow(0 0 10px #ff6c59);transform:scale(1.06);transform-origin:50% 92%}
+#app .depthStage52 .duel :is(.pos0,.pos2,.foe1,.foe3){--depth52:.79;--z52:3}
+#app .depthStage52 .duel :is(.pos1,.pos4,.foe2,.foe4){--depth52:1.14;--z52:6}
+#app .depthStage52 .duel :is(.pos0,.pos2,.foe1,.foe3)>svg{filter:brightness(.92) contrast(.98) drop-shadow(0 2px 2px #28192377)}
+#app .depthStage52 .duel :is(.pos1,.pos4,.foe2,.foe4)>svg{filter:drop-shadow(0 5px 4px #1e142ac2) drop-shadow(0 -1px 4px #d5a47650)}
+#app .depthStage52 .duel .contact52{position:absolute;left:50%;top:calc(var(--sprite52) - 7px);width:calc(57% * var(--depth52));height:clamp(10px,4.2cqh,22px);transform:translate(-50%,-50%);z-index:0;border-radius:50%;background:radial-gradient(ellipse,#120e1bd9, #1c142d91 43%,transparent 72%);pointer-events:none}
+#app .depthStage52 .duel .enemy17.locked17::after{top:calc(var(--sprite52) - 9px);bottom:auto;height:clamp(11px,4.4cqh,22px);width:78%;border-width:1px;background:#e9a15128;z-index:0}
+#app .depthStage52 .duel .enemy17 .aim17{z-index:2}
+#app .depthStage52 .duel .enemy17 .aim17:focus-visible{outline:2px solid #ffe6af;outline-offset:0}
+@media(max-width:620px){
+ #app .bronze43 .head17 .stageTools52{gap:.25rem}
+ #app .bronze43 .head17 .cameraToggle52{font-size:.72rem;padding:.3rem .38rem}
+ #app .bronze43 .head17 .cameraToggle52 svg{width:14px;height:14px}
+ #app .depthStage52 .duel .contact52{height:12px;top:calc(var(--sprite52) - 5px)}
+ #app .depthStage52 .duel.crew25 .enemy17.foe0>svg{filter:drop-shadow(0 4px 5px #21141bba) drop-shadow(0 0 3px #e8ad7169)}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .depthStage52 .stagePlate52 .warSky20{animation:none}
+ #app .depthStage52 .duel :is(.stagePlate52,.ground52,.foreground52){transform:none}
+}

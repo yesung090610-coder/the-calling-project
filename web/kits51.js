@@ -21,6 +21,15 @@ const pose51={
 const motifTempo51={harvest:670,light:780,water:655,cloth:625,green:790,stone:615,ink:705,fire:685,wind:595,chain:610,sound:540,star:815}
 const motifNote51={harvest:247,light:392,water:293,cloth:220,green:330,stone:82,ink:174,fire:123,wind:349,chain:146,sound:261,star:523}
 const rosterKey51=(i,k)=>'r'+i+'-'+k
+// Each authored scene controls both combat and animation; no alternate damage rules for previews.
+const identities52=Object.create(null)
+function ident52(key,spec){
+ if(!rosterCues51[key]||identities52[key]||typeof spec.frame!=='function'||!spec.note||!Number.isFinite(spec.hit)||!Number.isFinite(spec.end)||spec.hit<=0||spec.end<=spec.hit)throw new Error('Invalid companion scene: '+key)
+ identities52[key]=Object.freeze(spec)
+ timing47[key]=[spec.hit,spec.end]
+}
+const identity52=(i,k)=>identities52[rosterKey51(i,k)]
+
 for(const [id,slots] of Object.entries(rosterKits51)){
  for(const [k,kit] of slots.entries()){
   const key=rosterKey51(id,k),[name,scope,d,h,b,fx,motif,color,,,,style]=kit
@@ -52,7 +61,8 @@ function rosterScore51(f,i,k,patient){
  const healed=patient==null?0:scope==='allies'?journey().party.filter(standing).reduce((sum,n)=>sum+Math.min(n===patient?heal:Math.ceil(heal/2),unitMax(n)-f.field.hp[n]),0):Math.min(heal,unitMax(patient)-f.field.hp[patient])
  const spread=damage?enemyTargets35(f,mark,scope).length-1:0
  const bonus=fx==='charge'?rosterCharge51(f,i)==null?0:8:fx==='ward'?Math.min(incoming(f),Math.ceil(b/2))*.65:fx==='stun'?(mark?0:intent31(f).special?12:5):fx==='cleanse'?(sealed(f)?9:Math.ceil(incoming(f)*.23)):fx?2:0
- return damage*(1+spread*.52)+healed*1.28+Math.min(incoming(f),b)*.7+bonus+1
+ const feature=identity52(i,k),previewForce=feature?.force&&damage?feature.force({f,i,k:mark,mark,primary:mark,isPrimary:true,baseForce:damage,force:damage,attack:incoming(f),patient,planned:intent31(f),burst:charged25(f,i)}):damage
+ return (Number.isFinite(previewForce)?previewForce:damage)*(1+spread*.52)+healed*1.28+Math.min(incoming(f),b)*.7+bonus+1
 }
 function applyRosterAil51(f,i,k,target){
  const id=rosterKey51(i,k),type=rosterAilType51[id]
@@ -63,8 +73,9 @@ function applyRosterAil51(f,i,k,target){
 }
 function rosterSkillNote51(i,k,showStats){
  const [,scope,,,,fx]=rosterKits51[i][k]
+ const identity=identity52(i,k)
  const [d,h,b]=showStats?rosterStats51(i,k):rosterKits51[i][k].slice(2,5)
- return [scope35[scope],showStats&&d?'위력 '+d:'',showStats&&h?'회복 '+h:'',showStats&&b?'이번 반격 방어 '+b:'',rosterFxText51[fx]||''].filter(Boolean).join(' · ')
+ return [scope35[scope],showStats&&d?'위력 '+d:'',showStats&&h?'회복 '+h:'',showStats&&b?'이번 반격 방어 '+b:'',rosterFxText51[fx]||'',identity?.note||''].filter(Boolean).join(' · ')
 }
 function rosterButtons51(f,i,hp,wait){
  const m=meter25(f,i),ready=m===2,awake=charged25(f,i)

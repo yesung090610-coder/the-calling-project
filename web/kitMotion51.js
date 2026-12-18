@@ -65,6 +65,7 @@ function materialRing51(g,q,p,r,color,m,turn){
  g.restore()
 }
 function rosterFrame51(scene,key,ms,hit,end){
+ if(identities52[key])return identities52[key].frame(scene,ms,hit,end)
  const {g,w,h,a,b,spread,team,awake}=scene,{i,k,kit}=rosterCues51[key]
  const [,scope,damage,,,fx,motif,tone,,,glyph,style]=kit
  const support=!damage,sign=b.x>=a.x?1:-1

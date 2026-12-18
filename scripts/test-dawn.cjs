@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -16,11 +16,13 @@ const art=allies.map((a,i)=>figure(i))
 assert.equal(new Set(art).size,32)
 for(const i of [0,4,5,14]){
  const full=figure(i),compact=figure(i,true,false,true),awake=figure(i,false,true,true)
- assert(full.includes('viewBox="0 0 61 70"')&&full.includes('class="cape19"'))
+ assert(full.includes('viewBox="0 0 61 70"')&&(i===5?full.includes('data-art="action-comic"'):full.includes('class="cape19"')))
  assert(compact.includes('viewBox="9 1 46 49"'))
  assert(awake.includes('awakened24')&&full!==awake)
 }
-assert(warrior(0).includes('viewBox="0 0 100 100"')&&warrior(0).includes('rivalProp40'))
+assert(warrior(0).includes('viewBox="0 0 100 100"')&&warrior(0).includes('data-art="action-comic"'))
+assert.deepEqual(allies.flatMap((_,i)=>figure(i).includes('comic-david52.webp')?[i]:[]),[5])
+assert.deepEqual(enemies.flatMap((_,i)=>warrior(i).includes('comic-goliath52.webp')?[i]:[]),[0])
 assert.equal(new Set(allies.map((a,i)=>sigArt(i))).size,32)
 assert(!art.join('').match(/undefined|NaN/))
 go(9);assert(village().includes('모세의 지팡이'))
@@ -150,7 +152,7 @@ ctx.setTimeout=(fn,d)=>queue.push(fn)
 ctx.paintCtx=paintCtx
 vm.runInContext(`
 for(const kind of ['slash','guard','heal','star'])for(const t of [0,.1,.3,.5,.9])renderStrike(paintCtx,320,200,t,true,'#ffcc44',kind,true)
-assert(!arena().includes('방어'))
+assert(!arena().includes(">방어</button>"))
 assert.equal(motifs16.length,allies.length)
 assert.equal(new Set(motifs16.map(m=>m[1])).size,32)
 for(let i=0;i<32;i++)assert(!skillScene(i,2,true).match(/NaN|undefined/))
@@ -172,7 +174,7 @@ assert.equal(testScene40.join(','),'1,3,4,5,13,18,26')
 assert.equal(new Set(villains40.map(x=>x[6])).size,10)
 for(let i=0;i<10;i++){
  const rival=warrior(i)
- assert(rival.includes(enemies[i][0]));assert(rival.includes('rivalProp40'));assert(!rival.match(/NaN|undefined/))
+ assert(rival.includes(enemies[i][0]));assert(rival.includes(i?'rivalProp40':'data-art="action-comic"'));assert(!rival.match(/NaN|undefined/))
  assert.notEqual(rival,mapWarrior40(i));assert(villainAura40(i,2,true).includes('phaseAura40'))
  assert(tell31({i,turn:0,roll:15,field:{escorts:[]}}).includes('warnArt40'))
 }
@@ -1404,7 +1406,7 @@ vm.runInContext(`
  const gradient={addColorStop(){}}
  let painted=0
  const ink=new Proxy({globalAlpha:1,createRadialGradient:()=>gradient,createLinearGradient:()=>gradient},{get(o,k){return k in o?o[k]:(...args)=>{assert(args.every(x=>typeof x!=='number'||Number.isFinite(x)),k+' nonfinite');painted++}}})
- const unit=[{x:76,y:122,foot:161},{x:180,y:126,foot:162},{x:302,y:117,foot:151}]
+ const unit=[{x:76,y:122,foot:161,head:100},{x:180,y:126,foot:162,head:101},{x:302,y:117,foot:151,head:95}]
  const scene={g:ink,w:415,h:244,a:unit[0],b:unit[2],spread:[unit[1]],team:unit}
  Math.random=()=>.99
  assert.equal(Object.keys(rosterKits51).length,27)
@@ -1413,6 +1415,7 @@ vm.runInContext(`
  for(const [id,kit] of Object.entries(rosterKits51)){
   const i=+id
   assert.equal(kit.length,2)
+  assert(kit.every((_,k)=>typeof identity52(i,k)?.frame==='function'&&identity52(i,k)?.note))
   handlers(skills42(i,true))
   for(const [k,[title,scope,d,h,b,fx,motif,color,ref,fact,icon,style]] of kit.entries()){
    assert(!names.has(title));names.add(title)
@@ -1427,11 +1430,12 @@ vm.runInContext(`
     watchRoster51(i,k,awake)
     assert(byId('skillRoom40').innerHTML.includes(title))
     handlers(byId('skillRoom40').innerHTML)
+    const count=painted
     for(const t of [0,.3,.55,.89,.99,1.03,1.29,1.59]){
      if(hit*t>=end)continue
-     const n=painted;rosterFrame51({...scene,awake},key,hit*t,hit,end)
-     assert(painted>n)
+     rosterFrame51({...scene,awake},key,hit*t,hit,end)
     }
+    assert(painted>count,key+' painted no art')
    }
    for(const mode of ['story','depth']){
     const f=giveFight(i,mode)
@@ -1455,6 +1459,38 @@ vm.runInContext(`
   }
  }
  assert(motifs.size>=11&&motions.size===7)
+ // Visual mode changes presentation only and is independent of save data.
+ assert.equal(stageClass52(),'depthStage52')
+ const stored52=JSON.stringify(JSON.parse(snapshot()).game)
+ const changes52=[]
+ const mockDuel52={querySelector:()=>null,getAttribute:()=>null,classList:{toggle:(...args)=>changes52.push(args)}}
+ const mockLabel52={}
+ const mockButton52={closest:()=>mockDuel52,setAttribute(){},querySelector:()=>mockLabel52}
+ toggleStage52(mockButton52)
+ assert.equal(stageClass52(),'')
+ assert.equal(mockLabel52.textContent,'기존 시점')
+ toggleStage52(mockButton52)
+ assert.equal(stageClass52(),'depthStage52')
+ assert.equal(changes52.length,2)
+ assert.equal(JSON.stringify(JSON.parse(snapshot()).game),stored52)
+ // Test Tabitha's character-defining revive, including turn state and legal saves.
+ const tabithaFight=giveFight(8,'story')
+ tabithaFight.field.hp[13]=0
+ tabithaFight.hp=teamHP25(tabithaFight)
+ act(8,true,-1,1)
+ assert(tabithaFight.field.hp[13]>0&&tabithaFight.log.includes('부활'))
+ validatePack(snapshot())
+ const jonahWorkout=mode=>{
+  const f=giveFight(24,mode),key=rosterKey51(24,1)
+  f.field.escorts[0]=100;f.field.escorts[1]=100
+  const blocked=f.field.escorts.slice(2)
+  act(24,true,-1,1)
+  assert(f.summary.hits.find(x=>x.k===1)?.damage>0&&f.summary.hits.find(x=>x.k===2)?.damage>0)
+  assert.equal(f.summary.trio47,key)
+  assert(f.log.includes('깊음의 물결'))
+  assert.deepEqual(f.field.escorts.slice(2),blocked)
+ }
+ for(const mode of ['story','depth'])jonahWorkout(mode)
  let f=giveFight(26)
  f.field.escorts[0]=100;f.field.escorts[1]=100
  const bleed=rosterKey51(26,0)

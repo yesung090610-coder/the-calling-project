@@ -61,7 +61,7 @@ function partyField(f,end){
  return formation().map((i,k)=>{
   if(i===null)return ''
   const hp=f.field.hp[i]
-  return `<aside class="unit17 pos${k} ${hp?'':'down17'} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}">${figure(i,false,bondLevel(i)===4)}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress></aside>`
+  return `<aside class="unit17 pos${k} ${hp?'':'down17'} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}">${figure(i,false,bondLevel(i)===4)}${typeof groundShadow52==='function'?groundShadow52():''}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress></aside>`
  }).join('')
 }
 function fieldEnemy(f,k,end){
@@ -69,19 +69,19 @@ function fieldEnemy(f,k,end){
  const label=k?rank36(f,k):fightName(f)
  const active=!end&&targetIndex(f)===k
  const selectable=!end&&hp&&escortPower(f),locked=selectable&&!canAim32(f,k)
- return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}<b>${label} ${hp}/${k?guardMax36(f,k):f.max}</b><progress max="${k?guardMax36(f,k):f.max}" value="${hp}"></progress>${badges35(f,k)}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${k||''} ${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
+ return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}${typeof groundShadow52==='function'?groundShadow52():''}<b>${label} ${hp}/${k?guardMax36(f,k):f.max}</b><progress max="${k?guardMax36(f,k):f.max}" value="${hp}"></progress>${badges35(f,k)}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${k||''} ${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
 }
 function arena(){
  const f=journey().fight,end=!f.hp||!f.enemy
  const threat=frontTarget(f),escort=escortPower(f)
- const title=!f.enemy?'VICTORY':!f.hp?'DEFEAT':fightName(f)
- return `<section style="--land:${sceneTone(f)}" class="arena stage17 bronze43 ${dungeon26(f)&&!f.turn?'entry26':''} ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
+ const stageDepth=typeof stageClass52==='function',title=!f.enemy?'VICTORY':!f.hp?'DEFEAT':fightName(f)
+ return `<section style="--land:${sceneTone(f)}" class="arena stage17 bronze43 ${stageDepth?stageClass52():''} ${dungeon26(f)&&!f.turn?'entry26':''} ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
  <header class="head17"><div><small>${region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${title}</h2></div>
- ${end?'':fightTools(f)}</header>
+ ${end?'':stageDepth?'<div class="stageTools52">'+fightTools(f)+stageCameraButton52()+'</div>':fightTools(f)}</header>
  ${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}
  ${isBoss(f)?bossBar27(f)+(end?'':giant47(f)?giantCue47(f):telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="duel crew25 ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
- ${bronzeSky43(f)}${frontVfx44(f)}${partyField(f,end)}
+ ${stageDepth?stageScenery52(f):bronzeSky43(f)}${frontVfx44(f)}${partyField(f,end)}
 
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
  <strong>${end?'✦':metric('danger',forecast35(f))}</strong>

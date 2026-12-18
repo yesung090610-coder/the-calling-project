@@ -86,6 +86,8 @@ function sigArt(i){
 }
 function figure(i,mini=false,awake=bondLevel(i)===4,preview=false){
  awake=awake||!preview&&stars26(i)===6
+ // Keep the trial art isolated to David; other companions share the original vector renderer.
+ if(i===5)return davidPortrait52(mini,awake,stars26(i))
  const [weapon,,,look,cloth,hair]=signatures[i],c=allies[i][7]
  const ink='#19162d',trim='#ffdf96',skin=['#e1a074','#bd7954','#d69564','#eab084'][i%4]
  const shape=(d,fill,edge=false)=>`<path fill="${fill}" ${edge?'stroke="#19162d" stroke-width="1.2" stroke-linejoin="round"':''} d="${d}"/>`
@@ -150,6 +152,14 @@ function figure(i,mini=false,awake=bondLevel(i)===4,preview=false){
  ${shape('M10 45h6v1h-6Z','#ffe1bd')}
  ${signatureRank(i)>0?shape('M6 10l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z',trim):''}`
  return `<svg class="${mini?'friend':'traveler'}" viewBox="${mini?'9 1 46 49':'0 0 61 70'}" role="img" aria-label="${allies[i][0]} · ${weapon}" shape-rendering="crispEdges">${graphic}</svg>`
+}
+function davidPortrait52(mini,awake,star){
+ const c=allies[5][7]
+ return `<svg class="${mini?'friend':'traveler'} heroComic52${awake?' awakened24':''}" viewBox="${mini?'9 1 46 49':'0 0 61 70'}" role="img" aria-label="다윗 · 물매" data-art="action-comic">
+ ${star===6&&!mini?halo27(5):''}${awake&&!mini?mantle19(5,c)+aura40(5):''}
+ ${mini?'':'<ellipse cx="31" cy="66.4" rx="21" ry="2.5" fill="#0d0b1c" opacity=".57"/>'}
+ <image href="/comic-david52.webp" x="${mini?-10:1}" y="${mini?-2:1}" width="${mini?74:59}" height="${mini?120:66}" preserveAspectRatio="xMidYMid meet"/>
+ ${awake&&!mini?'<path d="M13 56Q7 42 14 30M48 56Q55 40 48 28M19 65Q31 69 43 65" fill="none" stroke="#ffd182" stroke-opacity=".8" stroke-width=".7"/>'+aura40(5,true):''}</svg>`
 }
 function signatureDetail(i,selected=0){return profile42(i,selected)}
 function viewSignature(i){

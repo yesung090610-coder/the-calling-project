@@ -37,6 +37,9 @@ const villainProps40=[
 ]
 function warrior(i){
  const [kind,epithet,look,dark,tone,light,skin,body,head,trim]=villains40[i]
+ if(i===0)return `<svg class="villain40 bronze40 rivalComic52" viewBox="0 0 100 100" role="img" aria-label="${enemies[i][0]}" style="--vc40:${tone};--vl40:${light}" data-art="action-comic">
+ <ellipse cx="50" cy="95" rx="38" ry="4" fill="#090b16" opacity=".56"/>
+ <g transform="translate(100 0) scale(-1 1)"><image href="/comic-goliath52.webp" x="5" y="1" width="90" height="94" preserveAspectRatio="xMidYMid meet"/></g></svg>`
  return `<svg class="villain40 ${kind}40" viewBox="0 0 100 100" role="img" aria-label="${enemies[i][0]}" style="--vc40:${tone};--vl40:${light}">
  <ellipse cx="50" cy="94" rx="${i===0?43:35}" ry="4.7" fill="#090b16" opacity=".65"/>
  <g stroke="#1a1321" stroke-width="2" stroke-linejoin="round"><path fill="${dark}" d="M19 64l12-23 38-1 14 24 6 28-26-10-12 7-13-7-25 10Z"/>

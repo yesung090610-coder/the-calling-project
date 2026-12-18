@@ -39,7 +39,8 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
  const svg=actor.querySelector('svg'),prop=svg?.querySelector('.held,.rivalProp40'),cloth=svg?.querySelector('.cape19')
  const dir=scene.b.x>=scene.a.x?1:-1,offset=hit/end
  const opts={duration:end/pace,easing:'linear'}
- const rosterPose=key[0]==='r'?pose51[rosterCues51[key].kit[11]]:null
+ const customPose=key[0]==='r'?identities52[key]?.pose:null
+ const rosterPose=key[0]==='r'?(Array.isArray(customPose)?customPose:pose51[customPose]||pose51[rosterCues51[key].kit[11]]):null
  const pose=rosterPose|| (key==='5c'?[[-10,5,-13],[9,-5,10]]:key[0]==='5'?[[-5,4,-8],[4,-2,5]]:key==='0b'?[[0,1,-2],[1,-3,0]]:key[0]==='0'?[[-3,2,-5],[4,-1,7]]:key==='db'?[[4,8,11],[-2,4,-4]]:key==='dc'?[[3,-6,-12],[9,-1,6]]:key==='da'?[[3,-3,-12],[11,2,7]]:key==='4b'?[[1,-7,-3],[5,3,8]]:key==='4c'?[[5,-8,-11],[7,-3,4]]:key==='4a'?[[3,-2,-12],[15,1,16]]:key==='gbreaker'?[[12,5,15],[-28,9,-21]]:key==='ggap'?[[3,-2,4],[-5,8,-10]]:[[10,-3,10],[-16,4,-12]])
  const motion=([x,y,r])=>'translate('+(x*(key[0]==='g'?-dir:dir))+'px,'+y+'px) rotate('+r+'deg)'
  svg?.animate?.([{transform:'none'},{transform:motion(pose[0]),offset:offset*.64},{transform:motion(pose[1]),offset},{transform:'none',offset:Math.min(.98,offset+.30)},{transform:'none'}],opts)

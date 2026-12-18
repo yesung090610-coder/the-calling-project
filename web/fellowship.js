@@ -155,6 +155,7 @@ function act(i,skill=false,pair=-1,moses=null){
  const kit=stories47[i]&&skill&&!duo?(moses??(i===5?0:1)):null
  const rosterK=skill&&!duo&&rosterKits51[i]?(moses??0):null
  const rosterKit=rosterK==null?null:rosterKits51[i][rosterK]
+ const identity=rosterKit?identity52(i,rosterK):null
  const artKey=rosterKit?rosterKey51(i,rosterK):stories47[i]&&!duo&&(!skill||kit!=null)?(i===14?'d':String(i))+(!skill?"a":kit?"c":"b"):null
  const mKind=i===moses45&&skill&&!duo?(moses??1):null
  const ultimate=mKind===2
@@ -217,7 +218,10 @@ function act(i,skill=false,pair=-1,moses=null){
   let force=k===target35?d:Math.ceil(d*(mKind===1?.73:ultimate?calamities45[plague][6]:.55))
   if(quarry&&k===mark)force=Math.ceil(force*1.3)
   if(open&&!k&&force>0)force=Math.ceil(force*1.22)
-  return strike35(f,k,boostAil46(f,k,force),i===4&&kit===1?Math.ceil(hitArmor35(f,k)*.55):0)
+  const input={f,i,k,mark,primary:target35,isPrimary:k===target35,baseForce:d,force,attack,patient,planned,burst}
+  if(force>0&&identity?.force){const next=identity.force(input);if(Number.isFinite(next))force=Math.max(1,Math.round(next))}
+  const pierce=identity?.armor?.({...input,force})??(i===4&&kit===1?Math.ceil(hitArmor35(f,k)*.55):0)
+  return strike35(f,k,boostAil46(f,k,force),Math.max(0,Math.round(pierce)||0))
  })
  const gapHit=open&&strikes.some(v=>v.k===0&&v.damage)
  const marked=quarry&&strikes.some(v=>v.k===mark&&v.damage)
@@ -237,6 +241,9 @@ function act(i,skill=false,pair=-1,moses=null){
  const authoredFx=rosterKit?.[5]
  const rosterCharge=authoredFx==='charge'?rosterCharge51(f,i):null
  if(rosterCharge!=null){f.meters[rosterCharge]=Math.min(2,meter25(f,rosterCharge)+1);tags.push(allies[rosterCharge][0]+' 게이지 +1')}
+ const signature=identity?.after?.({f,i,mark,strikes,tags,patient,planned,attack,burst,phaseBefore,boundary,rosterCharge,h,b})
+ if(Number.isFinite(signature?.h))h=Math.max(0,h+Math.round(signature.h))
+ if(Number.isFinite(signature?.b))b=Math.max(0,b+Math.round(signature.b))
  if(authoredFx==='ward'){ward35(f,b);tags.push('아군 보호막')}
  if(authoredFx==='stun'&&!boundary&&phaseBefore===secondPhase(f)&&strikes.some(v=>!v.k&&v.damage)&&foeHP46(f,0)&&addFx35(f,0,'stun'))tags.push('대장 기절')
  if(authoredFx==='cleanse')tags.push('정화 · 반격 피해 −25%')
@@ -266,6 +273,7 @@ function act(i,skill=false,pair=-1,moses=null){
  const heavy47=giant47(f)?move.special?(phaseBefore?4:3):gap47(f)?-2:0:0
  let reply=Math.max(0,attack+heavy47-(f.army?Math.max(0,escortBefore35-(newArmy36?troopsPower36(f):escortPower(f))):0))
  if(authoredFx==='cleanse')reply=Math.floor(reply*.75)
+ if(Number.isFinite(signature?.reply))reply=Math.max(0,Math.floor(reply*Math.max(0,Math.min(1,signature.reply))))
  move.breach=guarded&&!shield32(f);move.ready=!wasFull&&full25(f,i);move.stopped=!!f.stun||threatened35(f,'stun')||entering
  const result=(preBoss43(f)||beforeFinal44(f))&&!f.enemy?{counter:0,blocked:0}:counterFx35(f,entering?0:reply,b)
  ageAil46(f)
@@ -351,6 +359,7 @@ function turnEffects(f,move){
  const spellId=duo?duo[0]:i
  const receiver=heal?(stage.querySelector('[data-unit="'+(v.heals?.[0]?.n??v.patient)+'"]')||actor):actor
  const aim=damage?foe:receiver
+ if(typeof cameraStage52==='function')cameraStage52(stage,aim,impact,pace,reduced,{skill})
  const sky=stage.querySelector('.warSky20')
  if(skill&&!reduced&&mKind==null&&!artKey){
   sky?.style.setProperty('--cast28',(lead+1040)/pace+'ms')
@@ -445,6 +454,7 @@ function turnEffects(f,move){
   }
   if(!reduced&&!v.entering){
    if(enemyKey){
+    if(move.special&&typeof cameraStage52==='function')cameraStage52(stage,major,timing47[enemyKey][0],pace,reduced,{boss:true})
     if(move.special)flash(stamp47(enemyKey),'.enemyStamp47',timing47[enemyKey][1]+120)
     renderTrio47(stage,major,target,enemyKey,{pace})
     later(timing47[enemyKey][0],()=>{
