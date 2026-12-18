@@ -166,6 +166,7 @@ function togglePace(button){
 }
 let nextTurn=0
 function advanceAuto(){
+ if(typeof activeCanvas63!=='undefined'&&activeCanvas63?.isConnected){autoTarget=null;return}
  const f=journey().fight
  if(!autoEnabled38||tab!==8||!f?.enemy||!f.hp){autoTarget=null;return}
  if(document.hidden||lockedTab||document.querySelector('dialog[open],.arena[aria-busy="true"]'))return

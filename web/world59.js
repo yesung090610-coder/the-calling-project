@@ -1,10 +1,11 @@
 // One GPU surface. Text and vector artwork are rasterized into an offscreen atlas.
-let world59
+let world59,activeCanvas63
 function launch59(start='shop'){
  if(world59){world59(start);return}
  const screen=document.createElement('canvas'),sheet=document.createElement('canvas'),c=sheet.getContext('2d')
+ activeCanvas63=screen
  const gl=screen.getContext('webgl',{alpha:false,antialias:false})
- let draw
+ let draw,grid63=[0,0,1,1,0]
  if(gl){
   const program=gl.createProgram()
   function shader(type,code){
@@ -14,14 +15,28 @@ function launch59(start='shop'){
   }
   shader(gl.VERTEX_SHADER,'attribute vec2 p; varying vec2 uv; void main(){gl_Position=vec4(p,0.,1.);uv=vec2(p.x,-p.y)*.5+.5;}')
   shader(gl.FRAGMENT_SHADER,`precision mediump float;
-   uniform sampler2D ui;uniform float time;varying vec2 uv;
+   uniform sampler2D ui;uniform float time;uniform vec4 grid;uniform vec2 extent;uniform float items;varying vec2 uv;
    void main(){
     vec4 frame=texture2D(ui,uv);
     vec2 d=uv-vec2(.5,.36);
     float light=max(0.,1.-length(d)*1.7);
     vec3 sky=mix(vec3(.035,.052,.105),vec3(.25,.19,.31),light);
     float dust=pow(max(0.,sin(uv.x*134.+uv.y*12.)*cos(uv.y*114.+time)),28.);
-    gl_FragColor=vec4(mix(sky+dust*vec3(.38,.28,.1),frame.rgb,frame.a),1.);
+    vec3 rgb=mix(sky+dust*vec3(.38,.28,.1),frame.rgb,frame.a);
+    if(items>0.){
+     vec2 pos=uv*extent-grid.xy;
+     vec2 cell=floor(pos/grid.zw);
+     float idx=cell.y*floor((extent.x-grid.x*2.)/grid.z+.5)+cell.x;
+     if(pos.x>=0.&&pos.x<extent.x-2.*grid.x&&pos.y>=0.&&idx<items){
+      vec2 local=mod(pos,grid.zw)-grid.zw*.5;
+      vec2 corner=abs(local)-grid.zw*.5+vec2(13.);
+      float edge=length(max(corner,0.))+min(max(corner.x,corner.y),0.)-10.;
+      float shine=pow(.5+.5*sin(local.x*.034+local.y*.023-time*2.+idx*1.3),6.);
+      rgb+=vec3(.54,.38,.16)*shine*(1.-smoothstep(.0,2.2,abs(edge)));
+      rgb+=vec3(.05,.07,.1)*shine*(1.-smoothstep(-3.,0.,edge));
+     }
+    }
+    gl_FragColor=vec4(rgb,1.);
    }`)
   gl.linkProgram(program);gl.useProgram(program)
   const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf)
@@ -30,10 +45,12 @@ function launch59(start='shop'){
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
   for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
-  const t=gl.getUniformLocation(program,'time')
+  const t=gl.getUniformLocation(program,'time'),grid=gl.getUniformLocation(program,'grid'),extent=gl.getUniformLocation(program,'extent'),items=gl.getUniformLocation(program,'items')
   draw=dirty=>{
    gl.viewport(0,0,screen.width,screen.height)
    if(dirty)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet)
+   gl.uniform2f(extent,W,H)
+   gl.uniform4f(grid,...grid63.slice(0,4));gl.uniform1f(items,grid63[4])
    gl.uniform1f(t,performance.now()/1800);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
   }
  }else{
@@ -150,9 +167,96 @@ function launch59(start='shop'){
   const ratio=Math.min(2,devicePixelRatio,1850/Math.max(box.width,box.height))
   sheet.width=screen.width=box.width*ratio;sheet.height=screen.height=box.height*ratio
   c.setTransform(scale*ratio,0,0,scale*ratio,(box.width-W*scale)*ratio/2,0)
-  buttons=[]
+  buttons=[];grid63=[0,0,1,1,0]
   const j=journey(),ids=j.met,i=ids[index%ids.length],mid=W/2
   const base=H-64
+  if(Number.isInteger(page)){
+   screen.setAttribute('aria-label',sectionStyle[page][1])
+   const p=progression(),deck=page===12,cards=deck||page===11,story=page===10,quest=page===0,gear=page===4
+   const wide=W>665,margin=16
+   const rows=cards?(deck?ids:allies.map((a,n)=>n)):story?chapters.map((a,n)=>n):quest?tasks.map((a,n)=>n).filter(n=>n!=null):gear?inventory59():page===3?depths26.map((a,n)=>n):places.map((a,n)=>n)
+   const cols=cards?(wide?6:3):gear?(wide?7:4):wide?2:1
+   const top=deck?183:114,available=H-top-127
+   const count=Math.max(1,Math.floor(available/(cards?112:gear?93:66))),limit=cols*count
+   offset=Math.min(Math.floor(offset/limit)*limit,Math.max(0,Math.floor((rows.length-1)/limit)*limit))
+   const width=(W-margin*2)/cols,height=available/count
+   if(!gear)grid63=[margin,top,width,height,Math.min(limit,rows.length-offset)]
+   const theme=story?'valley55.webp':quest?'jerusalem.webp':gear?'rampart56.webp':'moon56.webp'
+   art(theme,0,0,W,H,.45)
+   rect(0,0,W,H,'#070f23ad','',0)
+   rect(0,0,W,99,'#10182ce6','#b89058',0)
+   label(sectionStyle[page][1],mid,29,23,gold,W-160)
+   const detail=()=>leave(()=>{go(page);window.scrollTo(0,0)})
+   button('전체',12,11,60,36,()=>change('menu'))
+   button('상세',W-72,11,60,36,detail)
+   label(deck?'전열 2명  ·  후열 3명     전투력 '+power27():quest?'오늘 완료  '+doneCount()+' / '+activeCount():cards?'영입 '+ids.length+' / '+allies.length+'     말씀 '+ledger25().words:story?'현재 여정   '+(chapters[p.chapter]?.[0]||'완주'):gear?'보유 장비 '+rows.length+'개     '+s.g.toLocaleString()+' G':page===3?'던전 6곳   ·   입장 무료':'시련 승리  '+j.wins.length+' / '+places.length,mid,73,16)
+   if(deck){
+    formation().forEach((id,k)=>{
+     const w=(W-24)/5,x=14+w*k
+     rect(x,106,w-5,68,k===slotPick?'#8a5632':'#14243a',k===slotPick?gold:'#6e829a')
+     if(id!=null)sprite(id,x+w/2-2,129,40)
+     label(id==null?'＋':allies[id][0],x+w/2-2,156,13,white,w-8)
+     buttons.push([x,106,w-5,68,()=>{slotPick=k;notice='교체할 동료 선택'}])
+    })
+   }
+   rows.slice(offset,offset+limit).forEach((v,k)=>{
+    const x=margin+k%cols*width+3,y=top+Math.floor(k/cols)*height+3,w=width-6,h=height-6
+    if(cards){
+     const owned=ids.includes(v),inParty=j.party.includes(v)
+     const grad=c.createLinearGradient(x,y,x,y+h)
+     grad.addColorStop(0,allies[v][7]+'77');grad.addColorStop(1,'#101929')
+     rect(x,y,w,h,grad,inParty?gold:owned?allies[v][7]:'#566177')
+     sprite(v,x+w/2,y+h*.38,Math.min(w*.87,h*.68))
+     label(allies[v][0],x+w/2,y+h-32,15,inParty?gold:white,w-8)
+     label(!owned?'미영입':(inParty?'편성  ':'')+'Lv.'+level25(v),x+w/2,y+h-13,12,owned?gold:'#b4bfd1',w-6)
+     buttons.push([x,y,w,h,()=>{
+      if(!deck){focus=v;notice=allies[v][1]+' · '+allies[v][3];return}
+      if(j.fight){notice='전투 종료 후 변경 가능';return}
+      placeMember(v);notice=allies[v][0]+' 배치 완료'
+     }])
+    }else if(gear){
+     const size=Math.min(w,h)
+     tile(v,x+(w-size)/2,y,size,v.name,()=>{focus=k+offset;notice=v.name+' · '+ranks[v.rank]+' +'+v.lv},focus===k+offset)
+    }else{
+     const done=quest?day.done.includes(v):story?v<p.chapter:page===3?cleared26(v):j.wins.includes(v)
+     const title=quest?tasks[v][1]:story?chapters[v][0]:page===3?depths26[v][0]:places[v][0]
+     const sub=quest?tasks[v][2]+' XP':story?chapters[v][4]:page===3?depths26[v][1]:places[v][3]
+     const locked=story&&v>p.chapter
+     rect(x,y,w,h,done?'#153b3eee':locked?'#1c2334dd':'#152941ef',done?'#56c5ab':locked?'#475166':'#a78960')
+     label(title,x+(w-84)/2,y+h*.34,16,white,w-99)
+     label(sub,x+(w-84)/2,y+h*.72,13,gold,w-99)
+     button(quest?(done?'완료됨':'완료'):locked?'잠김':page===8?'방문':done?'재도전':'입장',x+w-85,y+h/2-20,76,40,()=>{
+      if(locked){notice='앞 장을 먼저 완료해 줘';return}
+      if(quest){
+       if(!done){complete(v,true);notice=tasks[v][2]+' XP 획득'}
+       return
+      }
+      if(j.fight){leave(()=>openPage(8));return}
+      if(page===8){chosen=v;detail();return}
+      if(!j.party.length){notice='동료를 편성한 뒤 입장해 줘';return}
+      leave(()=>story?mission('story',v):enter26(v))
+     },!done&&!locked)
+    }
+   })
+   if(!rows.length)label('동료를 먼저 영입해 줘.',mid,H*.52,19)
+   if(offset>0)button('이전',12,H-113,61,37,()=>{offset-=limit;notice=''})
+   if(offset+limit<rows.length)button('다음',W-73,H-113,61,37,()=>{offset+=limit;notice=''})
+   label(notice||((offset/limit+1)+' / '+Math.max(1,Math.ceil(rows.length/limit))),mid,H-95,14,gold,W-160)
+   button('로비',12,H-62,(W-40)/3,48,()=>leave(()=>openPage(9)))
+   button(deck?'자리 비우기':gear?'동료 장비':cards?'동료 소환':quest?'타이머':'덱 편성',16+(W-40)/3,H-62,(W-40)/3,48,()=>{
+    if(deck){if(!j.fight)placeMember(null);else notice='전투 중 변경 불가'}
+    else if(gear)change('gear')
+    else if(cards)leave(summon25)
+    else change(quest?'timer':12)
+   })
+   button(deck?'연습 전투':gear?'장비 관리':cards?'동료 상세':quest?'학습 관리':'여정 상세',W-12-(W-40)/3,H-62,(W-40)/3,48,()=>{
+    if(deck){if(j.fight)leave(()=>openPage(8));else if(j.party.length)leave(practiceBattle);else notice='동료를 먼저 배치해 줘'}
+    else if(cards&&focus>=0)leave(()=>inspect24(focus))
+    else if(gear&&focus!==-1){if(rows[focus].id<0)change('gear');else leave(()=>{book=false;pickGear(rows[focus].id)})}
+    else detail()
+   },true)
+   draw(true);return
+  }
   if(page==='timer'||page==='options'){
    const timer=page==='timer',gap=Math.min(80,(H-140)/5.5),y=H/2-gap*2
    rect(10,y-28,W-20,gap*4.7+50,'#101b31ed','#9e8151',18)
@@ -204,7 +308,7 @@ function launch59(start='shop'){
     c.stroke(new Path2D(sectionStyle[id][2]));c.restore()
     label(id===8&&j.fight?'전투 복귀':sectionStyle[id][1],x+w/2,y+h*.78,16,white,w-10)
     c.restore()
-    buttons.push([x,y,w,h,()=>leave(()=>openRoute21(id))])
+    buttons.push([x,y,w,h,()=>canvasPage63(id)?change(id):leave(()=>openRoute21(id))])
    })
    ;['닫기','타이머','설정','시장'].forEach((name,k)=>button(name,10+k*(W-12)/4,H-61,(W-12)/4-8,46,()=>{
     if(k===3){change('shop');return}
