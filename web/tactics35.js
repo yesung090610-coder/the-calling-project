@@ -49,9 +49,9 @@ function enemyTargets35(f,main,scope){
  return possible.slice(0,1)
 }
 const hitArmor35=(f,k)=>k?guardArmor36(f,k):(tower27(f)&&law27(f.floor)===1?3:0)+(f.tactics&&!f.opening?escortPower(f)*(f.army?guardDEF30(f.army.stage):2):0)
-function strike35(f,k,power){
+function strike35(f,k,power,pierce=0){
  if(power<=0)return {k,damage:0,resisted:0,down:false}
- const flat=Math.min(Math.max(0,power-1),hitArmor35(f,k))
+ const flat=Math.min(Math.max(0,power-1),Math.max(0,hitArmor35(f,k)-(k?pierce:0)))
  const resisted=flat+(k?0:Math.floor((power-flat)*cover30(f)/100))
  const hp=k?f.field.escorts[k-1]:f.enemy
  let damage=Math.min(power-resisted,hp)

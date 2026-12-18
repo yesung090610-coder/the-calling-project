@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -1280,7 +1280,7 @@ vm.runInContext(`
  assert(tierStats47(0,stat)[0]>tierStats47(5,stat)[0])
  assert(tierStats47(5,stat)[0]>tierStats47(1,stat)[0])
  assert.equal(tierStats47(0,[0,0,99])[2],99)
- for(const i of [0,5]){
+ for(const i of [0,4,5]){
   assert(skills42(i,true).includes(stories47[i].ref));handlers(skills42(i,true))
   for(const k of [0,1]){watchTrio47(i,k,k===1);handlers(byId('skillRoom40').innerHTML)}
  }
@@ -1289,10 +1289,40 @@ vm.runInContext(`
  const scene={g:blackbox,w:360,h:220,a:{x:70,y:126,foot:160},b:{x:272,y:115,foot:153},awake:true,marked:true,team:[{x:70,y:126,foot:160},{x:115,y:156,foot:185}]}
  for(const [key,[hit,end]] of Object.entries(timing47))for(const t of [.05,.28,.58,.94,1.1,1.42]){
   if(hit*t>=end)continue
-  const frame=key[0]==='5'?davidFrame47:key[0]==='0'?solomonFrame47:giantFrame47
+  const frame=key[0]==='5'?davidFrame47:key[0]==='0'?solomonFrame47:key[0]==='4'?joshFrame48:giantFrame47
   frame(scene,key,hit*t,hit,end)
  }
  j.fight=null;Math.random=rand
 })()
-console.log('PASS: three encounter kits, guard lock, marks, interruption, boss openings, heal/ward, tier scaling, validated saves, 10 animated paths')
+console.log('PASS: three encounter kits, guard lock, marks, interruption, boss openings, heal/ward, tier scaling, validated saves, 13 animated paths')
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey(),p=progression(),old=Math.random
+ j.fight=null;j.party=[4,5,0,13,14];j.line=null;p.chapter=6
+ Math.random=()=>.99
+ mission('story');const f=j.fight
+ setupFront44(f,3);f.meters[4]=2
+ const guards=f.field.escorts.slice()
+ act(4,true,-1,1)
+ assert.equal(f.summary.trio47,'4c')
+ assert(f.summary.hits.filter(x=>x.damage).length>=2)
+ assert(f.summary.hits.every(x=>x.k>0))
+ assert(f.field.escorts[0]<guards[0])
+ for(const [k,hp] of f.field.escorts.entries())if(hp&&f.summary.hits.some(x=>x.k===k+1))assert.equal(affliction46(f,k+1,'breach47'),2)
+ validatePack(snapshot())
+ assert(skills42(4,true).includes('bible/joshua/4'))
+ const armor=hitArmor35(f,1)
+ if(f.field.escorts[0]>0&&armor>0){
+  const hp=f.field.escorts[0];const normal=strike35(f,1,10);f.field.escorts[0]=hp
+  const pierce=strike35(f,1,10,Math.ceil(armor*.55))
+  assert(pierce.resisted<normal.resisted)
+ }
+ f.meters[4]=2
+ act(4,true,-1,0)
+ assert.equal(f.summary.trio47,'4b');assert(f.log.includes('아군 보호막'))
+ assert.equal(f.summary.damage,0);assert.equal(f.summary.heal,0)
+ j.fight=null;Math.random=old
+})()
+console.log('PASS: Joshua armor-piercing cone, frontline lock, two-turn vulnerability, ward, source links, and save')
 `,ctx)
