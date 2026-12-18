@@ -44,7 +44,7 @@ function mosesDetails45(){
  <p class="mosesRule45">모세의 평타는 궁극기 +1, 일반 스킬이나 합동기는 +2. 웨이브가 바뀌어도 게이지는 유지돼.</p>
  <details class="extra42"><summary>재앙 10종 · 하나씩 연출 보기</summary><div class="plagueList45">${calamities45.map(([name,color],k)=>`<button style="--plague45:${color}" onclick="watchMoses45(2,${k})"><b>${String(k+1).padStart(2,'0')} ${name}</b><span class="plaguePower46">${calamityNote46(k)}</span></button>`).join('')}</div></details>`
 }
-const mosesTiming45=[[500,650,1510],[520,1140,2080],[560,1190,2200]]
+const mosesTiming45=[[500,650,1510],[960,2850,3600],[560,1190,2200]]
 const clamp45=x=>Math.max(0,Math.min(1,x))
 const smooth45=x=>{const z=clamp45(x);return z*z*(3-2*z)}
 const rng45=(i,s=0)=>{const z=Math.sin(i*178.43+s*47.719+26.33)*43758.54;return z-Math.floor(z)}
@@ -57,7 +57,7 @@ function watchMoses45(kind=0,plague=null,awake=false){
  if(!mosesSkills45[kind]||kind===2&&plague!=null&&!calamities45[plague])return
  if(kind===2&&plague==null)plague=plague45()
  const box=byId('skillRoom40'),[name,note,ref]=mosesSkills45[kind]
- box.className='skillRoom40 mosesRoom45'
+ box.className='skillRoom40 mosesRoom45'+(kind===1?' showSea66':'')
  box.style.setProperty('--spell','#ae8057');box.style.setProperty('--rim40','#ffe2ba')
  box.innerHTML=`<header><div><small>모세 스킬 시연 · 재화 소모 없음</small><h2 id="skillTitle40">${name}</h2><p>${note}</p><small>${ref}</small></div><button onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
  <div class="sample40 mosesSample45"><div class="sampleActor40">${figure(13,false,awake,true)}</div><div class="sampleTarget40">${warrior(0)}</div></div>
@@ -69,7 +69,7 @@ function watchMoses45(kind=0,plague=null,awake=false){
  const stage=box.querySelector('.mosesSample45'),actor=stage?.querySelector('.sampleActor40'),target=stage?.querySelector('.sampleTarget40')
  if(!actor||!target)return
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- stage.insertAdjacentHTML('beforeend',stampMoses45(kind,plague,awake))
+ if(kind!==1||reduced)stage.insertAdjacentHTML('beforeend',stampMoses45(kind,plague,awake))
  renderMoses45(stage,actor,target,kind,plague,awake,fastMode?2:1,reduced)
  if(!reduced&&s.fx){const a=mosesTiming45[kind];setTimeout(()=>{if(box.open&&stage.isConnected)mosesSound45(kind,plague)},a[1]/(fastMode?2:1))}
 }
@@ -91,6 +91,9 @@ function renderMoses45(host,actor,target,kind,plague,awake,pace,reduced){
  g.scale(dpr,dpr)
  const ctx={g,w,h,ax:a.left-box.left+a.width*.59,ay:a.top-box.top+a.height*.59,
   bx:b.left-box.left+b.width*.51,by:b.top-box.top+b.height*.56,aw:awake}
+ if(kind===1&&!reduced&&typeof partSea66==='function'){
+  partSea66(host,actor,target,ctx,pace);return
+ }
  const end=mosesTiming45[kind][2]
  const finish=!reduced&&typeof prepareImpact56==='function'&&prepareImpact56(host,actor,
   {g,w,h,a:aimXY47(box,actor),b:aimXY47(box,target)},

@@ -15,16 +15,16 @@ const paint=new Proxy({
  set(target,key,value){assert.notEqual(value,undefined,key);target[key]=value;return true}
 })
 function element(left=0,top=0,width=62,height=98){
- return {dataset:{},style:{setProperty(){}},setAttribute(){},hasAttribute(){return false},querySelector(){return null},querySelectorAll(){return []},matches(){return true},
-  getContext(){return paint},getBoundingClientRect(){return {left,top,width,height}},
-  append(elem){layers.add(elem);elem.isConnected=true},
+ return {closest(){return null},isConnected:true,dataset:{},style:{setProperty(){}},setAttribute(){},hasAttribute(){return false},querySelector(){return null},querySelectorAll(){return []},matches(){return true},
+  getContext(){paint.canvas=this;return paint},getBoundingClientRect(){return {left,top,width,height}},
+  append(elem){if(this.className!=='sea66')layers.add(elem);elem.isConnected=true},
   remove(){layers.delete(this);this.isConnected=false},
   animate(seq,opts){assert(opts.duration>0);for(const step of seq)if(step.offset!=null)assert(step.offset>=0&&step.offset<=1)}
  }
 }
-const ctx=vm.createContext({s:{simple:false},document:{createElement:()=>element()},window:{devicePixelRatio:3},performance:{now:()=>0},
+const ctx=vm.createContext({localStorage:{getItem:()=>'low'},s:{simple:false},document:{createElement:()=>element()},window:{devicePixelRatio:3},performance:{now:()=>0},
  requestAnimationFrame:fn=>frames.push(fn),setTimeout:fn=>timers.push(fn)})
-for(const name of ['signature40','moses45','afflict46','trio47','trioMotion47','josh48','dan49','kits51a','kits51b','kits51c','kits51','kitMotion51','identity52a','identity52b','identity52c','impact56']){
+for(const name of ['signature40','exodus66','moses45','afflict46','trio47','trioMotion47','josh48','dan49','kits51a','kits51b','kits51c','kits51','kitMotion51','identity52a','identity52b','identity52c','impact56']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/'+name+'.js'),'utf8'),ctx,{filename:name+'.js'})
 }
 const timings=vm.runInContext('timing47',ctx)

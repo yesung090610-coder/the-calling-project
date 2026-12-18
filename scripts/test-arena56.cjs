@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-ctx.location={search:'?arena=58'}
+ctx.location={search:process.argv[2]==='66'?'?arena=66':'?arena=58'}
 ctx.URLSearchParams=URLSearchParams
 ctx.document.querySelector=()=>null
 ctx.localStorage.setItem=()=>assert.fail('unexpected save')
@@ -13,7 +13,17 @@ for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=\d+"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file})
 }
-vm.runInContext(`
+if(process.argv[2]==='66'){
+ vm.runInContext(`
+ assert(byId('skillRoom40').open)
+ assert(byId('skillRoom40').innerHTML.includes('watchMoses45(1)'))
+ assert.equal(chosenActor43(journey().fight),13)
+ assert(s.fx)
+ act(13,true,-1,1)
+ assert.equal(journey().fight.summary.moses45,1)
+ assert(!readyCloud)
+ `,ctx)
+}else vm.runInContext(`
 assert(journey().fight)
 assert.equal(journey().party.length,5)
 assert.equal((app.innerHTML.match(/class="keys57"/g)||[]).length,5)

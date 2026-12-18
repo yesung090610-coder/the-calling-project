@@ -375,7 +375,7 @@ function turnEffects(f,move){
  }
  for(const k of new Set([mark,...(v.hits||[]).map(h=>h.k)]))if(k){const el=stage.querySelector('[data-enemy="'+k+'"]');if(el)el.hidden=false}
  if(mKind!=null){
-  flash(stampMoses45(mKind,v.plague45,burst),'.mosesStamp45',mosesTiming45[mKind][0]+690)
+  if(mKind!==1)flash(stampMoses45(mKind,v.plague45,burst),'.mosesStamp45',mosesTiming45[mKind][0]+690)
   if(!reduced){
    if(burst){const spr=actor.querySelector('svg.traveler');if(spr?.outerHTML)spr.outerHTML=figure(i,false,true,true,true)}
    renderMoses45(stage,actor,foe,mKind,v.plague45,burst,pace,false)

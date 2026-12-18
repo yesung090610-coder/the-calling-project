@@ -1,13 +1,13 @@
 // A rehearsal is a disposable in-memory game, using the same turn resolver and
 // renderer as the campaign. It never starts the account sync loop or saves a deck.
-const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57|58)$/)
+const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57|58|66)$/)
 const theatres56=[
  ['valley','엘라 골짜기','valley55.webp'],
  ['sea','홍해','sea56.webp'],
  ['rampart','여리고 성벽','rampart56.webp'],
  ['moon','달빛 성소','moon56.webp']
 ]
-let rehearsalScene56=0
+let rehearsalScene56=exhibition56?.[0]==='66'?1:0
 function terrain56(f){
  if(exhibition56)return rehearsalScene56
  if(dungeon26(f))return [1,2,3,2,0,2][f.depth]??3
@@ -27,8 +27,9 @@ function rehearsal56(){
  autoTarget=null;autoEnabled38=false;manualAim38=null;selected43=null
  const j=journey()
  if(!j.party.length){
+  if(exhibition56[0]==='66')s.fx=true
   j.met=allies.map((_,i)=>i)
-  j.party=[5,4,13,16,14]
+  j.party=exhibition56[0]==='66'?[13,4,5,16,14]:[5,4,13,16,14]
   perspective52=true
  }
  formation()
@@ -36,6 +37,12 @@ function rehearsal56(){
   meters:Object.fromEntries(j.party.map(i=>[i,2])),casts:{},exodus45:6,log:'전장 체험 · 편성 순서대로 스킬을 사용해 봐. 체험 기록은 저장되지 않아.'}
  army30(f,2,14)
  openPage(8)
+ if(exhibition56[0]==='66'){
+  const box=byId('skillRoom40')
+  box.className='skillRoom40 mosesRoom45 showSea66'
+  box.innerHTML='<div class="sample40 cover66"><button class="gold" id="skillTitle40" onclick="watchMoses45(1)">갈라진 홍해 · 재생</button></div><footer><button onclick="this.closest(\'dialog\').close()">전장 체험</button></footer>'
+  box.showModal()
+ }
 }
 function renderRehearsal56(){
  document.body.classList.add('realm20','rehearsal56')
