@@ -15,7 +15,7 @@ function metric(key,value){
 function turnSummary(f){
  const v=f.summary
  if(!v||!f.enemy)return esc(f.log).replaceAll('방어 반격','GUARD')
- return `<b>${esc(v.name)}</b> ${v.weakness?'✦ WEAK +4':''} ${v.resisted?'<small>적 DEF −'+Number(v.resisted)+'</small>':''} ${statLine([v.damage,v.heal,v.absorbed])} ${v.hit?metric('loss','−'+v.hit):''}`
+ return `<b>${esc(v.name)}</b> ${v.weakness?'✦ WEAK +4':''} ${v.resisted?'<small>피해 차단 −'+Number(v.resisted)+'</small>':''} ${statLine([v.damage,v.heal,v.absorbed])} ${v.hit?metric('loss','−'+v.hit):''}`
 }
 // Normalized time within a strike. Geometry is relative to the two character centers.
 function renderStrike(ctx,w,h,t,side,tone,kind,strong){

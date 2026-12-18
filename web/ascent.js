@@ -97,7 +97,8 @@ function climb27(){
  const j=journey()
  if(lockedTab||j.fight||!prepare25())return
  const n=Math.min(100,ascent27().floor+1),boss=n%10===0,max=climbHP27(n)
- j.fight={mode:'tower',floor:n,week:localKey(new Date()),i:rival27(n),max,enemy:max,hp:teamMax25(),field:deployLine(boss),legion:boss,tactics:boss,meters:Object.fromEntries(j.party.map(i=>[i,0])),casts:{},training24:study24().skills,turn:0,charge:0,used:[],log:rules27[law27(n)]}
+ j.fight={mode:'tower',floor:n,week:localKey(new Date()),i:rival27(n),max,enemy:max,hp:teamMax25(),field:deployLine(false),meters:Object.fromEntries(j.party.map(i=>[i,0])),casts:{},training24:study24().skills,turn:0,charge:0,used:[],log:rules27[law27(n)]}
+ army30(j.fight,Math.min(11,Math.floor(n/10)+(n%5===0?1:0)),6+Math.floor(n*.38))
  openPage(8)
  if(boss)arrival19(j.fight)
 }

@@ -145,13 +145,13 @@ function act(i,skill=false,pair=-1){
  if(linked(2)&&skill&&h)procs[2]='HP +3'
  if(linked(3)&&f.i===2&&f.turn%2===1)procs[3]='IMMUNE'
  if(isBoss(f)&&linked(4)&&d){d+=3;procs[4]='ATK +3'}
- const weak=!!(skill&&f.legion&&!mark&&i===enemyLinks19[f.i][3])
+ const weak=!!(skill&&(f.legion||f.army)&&!mark&&i===enemyLinks19[f.i][3])
  if(weak)d+=4
  const land=activate22(f,skill?i:-1)
  if(land){d+=land[4];h+=land[5]}
  let tags=[]
  if(dungeon26(f))[d,tags]=rules26(f,i,skill,d)
- const resisted=Math.min(Math.max(0,d-1),enemyArmor(f)),damage=Math.min(d-resisted,enemyHP)
+ const resisted=reduction30(f,d),damage=Math.min(d-resisted,enemyHP)
  if(mark){f.field.escorts[mark-1]-=damage;if(!f.field.escorts[mark-1])f.field.mark=0}
  else f.enemy-=damage
  if(h&&patient!=null&&!f.restored24){h+=restore;f.restored24=true}
@@ -159,7 +159,8 @@ function act(i,skill=false,pair=-1){
  if(heal)f.field.hp[patient]+=heal
  b+=gearStat('guard')+forwardGuard()
  if(!f.enemy&&dungeon26(f)&&f.depth===5&&f.wave<3){f.wave++;f.enemy=f.max;tags.push('시험 '+f.wave+' 진입')}
- const counter=f.enemy&&dungeon26(f)?retaliate26(f,i,attack,b,tags):attack
+ const reply=f.army&&mark&&!f.field.escorts[mark-1]?incoming(f):attack
+ const counter=f.enemy&&dungeon26(f)?retaliate26(f,i,reply,b,tags):reply
  const hit=f.enemy?Math.min(f.field.hp[target],Math.max(0,counter-b)):0
  if(tags.length)name+=' · '+tags.join(' · ')
  f.field.hp[target]-=hit;f.hp=teamHP25(f);if(dungeon26(f)&&!f.queue.some(standing))f.changed=false
@@ -168,7 +169,7 @@ function act(i,skill=false,pair=-1){
  f.turn++
  if(dungeon26(f)&&f.depth===0&&f.turn>=12&&f.enemy){for(const n of j.party)f.field.hp[n]=0;f.hp=0;name+=' · 시간 초과'}
  f.log=name+' · 피해 '+damage+(heal?' · '+allies[patient][0]+' HP +'+heal:'')+(hit?' · '+allies[target][0]+' HP −'+hit:'')
- f.summary={name,pair,weakness:weak,damage,heal,hit,resisted,absorbed:f.enemy?Math.min(attack,b):0,procs,patient,exposed:target,mark,burst,skill,i,land:!!land}
+ f.summary={name,pair,weakness:weak,damage,heal,hit,resisted,absorbed:f.enemy?Math.min(reply,b):0,procs,patient,exposed:target,mark,burst,skill,i,land:!!land}
  const row=f.field.stats[i]??=[0,0,0]
  row[0]+=damage;row[1]+=heal;row[2]+=f.summary.absorbed
  f.events=[...(f.events||[]).slice(-3),f.turn+'T · '+f.log]
@@ -243,6 +244,9 @@ function turnEffects(f){
   if(!mark&&isBoss(f)&&secondPhase(f)&&f.enemy+damage>f.max/2){
    flash(phase24(f),'.phase24',850);if(s.fx)chord24(f.i,true)
   }
+  if(!reduced&&f.army)f.field.escorts.forEach((hp,n)=>{
+   if(hp)stage.querySelector('[data-enemy="'+(n+1)+'"]')?.animate([{transform:'none'},{transform:'translateX(-25%)'},{transform:'none'}],{duration:310/pace,delay:n*30/pace})
+  })
   if(!reduced)major.animate([{transform:'none'},{transform:'translateX(-22%)'},{transform:'none'}],{duration:310/pace})
   if(hit)shake(target)
   if(!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})

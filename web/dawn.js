@@ -116,7 +116,7 @@ const lines14=[
 ]
 function chapterIntro(i){
  const [place,a,theme,,ref]=chapters[i]
- showcase(allies[a][7],(i+1)+'장 · '+theme,place,s.simple?figure(a):face22(i),`<strong>${allies[a][0]}　“${lines14[i][0]}”</strong><p>${lands22[i][0]} · ${rule22(lands22[i])}</p><p>${ref} · 성경을 바탕으로 재구성한 대사와 가상 대결</p>`,'전투 시작')
+ showcase(allies[a][7],(i+1)+'장 · '+theme,place,s.simple?figure(a):face22(i),`<strong>${allies[a][0]}　“${lines14[i][0]}”</strong>${chapterHint30(i)}<p>${lands22[i][0]} · ${rule22(lands22[i])}</p><p>${ref} · 성경을 바탕으로 재구성한 대사와 가상 대결</p>`,'전투 시작')
 }
 function reflection14(i){
  const [place,a,,,ref]=chapters[i]
@@ -129,7 +129,7 @@ function routeHistory(){
  return `<details class="path14"><summary>걸어온 길 · ${k}/12장　${chapters[k]?.[0]||'완주'}</summary><div>${chapters.map(([name],i)=>i<k?`<details><summary>✓ ${i+1}장 · ${name}</summary>${reflection14(i)}</details>`:`<p>${i===k?'◆ 다음':'◇'} ${name}</p>`).join('')}</div></details>`
 }
 let fastMode=false,autoTarget=null
-function isBoss(f){return tower27(f)&&f.floor%10===0||dungeon26(f)||f?.mode==='boss'||f?.mode==='raid'}
+function isBoss(f){return f?.army&&f.mode==='story'||tower27(f)&&f.floor%10===0||dungeon26(f)||f?.mode==='boss'||f?.mode==='raid'}
 function secondPhase(f){return isBoss(f)&&f.enemy>0&&f.enemy<=f.max/2}
 function sceneTone(f){
  return f.mode==='story'?['#20564a','#414d75','#796032','#854f38','#13597d','#71403d','#64652f','#75613a','#573b75','#1b5670','#9c5d32','#633648'][f.chapter??progression().chapter]||'#343855':rival(f)[3]+'44'

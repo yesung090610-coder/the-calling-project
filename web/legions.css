@@ -1,0 +1,14 @@
+#app .duel.line30 .enemy17:not(.foe0){width:16%}
+#app .duel.line30 .enemy17:not(.foe0)>svg{height:min(19cqh,13cqw);filter:drop-shadow(0 2px 4px #101223)}
+#app .duel.line30 .foe1{left:61%;top:28%}
+#app .duel.line30 .foe2{left:61%;top:73%}
+#app .duel.line30 .foe3{left:87%;top:17%}
+#app .duel.line30 .foe4{left:87%;top:83%}
+#app .duel.line30 .enemy17.foe0{left:83%;top:50%;width:24%}
+#app .duel.line30 .enemy17.foe0>svg{height:min(24cqh,19cqw)}
+#app .duel.line30 .enemy17>b{font-size:clamp(9px,1.15cqw,12px);padding:2px 4px}
+#app .duel.line30 .enemy17.locked17>b{background:#692738;color:#fff2c0}
+.intel30{display:grid;gap:4px;background:linear-gradient(95deg,#341d2d,#101526);padding:10px 14px;color:#ffe7c9;border-left:3px solid #ea9c69;margin:9px 0;font-size:13px;line-height:1.5}
+:is(#app,#moment) .intel30 strong{color:#ffce88;font-size:15px}
+:is(#app,#moment) .intel30 small{color:#ced6ec;letter-spacing:0}
+@media(max-width:560px){#app .duel.line30 .enemy17>b{font-size:9px;padding:2px}#app .duel.line30 .enemy17.foe0>b{max-width:29cqw;white-space:normal;text-align:center}#app .duel.line30 .enemy17:not(.foe0)>svg{height:16cqh}}

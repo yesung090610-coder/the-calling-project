@@ -44,7 +44,7 @@ function caption22(i){
  const cta=f?`<button onclick="openPage(8)">${f.hp&&f.enemy?'전투 이어하기':'전투 결과 보기'}　→</button>`:i===k?`<button onclick="mission('story')">${i+1}장 시작하기　→</button>`:k<12?`<button onclick="select22(${k})">현재 여정 · ${chapters[k][0]}　→</button>`:'<button onclick="openPage(11)">열두 장 완주 · 동료 보기</button>'
  return `<div class="view22 vista22" style="${vista22(i)}">${face22(i)}<div><small>${status}　·　제 ${i+1}장</small><h2>${place}</h2><b>${i===10?'사울 (바울)':allies[a][0]}　·　${theme}</b></div></div>
  <div class="body22"><h3>${l[0]}</h3><p>${l[1]}</p><small>${l[2]}</small>
- <div class="gift22">✦ 지형 효과 · 전투당 1회<br><b>${rule22(l)}${l[4]?'':' (HP 부족 시)'}</b></div>
+ ${chapterHint30(i)}<div class="gift22">✦ 지형 효과 · 전투당 1회<br><b>${rule22(l)}${l[4]?'':' (HP 부족 시)'}</b></div>
  ${i<k?`<details><summary>묵상 돌아보기</summary><p>${l[5]}</p><p>${esc(s.reflections?.[i]||'')}</p></details>`:`<small>승리 시 말씀 +20 · 출전 동료 친밀도 +1</small>`}
  ${cta}${feature24(i)}</div>`
 }

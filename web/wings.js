@@ -5,13 +5,14 @@ function pressure(f){
 function enemyArmor(f){
  if(tower27(f)&&law27(f.floor)===1&&!targetIndex(f))return 3
  if(!f.tactics||targetIndex(f)||f.opening)return 0
- return escortPower(f)*2
+ return escortPower(f)*(f.army?guardDEF30(f.army.stage):2)
 }
 function autoMark(f){
- if(!f.tactics||f.opening||f.enemy<20)return 0
+ if(!f.tactics||f.opening||f.enemy<20||f.depth===0&&dungeon26(f))return 0
  return f.field.escorts.findIndex(n=>n>0)+1
 }
 function warning18(f){
+ if(f.army)return tactics30(f)
  return `<div class="warning18">${f.opening?'✧ 빈틈 · 이번 턴 대장 보호 해제':enemyArmor(f)?'대장 보호 · DEF '+enemyArmor(f):targetIndex(f)?'호위병 조준':'호위병 전멸'}　${previewDamage(f)>=10?'강공격 예고 · 다음 턴 반격 기회':'추가 공격 +'+pressure(f)}</div>`
 }
 function sides18(){
@@ -32,9 +33,9 @@ function sides18(){
   left+='<small>COMBAT LOG</small>'+((f.events||[]).slice(-4).reverse().map(x=>'<p>'+esc(x)+'</p>').join('')||'<p>첫 행동을 선택해 줘.</p>')
   right=`<small>OPPOSITION</small>${slot(foeArt26(f),fightName(f),f.enemy+' / '+f.max,f.enemy,f.max,'#ff9285')}
   <h4>${rival(f)[1]}</h4><p>${rival(f)[5]}</p>
-  ${done?'':`<div class="intent18">${metric('danger',incoming(f))} 이번 턴</div><p>${f.i===3?'다음 공격은 무작위':('다음 기본 위력　'+rival(f)[4][(f.turn+1)%rival(f)[4].length])}</p>`}
-  ${f.tactics&&!done?`<p>호위병마다 대장 DEF +2<br>강공격 직후 한 턴 무효</p><p>전투가 길어지면 적 공격이 5턴마다 1씩 증가해. 최대 +2.</p>`:''}
-  ${escortPower(f)&&!done?[0,1,2].map(k=>!k||f.field.escorts[k-1]?`<button aria-pressed="${targetIndex(f)===k}" onclick="pickTarget(${k})">${!k?'대장':('호위병 '+k+' · '+f.field.escorts[k-1]+' HP')}</button>`:'').join(''):''}`
+  ${done?'':`<div class="intent18">${metric('danger',incoming(f))} 이번 턴</div><p>${f.i===3?'다음 공격은 무작위':('다음 기본 위력　'+(f.army?power30(f,rival(f)[4][(f.turn+1)%rival(f)[4].length]):rival(f)[4][(f.turn+1)%rival(f)[4].length]))}</p>`}
+  ${f.tactics&&!done?`<p>병사마다 대장 DEF +${f.army?guardDEF30(f.army.stage):2}<br>강공격 직후 한 턴 무효</p><p>${f.army?'병사마다 반격 +1 · 4턴마다 병사당 추가 +2':'5턴마다 적 공격 +1 · 최대 +2'}</p>`:''}
+  ${escortPower(f)&&!done?[0,...f.field.escorts.map((_,i)=>i+1)].map(k=>!k||f.field.escorts[k-1]?`<button aria-pressed="${targetIndex(f)===k}" onclick="pickTarget(${k})">${!k?'대장':(rank30(k)+' · '+f.field.escorts[k-1]+' HP')}</button>`:'').join(''):''}`
  }else if([0,1,2,5].includes(tab)||s.simple){
   left=`<small>STUDY　/　TODAY</small><h3>오늘의 공부</h3><div id="sideClock18"></div><button onclick="focusRoomOpen()">집중 모드</button><button onclick="showStudyLog()">기록 보기</button>`
   right=`<small>GOAL</small><h3>${esc(s.school||'도시샤대학교 심리학부')}</h3><p>${countdown()}</p><p>퀘스트 ${doneCount()} / ${activeCount()}</p><progress max="${activeCount()}" value="${doneCount()}"></progress><button onclick="openPage(0)">퀘스트 보기</button>`

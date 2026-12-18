@@ -99,6 +99,7 @@ function deckPage(){
 function practiceBattle(){
  const j=journey()
  if(j.fight||!prepare25())return
- j.fight={training24:study24().skills,field:deployLine(true),practice:true,i:0,max:100,enemy:100,hp:24,turn:0,charge:0,used:[],log:'연습 전투 · 행동력 소모와 보상 없음. 같은 동료로 두 번 공격하면 스킬이 열려.'}
+ j.fight={training24:study24().skills,field:deployLine(false),practice:true,i:0,max:100,enemy:100,hp:24,turn:0,charge:0,used:[],log:'연습 전투 · 행동력 소모와 보상 없음. 같은 동료로 두 번 공격하면 스킬이 열려.'}
+ army30(j.fight,1,9)
  openPage(8)
 }

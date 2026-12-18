@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[0123456789]"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -92,18 +92,18 @@ for(let k=0;k<5;k++){
 j.party=[13,28,4,21,30];formation()
 assert(linked(0)&&linked(4))
 for(let n=0;n<12;n++){
- p14.chapter=n;mission('story');const f=j.fight
+ p14.chapter=n;for(const id of j.party)ledger25().levels[id]=1+2*n;mission('story');const f=j.fight
  handlers(arena())
  for(let u=0;u<55&&f.enemy&&f.hp;u++){
-  const next25=chooseMove(f);act(next25.i,next25.skill,next25.pair)
+  f.field.mark=autoMark(f);const next25=chooseMove(f);act(next25.i,next25.skill,next25.pair)
  }
  assert(!f.enemy||!f.hp);assert(Number.isFinite(f.hp))
  assert.equal(f.enemy,0)
  if(!f.enemy){assert(arena().includes('묵상 한 줄'));handlers(routeHistory())}
  validatePack(snapshot());j.fight=null
 }
-p14.tickets=1;mission('boss');j.fight.enemy=48
-assert(secondPhase(j.fight));assert.equal(incoming(j.fight),previewDamage(j.fight)+2+2+pressure(j.fight))
+ledger25().levels={};p14.tickets=1;mission('boss');j.fight.enemy=48
+assert(secondPhase(j.fight));assert.equal(incoming(j.fight),power30(j.fight,previewDamage(j.fight))+2+4)
 act(j.party[0]);assert(j.fight.enemy<48)
 validatePack(snapshot())
 console.log('PASS: button syntax, midnight split, rewards, five links, 12 chapters, boss, backup')
@@ -165,7 +165,7 @@ vm.runInContext(`
 j.fight=null
 j.party=[13,28,5,29,30];formation();practiceBattle()
 const fld=j.fight
-assert.equal(escortPower(fld),2)
+assert.equal(escortPower(fld),4)
 assert.equal((arena().match(/data-unit=/g)||[]).length,5)
 handlers(arena())
 assert(arena().includes('data-enemy="2"'))
@@ -205,11 +205,11 @@ for(let t=0;t<13;t++){
 }
 p14.tickets=1;p14.boss=0;mission('boss')
 const foe18=j.fight
-assert(foe18.tactics&&enemyArmor(foe18)===4)
+assert(foe18.tactics&&enemyArmor(foe18)===8)
 assert(byId('sides18').innerHTML.includes('OPPOSITION'))
 foe18.roll=13;act(0)
 assert(foe18.opening&&enemyArmor(foe18)===0)
-foe18.roll=3;act(0);assert.equal(enemyArmor(foe18),4)
+foe18.roll=3;act(0);assert.equal(enemyArmor(foe18),8)
 assert.equal(foe18.events.length,2)
 validatePack(snapshot())
 for(const [index,rank] of ranks.entries()){
@@ -248,7 +248,7 @@ for(let i=0;i<5;i++){
 p14.slots={}
 for(let i=0;i<10;i++){
  p14.boss=i;p14.tickets=1;mission('boss');const f=j.fight
- f.turn=3;assert.equal(surge19(f),4)
+ f.turn=3;assert.equal(surge19(f),8)
  f.field.escorts=[0,9];assert.equal(surge19(f),2)
  f.field.escorts=[0,0];assert.equal(surge19(f),0)
  assert(arena().includes('연계 해제'))
@@ -614,4 +614,27 @@ assert.equal(copies29(5),3)
 merge29(5,5,false);assert.equal(l29.wild,15);assert.equal(stars26(5),6)
 validatePack(snapshot())
 console.log('PASS: duplicate fusion 1 to 6, stale inputs, combat lock, surplus exchange, old saves, preview, roster and weapon retention')
+`,ctx)
+vm.runInContext(`
+for(let n=1;n<=5;n++)for(let c=0;c<12;c++){
+ p14.chapter=c;j.party=[13,28,5,29,18].slice(0,n);j.line=null;mission('story')
+ const f=j.fight
+ assert.equal(escortPower(f),n-1)
+ assert.equal(f.max,leaderHP30(storyHP30(c),n))
+ assert.equal((arena().match(/data-enemy=/g)||[]).length,n)
+ handlers(arena())
+ validatePack(snapshot())
+ if(n>1){
+  pickTarget(n-1);assert.equal(targetIndex(f),n-1)
+  f.turn=3;const a=incoming(f)
+  f.field.escorts[n-2]=0;f.field.mark=0
+  assert.equal(incoming(f),a-3)
+  f.opening=true;assert.equal(reduction30(f,100),0)
+ }
+ validatePack(snapshot())
+ const broken=JSON.parse(snapshot());broken.game.journey.fight.field.escorts.push(1)
+ assert.throws(()=>validatePack(JSON.stringify(broken)))
+ j.fight=null;byId('moment').close()
+}
+console.log('PASS: 60 formations, targets, counter, opening and save validation')
 `,ctx)

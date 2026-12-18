@@ -2,16 +2,16 @@ function unitMax(i){return max25(i,level25(i))}
 function deployLine(guarded){
  return {hp:Object.fromEntries(journey().party.map(i=>[i,unitMax(i)])),escorts:guarded?[9,9]:[],mark:0,stats:{}}
 }
-function validField(field,party,levels={}){
+function validField(field,party,levels={},army){
  const valid=n=>Number.isSafeInteger(n)&&n>=0
- return field.hp&&party.every(i=>valid(field.hp[i])&&field.hp[i]<=max25(i,levels[i]||1))&&Array.isArray(field.escorts)&&[0,2].includes(field.escorts.length)&&field.escorts.every(n=>valid(n)&&n<=9)&&valid(field.mark)&&field.mark<=field.escorts.length&&field.stats&&typeof field.stats==='object'&&Object.entries(field.stats).every(([k,v])=>(k==='-1'||party.includes(+k))&&Array.isArray(v)&&v.length===3&&v.every(valid))
+ return field.hp&&party.every(i=>valid(field.hp[i])&&field.hp[i]<=max25(i,levels[i]||1))&&Array.isArray(field.escorts)&&(army?field.escorts.length===party.length-1&&valid(army.hp)&&army.hp>0&&army.hp<=60&&valid(army.stage)&&army.stage<=11:[0,2].includes(field.escorts.length))&&field.escorts.every(n=>valid(n)&&n<=(army?.hp||9))&&valid(field.mark)&&field.mark<=field.escorts.length&&field.stats&&typeof field.stats==='object'&&Object.entries(field.stats).every(([k,v])=>(k==='-1'||party.includes(+k))&&Array.isArray(v)&&v.length===3&&v.every(valid))
 }
 function standing(i){return journey().fight?.field?.hp[i]!==0}
 function targetIndex(f){return f.field?.escorts[f.field.mark-1]?f.field.mark:0}
 function escortPower(f){return f.field?.escorts.filter(Boolean).length||0}
 function pickTarget(k){
  const f=journey().fight
- if(!f?.field||!f.enemy||!f.hp||k&&!f.field.escorts[k-1]||document.querySelector('.arena[aria-busy="true"]'))return
+ if(!Number.isInteger(k)||k<0||!f?.field||!f.enemy||!f.hp||k&&!f.field.escorts[k-1]||document.querySelector('.arena[aria-busy="true"]'))return
  f.field.mark=k;autoTarget=null
  const y=window.scrollY;go(8);window.scrollTo(0,y)
 }
@@ -64,10 +64,10 @@ function partyField(f,end){
 }
 function fieldEnemy(f,k,end){
  const hp=k?f.field.escorts[k-1]:f.enemy
- const label=k?'호위병':fightName(f)
+ const label=k?rank30(k):fightName(f)
  const active=!end&&targetIndex(f)===k
  const selectable=!end&&hp&&escortPower(f)
- return `<div data-enemy="${k}" class="enemy17 foe${k} ${active?'locked17':''}" ${k&&!hp?'hidden':''}>${k?warrior((f.i+k+4)%10).replace(/aria-label="[^"]*"/,'aria-label="호위병"'):foeArt26(f)}<b>${label}　${hp}/${k?9:f.max}</b><progress max="${k?9:f.max}" value="${hp}"></progress>${selectable?`<button class="aim17" aria-pressed="${active}" aria-label="${label}${k||''} 조준" onclick="pickTarget(${k})"></button>`:''}</div>`
+ return `<div data-enemy="${k}" class="enemy17 foe${k} ${active?'locked17':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}<b>${label} ${hp}/${k?(f.army?.hp||9):f.max}</b><progress max="${k?(f.army?.hp||9):f.max}" value="${hp}"></progress>${selectable?`<button class="aim17" aria-pressed="${active}" aria-label="${label}${k||''} 조준" onclick="pickTarget(${k})"></button>`:''}</div>`
 }
 function arena(){
  const f=journey().fight,end=!f.hp||!f.enemy
@@ -77,13 +77,13 @@ function arena(){
  <header class="head17"><div><small>${region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${title}</h2></div>
  ${end?'':fightTools(f)}</header>
  ${isBoss(f)?bossBar27(f):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
- <div class="duel crew25 size${journey().party.length}">
+ <div class="duel crew25 ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
  ${s.simple?horizon(f):sky22(f)}${partyField(f,end)}
 
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
  <strong>${end?'✦':metric('danger',incoming(f))}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
- ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${rival(f)[1]} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?'호위병 '+targetIndex(f):fightName(f)}　적을 눌러 변경</small>`:''}</div>`}
+ ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${rival(f)[1]} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank30(targetIndex(f)):fightName(f)}　적을 눌러 변경</small>`:''}</div>`}
  ${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
  ${end?'':terrain22(f)+bonus24(f)}${end?recap(f)+storyEnding(f):companyMoves25(f)}
  ${linkStrip(f)}

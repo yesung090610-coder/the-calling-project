@@ -30,9 +30,12 @@ function mission(mode){
  if(mode==='raid'&&p.raid[week])return
  if(mode==='trip'){if(p.energy<5)return;p.energy-=5}
  if(mode==='story'&&!chapters[p.chapter])return
- const i=mode==='story'?[9,8,7,1,1,8,0,9,4,5,2,6][p.chapter]:mode==='boss'?bossId():mode==='raid'?4:p.expeditions%10
- const max={story:46+p.chapter*6+Math.max(0,p.chapter-5)*3,boss:118,raid:142,trip:78}[mode]
- j.fight={training24:study24().skills,legion:mode==='boss'||mode==='raid',tactics:mode==='boss'||mode==='raid',field:deployLine(mode==='boss'||mode==='raid'),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
+ const i=mode==='story'?storyFoes30[p.chapter]:mode==='boss'?bossId():mode==='raid'?4:p.expeditions%10
+ const max=routeHP30(mode)
+ const stage=mode==='story'?p.chapter:Math.min(11,Math.floor(p.chapter/2)+({trip:1,boss:4,raid:6})[mode])
+ j.fight={training24:study24().skills,field:deployLine(false),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
+ army30(j.fight,stage)
+ if(mode==='story')j.fight.chapter=p.chapter
  openPage(8)
  if(mode==='story'){chapterIntro(p.chapter);sound22(p.chapter)}
  else if(isBoss(j.fight))arrival19(j.fight)

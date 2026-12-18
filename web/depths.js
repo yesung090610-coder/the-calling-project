@@ -22,6 +22,7 @@ function enter26(k){
  if(lockedTab||!a||j.fight||!prepare25())return
  gate26=k
  const f=j.fight={mode:'depth',depth:k,i:a[3],week:localKey(new Date()),max:a[4],enemy:a[4],hp:teamMax25(),turn:0,used:[],charge:0,field:deployLine(false),meters:Object.fromEntries(j.party.map(i=>[i,0])),casts:{},training24:study24().skills,log:a[8],wave:1,queue:[]}
+ if([0,3,4].includes(k))army30(f,k===0?0:2)
  openPage(8)
  if(s.fx)sound22(a[2])
 }
