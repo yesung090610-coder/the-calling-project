@@ -57,7 +57,7 @@ function navLayer62(){
     c.save();c.translate(center-(tall?10:53),tall?6:h/2-10);c.scale(.84,.84)
     c.lineWidth=1.9;c.lineJoin='round';c.lineCap='round';c.stroke(new Path2D(path));c.restore()
    }
-   c.textAlign='center';c.textBaseline='middle';c.font='700 15px Ink31,system-ui,sans-serif'
+   c.textAlign='center';c.textBaseline='middle';c.font='700 15px Guild65,system-ui,sans-serif'
    c.fillText(b.textContent.trim(),center+(tall?0:12),tall?h-15:h/2,cell-(tall?5:36))
   })
   gl.viewport(0,0,canvas.width,canvas.height)
@@ -65,6 +65,7 @@ function navLayer62(){
   uniform('selected',active);uniform('count',buttons.length);draw()
   nav.classList.add('gpu62')
  }
+ document.fonts?.load('700 15px Guild65').then(render,render)
  const resize=new ResizeObserver(render)
  canvas.onwebglcontextlost=()=>nav?.classList.remove('gpu62')
  document.fonts?.ready.then(render)

@@ -1,0 +1,41 @@
+:root{--display65:Ink31,Batang,serif;--ui65:Guild65,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#app :is(button,.wealth20,.strength27),#app[data-zone=battle] .arena,#app[data-zone=battle] .arena :is(button,b,small,strong),#setup56 button{
+ font-family:var(--ui65);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.018em
+}
+#app :is(.title20,.name20 h1,.journey20 b,.scroll20 h2),#app[data-zone=battle] .arena .head17 h2,#outcome39 h2{font-family:var(--display65);font-weight:700}
+#app .name20 h1{letter-spacing:.18em;padding-left:.18em;color:#fff5d5;text-shadow:0 2px #784325,0 4px 6px #25172a,0 0 20px #241129aa;-webkit-text-stroke:0}
+#app .name20 small{color:#ffe5a3;text-shadow:0 1px 3px #241126,0 0 8px #351b13;letter-spacing:.22em}
+#app .strength27{color:#fff4d7;background:linear-gradient(90deg,transparent,#101c31df 20% 80%,transparent);text-shadow:0 1px 2px #040917}
+.strength27 b{color:#ffd57b;letter-spacing:.045em;font-size:1.08em}
+#app .hudRight20>:is(button,.wealth20),#app .weather20{
+ background:linear-gradient(#304562f5,#172842f7 49%,#101c33f7 51%,#17253a);
+ border-color:#c4a16b;box-shadow:inset 0 1px #fff3c751,inset 0 -2px #040f22aa,0 2px 5px #050a2099;color:#fff1cd
+}
+#app .hudRight20 button:hover{border-color:#ffedae;filter:brightness(1.2)}
+#app .rail20{--jewel:#387884}
+#app .right20{--jewel:#535092}
+#app .charm20:last-child{--jewel:#923745}
+#app .charm20 i{
+ background:radial-gradient(circle at 50% 35%,var(--jewel),#0b172d 60%,transparent 61%),conic-gradient(from 45deg,#a76834,#ffe8a0,#985828,#ffdd88,#fff7ce,#a76834);
+ box-shadow:inset 0 0 0 1px #ffeba5,inset 0 0 0 3px #4a301f,0 0 0 1px #301d20,0 4px 7px #071224aa
+}
+#app .charm20:hover i{box-shadow:inset 0 0 0 2px #fff1bf,0 0 14px #ffca67}
+#app .charm20 span{color:#fff9e6;text-shadow:0 1px 2px #020919;background:linear-gradient(90deg,transparent,#0b152def 15% 85%,transparent)}
+#app .worldNav20:before{content:"";position:absolute;inset:-6% -5%;pointer-events:none;z-index:-1;background:linear-gradient(#f6cd82,#f6cd82) center top/100% 1px no-repeat,linear-gradient(#14254299,#091427ef 80%,#172743bb);mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent)}
+#app .worldNav20 .journey20{color:#fff9dc;text-shadow:0 2px #073431,0 2px 5px #051b24}
+#app .journey20:before{background:linear-gradient(#fff6c0 8%,#eeb459 23%,#985622 48%,#fff4b0 52%,#d69542 75%,#8f5126 92%)}
+#app .journey20:after{background:linear-gradient(114deg,transparent 35%,#fff7cf40 49%,transparent 63%) 120% 0/300% 100%,linear-gradient(#ffffff32,transparent 49%,#03172338 50%,transparent),radial-gradient(ellipse at 50% 85%,#269883,#085356 67%,#082a3a)}
+#app .journey20 small{color:#ffe9a9}
+#app .journey20 b{letter-spacing:.07em}
+#app .journey20 b:before,#app .journey20 b:after{content:"◆";font:700 .42em serif;vertical-align:middle;margin:0 .85em;color:#ffde8a}
+#app .sanctum20 button:active{scale:.96}
+#app button:focus-visible{outline:2px solid #fff0ad;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ #app .journey20:after{animation:glint65 6s ease-in-out infinite}
+ #app .sanctum20 button{transition:scale .12s,filter .18s,translate .18s}
+}
+@keyframes glint65{0%,70%{background-position:120% 0,center,center}95%,100%{background-position:-20% 0,center,center}}
+@media(max-width:600px),(max-height:460px){
+ #app .worldNav20:before{inset:-4% -2%;mask-image:none}
+ #app .journey20 b:before,#app .journey20 b:after{content:none}
+}

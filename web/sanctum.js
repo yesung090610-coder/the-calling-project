@@ -58,7 +58,7 @@ function court20(){
  const action=(kind,label,attrs)=>`<button class="charm20" ${attrs}><i>${badge20(kind)}</i><span>${label}</span></button>`
  return `<div class="sanctum20">
  <div class="landscape20 ${light27()}27"><i class="temple24" style="--glow:${study24().level/4}"></i></div><div id="air19" aria-hidden="true">${weather19()}</div>
- <div class="name20"><small>✦　THE CALLING　✦</small><h1>예루살렘</h1><div class="strength27">덱 전투력　${power27()}</div><div id="streak22">${lamps22()}</div></div>
+ <div class="name20"><small>✦　THE CALLING　✦</small><h1>예루살렘</h1><div class="strength27">덱 전투력　<b>${power27()}</b></div><div id="streak22">${lamps22()}</div></div>
  <div class="company20 ${progression().halo?"halo20":""}">${petArt()}${lobbyGroup()}</div>
  <aside id="speech27" hidden></aside><div class="left20 rail20">
  ${action('scroll','퀘스트 <sup>'+doneCount()+'/'+activeCount()+'</sup>','onclick="openPage(0)"')}

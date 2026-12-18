@@ -78,7 +78,11 @@ function launch59(start='shop'){
   if(edge){c.lineWidth=1.5;c.strokeStyle=edge;c.stroke()}
  }
  function label(str,x,y,size=16,color=white,max=W-20){
-  c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.font='700 '+size+'px Ink31,system-ui,sans-serif';c.fillText(str,x,y,max)
+  c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';const face=size>=23&&/[가-힣]/.test(str)?'Ink31':'Guild65'
+  c.font='700 '+size+'px '+face+',system-ui,sans-serif'
+  const width=c.measureText(str).width
+  if(width>max)c.font='700 '+Math.max(size*.84,size*max/width)+'px '+face+',system-ui,sans-serif'
+  c.fillText(str,x,y,max)
  }
  function button(str,x,y,w,h,fn,on=false){
   rect(x,y,w,h,on?'#ffc459':'#18243bee',on?'#fff3a5':'#81755e')
@@ -432,6 +436,7 @@ function launch59(start='shop'){
   if(hit){hit[4]();paint()}
  }
  setInterval(()=>{if(screen.isConnected&&!document.hidden&&page==='timer')paint()},1000)
+ if(document.fonts)Promise.allSettled(['Guild65','Ink31'].map(face=>document.fonts.load('700 16px '+face))).then(()=>{if(screen.isConnected)paint()})
  window.addEventListener('resize',paint)
  if(gl&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(screen.isConnected&&!document.hidden)draw(false)},70)
  world59=next=>{document.body.append(screen);group=0;change(next);paint()}
