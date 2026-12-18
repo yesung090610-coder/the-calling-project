@@ -78,6 +78,7 @@ function arena(){
  return `<section style="--land:${sceneTone(f)}" class="arena stage17 ${dungeon26(f)&&!f.turn?'entry26':''} ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
  <header class="head17"><div><small>${region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${title}</h2></div>
  ${end?'':fightTools(f)}</header>
+ ${end?outcomeBanner39(f):''}
  ${isBoss(f)?bossBar27(f)+(end?'':telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="duel crew25 ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
  ${s.simple?horizon(f):sky22(f)}${partyField(f,end)}

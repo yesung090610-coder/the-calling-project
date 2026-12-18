@@ -27,6 +27,7 @@ function labHome(){
  <p>미션 ${doneCount()} / ${activeCount()} 완료　·　복습 ${tasks.filter(t=>t[1].includes('차 복습')).length}개</p>
  <div class="actions"><button onclick="finishDay()">모두 완료</button><button class="caution" onclick="clearDay()">완료 표시 초기화</button><button onclick="go(0)">미션 보기</button></div>
  <p>완료 표시를 초기화해도 노트와 획득한 보상은 남아.</p></section></div>
+ <section><small>04　/　BATTLE RESULTS</small><h3>전투 결과 연출</h3><div class="actions"><button class="gold" onclick="previewOutcome39(true)">승리 연출 보기</button><button onclick="previewOutcome39(false)">패배 연출 보기</button></div><p>재화 소모나 보상 지급 없이 확인할 수 있어.</p></section>
  <section class="row"><span>테스트룸 계정에도 저장돼. 초기화하면 클라우드 기록도 교체돼.</span><button onclick="intro()">프롤로그</button><button class="caution" onclick="resetLab()">테스트 데이터 초기화</button></section>`
 }
 function forced(keep){

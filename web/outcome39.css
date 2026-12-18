@@ -1,0 +1,38 @@
+#outcome39,.resultStrip39{--result39:#ffdb91;--line39:#c99559;--field39:#25192c;--sub39:#f0d7be}
+#outcome39.lost39,.resultStrip39.lost39{--result39:#ffc4bf;--line39:#aa727c;--field39:#251d2c;--sub39:#ecd3d7}
+#outcome39{isolation:isolate;overflow:auto;width:min(calc(100vw - 28px),470px);max-height:min(84dvh,620px);padding:0;border:1px solid var(--line39);border-radius:1.05rem;color:#fff0de;background:var(--field39);box-shadow:0 0 80px #000a}
+#outcome39::backdrop{background:#080615cf}
+#outcome39 .outcomeBody39{position:relative;display:grid;justify-items:center;text-align:center;gap:.38rem;padding:1.25rem clamp(.9rem,5vw,2rem) 1.2rem}
+#outcome39 .outcomeBody39>small{color:var(--sub39);font-size:.82rem}
+#outcome39 h2{margin:.02rem 0;color:var(--result39);font-size:clamp(1.9rem,8vw,3.25rem);line-height:1.15;font-weight:900;text-shadow:0 0 1.5rem color-mix(in srgb,var(--result39) 37%,transparent)}
+#outcome39 .shutter39{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 19%,#98613a83,transparent 67%),linear-gradient(20deg,#191129,transparent)}
+#outcome39.lost39 .shutter39{background:radial-gradient(ellipse at 50% 28%,#85454d55,transparent 70%),linear-gradient(20deg,#171723,transparent)}
+.medal39{isolation:isolate;position:relative;width:min(31vw,8.75rem);aspect-ratio:1;display:grid;place-items:center;color:var(--result39);margin-top:.15rem}
+.medal39>svg{position:relative;width:100%;z-index:2;filter:drop-shadow(0 0 12px color-mix(in srgb,currentColor 45%,transparent))}
+.medal39>i{position:absolute;inset:16%;border:1px solid var(--line39);border-radius:50%;box-shadow:inset 0 0 20px #f2ad6123,0 0 30px #eab26b44}
+.lost39 .medal39>i{border-style:dashed;box-shadow:none;opacity:.7}
+.motif39{position:absolute;inset:0;z-index:1;pointer-events:none}
+.motif39 i{position:absolute;left:50%;top:50%;width:var(--size);height:var(--size);background:var(--result39);box-shadow:0 0 6px var(--result39);opacity:0}
+.outcomeLoot39{display:grid;gap:.14rem;width:min(100%,26rem);margin:.4rem 0 .2rem;padding:.6rem .8rem;background:#141023b8;border:1px solid color-mix(in srgb,var(--line39) 50%,transparent);border-radius:.65rem}
+.outcomeLoot39 b{color:var(--result39);font-size:.85rem}.outcomeLoot39 span{font-size:.91rem}
+.outcomeStars39{font-size:.86rem;color:var(--sub39)}
+.outcomeActions39{display:flex;flex-wrap:wrap;justify-content:center;gap:.47rem;margin-top:.45rem}
+.outcomeActions39 button{min-height:44px}
+.resultStrip39{display:flex;align-items:center;gap:.58rem;flex-wrap:wrap;margin:.52rem 0;padding:.45rem .7rem;border:1px solid var(--line39);border-radius:.65rem;background:var(--field39);color:var(--result39)}
+.resultStrip39 svg{width:3rem;height:3rem;display:block}
+.resultStrip39 small,.resultStrip39 strong{display:block}.resultStrip39 small{font-size:.76rem;color:var(--sub39)}
+.resultStrip39 strong{font-size:1.26rem;line-height:1.05}.resultStrip39 button{margin-inline-start:auto;min-height:42px}
+@media(prefers-reduced-motion:no-preference){
+ #outcome39[open].won39 .medal39{animation:crownIn39 calc(740ms * var(--pace39)) cubic-bezier(.2,.76,.28,1) both}
+ #outcome39[open].lost39 .medal39{animation:shieldDrop39 calc(600ms * var(--pace39)) ease-out both}
+ #outcome39[open].won39 .medal39>i{animation:ring39 calc(940ms * var(--pace39)) ease-out both}
+ #outcome39[open] h2{animation:resultIn39 calc(580ms * var(--pace39)) ease-out both}
+ #outcome39[open] .motif39 i{animation:chips39 calc(970ms * var(--pace39)) calc(var(--lag) * var(--pace39)) ease-out both}
+ #outcome39[open].lost39 .motif39 i{box-shadow:none;animation-duration:calc(660ms * var(--pace39))}
+}
+@keyframes crownIn39{0%{opacity:0;transform:scale(.45) translateY(16px)}56%{opacity:1;transform:scale(1.12) translateY(-2px)}100%{opacity:1;transform:none}}
+@keyframes shieldDrop39{0%{opacity:.14;transform:translateY(-15px) rotate(8deg)}58%{opacity:1;transform:translateY(6px) rotate(-8deg)}100%{opacity:1;transform:none}}
+@keyframes ring39{0%{opacity:.1;transform:scale(.3)}47%{opacity:1;transform:scale(1.32)}100%{opacity:.72;transform:scale(1)}}
+@keyframes resultIn39{0%,24%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes chips39{0%{opacity:0;transform:rotate(var(--angle)) translateX(14px) rotate(45deg)}29%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateX(var(--reach)) rotate(110deg)}}
+@media(max-width:350px){.resultStrip39 button{margin-inline-start:0}.outcomeActions39 button{font-size:.8rem;padding-inline:.6rem}}

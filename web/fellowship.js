@@ -213,11 +213,11 @@ function act(i,skill=false,pair=-1){
 
 function turnEffects(f,move){
  const board=document.querySelector('.arena'),stage=board?.querySelector('.duel')
- if(!stage)return
+ if(!stage){announceOutcome39(f);return}
  const v=f.summary,{i,skill,burst,damage,hit,heal,exposed,mark}=v
  const actor=stage.querySelector('[data-unit="'+i+'"]'),target=stage.querySelector('[data-unit="'+exposed+'"]')
  const foe=stage.querySelector('[data-enemy="'+mark+'"]'),major=stage.querySelector('[data-enemy="0"]')
- if(!actor||!foe||!target||!major)return
+ if(!actor||!foe||!target||!major){announceOutcome39(f);return}
  const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const duo=duos27[v.pair]
  const lead=duo?1320:burst?1400:skill?425:0,impact=lead+(skill?497:175),win=!f.enemy
@@ -302,13 +302,12 @@ function turnEffects(f,move){
    actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')
   }
   if(!reduced&&!win){
-   if(!f.hp){callout34(stage,'전투 패배','#ff938c',pace);score34(stage,[294,220,147])}
-   else if(move.ready&&f.field.hp[i]){
+   if(f.hp&&move.ready&&f.field.hp[i]){
     cue34(board.querySelector('[data-action34="'+i+'"] .magic25'),allies[i][7],[659,988])
     number(actor,'스킬 준비','#fff29c')
    }
   }
   board.removeAttribute('aria-busy')
-  if(win)wonShow(f)
+  if(win||!f.hp)announceOutcome39(f)
  })
 }

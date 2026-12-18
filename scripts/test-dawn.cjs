@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -902,5 +902,35 @@ vm.runInContext(`
  j.fight=null;j.party=team
  localStorage.setItem=oldSave;localStorage.getItem=oldRead
  console.log('PASS: auto and 2× persist through second fight and storage reload, pause offscreen, and stay off after disabling')
+})()
+`,ctx)
+els.outcome39={...el(),close(){this.open=false}}
+vm.runInContext(`
+;(()=>{
+ const modal=byId('outcome39'),query=document.querySelector,j=journey()
+ const previous=snapshot(),sound=s.fx
+ s.fx=false
+ document.querySelector=(selector)=>selector==='dialog[open]'&&modal.open?modal:null
+ previewOutcome39(true);assert(modal.open&&modal.className==='won39');assert(modal.innerHTML.includes('전투 승리')&&modal.innerHTML.includes('재화 변경 없음'));handlers(modal.innerHTML);modal.close()
+ previewOutcome39(false);assert(modal.open&&modal.className==='lost39');assert(modal.innerHTML.includes('전투 패배')&&modal.innerHTML.includes('보상 없음'));handlers(modal.innerHTML);modal.close()
+ s.fx=sound;assert.equal(previous,snapshot())
+ j.fight=null
+ mission('story',0)
+ const f=j.fight
+ f.field.escorts.fill(0);f.field.mark=0;f.enemy=1
+ act(j.party[0])
+ assert.equal(f.enemy,0);assert(arena().includes('결과 연출 다시 보기'))
+ const settled=snapshot()
+ announceOutcome39(f);assert(modal.open&&modal.innerHTML.includes('획득 보상')&&modal.innerHTML.includes('outcomeStars39'))
+ assert.equal(settled,snapshot())
+ modal.close();announceOutcome39(f);assert(!modal.open)
+ openOutcome39(f);assert(modal.open);modal.close()
+ f.enemy=12;f.hp=0
+ const defeat={...f};j.fight=defeat
+ announceOutcome39(defeat);assert(modal.open&&modal.innerHTML.includes('적 남은 HP')&&modal.innerHTML.includes('덱 편성'))
+ assert(!modal.innerHTML.includes('+50 XP'))
+ outcomeAction39(2);assert(!modal.open&&!j.fight);assert.equal(tab,12)
+ handlers(labHome());document.querySelector=query
+ console.log('PASS: distinct result dialogs, single autoplay, safe previews, settled rewards and defeat deck action')
 })()
 `,ctx)
