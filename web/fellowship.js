@@ -380,7 +380,7 @@ function turnEffects(f,move){
    renderMoses45(stage,actor,foe,mKind,v.plague45,burst,pace,false)
   }
  }else if(artKey){
-  if(skill&&i!==0)flash(stamp47(artKey,burst),'.trioStamp47',timing47[artKey][1]+100)
+  if(skill&&i!==0&&!keys69.includes(artKey))flash(stamp47(artKey,burst),'.trioStamp47',timing47[artKey][1]+100)
   if(!reduced){
    if(burst){const unit=actor.querySelector('svg.traveler');if(unit?.outerHTML)unit.outerHTML=figure(i,false,true,true,true)}
    const team=Array.from(stage.querySelectorAll('[data-unit]')).filter(u=>f.field.hp[u.dataset.unit]>0)

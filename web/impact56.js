@@ -24,6 +24,7 @@ function launchImpact56(stage,actor,target,opts){
   if(ms>=end){canvas.remove();return}
   g.clearRect(0,0,w,h)
   paint(ms)
+  if(!opts.skill&&!opts.enemy)trace69(scene,opts.i,ms,opts.hit)
   requestAnimationFrame(tick)
  }
  requestAnimationFrame(tick)

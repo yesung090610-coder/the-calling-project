@@ -1,0 +1,13 @@
+.cut66.reveal69,.grid69 section>div{background:linear-gradient(90deg,transparent 31%,#0b11316b 48%,#050924e8 90%),var(--portrait) center var(--strip)/100% 400% no-repeat}
+.cut66.reveal69{height:min(100%,38cqw);top:50%;transform:translateY(-50%);box-shadow:0 0 0 100vh #060818c9,inset 0 1px #ffe195,inset 0 -1px #ffe195}
+.sea66:has(.reveal69){container-type:inline-size}
+.reveal69 div{width:54%}
+.reveal69 strong{font-size:.85em}
+#skillRoom40.hall69{width:min(1100px,97vw);max-width:97vw;background:radial-gradient(ellipse at top,#293554,#091127 70%);border:1px solid #c5a064;color:#ffedbd}
+.hall69 h2,.grid69 b{font:700 clamp(17px,2vw,26px) Ink31,serif}
+.grid69{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.grid69 section{overflow:hidden;border-radius:8px;border:1px solid #b8955b;background:#18233d}
+.grid69 section>div{aspect-ratio:2.78;display:flex;align-items:center;justify-content:flex-end;padding-right:7%;text-shadow:0 2px 5px #000}
+#skillRoom40 .grid69 button{display:block;width:100%;border:0;border-top:1px solid #9d824d77;border-radius:0;background:linear-gradient(#1e3151,#101a30);color:#fff4d3;min-height:42px;font:700 clamp(11px,1.35vw,16px) Guild65,sans-serif;padding:4px}
+#skillRoom40 .grid69 button:hover{background:#166164}
+@media(max-width:760px){.grid69{grid-template-columns:repeat(2,1fr);gap:6px}}

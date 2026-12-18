@@ -102,17 +102,18 @@ function watchRoster51(i,k=0,awake=false){
  if(!slot)return
  const [label,scope,d,,,,,color,ref,fact]=slot,key=rosterKey51(i,k),box=byId('skillRoom40')
  const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- box.className='skillRoom40 trioView47 rosterSample51'
+ box.className='skillRoom40 trioView47 rosterSample51'+(heroes69.includes(i)?' showSea66':'')
  box.style.setProperty('--spell',color);box.style.setProperty('--rim40','#ffe1b5')
  box.innerHTML=`<header><div><small>전용 연출 미리보기 · 재화 소모 없음</small><h2 id="skillTitle40">${allies[i][0]} · ${esc(label)}</h2><p>${esc(rosterSkillNote51(i,k,false))}</p></div><button onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
  <div class="sample40"><div class="sampleActor40">${figure(i,false,awake,true)}</div><div class="sampleTarget40">${d?warrior((i+k)%10):figure((i+5)%allies.length,false,false,true)}</div>${d&&scope!=='single'?`<div class="sampleExtra51">${warrior((i+3)%10)}</div>`:''}</div>
  <footer>${rosterKits51[i].map(([name],n)=>`<button aria-pressed="${k===n}" onclick="watchRoster51(${i},${n},${awake})">${esc(name)}</button>`).join('')}<button onclick="watchRoster51(${i},${k},${awake})">다시 재생</button><button onclick="watchRoster51(${i},${k},${!awake})">${awake?'기본':'각성'} 보기</button></footer>
  <p class="rosterRef51"><b>${esc(ref)}</b> · ${esc(fact)}<br><small>전투 효과는 게임 각색이야.</small></p>`
+ back69(box)
  if(!box.open)box.showModal()
  const stage=box.querySelector('.sample40')
  if(!stage)return
  const actor=stage.querySelector('.sampleActor40'),target=stage.querySelector('.sampleTarget40'),extra=stage.querySelector('.sampleExtra51')
- stage.insertAdjacentHTML('beforeend',rosterStamp51(key,awake))
+ if(!keys69.includes(key)||reduced)stage.insertAdjacentHTML('beforeend',rosterStamp51(key,awake))
  renderTrio47(stage,actor,target,key,{pace,awake,reduced,team:scope==='allies'?[actor,target]:[],spread:extra?[extra]:[]})
  if(!reduced)setTimeout(()=>{
   if(!box.open||!stage.isConnected)return

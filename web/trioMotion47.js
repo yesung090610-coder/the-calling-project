@@ -17,11 +17,13 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
  g.scale(d,d)
  const scene={g,w:box.width,h:box.height,a:aimXY47(box,actor),b:aimXY47(box,target),awake,marked,team:team.map(u=>aimXY47(box,u)),spread:spread.map(u=>aimXY47(box,u))}
  const [hit,end]=spec
- const royal=!reduced&&key[0]==='0'&&typeof royal68==='function'?royal68(stage,scene,key,pace,hit,end):null
+ const slot69=keys69.indexOf(key)
+ const royal=!reduced&&slot69>=0?legend69(stage,scene,slot69,pace,hit,end):!reduced&&key[0]==='0'&&typeof royal68==='function'?royal68(stage,scene,key,pace,hit,end):null
  const finish=!reduced&&key!=='ggap'&&typeof prepareImpact56==='function'&&prepareImpact56(stage,actor,scene,{key,hit,end,pace,awake,marked})
  function picture(ms){
   g.clearRect(0,0,scene.w,scene.h);g.save()
   g.globalAlpha=reduced?.84:Math.min(1,(end-ms)/145)
+  if(slot69>=0&&!reduced&&ms<hit*.37){royal.paint(ms);g.restore();return}
   if(key[0]==='r')rosterFrame51(scene,key,ms,hit,end)
   else if(key[0]==='5')davidFrame47(scene,key,ms,hit,end)
   else if(key[0]==='4')joshFrame48(scene,key,ms,hit,end)
@@ -30,6 +32,7 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
   else giantFrame47(scene,key,ms,hit,end)
   g.restore()
   if(royal)royal.paint(ms)
+  if(!reduced&&["4a","5a","da"].includes(key))trace69(scene,key==="da"?14:+key[0],ms,hit)
   if(finish)finish(ms)
  }
  if(reduced){picture(hit+140);return}
@@ -233,17 +236,18 @@ function watchTrio47(i,k=0,awake=false){
  const dialog=byId('skillRoom40'),title=stageNames47[key],pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const roster=boss?enemyKeys.map(q=>stageNames47[q]):a.kit.map(([q])=>q)
  if(i===0)roster.push(stageNames47['0a'])
- dialog.className='skillRoom40 trioView47'+(i===0?' showSea66':'')
+ dialog.className='skillRoom40 trioView47'+(i===0||heroes69.includes(i)?' showSea66':'')
  dialog.style.setProperty('--spell',boss?'#b76d55':a.tone);dialog.style.setProperty('--rim40','#ffe0b3')
  dialog.innerHTML=`<header><div><small>전용 연출 미리보기 · 재화 소모 없음</small><h2 id="skillTitle40">${boss?'골리앗':allies[i][0]} · ${title}</h2><p>${boss?'강공격 뒤 잠깐 노출되는 약점은 게임 각색이야.':basic?'평타':a.kit[k][1]}</p></div><button onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
  <div class="sample40"><div class="sampleActor40">${figure(boss?5:i,false,awake,true)}</div><div class="sampleTarget40">${['0b','4b','db'].includes(key)?figure(boss?5:i===4?14:5,false,false,true):warrior(boss||i===5?0:i===4?6:1)}</div></div>
  <footer>${roster.map((label,n)=>`<button aria-pressed="${n===k}" onclick="watchTrio47(${i},${n},${awake})">${label}</button>`).join('')}<button onclick="watchTrio47(${i},${k},${awake})">다시 재생</button>${boss?'':`<button onclick="watchTrio47(${i},${k},${!awake})">${awake?'기본':'각성'} 보기</button>`}</footer>
  <small><a href="${boss?'https://bible.usccb.org/bible/1samuel/17':a.source}" target="_blank" rel="noopener noreferrer">${boss?'사무엘상 17:4–7, 40–50':a.ref}</a></small>`
+ back69(dialog)
  if(!dialog.open)dialog.showModal()
  const stage=dialog.querySelector('.sample40')
  if(!stage)return
  const ally=stage.querySelector('.sampleActor40'),rival=stage.querySelector('.sampleTarget40')
- if(i!==0||reduced)stage.insertAdjacentHTML('beforeend',stamp47(key,awake))
+ if((i!==0&&!keys69.includes(key))||reduced)stage.insertAdjacentHTML('beforeend',stamp47(key,awake))
  const actor=boss?rival:ally,target=boss?ally:rival,support=['0b','4b','db'].includes(key)
  renderTrio47(stage,actor,target,key,{pace,awake,marked:true,reduced,team:support?[ally,rival]:[]})
  const elapsed=timing47[key][0]
