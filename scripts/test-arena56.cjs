@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-ctx.location={search:['66','67'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
+ctx.location={search:['66','67','68'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
 ctx.URLSearchParams=URLSearchParams
 ctx.document.querySelector=()=>null
 ctx.localStorage.setItem=()=>assert.fail('unexpected save')
@@ -13,7 +13,21 @@ for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=\d+"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file})
 }
-if(['66','67'].includes(process.argv[2])){
+if(process.argv[2]==='68'){
+ vm.runInContext(`
+ assert.equal(chosenActor43(journey().fight),0)
+ assert.equal(tier26(0),3)
+ assert(byId('skillRoom40').open)
+ for(let k=0;k<3;k++)assert(byId('skillRoom40').innerHTML.includes('watchTrio47(0,'+k+')'))
+ for(let k=0;k<3;k++){
+  watchTrio47(0,k,true)
+  assert(byId('skillRoom40').innerHTML.includes('솔로몬 · '+stageNames47[['0b','0c','0a'][k]]))
+ }
+ act(0,true,-1,1)
+ assert.equal(journey().fight.summary.trio47,'0c')
+ assert(!readyCloud)
+ `,ctx)
+}else if(['66','67'].includes(process.argv[2])){
  vm.runInContext(`
  assert(byId('skillRoom40').open)
  assert(byId('skillRoom40').innerHTML.includes('watchMoses45(1)'))

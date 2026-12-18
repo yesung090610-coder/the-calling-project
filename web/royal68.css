@@ -1,0 +1,4 @@
+.cut66.king68,#skillRoom40 .cover66.king68{background:linear-gradient(90deg,transparent 36%,#11062338 53%,#110623cd 77%),url(king68.webp) 25% 28%/cover}
+.king68 strong{font-size:.89em}
+#skillRoom40 .king68 nav{display:grid;gap:6px;max-width:47%}
+#skillRoom40 .cover66.king68 button{padding:.45em .8em;font-size:clamp(12px,1.7vw,22px)}

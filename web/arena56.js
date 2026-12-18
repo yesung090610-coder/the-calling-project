@@ -1,6 +1,6 @@
 // A rehearsal is a disposable in-memory game, using the same turn resolver and
 // renderer as the campaign. It never starts the account sync loop or saves a deck.
-const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57|58|66|67)$/)
+const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57|58|66|67|68)$/)
 const theatres56=[
  ['valley','엘라 골짜기','valley55.webp'],
  ['sea','홍해','sea56.webp'],
@@ -29,7 +29,7 @@ function rehearsal56(){
  if(!j.party.length){
   if(Number(exhibition56[0])>=66)s.fx=true
   j.met=allies.map((_,i)=>i)
-  j.party=Number(exhibition56[0])>=66?[13,4,5,16,14]:[5,4,13,16,14]
+  j.party=exhibition56[0]==='68'?[0,4,5,13,14]:Number(exhibition56[0])>=66?[13,4,5,16,14]:[5,4,13,16,14]
   perspective52=true
  }
  formation()
@@ -42,6 +42,7 @@ function rehearsal56(){
   box.className='skillRoom40 mosesRoom45 showSea66'
   box.innerHTML='<div class="sample40 cover66"><button class="gold" id="skillTitle40" onclick="watchMoses45(1)">갈라진 홍해 · 재생</button></div><footer><button onclick="this.closest(\'dialog\').close()">전장 체험</button></footer>'
   if(exhibition56[0]==='67')box.innerHTML=box.innerHTML.replace('watchMoses45(1)','watchMoses45(2,6)').replace('갈라진 홍해','우박과 불')+picker67()
+  if(exhibition56[0]==='68')box.innerHTML=`<div class="sample40 cover66 king68"><nav><button class="gold" id="skillTitle40" onclick="watchTrio47(0,1)">생명을 택한 판결</button><button onclick="watchTrio47(0,0)">듣는 마음</button><button onclick="watchTrio47(0,2)">왕홀의 일격</button></nav></div><footer><button onclick="this.closest('dialog').close()">전장 체험</button></footer>`
   box.showModal()
  }
 }
