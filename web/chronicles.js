@@ -138,7 +138,7 @@ function chord24(i,boss){
  ;(boss?[1,1.5,1.18,1,2]:[1,1.5,2,2.5]).forEach((pitch,n)=>setTimeout(()=>{if(s.fx)noteHz(root*pitch,boss?.9:.54,.04)},n*(boss?165:88)))
 }
 function phase24(f){
- return `<aside class="phase24" style="--t:${rival(f)[3]}"><small>PHASE　II</small><b>${fightName(f)}　·　${rival(f)[1]}</b></aside>`
+ return `<aside class="phase24" style="--t:${rival(f)[3]}"><small>PHASE　II</small><b>${fightName(f)}　·　${phase35(f)[0]}</b></aside>`
 }
 const perks24=['매 턴 부상 동료 HP +1','동료 스킬 피해 +2','첫 행동의 각성 게이지 +1','스킬 사용 후 게이지 1칸 유지']
 function study24(clock=accrue(readTimer(),Date.now())){

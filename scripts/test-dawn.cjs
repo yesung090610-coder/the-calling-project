@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -745,3 +745,49 @@ for(const reduced34 of [true,false]){
 }`,ctx)
 }
 console.log('PASS: fusion ceremony, 6-star overflow, preview isolation, reduced motion and normal playback')
+vm.runInContext(`
+const count35={single:0,row:0,enemies:0,allies:0}
+for(let i=0;i<allies.length;i++){count35[spellBook35[i][0]]++;assert(skillInfo35(i))}
+assert.deepEqual({...count35},{single:5,row:5,enemies:8,allies:14})
+;(()=>{
+ const j=journey()
+ j.fight=null;j.party=[13,1,4,5,6]
+ j.party.forEach(i=>{if(!j.met.includes(i))j.met.push(i)})
+ const fresh=(hp=25)=>j.fight={
+   i:0,mode:'boss',week:weekKey(todayNum()),max:100,enemy:100,hp:100,turn:0,used:[],log:'test',
+   army:{hp:40,stage:3},legion:true,tactics:true,field:{...deployLine(false),escorts:[hp,hp,hp,hp],mark:1},
+   meters:Object.fromEntries(j.party.map(i=>[i,2])),casts:{}
+ }
+ let f=fresh(3)
+ f.field.escorts[2]=20;f.field.escorts[3]=20
+ assert(!canAim32(f,0));assert(!canAim32(f,3))
+ act(13,true)
+ assert.deepEqual(f.field.escorts,[0,0,20,20]);assert.equal(f.enemy,100)
+ assert.deepEqual(f.summary.hits.map(h=>h.k),[1,2])
+ assert(canAim32(f,0));assert(canAim32(f,3))
+ f.meters[13]=2
+ act(13,true)
+ assert(f.summary.hits.some(h=>h.k===0));assert(f.summary.hits.some(h=>h.k===3));assert(f.enemy<100)
+ f=fresh();f.field.hp[13]=5;f.field.hp[5]=5;f.field.hp[6]=0
+ act(1,true)
+ assert(f.summary.heals.some(v=>v.n===13));assert(f.summary.heals.some(v=>v.n===5))
+ assert.equal(f.field.hp[6],0)
+ f=fresh();f.field.escorts=[0,0,0,0];f.field.mark=0;f.enemy=54
+ act(5,false)
+ assert.equal(f.enemy,50);assert.equal(f.summary.hit,0);assert(f.summary.entering);assert.equal(f.phaseTurn35,f.turn)
+ assert.equal(intent31(f).name,phaseBook35[0][1]);assert(arena().includes('거인의 분노'))
+ f.meters[6]=2;act(6,true)
+ assert(!f.summary.entering);assert(f.fx35?.wardTurns===1||f.fx35?.ward==null)
+ validatePack(snapshot())
+ f=fresh();f.field.escorts=[0,0,0,0];f.field.mark=0
+ addFx35(f,0,'bleed');assert.equal(tickBleed35(f)[0].damage,3)
+ assert.equal(activeFx35(f,0,'bleed'),1);tickBleed35(f);assert.equal(activeFx35(f,0,'bleed'),0)
+ addFx35(f,0,'silence');assert(!intent31(f).special)
+ const result=counterFx35(f,20,0)
+ assert.equal(result.counter,6);assert.equal(activeFx35(f,0,'silence'),1)
+ counterFx35(f,20,0);assert.equal(activeFx35(f,0,'silence'),0)
+ assert(addFx35(f,0,'stun'));assert.equal(counterFx35(f,20,0).counter,0);assert(!addFx35(f,0,'stun'))
+ j.fight=null
+ console.log('PASS: 32 authored scopes, locked front row on area effects, healing and KO, phase threshold and telegraph, ward, bleed, silence, stun expiry, saved combat')
+})()
+`,ctx)

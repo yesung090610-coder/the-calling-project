@@ -69,7 +69,7 @@ function fieldEnemy(f,k,end){
  const label=k?rank30(k):fightName(f)
  const active=!end&&targetIndex(f)===k
  const selectable=!end&&hp&&escortPower(f),locked=selectable&&!canAim32(f,k)
- return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}<b>${label} ${hp}/${k?(f.army?.hp||9):f.max}</b><progress max="${k?(f.army?.hp||9):f.max}" value="${hp}"></progress>${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${k||''} ${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
+ return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}<b>${label} ${hp}/${k?(f.army?.hp||9):f.max}</b><progress max="${k?(f.army?.hp||9):f.max}" value="${hp}"></progress>${badges35(f,k)}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${k||''} ${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
 }
 function arena(){
  const f=journey().fight,end=!f.hp||!f.enemy
@@ -78,15 +78,15 @@ function arena(){
  return `<section style="--land:${sceneTone(f)}" class="arena stage17 ${dungeon26(f)&&!f.turn?'entry26':''} ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
  <header class="head17"><div><small>${region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${title}</h2></div>
  ${end?'':fightTools(f)}</header>
- ${isBoss(f)?bossBar27(f):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
+ ${isBoss(f)?bossBar27(f)+(end?'':telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="duel crew25 ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
  ${s.simple?horizon(f):sky22(f)}${partyField(f,end)}
 
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
- <strong>${end?'✦':metric('danger',incoming(f))}</strong>
+ <strong>${end?'✦':metric('danger',forecast35(f))}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
  ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank30(targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
- ${end?'':aimBar32(f)}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
+ ${end?'':aimBar32(f)+badges35(f,'team')}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
  ${end?'':terrain22(f)+bonus24(f)}${end?recap(f)+storyEnding(f):companyMoves25(f)}
  ${linkStrip(f)}
  ${tower27(f)&&!f.enemy&&f.floor<100?`<button class="gold" onclick="nextFloor27()">다음 층　·　${f.floor+1}층 →</button>`:''}

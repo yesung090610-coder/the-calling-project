@@ -69,6 +69,11 @@ function validatePack(raw){
   if(g.journey.fight.events&&(!Array.isArray(g.journey.fight.events)||g.journey.fight.events.length>4||!g.journey.fight.events.every(v=>typeof v==="string"&&v.length<180)))throw Error()
   const f=g.journey.fight
   if(f.mode==='tower'&&(!nat(f.floor)||f.floor<1||f.floor>100||f.floor!==Math.min(100,(p?.fellow25?.ascent?.floor||0)+1)&&!(f.enemy===0&&p?.fellow25?.ascent?.floor===f.floor)))throw Error()
+  if(f.phaseTurn35!=null&&(!nat(f.phaseTurn35)||f.phaseTurn35>f.turn))throw Error()
+  if(f.fx35!=null){
+   const {en,ward,wardTurns,stunReady}=f.fx35
+   if(!en||typeof en!=='object'||Array.isArray(en)||!Object.entries(en).every(([k,e])=>/^[0-4]$/.test(k)&&+k<=f.field.escorts.length&&e&&typeof e==='object'&&!Array.isArray(e)&&Object.entries(e).every(([n,v])=>['bleed','stun','silence','weaken'].includes(n)&&nat(v)&&v>=1&&v<=2))||![ward??0,wardTurns??0,stunReady??0].every(nat)||(ward??0)>10||(wardTurns??0)>2)throw Error()
+  }
   if(f.mode==='depth'&&(!indexes([f.depth],6)||!Array.isArray(f.queue)||!f.queue.every(i=>g.journey.party.includes(i))||!nat(f.wave)||f.wave<1||f.wave>3||![f.bleed??0,f.silence??0,f.shield??0].every(nat)))throw Error()
   if(f.meters){
    const ids=g.journey.party

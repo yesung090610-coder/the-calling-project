@@ -12,8 +12,12 @@ const arts31=[
  ['철검 베기','iron','전열 연속 충돌',2],
  ['기병 참격','flag','게이지 최다 추격',2]
 ]
-function intent31(f){
- const special=dungeon26(f)?f.turn%3===2:previewDamage(f)>=10
+function intent31(f,muted=false){
+ if(!muted&&!threatened35(f,'silence')&&phaseSpecial35(f)){
+  const [,name,art,hits,tip]=phase35(f)
+  return {special:true,art,projectile:art,name,tip,hits}
+ }
+ const special=!muted&&!threatened35(f,'silence')&&(dungeon26(f)?f.turn%3===2:previewDamage(f)>=10)
  const alt=dungeon26(f)&&({1:['화살','arrow','화살비',3],2:['물어뜯기','claw','세 갈래 발톱',3],5:['모래바람','sand','회오리',3]})[f.depth]
  const [basic,art,tip,hits]=alt||arts31[f.i]
  return {special,art:special?art:'cut',projectile:special?art:alt?['arrow','claw','sand'][[1,2,5].indexOf(f.depth)]:['spear','cut','cut','arrow','fire','cut','spear','arrow','cut','cut'][f.i],name:special?rival(f)[1]:basic,tip:special?tip:'평타',hits:special?hits:1}
@@ -23,7 +27,7 @@ function focus31(f,live,front){
  if(!special)return
  const back=live.filter(i=>!front.includes(i))
  if(['rose','arrow'].includes(art))return back[0]
- if(['spear','wheel','stone','iron'].includes(art))return front[f.turn%front.length]
+ if(['spear','wheel','stone','iron','claw','sand'].includes(art))return front[f.turn%front.length]
  if(['flag','seal'].includes(art))return live.slice().sort((a,b)=>meter25(f,b)-meter25(f,a))[0]
  if(art==='fire'||art==='crown')return live.slice().sort((a,b)=>(art==='fire'?-1:1)*(f.field.hp[a]-f.field.hp[b]))[0]
 }

@@ -47,7 +47,7 @@ function badge32(i){
 }
 function bio32(i){
  const talent={제어:'기절',치유:'불길 억제',지원:'침묵',수호:'보호막',공격:'출혈'}[trait26(i)]
- return `<p class="origin32">${badge32(i)} ${classes32[jobs32[i][0]][2]}<br>${jobs32[i][1]}<br><small>${allies[i][3]} · 던전 특기 ${talent}</small></p>`
+ return `<p class="origin32">${badge32(i)} ${classes32[jobs32[i][0]][2]}<br>${jobs32[i][1]}<br><strong>${skillInfo35(i)}</strong><br><small>${allies[i][3]} · 던전 특기 ${talent}</small></p>`
 }
 function chooseClass32(btn,n){
  const host=btn.closest('.codex24')
