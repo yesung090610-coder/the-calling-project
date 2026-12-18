@@ -92,7 +92,7 @@ function correctTime(k,i,prior){
 }
 const bonds14=[[13,28,'받는 피해 −2','동료 뽑기 · 아론'],[5,29,'기본 공격 치명타 +20%p','동료 뽑기 · 요나단'],[3,30,'회복 기술 +3','동료 뽑기 · 요한'],[15,31,'하만의 봉인 면역','동료 뽑기 · 실라'],[4,21,'보스·레이드 공격 피해 +3','동료 뽑기 · 갈렙']]
 function linked(k){return bonds14[k].slice(0,2).every(i=>journey().party.includes(i)&&standing(i))}
-function roleOf(i){
+function trait26(i){
  if([0,3,17,23].includes(i))return '제어'
  const [d,h,b]=allies[i].slice(4,7)
  return b>=8?'수호':h>=8?'치유':d>=9?'공격':'지원'

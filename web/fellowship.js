@@ -6,7 +6,7 @@ function ledger25(){
 }
 const level25=i=>ledger25().levels[i]||1
 const price25=i=>5+level25(i)*5
-const max25=(i,lv)=> (roleOf(i)==='수호'?30:26)+2*(lv-1)
+const max25=(i,lv)=> (trait26(i)==='수호'?30:26)+2*(lv-1)
 function levelUp25(i){
  const j=journey(),book=ledger25(),lv=level25(i),cost=price25(i)
  if(lockedTab||j.fight||!j.met.includes(i)||lv>=50||book.words<cost)return
@@ -19,16 +19,16 @@ function levelUp25(i){
 }
 function growth25(i){
  const w=ledger25().words,l=level25(i),cost=price25(i),stop=journey().fight
- return `${starPanel26(i)}<div class="train25"><b>Lv. ${l} · HP ${unitMax(i)} · 평타 ${basic25(i)}</b><span>말씀 ${w}</span>
+ return `${starPanel26(i)}<div class="train25"><b>Lv. ${l} · HP ${unitMax(i)} · 평타 ${basic25(i)}</b><span>${icon32('words')}말씀 ${w}</span>
  <button onclick="levelUp25(${i})" ${l>=50||stop||w<cost?'disabled':''}>${l>=50?'최고 레벨':stop?'전투 종료 후 성장':w<cost?'말씀 '+(cost-w)+' 부족':'레벨업 · 말씀 '+cost}</button></div>`
 }
 function hall25(){
  const book=ledger25(),j=journey()
  return `<header><div><small>THE CALLING　/　SUMMON</small><h2 id="hallTitle25">소환의 전당</h2></div><button onclick="byId('hall25').close()" aria-label="닫기">×</button></header>
- <div class="bank25"><b>뽑기권 ${s.box}장</b><span>${s.g.toLocaleString()} G</span><span>말씀 ${book.words}</span></div>
+ <div class="bank25">${stash32('box')} ${stash32('g')} ${stash32('words')}</div>
  <div class="portals25">
  ${portal26(0,1)}${portal26(1,1)}${portal26(0,10)}${portal26(1,10)}</div>
- <p>${j.fight?'전투를 마치면 다시 뽑을 수 있어.':'동료 '+j.met.length+' / 32 · 동료권 '+(book.friend||0)+' · SR+권 '+(book.rare||0)+' · 동료 5명까지 중복 없이 자동 편성'}</p>
+ <p>${j.fight?'전투를 마치면 다시 뽑을 수 있어.':'동료 '+j.met.length+' / 32 · '+icon32('friend')+'동료권 '+(book.friend||0)+' · '+icon32('rare')+'SR+권 '+(book.rare||0)+' · 동료 5명까지 중복 없이 자동 편성'}</p>
  <div class="demo28">무료 연출 미리보기 <button onclick="previewDraw28()">동료 10연속</button> <button onclick="previewDraw28(true)">장비 10연속</button></div><details><summary>확률과 비용 · 중복 보상</summary>대상 인물마다 같은 확률로 뽑아. 기본 32명 중 R 10명, SR 12명, SSR 8명, UR 2명. SSR 이상 없이 29회가 지나면 다음은 SSR 이상 확정이야. 중복 시 말씀 15개와 같은 동료 카드 1장을 받아. 도감에서 1장마다 별 하나를 올릴 수 있어. 6성 이후엔 카드 대신 공용 조각 1개를 받아. SR+권 → 동료권 → 공용 뽑기권 → 100 G 순으로 사용해. 장비는 공용권과 골드만 사용해.</details>
   <small>퀘스트 완료 시 뽑기권 1장과 말씀 5개 · 공부 30분 보상 수령 시 말씀 10개</small>
  <div class="actions">${[[11,'동료 성장'],[12,'덱 편성'],[4,'무기고']].map(([n,label])=>`<button onclick="byId('hall25').close();openPage(${n})">${label}</button>`).join('')}</div>`
@@ -61,7 +61,7 @@ function migrate25(){
  f.casts={}
  if(!f.hp||!f.enemy)return
  for(const i of j.party){
-  const oldMax=roleOf(i)==='수호'?18:14
+  const oldMax=trait26(i)==='수호'?18:14
   f.field.hp[i]=Math.min(unitMax(i),Math.ceil((f.field.hp[i]??oldMax)*unitMax(i)/oldMax))
   f.meters[i]=Math.min(2,(f.charge||0)+(active19(2)?1:0))
  }
@@ -74,7 +74,7 @@ const meter25=(f,i)=>f.meters?.[i]||0
 const full25=(f,i)=>meter25(f,i)>=2
 const charged25=(f,i)=>bondLevel(i)===4||((f.casts?.[i]||0)+1)%2===0
 function basic25(i){
- return 3+collection27()+stars26(i)+Math.ceil(allies[i][4]/4)+level25(i)+Math.floor((s.bag[s.equip]?.l||0)/5)+gearStat('attack')+synergy()
+ return 3+(jobs32[i][0]===2?1:0)+collection27()+stars26(i)+Math.ceil(allies[i][4]/4)+level25(i)+Math.floor((s.bag[s.equip]?.l||0)/5)+gearStat('attack')+synergy()
 }
 function companyMoves25(f){
  const active=journey().party
@@ -82,7 +82,7 @@ function companyMoves25(f){
  const wait=dungeon26(f)&&order26(f)[0]!==i,hp=f.field.hp[i],m=meter25(f,i),max=unitMax(i),ready=full25(f,i),charged=charged25(f,i)
  const title=charged?finals24[i]||allies[i][1]:allies[i][1]
  return `<div class="unit25 ${wait?'wait26':''} ${hp?'':'ko25'} ${ready&&hp?'ready25':''}" style="--c:${allies[i][7]}">
- <div>${cardArt24(i)}<span><b>${allies[i][0]}　Lv.${level25(i)}</b><small>HP ${hp} / ${max}</small><progress value="${hp}" max="${max}"></progress></span></div>
+ <div>${cardArt24(i)}<span><b>${allies[i][0]}　Lv.${level25(i)}</b>${badge32(i)}<small>HP ${hp} / ${max}</small><progress value="${hp}" max="${max}"></progress></span></div>
  <button onclick="act(${i},false)" ${hp&&!wait?'':'disabled'}>${sigil('blade')} 평타 · ${basic25(i)}</button>
  <div class="gauge25" aria-label="스킬 게이지 ${m}/2"><i class="${m?'fill25':''}"></i><i class="${ready?'fill25':''}"></i></div>
  <button class="magic25" onclick="act(${i},true)" ${wait||!hp||!ready||sealed(f)?'disabled':''}><b>${title}</b><small>${!hp?'OUT':sealed(f)?'봉인':wait&&ready?"충전 완료":ready?(charged?'✦ 각성':'사용 가능'):'충전 '+m+' / 2'}</small></button></div>`
@@ -152,7 +152,7 @@ function act(i,skill=false,pair=-1){
  let tags=[]
  if(dungeon26(f))[d,tags]=rules26(f,i,skill,d)
  const resisted=reduction30(f,d),damage=Math.min(d-resisted,enemyHP)
- if(mark){f.field.escorts[mark-1]-=damage;if(!f.field.escorts[mark-1])f.field.mark=0}
+ if(mark){f.field.escorts[mark-1]-=damage;if(!f.field.escorts[mark-1])f.field.mark=targetIndex(f)}
  else f.enemy-=damage
  if(h&&patient!=null&&!f.restored24){h+=restore;f.restored24=true}
  const heal=patient==null?0:Math.min(h,unitMax(patient)-f.field.hp[patient])

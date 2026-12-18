@@ -9,7 +9,7 @@ const leaderHP30=(hp,n=size30())=>Math.ceil(hp*[0,.47,.65,.79,.91,1][n])
 const routeHP30=(mode,c=progression().chapter)=>leaderHP30(mode==='story'?storyHP30(c):({boss:150,raid:205,trip:92})[mode]+Math.min(11,c)*(mode==='trip'?5:10))
 function army30(f,c,guard=guardHP30(c)){
  const count=journey().party.length-1
- f.field.mark=count&&f.mode==='story'?1:0
+ f.field.mark=count?1:0
  f.army={stage:c,hp:guard}
  f.field.escorts=Array(count).fill(guard)
  f.legion=count>0
@@ -35,8 +35,8 @@ function counter30(f){
 }
 function tactics30(f){
  const live=escortPower(f),def=live*guardDEF30(f.army.stage)
- const note=f.opening?'대장 노출 · 이번 턴 DEF 0':live?'대장 DEF '+def+(cover30(f)?' · 피해 −'+cover30(f)+'%':'')+' · 병사 처치 시 반격 약화':'부대 격파 · 대장 노출'
- return `<div class="warning18">${note}${live&&previewDamage(f)>=10?'　·　강공격 후 1턴 노출':''}</div>`
+ const note=shield32(f)?'전열을 모두 쓰러뜨리면 후열과 대장 조준 가능':f.opening?'대장 노출 · 이번 턴 DEF 0':live?'대장 DEF '+def+(cover30(f)?' · 피해 −'+cover30(f)+'%':'')+' · 병사 처치 시 반격 약화':'부대 격파 · 대장 노출'
+ return `<div class="warning18">${note}${live&&!shield32(f)&&previewDamage(f)>=10?'　·　강공격 후 1턴 노출':''}</div>`
 }
 function guardArt30(f,k){
  const hue=rival(f)[3],weapon=[

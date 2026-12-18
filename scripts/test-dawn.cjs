@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -104,7 +104,7 @@ for(let n=0;n<12;n++){
 }
 ledger25().levels={};p14.tickets=1;mission('boss');j.fight.enemy=48
 assert(secondPhase(j.fight));assert.equal(incoming(j.fight),power30(j.fight,previewDamage(j.fight))+2+4)
-act(j.party[0]);assert(j.fight.enemy<48)
+act(j.party[0]);assert.equal(j.fight.enemy,48);assert.equal(j.fight.summary.mark,1);assert(j.fight.summary.damage>0)
 validatePack(snapshot())
 console.log('PASS: button syntax, midnight split, rewards, five links, 12 chapters, boss, backup')
 `,ctx)
@@ -183,7 +183,7 @@ fld.field.hp[5]=0;fld.hp=teamHP25(fld);const prev=fld.turn
 act(5);assert.equal(prev,fld.turn)
 fld.field.hp[30]=2;fld.meters[30]=2;fld.roll=1
 act(30,true);assert(fld.field.hp[30]>2)
-fld.enemy=1;act(13)
+fld.field.escorts.fill(0);fld.enemy=1;act(13)
 assert.equal(fld.enemy,0);assert(arena().includes('MVP'))
 validatePack(snapshot());j.fight=null
 console.log('PASS: companion-only field, individual gauges, KO, healing, MVP and cinematics')
@@ -205,11 +205,11 @@ for(let t=0;t<13;t++){
 }
 p14.tickets=1;p14.boss=0;mission('boss')
 const foe18=j.fight
-assert(foe18.tactics&&enemyArmor(foe18)===8)
+assert(foe18.tactics&&shield32(foe18)&&!canAim32(foe18,0))
 assert(byId('sides18').innerHTML.includes('OPPOSITION'))
 foe18.roll=13;act(0)
 assert(foe18.opening&&enemyArmor(foe18)===0)
-foe18.roll=3;act(0);assert.equal(enemyArmor(foe18),8)
+foe18.roll=3;act(0);assert.equal(enemyArmor(foe18),0);foe18.field.escorts=[0,0,9,9];foe18.field.mark=0;assert.equal(enemyArmor(foe18),4)
 assert.equal(foe18.events.length,2)
 validatePack(snapshot())
 for(const [index,rank] of ranks.entries()){
@@ -523,7 +523,7 @@ for(let k=0;k<5;k++){
  const [a,b,title]=duos27[k]
  j.party=[a,b];j.line=null;practiceBattle()
  const f=j.fight
- f.enemy=f.max=500;f.roll=0
+ f.enemy=f.max=500;f.roll=0;f.field.escorts.fill(0)
  f.meters[a]=2
  act(a,true,k);assert.equal(f.turn,0)
  f.meters[b]=2
@@ -625,7 +625,7 @@ for(let n=1;n<=5;n++)for(let c=0;c<12;c++){
  handlers(arena())
  validatePack(snapshot())
  if(n>1){
-  pickTarget(n-1);assert.equal(targetIndex(f),n-1)
+  pickTarget(n-1);assert.equal(targetIndex(f),n>3?1:n-1)
   f.turn=3;const a=incoming(f)
   f.field.escorts[n-2]=0;f.field.mark=0
   assert.equal(incoming(f),a-3)
@@ -668,4 +668,43 @@ batch31(true);assert.equal(stars26(13),6);assert.equal(stars26(28),5);assert.equ
 batch31(true);assert.equal(l29.wild,before31+2);assert.equal(plan31().length,0)
 validatePack(snapshot())
 console.log('PASS: ten enemy kits, target priority, multi-hit totals and bulk merge replay protection')
+`,ctx)
+
+vm.runInContext(`
+assert.deepEqual([...new Set(allies.map((_,i)=>roleOf(i)))].sort(),['디펜더','서포터','어태커'])
+assert.equal(jobs32.length,32)
+for(let i=0;i<32;i++){assert(bio32(i).includes(allies[i][3]));assert(!bio32(i).includes('undefined'))}
+handlers(codex24())
+j.party=[5,29,13,28,18];j.line=null;j.fight=null;practiceBattle()
+const row32=j.fight
+row32.field.escorts=[1,1,1,1];row32.enemy=row32.max=300
+row32.opening=true
+for(const k of [0,3,4]){
+ pickTarget(k);assert.equal(targetIndex(row32),1)
+ row32.field.mark=k;assert.equal(targetIndex(row32),1)
+ assert(front32(autoMark(row32)))
+}
+pickTarget(2);row32.meters[5]=2;act(5,true)
+assert.equal(row32.summary.mark,2);assert.equal(row32.enemy,300)
+assert.deepEqual(row32.field.escorts,[1,0,1,1])
+pickTarget(4);assert.equal(targetIndex(row32),1)
+act(13);assert.equal(shield32(row32),false)
+pickTarget(3);row32.meters[5]=row32.meters[29]=2
+const pair32=duos27.findIndex(([a,b])=>a===5&&b===29||a===29&&b===5)
+assert(pair32>=0);act(duos27[pair32][0],true,pair32)
+assert.equal(row32.summary.mark,3);assert.equal(row32.field.escorts[3],1)
+pickTarget(0);act(5);assert(row32.enemy<300)
+validatePack(snapshot());j.fight=null
+s.xp=threshold(10);s.xpCurve=1;delete p14.rewardLevel32
+const pre32=p14.tickets,ore32=p14.ore,word32=l29.words
+route32();handlers(byId('moment').innerHTML)
+assert(byId('moment').innerHTML.includes('Lv. 11'))
+claim32(11);assert.equal(earned32(),1)
+claim32(2);assert.equal(p14.ore,ore32+2)
+claim32(2);assert.equal(p14.ore,ore32+2)
+claim32(10);assert.equal(earned32(),10);assert.equal(p14.tickets,pre32+3);assert(l29.words>word32)
+claim32(10);assert.equal(p14.tickets,pre32+3)
+assert.equal(validatePack(snapshot()).game.progress.rewardLevel32,10)
+assert.equal(new Set(Object.keys(materials32).map(icon32)).size,11)
+console.log('PASS: front gate, free targeting, duo, 32 classes, past levels and one-time payouts')
 `,ctx)

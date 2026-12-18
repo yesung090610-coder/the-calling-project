@@ -99,6 +99,6 @@ function regalia19(i,c){
   '제어':'M15 8l13 6 4-12 4 12 13-6-7 12H22Z',
   '지원':'M18 10l8 3 6-4 6 4 8-3-5 6-9-2-9 2Z',
   '치유':'M18 9l8 1 6 5 6-5 8-1-6 6H24ZM31 3h2v2h3v2h-3v3h-2V7h-3V5h3Z'
- }[roleOf(i)]
+ }[trait26(i)]
  return `<path fill="#ffe69b" stroke="#302038" d="${d}"/><path fill="${c}" stroke="#fff6d2" stroke-width=".55" d="M32 10l3 4-3 4-3-4Z"/>`
 }

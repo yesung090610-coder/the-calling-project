@@ -8,6 +8,7 @@ function enemyArmor(f){
  return escortPower(f)*(f.army?guardDEF30(f.army.stage):2)
 }
 function autoMark(f){
+ if(shield32(f))return f.field.escorts[0]?1:2
  if(!f.tactics||f.opening||f.enemy<20||f.depth===0&&dungeon26(f))return 0
  return f.field.escorts.findIndex(n=>n>0)+1
 }
@@ -35,14 +36,14 @@ function sides18(){
   <h4>${tell31(f)}</h4><p>${intent31(f).tip}</p><p>${rival(f)[5]}</p>
   ${done?'':`<div class="intent18">${metric('danger',incoming(f))} 이번 턴</div><p>${f.i===3?'다음 공격은 무작위':('다음 기본 위력　'+(f.army?power30(f,rival(f)[4][(f.turn+1)%rival(f)[4].length]):rival(f)[4][(f.turn+1)%rival(f)[4].length]))}</p>`}
   ${f.tactics&&!done?`<p>병사마다 대장 DEF +${f.army?guardDEF30(f.army.stage):2}<br>강공격 직후 한 턴 무효</p><p>${f.army?'병사마다 반격 +1 · 4턴마다 병사당 추가 +2':'5턴마다 적 공격 +1 · 최대 +2'}</p>`:''}
-  ${escortPower(f)&&!done?[0,...f.field.escorts.map((_,i)=>i+1)].map(k=>!k||f.field.escorts[k-1]?`<button aria-pressed="${targetIndex(f)===k}" onclick="pickTarget(${k})">${!k?'대장':(rank30(k)+' · '+f.field.escorts[k-1]+' HP')}</button>`:'').join(''):''}`
+  ${escortPower(f)&&!done?[0,...f.field.escorts.map((_,i)=>i+1)].map(k=>!k||f.field.escorts[k-1]?`<button aria-pressed="${targetIndex(f)===k}" ${canAim32(f,k)?'':'disabled'} onclick="pickTarget(${k})">${!k?'대장':(rank30(k)+' · '+f.field.escorts[k-1]+' HP')}</button>`:'').join(''):''}`
  }else if([0,1,2,5].includes(tab)||s.simple){
   left=`<small>STUDY　/　TODAY</small><h3>오늘의 공부</h3><div id="sideClock18"></div><button onclick="focusRoomOpen()">집중 모드</button><button onclick="showStudyLog()">기록 보기</button>`
   right=`<small>GOAL</small><h3>${esc(s.school||'도시샤대학교 심리학부')}</h3><p>${countdown()}</p><p>퀘스트 ${doneCount()} / ${activeCount()}</p><progress max="${activeCount()}" value="${doneCount()}"></progress><button onclick="openPage(0)">퀘스트 보기</button>`
  }else{
   left+=`<button onclick="openPage(12)">덱 편성 →</button>`
   right=`<small>ARMORY</small>${worn||'<p>장착한 장비 없음</p>'}<button onclick="openPage(4)">무기고 →</button><small>RESOURCES</small>
-  <p>말씀 <b>${ledger25().words}</b></p><p>골드 <b>${s.g.toLocaleString()} G</b></p><p>강화석 <b>${p.ore}</b></p><p>행동력 <b>${p.energy}</b></p><p>보스 도전권 <b>${p.tickets}</b></p>`
+  <p>${icon32('words')}말씀 <b>${ledger25().words}</b></p><p>${icon32('g')}골드 <b>${s.g.toLocaleString()} G</b></p><p>${icon32('ore')}강화석 <b>${p.ore}</b></p><p>${icon32('energy')}행동력 <b>${p.energy}</b></p><p>보스 도전권 <b>${p.tickets}</b></p>`
   if(tab===4||tab===6)right+=`<small>SUMMON</small><p>전설 이상까지 최대 ${50-s.pity}회</p><p>신화 이상까지 최대 ${200-s.rare}회</p><button onclick="summon25()">동료 · 장비 뽑기</button>`
   else right+=`<button onclick="openPage(10)">${p.chapter<12?chapters[p.chapter][0]:'스토리'} →</button>`
  }

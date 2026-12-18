@@ -60,7 +60,7 @@ function power27(){
 }
 function growth27(i){
  const x=exalt27(i),p=progression(),m=mastery27(i)
- return `<div class="master27"><b>숙련 ${m}/10 · 스킬 주 능력 +${m}</b><small>${m===10?'최대 숙련':'다음 단계까지 보상 전투 '+(5-(ascent27().wins[i]||0)%5)+'승'}</small><b>전용 무기 초월 ${x}/3 · 고유 효과 +${2*x}</b><button onclick="transcend27(${i})" ${journey().fight||signatureRank(i)<5||x===3||!(p.shards>=2)?'disabled':''}>${x===3?'최종 초월':signatureRank(i)<5?'무기 +5에서 초월 가능':'초월 · 각성석 2개 / 보유 '+(p.shards||0)}</button></div>`
+ return `<div class="master27"><b>숙련 ${m}/10 · 스킬 주 능력 +${m}</b><small>${m===10?'최대 숙련':'다음 단계까지 보상 전투 '+(5-(ascent27().wins[i]||0)%5)+'승'}</small><b>전용 무기 초월 ${x}/3 · 고유 효과 +${2*x}</b><button onclick="transcend27(${i})" ${journey().fight||signatureRank(i)<5||x===3||!(p.shards>=2)?'disabled':''}>${icon32('shards')}${x===3?'최종 초월':signatureRank(i)<5?'무기 +5에서 초월 가능':'초월 · 각성석 2개 / 보유 '+(p.shards||0)}</button></div>`
 }
 function transcend27(i){
  const p=progression()

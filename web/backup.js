@@ -36,6 +36,7 @@ function validatePack(raw){
   if(j.fight&&(!indexes([j.fight.i],allies.length)||!indexes(j.fight.used,allies.length)||![j.fight.turn,j.fight.hp,j.fight.enemy,j.fight.max].every(nat)))throw Error()
  }
  const p=g.progress
+ if(p?.rewardLevel32!=null&&(!nat(p.rewardLevel32)||p.rewardLevel32<1))throw Error()
  if(p?.fellow25){
   if(p.fellow25.ascent!=null){
    const {floor,wins,exalt}=p.fellow25.ascent

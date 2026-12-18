@@ -153,13 +153,13 @@ function figure(i,mini=false,awake=bondLevel(i)===4){
 }
 function signatureDetail(i){
  const [w,m,r]=signatures[i],a=allies[i],rank=signatureRank(i),p=progression()
- return `${growth25(i)}${growth27(i)}<div class="full24">${cardArt24(i)}<button onclick="trial28(${i})">스킬 미리보기</button><button onclick="previewFilm24(${i})">✦ ${finals24[i]||a[1]} · 각성 연출</button></div><small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
+ return `${bio32(i)}${growth25(i)}${growth27(i)}<div class="full24">${cardArt24(i)}<button onclick="trial28(${i})">스킬 미리보기</button><button onclick="previewFilm24(${i})">✦ ${finals24[i]||a[1]} · 각성 연출</button></div><small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
  <button onclick="preview19(this,${i})">각성 전후 비교</button>
  <blockquote class="line19">“${linesComp19[i]}”<small>창작 대사 · ${a[3]}</small></blockquote>
  <p>${m}<br><strong>${r}</strong></p>
  <p>${a[1]}　·　${statLine(battleStats(i))}</p>
  <p class="loreNote">외형과 무기는 성경 일화를 바탕으로 한 게임 디자인이야.</p>
- <button class="gold" onclick="forgeSignature(${i})" ${rank>=5||p.ore<2?'disabled':''}>${rank>=5?'최대 강화':'강화석 2개로 강화 · 보유 '+p.ore+'개'}</button>
+ <button class="gold" onclick="forgeSignature(${i})" ${rank>=5||p.ore<2?'disabled':''}>${icon32('ore')}${rank>=5?'최대 강화':'강화석 2개로 강화 · 보유 '+p.ore+'개'}</button>
  <button onclick="this.closest('dialog').close()">닫기</button>`
 }
 function viewSignature(i){

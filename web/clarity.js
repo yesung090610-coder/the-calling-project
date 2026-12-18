@@ -39,10 +39,10 @@ function adventurePanel(){
  <details><summary>전체 여정과 성경 구절</summary><p>성경 일화를 바탕으로 만든 게임이야. 동료를 뽑고 출전 덱을 편성해.</p>${chapters.map(([n,a,t,line,ref],i)=>`<p>${i<p.chapter?'✓':i===p.chapter?'▶':'◇'} ${i+1}. ${n} · ${t}　${allies[a][0]}${i<p.chapter?'<br>'+line+' '+ref:''}</p>`).join('')}</details></section>
 `:roadMap22()
  return story+'<button class="door26" onclick="openPage(3)">✦　던전　 /　여섯 가지 시련　→</button>'+adventures24()+`<h3 class="moreRoutes">다른 모험</h3><div class="sideRoutes">
- ${card('redRoute',3,'보스전',foes[bossId()][0],'HP '+routeHP30('boss')+' · 도전권 '+p.tickets+'장 보유 · 희귀 이상 상자','boss','도전권 1장 사용',wait||(!p.tickets?'일일 퀘스트를 모두 완료하면 도전권과 기본 상자를 받아.':''))}
+ ${card('redRoute',3,'보스전',foes[bossId()][0],'HP '+routeHP30('boss')+' · '+icon32('tickets')+'도전권 '+p.tickets+'장 보유 · 희귀 이상 상자','boss','도전권 1장 사용',wait||(!p.tickets?'일일 퀘스트를 모두 완료하면 도전권과 기본 상자를 받아.':''))}
  ${card('violetRoute',11,'주간 레이드','느부갓네살','HP '+routeHP30('raid')+' · 매주 월요일 갱신 · 전설 이상 상자','raid','레이드 시작',raidDone?'완료':wait,raidDone)}
- ${card('greenRoute',8,'원정','장비 탐색','행동력 '+p.energy+' 보유 · 장비와 강화석 2개','trip','행동력 5 사용',wait||(p.energy<5?'30분 공부한 뒤 홈에서 행동력 5를 받아.':''))}
- </div><section class="prep"><h3>전투 준비</h3><p>보스전과 레이드는 5인 편성을 추천해. 호위병을 먼저 쓰러뜨리면 대장의 공격과 보호가 약해져. 전투를 포기하면 사용한 행동력과 도전권은 돌아오지 않아.</p><div class="actions"><button onclick="openPage(12)">덱 편성 →</button><button onclick="openPage(4)">무기고 →</button></div></section>${routeHistory()}${codexFoes()}`
+ ${card('greenRoute',8,'원정','장비 탐색',icon32('energy')+'행동력 '+p.energy+' 보유 · 장비와 강화석 2개','trip','행동력 5 사용',wait||(p.energy<5?'30분 공부한 뒤 홈에서 행동력 5를 받아.':''))}
+ </div><section class="prep"><h3>전투 준비</h3><p>보스전과 레이드는 5인 편성을 추천해. 창병과 방패병을 모두 쓰러뜨리면 대장과 후열을 조준할 수 있어. 적을 고른 뒤 동료의 평타나 스킬을 눌러 줘. 전투를 포기하면 사용한 행동력과 도전권은 돌아오지 않아.</p><div class="actions"><button onclick="openPage(12)">덱 편성 →</button><button onclick="openPage(4)">무기고 →</button></div></section>${routeHistory()}${codexFoes()}`
 }
 function nextQuest(){
  for(const group of schedule(date)){

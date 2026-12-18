@@ -1,0 +1,69 @@
+
+/* Selection strip mirrors the battlefield. */
+#app .aim32{display:flex;align-items:center;justify-content:center;gap:5px;margin:5px auto;flex-wrap:wrap;padding:5px 0;border-block:1px solid #b4945447}
+#app .aim32>span{font:700 12px var(--epic);color:#ffdda0;padding:2px}
+#app .aim32 button{display:grid;gap:2px;min-width:58px;margin:0;padding:6px 10px;background:#1c3044;border:1px solid #679dba;border-radius:4px;color:#e3f8ff;font-size:13px;line-height:1.25}
+#app .aim32 button small{font:11px Georgia;color:inherit;letter-spacing:0}
+#app .aim32 button:disabled{background:#131722;border-color:#464959;color:#b3b4c5;opacity:.78}
+#app .aim32 button[aria-pressed=true]{background:linear-gradient(#ffd88e,#eeaa62);color:#3e1e0a;border-color:#fff1c6;box-shadow:0 0 14px #e9a75255}
+#app .duel .enemy17.sealed32>svg{opacity:.65;filter:grayscale(.75)}
+#app .duel .enemy17.sealed32:after{content:'후열 잠김';position:absolute;top:24%;background:#080e1ce6;color:#ddd2bf;border:1px solid #a59986;border-radius:4px;white-space:nowrap;padding:2px 5px;font-size:clamp(9px,1.2cqw,12px);pointer-events:none}
+#app .duel .enemy17.locked17 .aim17{box-shadow:0 0 14px #ffca5170,inset 0 0 10px #ffbb3b50;border:1px solid #ffe19e}
+#app .duel .enemy17[hidden]{display:none!important}
+#app .job32,#moment .job32{color:var(--job);display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;letter-spacing:0;font:700 12px/1.45 var(--epic);vertical-align:middle}
+#app .job32 svg,#moment .job32 svg{display:inline-block;width:14px;height:14px;fill:currentColor;flex:none;filter:drop-shadow(0 1px 2px #0009);margin:0}
+#app .unit25 .job32{display:flex;width:fit-content;font-size:11px}
+#app .cards24 button[hidden]{display:none}
+#app .classList32{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap;justify-content:center}
+#app .classList32 button{background:#101829;border:1px solid #49536e;color:#fff3be;padding:6px 10px;font-size:13px;border-radius:4px}
+#app .classList32 button[aria-pressed=true]{border-color:#ffd994;background:#342d3e;box-shadow:inset 0 0 8px #ffcf6430}
+#moment .origin32{background:linear-gradient(90deg,transparent,#38445b70,transparent);padding:10px;border-block:1px solid #e8b46666;color:#ffebca;font-size:14px}
+#moment .origin32 .job32{font-size:16px;margin-right:8px}
+:is(#app,#moment,#hall25) svg.mat32{display:inline-block;width:1.62em;height:1.62em;min-width:18px;max-width:32px;max-height:32px;vertical-align:middle;margin:0 3px 0 0;flex:none;filter:drop-shadow(0 2px 2px #04091b88);position:static;transform:none}
+:is(#app,#moment,#hall25) .item32{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:3px;font:600 13px/1.4 system-ui;color:#f6efd7;vertical-align:middle}
+.item32 b{color:#ffdf8e}
+#app .hud20 .profile20{background:linear-gradient(#24253eef,#0d1428ef);border:1px solid #ad874d;gap:0;padding-right:10px;box-shadow:0 4px 12px #05091966}
+#app .hud20 .profile20 button{border:0;box-shadow:none;margin:0;padding:0;background:none;font:inherit;height:100%;text-align:left}
+#app .hud20 .portrait32{position:absolute;left:0;top:0;width:1px}
+#app .hud20 .xp32{position:relative}
+#app .xp32:hover progress{filter:drop-shadow(0 0 4px gold)}
+.pending32:after{content:'!';display:grid;place-items:center;position:absolute;right:-14px;top:-5px;font:bold 12px Georgia;color:white;border:1px solid #ffde84;background:#c84333;border-radius:50%;height:16px;width:16px}
+#app .hud20 .wealth20{gap:3px}
+#app .simple32{font-size:13px;padding:5px 8px}
+#moment.route32{padding:0;width:min(620px,95vw);max-height:90dvh;color:#f6eddf;border:3px double #debc7b;background:#10172a;overflow:hidden;border-radius:10px;box-shadow:0 20px 100px #050717dc}
+#moment.route32[open]{display:flex;flex-direction:column}
+#moment.route32 header{display:block;position:relative;flex:none;padding:14px 24px;background:linear-gradient(#0d112455,#13192cf7),url(jerusalem.webp) center 43%/cover;text-align:center;border-bottom:1px solid #c6a367;text-shadow:0 2px 4px #0a101c}
+#moment.route32 header>button:first-child{position:absolute;top:10px;right:10px;color:#fff1d0;border:1px solid #ffd98d;background:#12192fe0;font:22px Georgia;width:36px;height:36px;padding:0;border-radius:50%}
+#moment.route32 h2{font:700 25px var(--epic);letter-spacing:.12em;color:#ffe5a1;margin:4px 0;animation:none;opacity:1}
+#moment.route32 header progress{display:block;width:85%;height:10px;accent-color:#ffce71;margin:6px auto}
+#moment.route32 small{color:#c6d0e5;font:12px/1.55 system-ui;letter-spacing:0;display:block}
+#moment.route32 .scroll32{overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-color:#b4935d #131932;scrollbar-width:thin;padding:12px 16px 22px}
+#moment.route32 .scroll32>button{display:block;width:100%;padding:10px;margin:6px auto;background:#1d2943;color:#ffe6ac;border:1px solid #8e7955}
+#moment.route32 article{display:grid;grid-template-columns:52px 1fr auto;gap:12px;position:relative;text-align:left;align-items:center;border-bottom:1px solid #42465e;margin:0;background:none;border-radius:0;padding:14px 6px;box-shadow:none}
+#moment.route32 article:before{content:'';position:absolute;left:31px;top:0;bottom:0;width:2px;background:#af8955}
+#moment.route32 .seal32{width:39px;height:39px;border:3px double #b69c6a;rotate:45deg;display:grid;place-items:center;margin:auto;background:#212a42;z-index:1}
+#moment.route32 .seal32 b{rotate:-45deg;font:700 15px Georgia;color:#ffdfa4}
+#moment.route32 .current32{background:linear-gradient(90deg,#2856538a,transparent)}
+#moment.route32 .next32{background:linear-gradient(90deg,#4b638855,transparent)}
+#moment.route32 .elite32{background:linear-gradient(90deg,#78533480,transparent)}
+#moment.route32 .elite32 .seal32{background:#623343;box-shadow:0 0 17px #ffb32e66;border-color:#ffe499}
+#moment.route32 article strong{font:700 16px var(--epic);color:#ffe3aa}
+#moment.route32 article>span{font-size:12px;color:#c9c3bc}
+#moment.route32 .item32{margin:5px 5px 0 0;padding:3px 6px;border-radius:4px;background:#080d1fb0;font-size:12px}
+#moment.route32 .item32 .mat32{width:26px;height:26px}
+@media(max-width:560px){
+ #app .aim32{display:grid;grid-template-columns:repeat(2,1fr) repeat(3,1fr);gap:4px}
+ #app .aim32>span{display:none}
+ #app .aim32 button{min-width:0;padding:6px 1px;font-size:11px;overflow-wrap:anywhere}
+ #app .classList32 button{padding:6px}
+ #app .job32{font-size:10px}
+ #moment.route32 .scroll32{padding:4px}
+ #moment.route32 article{grid-template-columns:42px minmax(0,1fr) auto;gap:5px}
+ #moment.route32 article:before{left:26px}
+ #moment.route32 .seal32{height:30px;width:30px}
+ #moment.route32 .item32{padding:2px;font-size:11px}
+ #moment.route32 .item32 .mat32{width:21px;height:21px}
+ #moment.route32 header{padding:8px 12px}
+ #moment.route32 article>span{font-size:10px}
+}
+

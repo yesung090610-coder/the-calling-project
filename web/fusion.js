@@ -28,7 +28,7 @@ function starPanel26(i){
  return `<div class="star26 forge29" style="--glow:${tints26[tier26(i)]}"><b>${tiers26[tier26(i)]}　${name}　·　${roleOf(i)}　·　속도 ${speed26(i)}</b>
  ${starLine29(n)}
  ${n===6?'<b>최고 6성 · 이후 중복은 공용 조각으로 전환</b>':`<div class="pair29">${cardArt24(i)}<span>＋</span>${own?cardArt24(i):'<i>?</i>'}<span>→</span><b>${n+1}★</b></div>`}
- <small>중복 카드 ${own}장　·　공용 조각 ${wild}개</small>${action}${batchButton31()}
+ <small>중복 카드 ${own}장　·　${icon32('wild')}공용 조각 ${wild}개</small>${action}${batchButton31()}
  <small>별마다 평타 +1　·　${n>=3?'✓ ':''}3성 피해 차단 +2　·　${n===6?'✓ ':''}6성 황금 후광과 각성 추가 효과 2배</small></div>`
 }
 function merge29(i,expected,useWild){

@@ -110,12 +110,12 @@ function cardArt24(i,star=stars26(i)){
 }
 function codex24(){
  const met=journey().met
- return `<section class="codex24"><div class="call25"><b>말씀 ${ledger25().words}</b><button onclick="summon25()">동료 · 장비 뽑기</button><button onclick="openPage(12)">덱 편성</button></div><p>같은 동료 카드 1장으로 별 하나를 올려. 1성부터 6성까지 중복 카드 5장이 필요해. 기존 전용 조각 1개는 카드 1장으로 인정돼.</p>${batchButton31()}<button onclick="showMerge29(13)">6성 합성 미리보기</button><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2><div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}${met.includes(i)?badge29(i):''}<b>${name}</b><em style="color:${tints26[tier26(i)]}">${tiers26[tier26(i)]} ${met.includes(i)?stars26(i)+'★':''}</em><small>${met.includes(i)?'Lv.'+level25(i)+' · '+allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
+ return `<section class="codex24"><div class="call25">${stash32('words')}<button onclick="summon25()">동료 · 장비 뽑기</button><button onclick="openPage(12)">덱 편성</button></div><p>같은 동료 카드 1장으로 별 하나를 올려. 1성부터 6성까지 중복 카드 5장이 필요해. 기존 전용 조각 1개는 카드 1장으로 인정돼.</p>${batchButton31()}<button onclick="showMerge29(13)">6성 합성 미리보기</button><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2>${classList32()}<div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}${met.includes(i)?badge29(i):''}<b>${name}</b>${badge32(i)}<em style="color:${tints26[tier26(i)]}">${tiers26[tier26(i)]} ${met.includes(i)?stars26(i)+'★':''}</em><small>${met.includes(i)?'Lv.'+level25(i)+' · '+allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
 }
 function inspect24(i){
  if(journey().met.includes(i))return viewSignature(i)
  const [name,skill,story,ref,,, ,tone]=allies[i]
- showcase(tone,'동료 도감 · 미영입',name,cardArt24(i),`<strong>${skill}　·　${signatures[i][0]}</strong><p>${story}　${ref}</p><button onclick="this.closest('dialog').close();summon25()">동료 뽑기</button><button onclick="trial28(${i})">스킬 미리보기</button><button onclick="previewFilm24(${i})">각성 연출 보기</button>`,'닫기')
+ showcase(tone,'동료 도감 · 미영입',name,cardArt24(i),`<strong>${skill}　·　${signatures[i][0]}</strong>${bio32(i)}<p>${story}　${ref}</p><button onclick="this.closest('dialog').close();summon25()">동료 뽑기</button><button onclick="trial28(${i})">스킬 미리보기</button><button onclick="previewFilm24(${i})">각성 연출 보기</button>`,'닫기')
 }
 const finals24={13:'홍해의 기적',5:'믿음의 일격',18:'갈멜산의 불',26:'마지막 힘',4:'여리고의 함성',3:'깊은 곳으로'}
 function movie24(i,pace=1){

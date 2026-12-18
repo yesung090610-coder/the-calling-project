@@ -3,7 +3,7 @@ const depths26=[
  ['홍해의 추격','출애굽기 14장',4,1,62,'바로','전차 돌격',[4,5,10],'12턴 안에 추격대를 따돌려. 모세의 공격은 피해 +6.','말씀 25','#80eaff'],
  ['여리고 성','여호수아 6장',5,6,65,'성벽','성벽 위 화살',[4,4,7],'일곱 번째 행진에 성벽이 무너져. 여호수아가 있으면 두 턴 단축.','강화석 5','#ffc581'],
  ['사자굴','다니엘 6장',8,7,79,'굶주린 사자','발톱 습격',[6,8,12],'세 턴마다 맹공이 와. 다니엘과 함께하면 매 턴 피해 −3.','공용 돌파 조각 2','#c7b1ff'],
- ['풀무불','다니엘 3장',3,4,74,'느부갓네살','불꽃 채찍',[4,5,9],'짝수 턴마다 모두 HP −1. 치유형 동료가 행동하면 그 턴 불길이 꺼져.','각성석 2','#ff9873'],
+ ['풀무불','다니엘 3장',3,4,74,'느부갓네살','불꽃 채찍',[4,5,9],'짝수 턴마다 모두 HP −1. 불길 억제 특기를 가진 동료가 행동하면 그 턴 불길이 꺼져.','각성석 2','#ff9873'],
  ['골리앗의 전장','사무엘상 17장',6,0,108,'골리앗','거인의 창',[4,6,14],'세 번째 턴마다 약점 노출. 그때 피해 2배, 다윗은 항상 2배.','다윗의 물매','#ffd47a'],
  ['광야 40일','마태복음 4장',10,9,36,'광야의 시험','모래 폭풍',[4,6,8],'체력과 게이지를 이어서 세 번의 시험을 넘어. 식수는 한 번만 쓸 수 있어.','공용 뽑기권 2','#ffe2a6']
 ]
@@ -15,7 +15,7 @@ function gatePage26(){
  return `<section class="gates26" style="--glow:${a[10]}"><div class="land26" style="${vista22(a[2])}"><div><small>THE CALLING　/　0${k+1}　·　${a[1]}</small><h2>${a[0]}</h2><p>${a[8]}</p><b>${cleared26(k)?'오늘 보상 완료 · 연습 가능':'오늘의 보상　✦ '+a[9]}</b>
  <div><button class="gold" onclick="${f?'openPage(8)':'enter26('+k+')'}">${f?'전투로 복귀':cleared26(k)?'연습 입장':'던전 입장'}　→</button> <button onclick="openPage(12)">덱 편성</button></div></div></div>
  <button class="jump27" onclick="byId('tower27').scrollIntoView({block:'center'})">시련의 탑　·　${ascent27().floor} / 100층　↓</button><div class="paths26">${depths26.map((v,n)=>`<button aria-pressed="${n===k}" onclick="gate26=${n};go(3)" style="--glow:${v[10]}"><i style="${vista22(v[2])}"></i><span>${cleared26(n)?'✓ ':'0'+(n+1)+' '}${v[0]}</span><small>${v[9]}</small></button>`).join('')}</div>
- <details><summary>전투 안내 · 속도와 역할</summary><p>속도가 빠른 동료부터 한 번씩 행동해. 같은 속도면 배치 순서가 먼저야. 전열 두 명이 적의 공격을 주로 받아. 각자 평타 두 번으로 스킬을 열고, 스킬을 쓰면 역할 효과가 발동해.</p><p>공격 · 이후 2턴 출혈 피해 +3<br>수호 · 피해 10을 막는 보호막<br>제어 · 이번 반격 기절로 취소<br>지원 · 2턴 침묵으로 적 위력 최대 5<br>치유 · 부상자 회복과 풀무불 억제</p></details><small>지역마다 하루 첫 승리에 보상 지급 · 입장 무료 · 성경 사건을 바탕으로 재구성한 전투</small></section>${towerPanel27()}<details ${day.hit?"open":""}><summary>지식의 수호자 · 복습 퀴즈</summary>${battle()}</details>`
+ <details><summary>전투 안내 · 속도와 역할</summary><p>속도가 빠른 동료부터 한 번씩 행동해. 같은 속도면 배치 순서가 먼저야. 전열 두 명이 적의 공격을 주로 받아. 각자 평타 두 번으로 스킬을 열고, 스킬을 쓰면 동료별 특기가 발동해.</p><p>출혈 · 이후 2턴 출혈 피해 +3<br>보호막 · 피해 10을 막는 보호막<br>기절 · 이번 반격 기절로 취소<br>침묵 · 2턴 침묵으로 적 위력 최대 5<br>불길 억제 · 풀무불의 광역 화염 차단</p></details><small>지역마다 하루 첫 승리에 보상 지급 · 입장 무료 · 성경 사건을 바탕으로 재구성한 전투</small></section>${towerPanel27()}<details ${day.hit?"open":""}><summary>지식의 수호자 · 복습 퀴즈</summary>${battle()}</details>`
 }
 function enter26(k){
  const j=journey(),a=depths26[k]
@@ -42,7 +42,7 @@ function spoils26(f){
  if(k===5)s.box+=2
  return depths26[k][9]+' 획득'
 }
-const speed26=i=>({'제어':15,'지원':14,'공격':13,'치유':12,'수호':11}[roleOf(i)])+i%3
+const speed26=i=>({'제어':15,'지원':14,'공격':13,'치유':12,'수호':11}[trait26(i)])+i%3
 function order26(f){
  const line=formation().filter(i=>i!=null&&standing(i)).sort((a,b)=>speed26(b)-speed26(a))
  if(!dungeon26(f))return line
@@ -64,7 +64,7 @@ function status26(f){
  <small>${f.changed?'이번 라운드 순서 변경 완료':'라운드당 한 번 ↑로 순서 변경'}　${f.bleed?'출혈 '+f.bleed+'턴 ':''}${f.silence?'침묵 '+f.silence+'턴 ':''}${f.shield?'보호막 '+f.shield:''}</small></div>`
 }
 function rules26(f,i,skill,d){
- const k=f.depth,role=roleOf(i),tags=[]
+ const k=f.depth,role=trait26(i),tags=[]
  if(f.bleed){f.bleed--;d+=3;tags.push('출혈 +3')}
  if(skill){
   if(role==='공격'){f.bleed=2;tags.push('출혈 2턴')}
@@ -86,7 +86,7 @@ function retaliate26(f,i,attack,b,tags){
   const used=Math.min(f.shield,Math.max(0,attack-b))
   f.shield-=used;attack-=used
  }
- if(f.depth===3&&f.turn%2&&roleOf(i)!=='치유'){
+ if(f.depth===3&&f.turn%2&&trait26(i)!=='치유'){
   for(const n of journey().party.filter(standing))f.field.hp[n]--
   tags.push('화염 −1')
  }

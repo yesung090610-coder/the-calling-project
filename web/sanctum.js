@@ -26,11 +26,11 @@ function scroll20(id,label,contents){
 }
 function gameFrame20(t){
  const home=t===9,p=progression()
- const identity=`<button class="profile20" onclick="openPage(7)"><i>${avatar()}</i><span><b>Lv. ${levelAt(s.xp)}　${esc(s.title||s.role||'순례자')}</b><progress aria-label="경험치" value="${progressXP()}" max="${need()}"></progress></span></button>`
+ const identity=`<div class="profile20"><button class="portrait32" aria-label="내 캐릭터" onclick="openPage(7)"><i>${avatar()}</i></button><button class="xp32 ${levelAt(s.xp)>earned32()?'pending32':''}" onclick="route32()" aria-label="레벨업 보상 · 레벨 ${levelAt(s.xp)}"><span><b>Lv. ${levelAt(s.xp)}　${esc(s.title||s.role||'순례자')}</b><progress aria-label="경험치" value="${progressXP()}" max="${need()}"></progress></span></button></div>`
  return `<div class="hud20">
  ${home?identity:`<button class="return20" onclick="openPage(9)">${icon20('back')} 예루살렘</button><b class="title20">${sectionStyle[t][1]}</b>`}
  <div class="hudRight20">
- <span class="wealth20"><i>◆</i> ${s.g.toLocaleString()} <i>G</i>　<span>ϟ</span> ${p.energy}　·　말씀 ${ledger25().words}</span>
+ <span class="wealth20">${icon32('g')} ${s.g.toLocaleString()} <i>G</i>　${icon32('energy')} ${p.energy}　${icon32('words')} 말씀 ${ledger25().words}</span>
  <button class="time20" popovertarget="clock20" aria-label="공부 타이머">${icon20('time')}<span id="time20">${timeText20()}</span></button>
  <button class="round20" id="song20" aria-label="베드로의 고백 재생 또는 종료" title="베드로의 고백 · 송승현" aria-pressed="${!!musicLoop}" onclick="soundSwitch()">${icon20('music')}</button>
  <button class="round20" aria-label="환경 설정과 백업" title="환경 설정과 백업" onclick="optionsOpen()">${icon20('settings')}</button></div></div>
