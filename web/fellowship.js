@@ -116,6 +116,10 @@ function chooseMove(f){
     if(i===5){
      moves.push({i,skill:true,kit47:0,score:a[0]+(affliction46(f,k,'quarry47')?0:5)})
      moves.push({i,skill:true,kit47:1,score:b[0]*(affliction46(f,k,'quarry47')?1.30:1)+(gap47(f)&&!k?5:0)})
+     }else if(i===14){
+     const mate=chargeMate49(f,i),heal=patient==null?0:Math.min(a[1],unitMax(patient)-f.field.hp[patient])
+     moves.push({i,skill:true,kit47:0,score:heal*1.3+(mate==null?0:meter25(f,mate)===1?11:5)})
+     moves.push({i,skill:true,kit47:1,score:b[0]+Math.floor(incoming(f)*(lionDen49(f)&&!k?.50:.25))})
     }else if(i===4){
      const count=enemyTargets35(f,k,'enemies').length
      moves.push({i,skill:true,kit47:0,score:Math.min(incoming(f),a[2]+7)+(intent31(f).special?5:0)})
@@ -145,7 +149,7 @@ function act(i,skill=false,pair=-1,moses=null){
  selected43={fight:f,i}
  if(moses!=null&&(!skill||duo||!(i===moses45?[0,1,2].includes(moses):artAct47(i,moses))))return
  const kit=stories47[i]&&skill&&!duo?(moses??(i===5?0:1)):null
- const artKey=stories47[i]&&!duo&&(!skill||kit!=null)?String(i)+(!skill?"a":kit?"c":"b"):null
+ const artKey=stories47[i]&&!duo&&(!skill||kit!=null)?(i===14?'d':String(i))+(!skill?"a":kit?"c":"b"):null
  const mKind=i===moses45&&skill&&!duo?(moses??1):null
  const ultimate=mKind===2
  if(skill&&(ultimate?!exodusReady45(f)||sealed(f):!full25(f,i)||sealed(f)&&!duo))return
@@ -192,7 +196,7 @@ function act(i,skill=false,pair=-1,moses=null){
  if(land){d+=land[4];h+=land[5]}
  let tags=[]
  if(dungeon26(f))[d,tags]=rules26(f,i,skill&&!ultimate&&kit==null,d)
- if((i===0||i===4)&&kit===0)d=0
+ if((i===0||i===4||i===14)&&kit===0)d=0
  if(i===4&&kit===0)h=0
  const quarry=i===5&&kit===1&&affliction46(f,mark,'quarry47')>0,open=gap47(f)
  // Lock reachable targets before dealing damage; a spell cannot spill through a line it just broke.
@@ -214,6 +218,14 @@ function act(i,skill=false,pair=-1,moses=null){
  if(gapHit)tags.push('갑옷의 빈틈 +22%')
  const ruling=i===0&&kit===1&&planned.special&&!mark&&strikes.some(v=>v.k===0&&v.damage)&&phaseBefore===secondPhase(f)&&addAil46(f,0,'decree47')
  if(ruling)tags.push('판결 · 전용기 차단')
+ if(i===14&&kit===1){
+  for(const {k,damage} of strikes){
+   const key=lionDen49(f)&&!k?'lionWard49':'hush49'
+   if(damage&&addAil46(f,k,key))tags.push(ailDefs46[key][0]+' · 반격 −'+ailDefs46[key][3]+'%')
+  }
+ }
+ const charge49=i===14&&kit===0?chargeMate49(f,i):null
+ if(charge49!=null){f.meters[charge49]=Math.min(2,meter25(f,charge49)+1);tags.push(allies[charge49][0]+' 게이지 +1')}
  if((i===0||i===4)&&kit===0){ward35(f,b);tags.push('아군 보호막')}
 
  const hits=[...ailHits,...bleedHits,...strikes].filter(v=>v.damage)
@@ -265,7 +277,7 @@ function act(i,skill=false,pair=-1,moses=null){
  const answer=f.enemy?fightName(f)+" · "+(move.stopped?(entering?"2페이즈 전환":"기절"):(move.special?"✦ ":"평타 ")+move.name)+" → "+allies[target][0]:""
  if(answer)f.log+=" · "+answer
  f.summary={answer,name,pair,weakness:weak,damage,heal,hit,resisted,absorbed:f.enemy&&!move.stopped?Math.min(counter,b)+result.blocked:0,procs,patient,exposed:target,mark:target35??mark,hits,heals,entering,burst,skill,i,land:!!land}
- if(artKey){f.summary.trio47=artKey;f.summary.marked47=marked;f.summary.gapHit47=gapHit}
+ if(artKey){f.summary.trio47=artKey;f.summary.marked47=marked;f.summary.gapHit47=gapHit;f.summary.charge49=charge49}
  if(mKind!=null){f.summary.moses45=mKind;if(ultimate)f.summary.plague45=plague}
  const row=f.field.stats[i]??=[0,0,0]
  row[0]+=damage-periodic;row[1]+=heal;row[2]+=f.summary.absorbed
@@ -341,8 +353,9 @@ function turnEffects(f,move){
   if(!reduced){
    if(burst){const unit=actor.querySelector('svg.traveler');if(unit?.outerHTML)unit.outerHTML=figure(i,false,true,true)}
    const team=Array.from(stage.querySelectorAll('[data-unit]')).filter(u=>f.field.hp[u.dataset.unit]>0)
+   const mate=v.charge49==null?null:stage.querySelector('[data-unit="'+v.charge49+'"]')
    const spread=artKey==='4c'&&!switched?v.hits.filter(x=>!x.ail46&&x.k!==mark).map(x=>stage.querySelector('[data-enemy="'+x.k+'"]')).filter(Boolean):[]
-   renderTrio47(stage,actor,artKey==='0b'||artKey==='4b'?receiver:foe,artKey,{pace,awake:burst,marked:v.marked47,team,spread,reduced})
+   renderTrio47(stage,actor,['0b','4b','db'].includes(artKey)?receiver:foe,artKey,{pace,awake:burst,marked:v.marked47,team:artKey==='db'?[receiver,mate].filter(Boolean):team,spread,reduced})
   }
  }else if(!reduced&&duo){flash(duet27(v.pair,pace),'.duet27',1360);if(s.fx)chord24(i,false)}
  else if(!reduced&&skill){
@@ -389,6 +402,7 @@ function turnEffects(f,move){
    markHit(unit);number(unit,'+'+amount,'#8effbc')
    if(!reduced)cue34(unit,'#74ffc4',[])
   }
+  if(v.charge49!=null)number(stage.querySelector('[data-unit="'+v.charge49+'"]'),'◆ 게이지 +1','#c7cbff',20)
   if(s.fx&&!skill&&!artKey)noteHz(196,.24)
   if(switched&&!reduced){
    flash(fronts44(f)?frontCard44(f,pace):waveCard43(f,pace),'.waveCard43',930)

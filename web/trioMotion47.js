@@ -1,7 +1,7 @@
 // Craft cues: rock/copper and dust; purple/gold light and cloth; iron and ground fracture.
 function aimXY47(box,unit){
- const r=unit.getBoundingClientRect()
- return {x:r.left-box.left+r.width*.52,y:r.top-box.top+r.height*.48,foot:r.top-box.top+r.height*.86}
+ const art=unit.querySelector('svg'),r=(art||unit).getBoundingClientRect()
+ return {x:r.left-box.left+r.width*.52,y:r.top-box.top+r.height*.48,foot:r.top-box.top+r.height*.92,head:r.top-box.top+r.height*.30}
 }
 function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,team=[],spread=[],reduced=false}={}){
  const spec=timing47[key]
@@ -22,6 +22,7 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
   g.globalAlpha=reduced?.84:Math.min(1,(end-ms)/145)
   if(key[0]==='5')davidFrame47(scene,key,ms,hit,end)
   else if(key[0]==='4')joshFrame48(scene,key,ms,hit,end)
+  else if(key[0]==='d')danFrame49(scene,key,ms,hit,end)
   else if(key[0]==='0')solomonFrame47(scene,key,ms,hit,end)
   else giantFrame47(scene,key,ms,hit,end)
   g.restore()
@@ -37,10 +38,10 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
  const svg=actor.querySelector('svg.design47,svg.designG47'),arm=svg?.querySelector('.actorArm47'),cloth=svg?.querySelector('.actorCloth47')
  const dir=scene.b.x>=scene.a.x?1:-1,offset=hit/end
  const opts={duration:end/pace,easing:'linear'}
- const pose=key==='5c'?[[-10,5,-13],[9,-5,10]]:key[0]==='5'?[[-5,4,-8],[4,-2,5]]:key==='0b'?[[0,1,-2],[1,-3,0]]:key[0]==='0'?[[-3,2,-5],[4,-1,7]]:key==='4b'?[[1,-7,-3],[5,3,8]]:key==='4c'?[[5,-8,-11],[7,-3,4]]:key==='4a'?[[3,-2,-12],[15,1,16]]:key==='gbreaker'?[[12,5,15],[-28,9,-21]]:key==='ggap'?[[3,-2,4],[-5,8,-10]]:[[10,-3,10],[-16,4,-12]]
+ const pose=key==='5c'?[[-10,5,-13],[9,-5,10]]:key[0]==='5'?[[-5,4,-8],[4,-2,5]]:key==='0b'?[[0,1,-2],[1,-3,0]]:key[0]==='0'?[[-3,2,-5],[4,-1,7]]:key==='db'?[[4,8,11],[-2,4,-4]]:key==='dc'?[[3,-6,-12],[9,-1,6]]:key==='da'?[[3,-3,-12],[11,2,7]]:key==='4b'?[[1,-7,-3],[5,3,8]]:key==='4c'?[[5,-8,-11],[7,-3,4]]:key==='4a'?[[3,-2,-12],[15,1,16]]:key==='gbreaker'?[[12,5,15],[-28,9,-21]]:key==='ggap'?[[3,-2,4],[-5,8,-10]]:[[10,-3,10],[-16,4,-12]]
  const motion=([x,y,r])=>'translate('+(x*(key[0]==='g'?-dir:dir))+'px,'+y+'px) rotate('+r+'deg)'
  svg?.animate?.([{transform:'none'},{transform:motion(pose[0]),offset:offset*.64},{transform:motion(pose[1]),offset},{transform:'none',offset:Math.min(.98,offset+.30)},{transform:'none'}],opts)
- const lift=key[0]==='5'?key==='5c'?-102:-55:key[0]==='0'?-31:key[0]==='4'?key==='4c'?-62:key==='4b'?-38:-55:58
+ const lift=key[0]==='5'?key==='5c'?-102:-55:key[0]==='0'?-31:key[0]==='4'?key==='4c'?-62:key==='4b'?-38:-55:key[0]==='d'?-34:58
  arm?.animate?.([{transform:'none'},{transform:'rotate('+lift+'deg)',offset:offset*.57},{transform:'rotate('+(-lift*.32)+'deg)',offset},{transform:'none'}],opts)
  cloth?.animate?.([{transform:'none'},{transform:'skewX('+(-dir*7)+'deg)',offset:offset*.9},{transform:'skewX('+(dir*4)+'deg)',offset:Math.min(.97,offset+.18)},{transform:'none'}],opts)
  requestAnimationFrame(frame)
@@ -80,6 +81,7 @@ function dust47(c,x,y,t,count=17,shade='#c28b6966'){
 function davidFrame47(c,key,ms,hit,end){
  const {g,a,b,w,h,awake,marked}=c,heavy=key==='5c',low=key==='5a'
  const t=ms/end,release=hit*(heavy?.67:.56),impact=clamp45((ms-hit)/(end-hit))
+ if(heavy&&marked&&b.head!=null)b.y=b.head
  const sx=a.x+w*.026,start=a.y-h*.13
  const path=u=>[mix47(sx,b.x,u),mix47(start,b.y,u)-Math.sin(u*Math.PI)*h*(heavy?.25:.13)]
  if(ms<hit){
@@ -206,6 +208,7 @@ function giantFrame47(c,key,ms,hit,end){
 function stageAudio47(key){
  if(!s.fx)return
  if(key[0]==='5'){noteHz(335,.11,.045);noteHz(124,.21,.052);if(key==='5c')noteHz(74,.36,.06)}
+ else if(key[0]==='d'){noteHz(165,.4,.025);noteHz(key==='db'?294:98,.45,.041);noteHz(440,.52,.021)}
  else if(key[0]==='4'){noteHz(key==='4c'?146:113,.28,.058);noteHz(key==='4c'?220:185,.35,.037);if(key==='4c')noteHz(55,.49,.052)}
  else if(key[0]==='0'){noteHz(262,.3,.033);noteHz(key==='0b'?392:329,.32,.03);noteHz(528,.38,.024)}
  else {noteHz(key==='gjab'?81:49,.42,.062);noteHz(key==='gbreaker'?34:66,.48,.057);noteHz(182,.13,.031)}
@@ -213,13 +216,13 @@ function stageAudio47(key){
 function watchTrio47(i,k=0,awake=false){
  const boss=i===-1,enemyKeys=['gjab','gsweep','gbreaker','ggap']
  if(boss?!enemyKeys[k]:!artAct47(i,k))return
- const a=stories47[i],key=boss?enemyKeys[k]:String(i)+(k?'c':'b')
+ const a=stories47[i],key=boss?enemyKeys[k]:(i===14?'d':String(i))+(k?'c':'b')
  const dialog=byId('skillRoom40'),title=stageNames47[key],pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const roster=boss?enemyKeys.map(q=>stageNames47[q]):a.kit.map(([q])=>q)
  dialog.className='skillRoom40 trioView47'
  dialog.style.setProperty('--spell',boss?'#b76d55':a.tone);dialog.style.setProperty('--rim40','#ffe0b3')
  dialog.innerHTML=`<header><div><small>전용 연출 미리보기 · 재화 소모 없음</small><h2 id="skillTitle40">${boss?'골리앗':allies[i][0]} · ${title}</h2><p>${boss?'강공격 뒤 잠깐 노출되는 약점은 게임 각색이야.':a.kit[k][1]}</p></div><button onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
- <div class="sample40"><div class="sampleActor40">${figure(boss?5:i,false,awake,true)}</div><div class="sampleTarget40">${key==='0b'||key==='4b'?figure(boss?5:i===4?14:5,false,false,true):warrior(boss||i===5?0:i===4?6:1)}</div></div>
+ <div class="sample40"><div class="sampleActor40">${figure(boss?5:i,false,awake,true)}</div><div class="sampleTarget40">${['0b','4b','db'].includes(key)?figure(boss?5:i===4?14:5,false,false,true):warrior(boss||i===5?0:i===4?6:1)}</div></div>
  <footer>${roster.map((label,n)=>`<button aria-pressed="${n===k}" onclick="watchTrio47(${i},${n},${awake})">${label}</button>`).join('')}<button onclick="watchTrio47(${i},${k},${awake})">다시 재생</button>${boss?'':`<button onclick="watchTrio47(${i},${k},${!awake})">${awake?'기본':'각성'} 보기</button>`}</footer>
  <small><a href="${boss?'https://bible.usccb.org/bible/1samuel/17':a.source}" target="_blank" rel="noopener noreferrer">${boss?'사무엘상 17:4–7, 40–50':a.ref}</a></small>`
  if(!dialog.open)dialog.showModal()
@@ -227,7 +230,7 @@ function watchTrio47(i,k=0,awake=false){
  if(!stage)return
  const ally=stage.querySelector('.sampleActor40'),rival=stage.querySelector('.sampleTarget40')
  stage.insertAdjacentHTML('beforeend',stamp47(key,awake))
- const actor=boss?rival:ally,target=boss?ally:rival,support=key==='0b'||key==='4b'
+ const actor=boss?rival:ally,target=boss?ally:rival,support=['0b','4b','db'].includes(key)
  renderTrio47(stage,actor,target,key,{pace,awake,marked:true,reduced,team:support?[ally,rival]:[]})
  const elapsed=timing47[key][0]
  if(!reduced)setTimeout(()=>{

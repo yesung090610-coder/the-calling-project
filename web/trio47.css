@@ -21,3 +21,10 @@
 .trioView47 .sampleTarget40 svg.bronze40,.duel .designG47{transform-origin:57% 83%}
 .actorBody47,.actorArm47,.actorCloth47{transform-box:fill-box;transform-origin:49% 35%}
 .trioView47 .sample40 .trioCanvas47{object-position:center}
+.trioView47 .sampleTarget40:has(.designG47){width:clamp(100px,32%,175px);right:11%;bottom:7%;aspect-ratio:1/1.03}
+#app .duel .foe0>svg.designG47{height:min(43cqh,25cqw)}
+#app .duel.line30 .foe0>svg.designG47{height:min(39cqh,23cqw)}
+.trioView47>small a{color:#f1c991;text-underline-offset:.22em}
+.trioView47 .sample40{isolation:isolate;background:radial-gradient(ellipse at 49% 9%,#ffd8a658,transparent 39%),linear-gradient(167deg,#151b31 12%,#4f3740 39%,#977551 61%,#362735 62%,#191622 90%)}
+.trioView47 .sample40:before{content:'';position:absolute;inset:20% 0 22%;background:linear-gradient(175deg,#b9988655,#372939f2 72%);clip-path:polygon(0 37%,10% 23%,17% 34%,27% 18%,32% 25%,41% 48%,49% 58%,60% 44%,69% 18%,77% 25%,86% 4%,94% 30%,100% 12%,100% 100%,0 100%);pointer-events:none;z-index:0}
+.trioView47 .sample40:after{content:'';position:absolute;inset:66% 0 0;background:repeating-linear-gradient(173deg,transparent 0 11px,#e8c79614 12px 13px,transparent 14px 27px),radial-gradient(ellipse at 50% 0%,#c9a5793b,transparent 65%);pointer-events:none;z-index:1}

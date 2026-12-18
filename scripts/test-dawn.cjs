@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -1289,12 +1289,12 @@ vm.runInContext(`
  const scene={g:blackbox,w:360,h:220,a:{x:70,y:126,foot:160},b:{x:272,y:115,foot:153},awake:true,marked:true,team:[{x:70,y:126,foot:160},{x:115,y:156,foot:185}]}
  for(const [key,[hit,end]] of Object.entries(timing47))for(const t of [.05,.28,.58,.94,1.1,1.42]){
   if(hit*t>=end)continue
-  const frame=key[0]==='5'?davidFrame47:key[0]==='0'?solomonFrame47:key[0]==='4'?joshFrame48:giantFrame47
+  const frame=key[0]==='5'?davidFrame47:key[0]==='0'?solomonFrame47:key[0]==='4'?joshFrame48:key[0]==='d'?danFrame49:giantFrame47
   frame(scene,key,hit*t,hit,end)
  }
  j.fight=null;Math.random=rand
 })()
-console.log('PASS: three encounter kits, guard lock, marks, interruption, boss openings, heal/ward, tier scaling, validated saves, 13 animated paths')
+console.log('PASS: three encounter kits, guard lock, marks, interruption, boss openings, heal/ward, tier scaling, validated saves, 16 animated paths')
 `,ctx)
 vm.runInContext(`
 ;(()=>{
@@ -1325,4 +1325,29 @@ vm.runInContext(`
  j.fight=null;Math.random=old
 })()
 console.log('PASS: Joshua armor-piercing cone, frontline lock, two-turn vulnerability, ward, source links, and save')
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey(),p=progression(),old=Math.random
+ j.fight=null;j.party=[14,4,5,0,13];j.line=null;p.chapter=6
+ Math.random=()=>.99
+ mission('story');let f=j.fight
+ f.field.hp[4]-=10;f.hp=teamHP25(f);f.meters[4]=1;f.meters[14]=2
+ act(14,true,-1,0)
+ assert.equal(f.summary.trio47,'db');assert.equal(f.summary.charge49,4)
+ assert.equal(f.summary.damage,0);assert(f.summary.heal>0);assert.equal(meter25(f,4),2)
+ validatePack(snapshot())
+ j.fight=null;enter26(2);f=j.fight;setupFront44(f,3)
+ f.queue=[14];f.field.escorts.fill(0);f.field.mark=0;f.meters[14]=2
+ act(14,true,-1,1)
+ assert.equal(f.summary.trio47,'dc');assert.equal(affliction46(f,0,'lionWard49'),1)
+ assert(weakenAil46(f,25)<=12);assert(f.log.includes('반격 −55%'))
+ validatePack(snapshot())
+ const t=JSON.parse(snapshot());t.game.journey.fight.depth=1
+ assert(!validAil46(t.game.journey.fight,t.game.journey.party))
+ assert(skills42(14,true).includes('사자의 입을 막다'))
+ watchTrio47(14,0);handlers(byId('skillRoom40').innerHTML);assert(byId('skillRoom40').innerHTML.includes('열린 창의 기도'))
+ j.fight=null;Math.random=old
+})()
+console.log('PASS: Daniel prayer aid, crossed-charge prevention, lion suppression distinct from silence, and valid saves')
 `,ctx)

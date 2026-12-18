@@ -1,5 +1,9 @@
 // A game adaptation of 1 Samuel 17 and 1 Kings 3. Source links live with each kit.
 const stories47={
+ 14:{source:'https://bible.usccb.org/bible/daniel/6',ref:'다니엘 6:11, 17–24',fact:'다니엘은 예루살렘을 향해 열린 창가에서 기도를 이어갔고, 사자굴에서는 하나님이 보내신 천사가 사자들의 입을 막았다고 말했어.',tone:'#b7c6ff',kit:[
+  ['열린 창의 기도','가장 많이 다친 아군을 회복. 다니엘을 제외하고 게이지가 덜 찬 생존 아군 한 명에게 스킬 게이지 +1.'],
+  ['사자의 입을 막다','단일 피해 · 이번 반격과 다음 반격 피해 −30%. 사자굴의 마지막 웨이브에서 사자에게는 −55%.']
+ ]},
  4:{source:'https://bible.usccb.org/bible/joshua/6',ref:'여호수아 6:1–20',source2:'https://bible.usccb.org/bible/joshua/4',ref2:'여호수아 4:1–9, 19–24',fact:'요단을 건넌 일을 기억하려고 돌 열두 개를 세웠고, 여리고에서는 제사장들이 숫양 뿔 나팔을 불자 백성이 외치고 성벽이 무너졌어.',tone:'#8ed8cc',kit:[
   ['요단의 열두 돌','아군 방어 · 회복 대신 단단한 팀 보호막을 세워.'],
   ['여리고의 나팔','조준 가능한 적 전체 공격 · 병사 방어 일부를 무시하고, 맞은 적은 이후 2턴 받는 피해 +15%.']
@@ -22,6 +26,7 @@ const artAct47=(i,k)=>!!stories47[i]?.kit[k]
 const artName47=(i,k,awake)=>stories47[i].kit[k][0]+(awake?' · 각성':'')
 function customStats47(i,k,stats=battleStats(i)){
  const [d,h,b]=stats
+ if(i===14)return k===0?[0,Math.max(7,Math.ceil(h*.70)+3),Math.max(4,b)]:[Math.max(5,Math.round(d*.74)+1),0,b]
  if(i===4)return k===0?[0,0,Math.max(17,b+10)]:[Math.round(d*.88)+2,0,b]
  if(i===5)return k===0?[Math.round(d*.86)+1,0,b]:[Math.round(d*1.10)+1,0,b]
  return k===0?[0,Math.max(8,h+4),Math.max(8,b+2)]:[Math.max(4,Math.round(d*.72)),0,Math.max(5,b)]
@@ -40,11 +45,12 @@ function giantCue47(f){
 }
 function kitButtons47(f,i,hp,wait){
  const m=meter25(f,i),ready=m===2,awake=charged25(f,i),mark=targetIndex(f)
- const tags=i===4?['팀 보호막 · 피해 흡수','범위 · 갑옷 일부 관통']:i===5?[affliction46(f,mark,'quarry47')?'표식 갱신':'약점 표식 3턴',gap47(f)&&!mark?'빈틈 열림':affliction46(f,mark,'quarry47')?'표식 소모 · 피해 +30%':'단일 강타']:['아군 회복 · 팀 보호막',intent31(f).special&&!mark?'전용기 차단 준비':'반격 피해 −25%']
+ const tags=i===14?[chargeMate49(f,i)==null?'아군 회복':allies[chargeMate49(f,i)][0]+' 게이지 +1',lionDen49(f)&&!mark?'사자 반격 −55%':'반격 피해 −30%']:i===4?['팀 보호막 · 피해 흡수','범위 · 갑옷 일부 관통']:i===5?[affliction46(f,mark,'quarry47')?'표식 갱신':'약점 표식 3턴',gap47(f)&&!mark?'빈틈 열림':affliction46(f,mark,'quarry47')?'표식 소모 · 피해 +30%':'단일 강타']:['아군 회복 · 팀 보호막',intent31(f).special&&!mark?'전용기 차단 준비':'반격 피해 −25%']
  return `<div class="trioButtons47" style="--trio47:${stories47[i].tone}"><span>전용 스킬 <b>${m} / 2</b></span><progress max="2" value="${m}" aria-label="스킬 게이지"></progress>
  ${stories47[i].kit.map(([label],k)=>`<button class="magic25 trioKey47" onclick="act(${i},true,-1,${k})" ${!hp||wait||!ready||sealed(f)?'disabled':''}><b>${label}</b><small>${awake?'각성 · ':ready?'사용 가능 · ':''}${tags[k]}</small></button>`).join('')}</div>`
 }
 const stageNames47={
+ 'da':'기도자의 지팡이','db':'열린 창의 기도','dc':'사자의 입을 막다',
  '4a':'선봉의 검격','4b':'요단의 열두 돌','4c':'여리고의 나팔',
  '5a':'물맷돌','5b':'시냇가의 돌','5c':'엘라의 한 발',
  '0a':'왕홀의 일격','0b':'듣는 마음','0c':'생명을 택한 판결',
@@ -52,6 +58,7 @@ const stageNames47={
 }
 // Time of contact and tail are deliberately different for each move.
 const timing47={
+ da:[395,890],db:[780,1860],dc:[795,1920],
  '4a':[370,870],'4b':[820,1770],'4c':[850,1960],
  '5a':[320,720],'5b':[570,1310],'5c':[740,1720],
  '0a':[365,820],'0b':[730,1750],'0c':[755,1840],
@@ -64,5 +71,5 @@ function sourceDetail47(i){
 }
 function stamp47(key,awake=false){
  const boss=key[0]==='g',name=stageNames47[key]
- return `<aside class="trioStamp47 ${boss?'enemyStamp47':''}" aria-hidden="true" style="--trio47:${boss?'#f89868':key[0]==='5'?'#f7c888':key[0]==='4'?'#aef9db':'#f0cdeb'}"><small>${boss?'엘라 골짜기의 거인':allies[+key[0]][0]+(awake?' · 각성':'')}</small><b>${name}</b></aside>`
+ return `<aside class="trioStamp47 ${boss?'enemyStamp47':''}" aria-hidden="true" style="--trio47:${boss?'#f89868':key[0]==='5'?'#f7c888':key[0]==='4'?'#aef9db':key[0]==='d'?'#c4d2ff':'#f0cdeb'}"><small>${boss?'엘라 골짜기의 거인':allies[key[0]==='d'?14:+key[0]][0]+(awake?' · 각성':'')}</small><b>${name}</b></aside>`
 }
