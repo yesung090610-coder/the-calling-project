@@ -68,7 +68,7 @@ function chooseActor43(i,btn){
 function roster43(f,chosen){
  return `<div class="battleRoster43" aria-label="행동할 동료 선택">${journey().party.map(i=>{
   const hp=f.field.hp[i],used=dungeon26(f)&&chosen!==i
-  return `<button data-actor-pick43="${i}" aria-pressed="${i===chosen}" aria-label="${allies[i][0]} 선택 · 체력 ${hp} / ${unitMax(i)}" onclick="chooseActor43(${i},this)" ${!hp||used?'disabled':''} style="--a56:${allies[i][7]}">${figure(i,true,false,false,true)}<b>${allies[i][0]}</b><i class="charge56" aria-label="스킬 게이지 ${meter25(f,i)} / 2"><i class="${meter25(f,i)?"lit56":""}"></i><i class="${full25(f,i)?"lit56":""}"></i></i><progress max="${unitMax(i)}" value="${hp}" aria-label="체력"></progress></button>`
+  return `<div class="pair57" style="${abilityStyle56(i)}"><button data-actor-pick43="${i}" aria-pressed="${i===chosen}" aria-label="${allies[i][0]} 선택 · 체력 ${hp} / ${unitMax(i)}" onclick="chooseActor43(${i},this)" ${!hp||used?'disabled':''} style="--a56:${allies[i][7]}">${figure(i,true,false,false,true)}<b>${allies[i][0]}</b><i class="charge56" aria-label="스킬 게이지 ${meter25(f,i)} / 2"><i class="${meter25(f,i)?"lit56":""}"></i><i class="${full25(f,i)?"lit56":""}"></i></i><progress max="${unitMax(i)}" value="${hp}" aria-label="체력"></progress></button>${quick57(f,i,!hp||used)}</div>`
  }).join('')}</div>`
 }
 function arenaPower43(f){

@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-ctx.location={search:'?arena=56'}
+ctx.location={search:'?arena=57'}
 ctx.URLSearchParams=URLSearchParams
 ctx.document.querySelector=()=>null
 ctx.localStorage.setItem=()=>assert.fail('unexpected save')
@@ -16,6 +16,7 @@ for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=\d+"/g)){
 vm.runInContext(`
 assert(journey().fight)
 assert.equal(journey().party.length,5)
+assert.equal((app.innerHTML.match(/class="keys57"/g)||[]).length,5)
 assert.equal((app.innerHTML.match(/data-enemy=/g)||[]).length,5)
 for(let n=0;n<4;n++){rehearsalScene56=n;go(8);assert(app.innerHTML.includes('data-place="'+theatres56[n][0]+'"'))}
 act(5,true,-1,0)

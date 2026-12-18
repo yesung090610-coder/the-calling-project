@@ -67,7 +67,7 @@ function court20(){
  ${action('map','성경 지도','onclick="openPage(8)"')}
  ${action('deck','덱 편성','onclick="openPage(12)"')}
  ${action('crest','뽑기','onclick="summon25()"')}
- ${action('blade','전장 체험',`onclick="location.href='/?arena=56'"`)}</div>
+ ${action('blade','전장 체험',`onclick="location.href='/?arena=57'"`)}</div>
  <div class="worldNav20">
  <div><button onclick="openPage(5)">${uiIcon(5)}<span>학습 기록</span></button><button onclick="openPage(2)">${uiIcon(2)}<span>노트</span></button></div>
  <button class="journey20" onclick="depart21()"><small>${f?region(f):now?(k+1)+'장 · '+now[0]:'열두 장 완주'}</small><b>${f?f.hp&&f.enemy?'전투 복귀':'결과 보기':'모험 시작'}</b></button>

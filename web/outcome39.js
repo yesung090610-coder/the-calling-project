@@ -36,7 +36,7 @@ function openOutcome39(f,demo=false){
  el.innerHTML=`<div class="shutter39" aria-hidden="true"></div><section class="outcomeBody39">
  <small>${demo?'연출 미리보기 · 기록과 재화 변경 없음':esc(region(f))+' · '+esc(fightName(f))+' · '+f.turn+'턴'}</small>
  <div class="medal39" aria-hidden="true"><i></i>${outcomeMark39(win)}${outcomeParticles39(win)}</div>
- <h2 id="outcomeTitle39">${win?'전투 승리':'전투 패배'}</h2>
+ ${win&&!demo?medal57(f):""}<h2 id="outcomeTitle39">${win?'전투 승리':'전투 패배'}</h2>
  ${demo?`<p class="outcomeLoot39"><b>${win?'획득 보상':'아군 전원 전투 불능'}</b><span>${win?'말씀 +20 · +50 XP · +25 G':'적 남은 HP 34 / 100 · 보상 없음'}</span></p>`:outcomeStats39(f)}
  <div class="outcomeActions39"><button class="gold" autofocus onclick="this.closest('dialog').close()">${demo?'닫기':'결과 자세히 보기'}</button>
  ${demo?'':exhibition56?'<button onclick="this.closest(\'dialog\').close();rehearsal56()">다시 대결</button><button onclick="arenaExit56()">로비</button>':next?'<button onclick="outcomeAction39(1)">다음 층</button>':!win?'<button onclick="outcomeAction39(2)">덱 편성</button><button onclick="outcomeAction39(0)">나가기</button>':'<button onclick="outcomeAction39(0)">나가기</button>'}</div>

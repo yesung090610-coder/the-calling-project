@@ -78,7 +78,7 @@ function arena(){
  return `<section style="--land:${sceneTone(f)}" class="arena stage17 bronze43 ${stageDepth?stageClass52():''} ${dungeon26(f)&&!f.turn?'entry26':''} ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
  <header class="head17">${s.simple?'':`<button class="home56" onclick="arenaExit56()" aria-label="예루살렘 로비">${icon20('back')}</button>`}<div><small>${exhibition56?'전장 체험':region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${exhibition56&&!end?theatres56[scene][1]:title}</h2></div>
  ${exhibition56?'<button class="setupButton56" onclick="showSetup56()">전장 · 편성</button>':''}
- ${end?'':stageDepth?'<div class="stageTools52">'+fightTools(f)+stageCameraButton52()+'</div>':fightTools(f)}</header>
+ ${end?'':stageDepth?'<div class="stageTools52">'+fightTools(f)+stageCameraButton52()+`<button onclick="sound57(this)" aria-pressed="${!!s.fx}">${s.fx?'소리 켬':'소리 끔'}</button>`+'</div>':fightTools(f)}</header>
  ${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}
  ${isBoss(f)?bossBar27(f)+(end?'':giant47(f)?giantCue47(f):telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="stage56" data-place="${theatres56[scene][0]}">

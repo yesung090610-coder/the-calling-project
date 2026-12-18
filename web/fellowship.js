@@ -363,6 +363,7 @@ function turnEffects(f,move){
  const receiver=heal?(stage.querySelector('[data-unit="'+(v.heals?.[0]?.n??v.patient)+'"]')||actor):actor
  const aim=damage?foe:receiver
  if(typeof cameraStage52==='function')cameraStage52(stage,aim,impact,pace,reduced,{skill})
+ if(!reduced)flourish57(stage,actor,aim,v,impact,pace)
  const sky=stage.querySelector('.warSky20')
  if(skill&&!reduced&&mKind==null&&!artKey){
   sky?.style.setProperty('--cast28',(lead+1040)/pace+'ms')
