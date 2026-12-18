@@ -40,7 +40,7 @@ function blows31(f,move,total){
  const per=(f.turn+1)%4===0?3:1
  let left=total
  const hits=guards.map(k=>{
-  const loss=Math.min(per,Math.max(0,left-1));left-=loss
+  const loss=Math.min(f.army&&Object.hasOwn(f.army,'elite36')?guardPower36(f,k):per,Math.max(0,left-1));left-=loss
   return {k,loss}
  })
  for(let i=0;i<move.hits;i++)hits.push({k:0,loss:Math.floor((i+1)*left/move.hits)-Math.floor(i*left/move.hits)})

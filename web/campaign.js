@@ -32,7 +32,7 @@ function mission(mode){
  if(mode==='story'&&!chapters[p.chapter])return
  const i=mode==='story'?storyFoes30[p.chapter]:mode==='boss'?bossId():mode==='raid'?4:p.expeditions%10
  const max=routeHP30(mode)
- const stage=mode==='story'?p.chapter:Math.min(11,Math.floor(p.chapter/2)+({trip:1,boss:4,raid:6})[mode])
+ const stage=routeStage36(mode,p.chapter)
  j.fight={training24:study24().skills,field:deployLine(false),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  army30(j.fight,stage)
  if(mode==='story')j.fight.chapter=p.chapter

@@ -51,11 +51,12 @@ function startTrial(i){
  if(j.fight||!prepare25())return
  const max=leaderHP30(72+8*i)
  j.fight={training24:study24().skills,field:deployLine(false),i,max,enemy:max,hp:24,turn:0,used:[],log:'상대의 다음 공격을 보고 행동을 골라 봐.'}
- army30(j.fight,Math.floor(i/2))
+ const stage=Math.floor(i/2)
+ army30(j.fight,stage,6+2*stage+Math.floor(stage*stage/7))
  drawTrip(true)
  document.querySelector(".arena,.atlas").classList.add("arrive")
 }
-const incoming=f=>f.army?counter30(f):dungeon26(f)?Math.max(0,Math.min(f.silence?5:99,previewDamage(f)+(secondPhase(f)?2:0)-(f.depth===2&&journey().party.includes(14)&&standing(14)?3:0))):(tower27(f)?Math.floor(f.floor/20)+(law27(f.floor)===3?2:0):0)+previewDamage(f)+(secondPhase(f)?2:0)+escortPower(f)+pressure(f)+surge19(f)
+const incoming=f=>dungeon26(f)&&f.depthCurve36?depthAttack36(f):f.army?counter30(f):dungeon26(f)?Math.max(0,Math.min(f.silence?5:99,previewDamage(f)+(secondPhase(f)?2:0)-(f.depth===2&&journey().party.includes(14)&&standing(14)?3:0))):(tower27(f)?Math.floor(f.floor/20)+(law27(f.floor)===3?2:0):0)+previewDamage(f)+(secondPhase(f)?2:0)+escortPower(f)+pressure(f)+surge19(f)
 function leaveTrial(){
  const j=journey()
  autoTarget=null

@@ -12,17 +12,19 @@ const dungeon26=f=>f?.mode==='depth'
 const cleared26=k=>ledger25().cleared?.[k]===localKey(new Date())
 function gatePage26(){
  const k=gate26,a=depths26[k],f=journey().fight
- return `<section class="gates26" style="--glow:${a[10]}"><div class="land26" style="${vista22(a[2])}"><div><small>THE CALLING　/　0${k+1}　·　${a[1]}</small><h2>${a[0]}</h2><p>${a[8]}</p><b>${cleared26(k)?'오늘 보상 완료 · 연습 가능':'오늘의 보상　✦ '+a[9]}</b>
+ return `<section class="gates26" style="--glow:${a[10]}"><div class="land26" style="${vista22(a[2])}"><div><small>THE CALLING　/　0${k+1}　·　${a[1]}</small><h2>${a[0]}</h2><p>${a[8]}</p><b>난이도 ${k+1} / 6 · 권장 동료 Lv.${depthLevel36(k)} · ${k===5?'3연전 · HP '+[1,2,3].map(w=>depthHP36(5,w)).join(' / '):'보스 HP '+depthHP36(k)}</b>
+ <div class="entrySet36">${entryRule36('depth')}${depthReward36(k)}</div>
  <div><button class="gold" onclick="${f?'openPage(8)':'enter26('+k+')'}">${f?'전투로 복귀':cleared26(k)?'연습 입장':'던전 입장'}　→</button> <button onclick="openPage(12)">덱 편성</button></div></div></div>
- <button class="jump27" onclick="byId('tower27').scrollIntoView({block:'center'})">시련의 탑　·　${ascent27().floor} / 100층　↓</button><div class="paths26">${depths26.map((v,n)=>`<button aria-pressed="${n===k}" onclick="gate26=${n};go(3)" style="--glow:${v[10]}"><i style="${vista22(v[2])}"></i><span>${cleared26(n)?'✓ ':'0'+(n+1)+' '}${v[0]}</span><small>${v[9]}</small></button>`).join('')}</div>
+ <button class="jump27" onclick="byId('tower27').scrollIntoView({block:'center'})">시련의 탑　·　${ascent27().floor} / 100층　↓</button><div class="paths26">${depths26.map((v,n)=>`<button aria-pressed="${n===k}" onclick="gate26=${n};go(3)" style="--glow:${v[10]}"><i style="${vista22(v[2])}"></i><span>${cleared26(n)?'✓ ':'0'+(n+1)+' '}${v[0]}</span>${depthReward36(n)}</button>`).join('')}</div>
  <details><summary>전투 안내 · 속도와 역할</summary><p>속도가 빠른 동료부터 한 번씩 행동해. 같은 속도면 배치 순서가 먼저야. 전열 두 명이 적의 공격을 주로 받아. 각자 평타 두 번으로 스킬을 열고, 스킬을 쓰면 동료별 특기가 발동해.</p><p>출혈 · 이후 2턴 출혈 피해 +3<br>보호막 · 피해 10을 막는 보호막<br>기절 · 이번 반격 기절로 취소<br>침묵 · 2턴 침묵으로 적 위력 최대 5<br>불길 억제 · 풀무불의 광역 화염 차단</p></details><small>지역마다 하루 첫 승리에 보상 지급 · 입장 무료 · 성경 사건을 바탕으로 재구성한 전투</small></section>${towerPanel27()}<details ${day.hit?"open":""}><summary>지식의 수호자 · 복습 퀴즈</summary>${battle()}</details>`
 }
 function enter26(k){
  const j=journey(),a=depths26[k]
  if(lockedTab||!a||j.fight||!prepare25())return
  gate26=k
- const f=j.fight={mode:'depth',depth:k,i:a[3],week:localKey(new Date()),max:a[4],enemy:a[4],hp:teamMax25(),turn:0,used:[],charge:0,field:deployLine(false),meters:Object.fromEntries(j.party.map(i=>[i,0])),casts:{},training24:study24().skills,log:a[8],wave:1,queue:[]}
- if([0,3,4].includes(k))army30(f,k===0?0:2)
+ const hp=depthHP36(k)
+ const f=j.fight={depthCurve36:true,mode:'depth',depth:k,i:a[3],week:localKey(new Date()),max:hp,enemy:hp,hp:teamMax25(),turn:0,used:[],charge:0,field:deployLine(false),meters:Object.fromEntries(j.party.map(i=>[i,0])),casts:{},training24:study24().skills,log:a[8],wave:1,queue:[]}
+ if([0,3,4].includes(k))army30(f,depthStage36(k),[5,0,0,12,19][k])
  openPage(8)
  if(s.fx)sound22(a[2])
 }

@@ -86,12 +86,13 @@ function light27(){
 const tower27=f=>f?.mode==='tower'
 const rules27=['바람길 · 평타 피해 +3','돌문 · 적 DEF +3','빛의 샘 · 행동마다 HP +3','격류 · 적 공격 +2','나팔 · 첫 평타 즉시 충전']
 const law27=n=>(n-1+Math.floor((n-1)/10))%5
-const climbHP27=n=>48+3*n+(n%10===0?50:n%5===0?20:0)
+const climbHP27=n=>46+3*n+Math.floor(n/5)*5+Math.floor(n/10)*9
 const rival27=n=>n%10===0?n/10-1:(n*7+Math.floor(n/10))%10
 function towerPanel27(){
  const best=ascent27().floor,n=Math.min(100,best+1),f=journey().fight
  return `<section class="tower27" id="tower27"><small>THE CALLING　/　ASCENT　·　최고 ${best}층</small><h2>시련의 탑　${best===100?'완주':n+'층'}</h2><progress max="100" value="${best}"></progress>
- <p>${n%10===0?'보스':n%5===0?'정예':'시련'}　${enemies[rival27(n)][0]}　·　HP ${climbHP27(n)}<br>${rules27[law27(n)]}</p>
+ <p>${n%10===0?'보스':n%5===0?'정예':'시련'}　${enemies[rival27(n)][0]}　·　HP ${climbHP27(n)}<br>${rules27[law27(n)]} · ${eliteName36[eliteTier36(Math.floor(n/10))]||'일반'} 병력</p>
+ <div class="entrySet36">${entryRule36('tower')}</div>
  <button class="gold" onclick="${f?'openPage(8)':'climb27()'}">${f?'전투 복귀':best===100?'100층 연습':n+'층 도전　→'}</button>
  <details><summary>전투력 ${power27()}　·　등반 보상</summary>매 층 첫 승리 말씀 +10 · 5층마다 강화석 +3 · 10층마다 각성석 +2와 뽑기권 +1. 100층에서 ‘시련의 정복자’ 칭호와 최고 등급 정복자의 새벽검 +15을 받아. 패배해도 이전 층 기록은 유지돼.</details></section>`
 }
@@ -100,7 +101,7 @@ function climb27(){
  if(lockedTab||j.fight||!prepare25())return
  const n=Math.min(100,ascent27().floor+1),boss=n%10===0,max=climbHP27(n)
  j.fight={mode:'tower',floor:n,week:localKey(new Date()),i:rival27(n),max,enemy:max,hp:teamMax25(),field:deployLine(false),meters:Object.fromEntries(j.party.map(i=>[i,0])),casts:{},training24:study24().skills,turn:0,charge:0,used:[],log:rules27[law27(n)]}
- army30(j.fight,Math.min(11,Math.floor(n/10)+(n%5===0?1:0)),6+Math.floor(n*.38))
+ army30(j.fight,Math.min(11,Math.floor(n/10)),6+Math.floor(n*.38))
  openPage(8)
  if(boss)arrival19(j.fight)
  else callout34(document.querySelector('.duel'),'시련의 탑　·　'+n+'층','#bfccff',1)

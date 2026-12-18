@@ -74,6 +74,7 @@ function validatePack(raw){
    const {en,ward,wardTurns,stunReady}=f.fx35
    if(!en||typeof en!=='object'||Array.isArray(en)||!Object.entries(en).every(([k,e])=>/^[0-4]$/.test(k)&&+k<=f.field.escorts.length&&e&&typeof e==='object'&&!Array.isArray(e)&&Object.entries(e).every(([n,v])=>['bleed','stun','silence','weaken'].includes(n)&&nat(v)&&v>=1&&v<=2))||![ward??0,wardTurns??0,stunReady??0].every(nat)||(ward??0)>10||(wardTurns??0)>2)throw Error()
   }
+  if(f.depthCurve36!=null&&(f.mode!=='depth'||f.depthCurve36!==true))throw Error()
   if(f.mode==='depth'&&(!indexes([f.depth],6)||!Array.isArray(f.queue)||!f.queue.every(i=>g.journey.party.includes(i))||!nat(f.wave)||f.wave<1||f.wave>3||![f.bleed??0,f.silence??0,f.shield??0].every(nat)))throw Error()
   if(f.meters){
    const ids=g.journey.party

@@ -46,7 +46,7 @@ function caption22(i){
  <div class="body22"><div class="rune31" aria-hidden="true">✧　◆　✧</div><h3>${l[0]}</h3><p>${l[1]}</p><small>${l[2]}</small>
  ${chapterHint30(i)}<div class="gift22">✦ 지형 효과 · 전투당 1회<br><b>${rule22(l)}${l[4]?'':' (HP 부족 시)'}</b></div>
  ${i<k?`<details><summary>묵상 돌아보기</summary><p>${l[5]}</p><p>${esc(s.reflections?.[i]||'')}</p></details>`:`<small>승리 시 말씀 +20 · 출전 동료 친밀도 +1</small>`}
- <div class="play31">${cta}</div>${feature24(i)}</div>`
+ <div class="play31">${i===k&&!f?'<div class="entrySet36">'+entryRule36('story')+'</div>':''}${cta}</div>${feature24(i)}</div>`
 }
 function select22(i){
  const host=byId('roads22'),card=byId('caption22')

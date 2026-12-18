@@ -116,7 +116,7 @@ function act(i,skill=false,pair=-1){
  const duo=duos27[pair]
  if(pair!==-1&&(!skill||!duo||duoActor27(f,pair)!==i))return
  if(skill&&(!full25(f,i)||sealed(f)&&!duo))return
- const wasFull=full25(f,i),guarded=shield32(f),escortBefore35=escortPower(f)
+ const wasFull=full25(f,i),guarded=shield32(f),newArmy36=f.army&&Object.hasOwn(f.army,'elite36'),escortBefore35=newArmy36?troopsPower36(f):escortPower(f)
  const mark=targetIndex(f),phaseBefore=secondPhase(f),planned=intent31(f),attack=incoming(f)
  const [scope,fx]=skill&&!duo?spellBook35[i]:['single','']
  const target=frontTarget(f),patient=injured(f),procs={},burst=skill&&(!!duo||charged25(f,i))
@@ -179,12 +179,12 @@ function act(i,skill=false,pair=-1){
  const heal=heals.reduce((sum,v)=>sum+v.amount,0)
  b+=gearStat('guard')+forwardGuard()
  let nextWave=false
- if(!f.enemy&&dungeon26(f)&&f.depth===5&&f.wave<3){f.wave++;f.enemy=f.max;delete f.phaseTurn35;delete f.fx35;nextWave=true;tags.push('시험 '+f.wave+' 진입')}
+ if(!f.enemy&&dungeon26(f)&&f.depth===5&&f.wave<3){f.wave++;if(f.depthCurve36)f.max=depthHP36(f.depth,f.wave);f.enemy=f.max;delete f.phaseTurn35;delete f.fx35;nextWave=true;tags.push('시험 '+f.wave+' 진입')}
  const entering=!nextWave&&!phaseBefore&&secondPhase(f)
  const move=threatened35(f,'silence')?intent31(f,true):planned
  if(entering){f.phaseTurn35=f.turn+1;tags.push('Ⅱ '+phase35(f)[0])}
  else if(phaseBefore&&f.phaseTurn35==null)f.phaseTurn35=f.turn
- const reply=Math.max(0,attack-(f.army?Math.max(0,escortBefore35-escortPower(f)):0))
+ const reply=Math.max(0,attack-(f.army?Math.max(0,escortBefore35-(newArmy36?troopsPower36(f):escortPower(f))):0))
  move.breach=guarded&&!shield32(f);move.ready=!wasFull&&full25(f,i);move.stopped=!!f.stun||threatened35(f,'stun')||entering
  const result=counterFx35(f,entering?0:reply,b)
  if(entering&&dungeon26(f))f.stun=false

@@ -4,7 +4,7 @@ function deployLine(guarded){
 }
 function validField(field,party,levels={},army){
  const valid=n=>Number.isSafeInteger(n)&&n>=0
- return field.hp&&party.every(i=>valid(field.hp[i])&&field.hp[i]<=max25(i,levels[i]||1))&&Array.isArray(field.escorts)&&(army?field.escorts.length===party.length-1&&valid(army.hp)&&army.hp>0&&army.hp<=60&&valid(army.stage)&&army.stage<=11:[0,2].includes(field.escorts.length))&&field.escorts.every(n=>valid(n)&&n<=(army?.hp||9))&&valid(field.mark)&&field.mark<=field.escorts.length&&field.stats&&typeof field.stats==='object'&&Object.entries(field.stats).every(([k,v])=>(k==='-1'||party.includes(+k))&&Array.isArray(v)&&v.length===3&&v.every(valid))
+ return field.hp&&party.every(i=>valid(field.hp[i])&&field.hp[i]<=max25(i,levels[i]||1))&&Array.isArray(field.escorts)&&(army?field.escorts.length===party.length-1&&valid(army.hp)&&army.hp>0&&army.hp<=60&&(army.elite36==null||valid(army.elite36)&&army.elite36===eliteTier36(army.stage))&&valid(army.stage)&&army.stage<=11:[0,2].includes(field.escorts.length))&&field.escorts.every((n,k)=>valid(n)&&n<=guardMax36({army},k+1))&&valid(field.mark)&&field.mark<=field.escorts.length&&field.stats&&typeof field.stats==='object'&&Object.entries(field.stats).every(([k,v])=>(k==='-1'||party.includes(+k))&&Array.isArray(v)&&v.length===3&&v.every(valid))
 }
 function standing(i){return journey().fight?.field?.hp[i]!==0}
 
@@ -66,10 +66,10 @@ function partyField(f,end){
 }
 function fieldEnemy(f,k,end){
  const hp=k?f.field.escorts[k-1]:f.enemy
- const label=k?rank30(k):fightName(f)
+ const label=k?rank36(f,k):fightName(f)
  const active=!end&&targetIndex(f)===k
  const selectable=!end&&hp&&escortPower(f),locked=selectable&&!canAim32(f,k)
- return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}<b>${label} ${hp}/${k?(f.army?.hp||9):f.max}</b><progress max="${k?(f.army?.hp||9):f.max}" value="${hp}"></progress>${badges35(f,k)}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${k||''} ${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
+ return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}<b>${label} ${hp}/${k?guardMax36(f,k):f.max}</b><progress max="${k?guardMax36(f,k):f.max}" value="${hp}"></progress>${badges35(f,k)}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${k||''} ${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
 }
 function arena(){
  const f=journey().fight,end=!f.hp||!f.enemy
@@ -85,8 +85,8 @@ function arena(){
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
  <strong>${end?'✦':metric('danger',forecast35(f))}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
- ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank30(targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
- ${end?'':aimBar32(f)+badges35(f,'team')}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
+ ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
+ ${end?'':aimBar32(f)+eliteWarn36(f)+badges35(f,'team')}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
  ${end?'':terrain22(f)+bonus24(f)}${end?recap(f)+storyEnding(f):companyMoves25(f)}
  ${linkStrip(f)}
  ${tower27(f)&&!f.enemy&&f.floor<100?`<button class="gold" onclick="nextFloor27()">다음 층　·　${f.floor+1}층 →</button>`:''}

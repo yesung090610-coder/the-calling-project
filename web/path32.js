@@ -13,7 +13,7 @@ function targetIndex(f){
 function aimBar32(f){
  if(!escortPower(f))return ''
  const mark=targetIndex(f),line=shield32(f)
- const cells=keys=>keys.filter(k=>!k||f.field.escorts[k-1]).map(k=>`<button aria-pressed="${k===mark}" ${canAim32(f,k)?'onclick="pickTarget('+k+')"':'disabled'}>${k===mark?'◎ ':''}${k?rank30(k):fightName(f)}<small>${k?f.field.escorts[k-1]:f.enemy} HP</small></button>`).join('')
+ const cells=keys=>keys.filter(k=>!k||f.field.escorts[k-1]).map(k=>`<button aria-pressed="${k===mark}" ${canAim32(f,k)?'onclick="pickTarget('+k+')"':'disabled'}>${k===mark?'◎ ':''}${k?rank36(f,k):fightName(f)}<small>${k?f.field.escorts[k-1]:f.enemy} HP</small></button>`).join('')
  return `<div class="aim32"><span>${line?'전열': '전열 격파'}</span>${cells([1,2])}<span>${line?'후열 잠김':'후열'}</span>${cells([3,4,0])}</div>`
 }
 // Class is narrative. The existing individual dungeon traits keep their effects.

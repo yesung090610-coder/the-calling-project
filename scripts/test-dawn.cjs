@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -103,7 +103,7 @@ for(let n=0;n<12;n++){
  validatePack(snapshot());j.fight=null
 }
 ledger25().levels={};p14.tickets=1;mission('boss');j.fight.enemy=48
-assert(secondPhase(j.fight));assert.equal(incoming(j.fight),power30(j.fight,previewDamage(j.fight))+2+4)
+assert(secondPhase(j.fight));assert.equal(incoming(j.fight),power30(j.fight,previewDamage(j.fight))+2+troopsPower36(j.fight))
 act(j.party[0]);assert.equal(j.fight.enemy,48);assert.equal(j.fight.summary.mark,1);assert(j.fight.summary.damage>0)
 validatePack(snapshot())
 console.log('PASS: button syntax, midnight split, rewards, five links, 12 chapters, boss, backup')
@@ -209,7 +209,7 @@ assert(foe18.tactics&&shield32(foe18)&&!canAim32(foe18,0))
 assert(byId('sides18').innerHTML.includes('OPPOSITION'))
 foe18.roll=13;act(0)
 assert(foe18.opening&&enemyArmor(foe18)===0)
-foe18.roll=3;act(0);assert.equal(enemyArmor(foe18),0);foe18.field.escorts=[0,0,9,9];foe18.field.mark=0;assert.equal(enemyArmor(foe18),4)
+foe18.roll=3;act(j.party.find(standing));assert.equal(enemyArmor(foe18),0);foe18.field.escorts=[0,0,9,9];foe18.field.mark=0;assert.equal(enemyArmor(foe18),4)
 assert.equal(foe18.events.length,2)
 validatePack(snapshot())
 for(const [index,rank] of ranks.entries()){
@@ -628,7 +628,7 @@ for(let n=1;n<=5;n++)for(let c=0;c<12;c++){
   pickTarget(n-1);assert.equal(targetIndex(f),n>3?1:n-1)
   f.turn=3;const a=incoming(f)
   f.field.escorts[n-2]=0;f.field.mark=0
-  assert.equal(incoming(f),a-3)
+  assert.equal(incoming(f),a-guardPower36(f,n-1))
   f.opening=true;assert.equal(reduction30(f,100),0)
  }
  validatePack(snapshot())
@@ -789,5 +789,40 @@ assert.deepEqual({...count35},{single:5,row:5,enemies:8,allies:14})
  assert(addFx35(f,0,'stun'));assert.equal(counterFx35(f,20,0).counter,0);assert(!addFx35(f,0,'stun'))
  j.fight=null
  console.log('PASS: 32 authored scopes, locked front row on area effects, healing and KO, phase threshold and telegraph, ward, bleed, silence, stun expiry, saved combat')
+})()
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey(),p=progression(),originalParty=j.party
+ j.fight=null;j.party=[13,28,5,29,18]
+ p.tickets=0;p.energy=3
+ let cards=adventurePanel()
+ assert(cards.includes('보스 도전권 1장')&&cards.includes('1장 부족')&&cards.includes('행동력 5')&&cards.includes('2 부족'))
+ assert(cards.includes('주 1회 보상 도전')&&cards.includes('재화 소모 없음'))
+ assert(gatePage26().includes('무료 입장')&&towerPanel27().includes('이전 층 클리어'))
+ handlers(cards);handlers(gatePage26())
+ p.tickets=1;mission('boss');assert.equal(p.tickets,0);assert.equal(j.fight.mode,'boss');j.fight=null
+ p.energy=5;mission('trip');assert.equal(p.energy,0);assert.equal(j.fight.mode,'trip');j.fight=null
+ for(let c=1;c<12;c++){
+  assert(storyHP30(c)>storyHP30(c-1));assert(guardHP30(c)>guardHP30(c-1))
+ }
+ for(let n=2;n<=100;n++)assert(climbHP27(n)>climbHP27(n-1))
+ for(let k=1;k<5;k++)assert(depthHP36(k)>depthHP36(k-1))
+ assert(depthHP36(5,3)>depthHP36(5,2)&&depthHP36(5,2)>depthHP36(5,1))
+ const mock=c=>army30({mode:'story',i:0,max:100,enemy:100,turn:0,field:deployLine(false)},c)
+ const early=mock(0),mid=mock(4),late=mock(8)
+ assert(early.field.escorts[1]<mid.field.escorts[1]&&mid.field.escorts[1]<late.field.escorts[1])
+ assert.equal(rank36(mid,2),'중갑 방패병');assert.equal(rank36(late,2),'철벽 근위병')
+ assert(guardArmor36(late,2)>guardArmor36(mid,2))
+ assert(troopsPower36(late)>troopsPower36(mid)&&troopsPower36(mid)>troopsPower36(early))
+ assert(tactics30(late).includes('전열')&&!canAim32(late,0))
+ const first=late.field.escorts[1]
+ strike35(late,2,10);assert.equal(first-late.field.escorts[1],8)
+ const before=troopsPower36(late);late.field.escorts[0]=0
+ assert.equal(before-troopsPower36(late),guardPower36(late,1))
+ early.army={stage:0,hp:6};assert.equal(rank36(early,1),'창병')
+ assert(validField(early.field,j.party,ledger25().levels,early.army))
+ j.party=originalParty
+ console.log('PASS: entry icons, insufficient state and unchanged debits; progressive 12/100/6 difficulty, guard tiers, armor, damage and legacy formations')
 })()
 `,ctx)

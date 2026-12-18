@@ -48,7 +48,7 @@ function enemyTargets35(f,main,scope){
  if(scope==='row')return possible.filter(k=>front32(k)===front32(main))
  return possible.slice(0,1)
 }
-const hitArmor35=(f,k)=>k?0:(tower27(f)&&law27(f.floor)===1?3:0)+(f.tactics&&!f.opening?escortPower(f)*(f.army?guardDEF30(f.army.stage):2):0)
+const hitArmor35=(f,k)=>k?guardArmor36(f,k):(tower27(f)&&law27(f.floor)===1?3:0)+(f.tactics&&!f.opening?escortPower(f)*(f.army?guardDEF30(f.army.stage):2):0)
 function strike35(f,k,power){
  if(power<=0)return {k,damage:0,resisted:0,down:false}
  const flat=Math.min(Math.max(0,power-1),hitArmor35(f,k))
