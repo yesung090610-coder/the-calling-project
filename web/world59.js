@@ -68,7 +68,7 @@ function launch59(){
   label(str,x+w/2,y+h/2,15,on?dark:white,w-9);buttons.push([x,y,w,h,fn])
  }
  function leave(fn){screen.remove();fn()}
- function change(n){page=n;notice='';offset=0;filter=-1;focus=confirm=-1}
+ function change(n){reward=null;page=n;notice='';offset=0;filter=-1;focus=confirm=-1}
  function tile(item,x,y,size,title,fn,on){
   const hue=item?colors[item.rank]:'#877a70'
   rect(x,y,size,size,'#17182a',on?gold:hue,9)
@@ -89,6 +89,47 @@ function launch59(){
   buttons.push([x,y,size,size,fn])
  }
  let group=0,burst=-1000,off=false
+ let reward=null
+ function purchase(id,a,x,y){
+  confirm=-1
+  if(!buy59(id,a.day)){reward=null;notice='잔액이나 재고를 확인해 줘';return}
+  notice=a.name+' 획득!'
+  if(s.fx!==false){
+   noteHz(659,.14,.035)
+   ;[988,1319,1568].forEach((hz,k)=>setTimeout(()=>{
+    if(screen.isConnected&&s.fx!==false)noteHz(hz,.18+k*.07,.034)
+   },65*(k+1)))
+  }
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
+  const event=reward={at:performance.now(),x:x/W,y:y/H}
+  function step(){
+   if(reward!==event||!screen.isConnected)return
+   if(performance.now()-event.at>=820)reward=null
+   paint()
+   if(reward===event)requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+ }
+ function sparkle(){
+  const t=Math.min(1,(performance.now()-reward.at)/820),rise=1-(1-t)**3
+  c.save();c.translate(reward.x*W,reward.y*H)
+  c.globalAlpha=(1-t)**2
+  const glow=c.createRadialGradient(0,0,0,0,0,110)
+  glow.addColorStop(0,'#fffce0');glow.addColorStop(.44,'#ffcf47bb');glow.addColorStop(1,'#ffb21b00')
+  c.fillStyle=glow;c.fillRect(-110,-110,220,220)
+  c.strokeStyle='#fff7b7';c.lineWidth=5*(1-t)
+  c.beginPath();c.arc(0,0,12+rise*85,0,Math.PI*2);c.stroke()
+  for(let n=0;n<22;n++){
+   const a=n*2.4,r=(30+n%6*16)*rise
+   c.globalAlpha=1-t*t
+   c.save();c.translate(Math.cos(a)*r,Math.sin(a)*r+45*t*t-24*t)
+   c.rotate(a+t*4)
+   if(n%3)label('✦',0,0,12+n%4*4,n%2?'#fff7bc':'#fff')
+   else{rect(-7,-7,14,14,'#ffbd23','#fff1a0',7);rect(-2,-4,4,8,'#fff8b3')}
+   c.restore()
+  }
+  c.restore()
+ }
  function pulse(remove){
   off=remove;burst=performance.now()
   if(s.fx!==false){
@@ -192,7 +233,7 @@ if(page==='gear'){
     buttons.push([x,y,w,h,()=>{
      if(!a.left)return
      if(a.cost&&!active){confirm=id;notice=a.name+' · 다시 눌러 구매';return}
-     confirm=-1;notice=buy59(id,a.day)?a.name+' 획득!':'잔액이나 재고를 확인해 줘'
+     purchase(id,a,cx,y+h*.52)
     }])
    }
    const top=106,area=base-top-41
@@ -201,7 +242,7 @@ if(page==='gear'){
    ids60.forEach((id,k)=>card(id,10+side+k%cols*cw,top+Math.floor(k/cols)*ch,cw-7,ch-8,false))
    if(!wide)button(stock[featured].name+' · '+(confirm===featured?'구매 확정':stock[featured].cost+(group?' 말씀':' G')),10,base-46,W-20,36,()=>{
     if(confirm!==featured){confirm=featured;notice='';return}
-    notice=buy59(featured,stock[featured].day)?'획득 완료':'잔액이나 재고를 확인해 줘';confirm=-1
+    purchase(featured,stock[featured],mid,base-28)
    },true)
   }
   function pager(n,cap){
@@ -218,6 +259,7 @@ if(page==='gear'){
    if(!k){leave(()=>openPage(9));return}
    group=k-1;change(k===3?'gear':'shop')
   },page==='gear'?k===3:k===group+1))
+  if(reward&&page==='shop')sparkle()
   draw(true)
  }
  screen.onclick=e=>{
