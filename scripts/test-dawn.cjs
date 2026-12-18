@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -1320,7 +1320,7 @@ vm.runInContext(`
  const gradient={addColorStop(){}},blackbox=new Proxy({globalAlpha:1,createRadialGradient:()=>gradient,createLinearGradient:()=>gradient},{get(o,k){return k in o?o[k]:(...args)=>{if(k!=='setLineDash')assert(args.every(x=>typeof x!=='number'||Number.isFinite(x)),k+' called with '+args)}}})
  const scene={g:blackbox,w:360,h:220,a:{x:70,y:126,foot:160},b:{x:272,y:115,foot:153},awake:true,marked:true,team:[{x:70,y:126,foot:160},{x:115,y:156,foot:185}]}
  for(const [key,[hit,end]] of Object.entries(timing47))for(const t of [.05,.28,.58,.94,1.1,1.42]){
-  if(hit*t>=end)continue
+  if(hit*t>=end||key[0]==='r')continue
   const frame=key[0]==='5'?davidFrame47:key[0]==='0'?solomonFrame47:key[0]==='4'?joshFrame48:key[0]==='d'?danFrame49:giantFrame47
   frame(scene,key,hit*t,hit,end)
  }
@@ -1382,4 +1382,97 @@ vm.runInContext(`
  j.fight=null;Math.random=old
 })()
 console.log('PASS: Daniel prayer aid, crossed-charge prevention, lion suppression distinct from silence, and valid saves')
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey(),p=progression(),rand=Math.random
+ const names=new Set(),motions=new Set(),motifs=new Set()
+ const giveFight=(i,mode='story',mark=1)=>{
+  j.party=[i,0,4,5,13];j.line=null;j.fight=null
+  p.chapter=1;j.party.forEach(n=>{if(!j.met.includes(n))j.met.push(n)})
+  if(mode==='story')mission('story')
+  else enter26(1)
+  const f=j.fight
+  assert(f&&(f.mode===mode))
+  f.field.mark=mark
+  f.meters[i]=2
+  f.field.hp[13]=2
+  f.hp=teamHP25(f)
+  if(mode==='depth')f.queue=[i]
+  return f
+ }
+ const gradient={addColorStop(){}}
+ let painted=0
+ const ink=new Proxy({globalAlpha:1,createRadialGradient:()=>gradient,createLinearGradient:()=>gradient},{get(o,k){return k in o?o[k]:(...args)=>{assert(args.every(x=>typeof x!=='number'||Number.isFinite(x)),k+' nonfinite');painted++}}})
+ const unit=[{x:76,y:122,foot:161},{x:180,y:126,foot:162},{x:302,y:117,foot:151}]
+ const scene={g:ink,w:415,h:244,a:unit[0],b:unit[2],spread:[unit[1]],team:unit}
+ Math.random=()=>.99
+ assert.equal(Object.keys(rosterKits51).length,27)
+ assert.equal(Object.keys(rosterCues51).length,54)
+ assert.deepEqual(Array.from({length:32},(_,i)=>i).filter(i=>!rosterKits51[i]),[0,4,5,13,14])
+ for(const [id,kit] of Object.entries(rosterKits51)){
+  const i=+id
+  assert.equal(kit.length,2)
+  handlers(skills42(i,true))
+  for(const [k,[title,scope,d,h,b,fx,motif,color,ref,fact,icon,style]] of kit.entries()){
+   assert(!names.has(title));names.add(title)
+   motions.add(style);motifs.add(motif)
+   assert(scope35[scope]&&pose51[style]&&motifTempo51[motif]&&ref.includes(':')&&fact&&icon&&color[0]==='#')
+   assert(!fx||rosterFxText51[fx])
+   assert([d,h,b].every(Number.isFinite))
+   assert(d||h||b)
+   assert(skills42(i,false).includes(title))
+   const key=rosterKey51(i,k),[hit,end]=timing47[key]
+   for(const awake of [false,true]){
+    watchRoster51(i,k,awake)
+    assert(byId('skillRoom40').innerHTML.includes(title))
+    handlers(byId('skillRoom40').innerHTML)
+    for(const t of [0,.3,.55,.89,.99,1.03,1.29,1.59]){
+     if(hit*t>=end)continue
+     const n=painted;rosterFrame51({...scene,awake},key,hit*t,hit,end)
+     assert(painted>n)
+    }
+   }
+   for(const mode of ['story','depth']){
+    const f=giveFight(i,mode)
+    const hp=f.enemy,tracked=f.field.escorts.slice()
+    const before=f.turn
+    assert(rosterButtons51(f,i,f.field.hp[i],false).includes(title))
+    assert(canRoster51(f,i,k))
+    act(i,true,-1,k)
+    assert.equal(f.turn,before+1)
+    assert.equal(f.summary.trio47,key)
+    assert.equal(f.meters[i],0)
+    assert.equal(f.enemy,hp)
+    assert.deepEqual(f.field.escorts.slice(2),tracked.slice(2)) // backline target stays locked
+    if(d)assert(f.summary.hits.some(x=>x.k===1&&x.damage>0))
+    else assert.equal(f.summary.damage,0)
+    if(h)assert(f.summary.heal>0)
+    if(fx==='charge')assert(f.summary.charge49!=null&&f.summary.charge49!==i)
+    if(rosterAilType51[key]&&d&&f.field.escorts[0])assert(affliction46(f,1,key)>0)
+    validatePack(snapshot())
+   }
+  }
+ }
+ assert(motifs.size>=11&&motions.size===7)
+ let f=giveFight(26)
+ f.field.escorts[0]=100;f.field.escorts[1]=100
+ const bleed=rosterKey51(26,0)
+ act(26,true,-1,0)
+ assert(affliction46(f,1,bleed))
+ const original=f.field.stats[26][0]
+ act(0)
+ assert(f.summary.hits.some(x=>x.ail46===bleed))
+ assert(f.field.stats[26][0]>original)
+ assert(!f.field.stats[13]?.[0])
+ f=giveFight(26)
+ applyRosterAil51(f,26,0,1)
+ validatePack(snapshot())
+ const invalid=JSON.parse(snapshot());invalid.game.journey.fight.ail46[1]={'r9-0':1}
+ assert.throws(()=>validatePack(JSON.stringify(invalid)))
+ f=giveFight(3);f.field.escorts.fill(0);f.field.mark=0;f.enemy=f.max
+ if(f.max>25){act(3,true,-1,0);assert(f.log.includes('대장 기절'))}
+ j.fight=null;Math.random=rand
+})()
+console.log('PASS: 27 additional kits / 54 unique skills in real story and dungeon combat, new FX on both forms, valid saves, reachability, and effect ownership')
 `,ctx)

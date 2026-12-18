@@ -122,7 +122,7 @@ function movie24(i,pace=1){
  return `<aside aria-hidden="true" class="film24 ${type}24" style="--t:${allies[i][7]};--speed:${1/pace}">${cardArt24(i)}<div><small>✦　${allies[i][0]}　·　각성</small><b>${finals24[i]||allies[i][1]}</b></div>
  ${Array.from({length:count},(_,n)=>`<i style="--n:${n};--x:${(n*13%9)-4};--row:${Math.floor(n/6)};--col:${n%6}"></i>`).join('')}</aside>`
 }
-function previewFilm24(i){watchSkill40(i,true)}
+function previewFilm24(i){watchCurrentSkill51(i,true)}
 const taunts24=['네 손에 든 것은 돌멩이뿐이냐?','전차가 닿지 못할 길은 없다.','왕의 인장으로 봉하라.','왕의 이름으로 명한다.','불길을 더 높여라.','내 왕좌를 넘보지 마라.','성문을 열고 항복하라.','전차를 돌려 포위하라.','철 병거를 앞으로!','나팔이 울리면 내 깃발을 세워라.']
 function chord24(i,boss){
  const root=(boss?82:164)*2**((i%10)/12)

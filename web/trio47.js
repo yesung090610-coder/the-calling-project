@@ -70,6 +70,7 @@ function sourceDetail47(i){
  <p class="trioStory47"><a href="${a.source}" target="_blank" rel="noopener noreferrer">${a.ref}</a>${a.source2?` · <a href="${a.source2}" target="_blank" rel="noopener noreferrer">${a.ref2}</a>`:''} · ${a.fact}<br><small>전투 효과는 성경 장면을 바탕으로 한 게임 각색이야.</small></p>`
 }
 function stamp47(key,awake=false){
+ if(key[0]==='r')return rosterStamp51(key,awake)
  const boss=key[0]==='g',name=stageNames47[key]
  return `<aside class="trioStamp47 ${boss?'enemyStamp47':''}" aria-hidden="true" style="--trio47:${boss?'#f89868':key[0]==='5'?'#f7c888':key[0]==='4'?'#aef9db':key[0]==='d'?'#c4d2ff':'#f0cdeb'}"><small>${boss?'엘라 골짜기의 거인':allies[key[0]==='d'?14:+key[0]][0]+(awake?' · 각성':'')}</small><b>${name}</b></aside>`
 }

@@ -137,3 +137,9 @@ function sound40(i,part,awake){
   if(awake)noteHz(root*2.5,.29,.028)
  }
 }
+function watchCurrentSkill51(i,awake=false){
+ if(i===moses45)return watchMoses45(awake?1:0)
+ if(stories47[i])return watchTrio47(i,0,awake)
+ if(rosterKits51[i])return watchRoster51(i,0,awake)
+ return watchSkill40(i,awake)
+}

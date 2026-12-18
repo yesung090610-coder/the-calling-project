@@ -186,4 +186,4 @@ function launch28(stage,id,actor,target,burst,pair,pace){
 function hit28(stage,burst,pace){
  stage.animate([{transform:'scale(1)'},{transform:'scale('+(burst?1.065:1.028)+') translateX(-.6%)',offset:.17},{transform:'scale(1.024) translateX(.5%)',offset:.54},{transform:'none'}],{duration:330/pace})
 }
-function trial28(i){watchSkill40(i)}
+function trial28(i){watchCurrentSkill51(i)}

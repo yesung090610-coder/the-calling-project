@@ -20,7 +20,8 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
  function picture(ms){
   g.clearRect(0,0,scene.w,scene.h);g.save()
   g.globalAlpha=reduced?.84:Math.min(1,(end-ms)/145)
-  if(key[0]==='5')davidFrame47(scene,key,ms,hit,end)
+  if(key[0]==='r')rosterFrame51(scene,key,ms,hit,end)
+  else if(key[0]==='5')davidFrame47(scene,key,ms,hit,end)
   else if(key[0]==='4')joshFrame48(scene,key,ms,hit,end)
   else if(key[0]==='d')danFrame49(scene,key,ms,hit,end)
   else if(key[0]==='0')solomonFrame47(scene,key,ms,hit,end)
@@ -38,10 +39,11 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
  const svg=actor.querySelector('svg'),prop=svg?.querySelector('.held,.rivalProp40'),cloth=svg?.querySelector('.cape19')
  const dir=scene.b.x>=scene.a.x?1:-1,offset=hit/end
  const opts={duration:end/pace,easing:'linear'}
- const pose=key==='5c'?[[-10,5,-13],[9,-5,10]]:key[0]==='5'?[[-5,4,-8],[4,-2,5]]:key==='0b'?[[0,1,-2],[1,-3,0]]:key[0]==='0'?[[-3,2,-5],[4,-1,7]]:key==='db'?[[4,8,11],[-2,4,-4]]:key==='dc'?[[3,-6,-12],[9,-1,6]]:key==='da'?[[3,-3,-12],[11,2,7]]:key==='4b'?[[1,-7,-3],[5,3,8]]:key==='4c'?[[5,-8,-11],[7,-3,4]]:key==='4a'?[[3,-2,-12],[15,1,16]]:key==='gbreaker'?[[12,5,15],[-28,9,-21]]:key==='ggap'?[[3,-2,4],[-5,8,-10]]:[[10,-3,10],[-16,4,-12]]
+ const rosterPose=key[0]==='r'?pose51[rosterCues51[key].kit[11]]:null
+ const pose=rosterPose|| (key==='5c'?[[-10,5,-13],[9,-5,10]]:key[0]==='5'?[[-5,4,-8],[4,-2,5]]:key==='0b'?[[0,1,-2],[1,-3,0]]:key[0]==='0'?[[-3,2,-5],[4,-1,7]]:key==='db'?[[4,8,11],[-2,4,-4]]:key==='dc'?[[3,-6,-12],[9,-1,6]]:key==='da'?[[3,-3,-12],[11,2,7]]:key==='4b'?[[1,-7,-3],[5,3,8]]:key==='4c'?[[5,-8,-11],[7,-3,4]]:key==='4a'?[[3,-2,-12],[15,1,16]]:key==='gbreaker'?[[12,5,15],[-28,9,-21]]:key==='ggap'?[[3,-2,4],[-5,8,-10]]:[[10,-3,10],[-16,4,-12]])
  const motion=([x,y,r])=>'translate('+(x*(key[0]==='g'?-dir:dir))+'px,'+y+'px) rotate('+r+'deg)'
  svg?.animate?.([{transform:'none'},{transform:motion(pose[0]),offset:offset*.64},{transform:motion(pose[1]),offset},{transform:'none',offset:Math.min(.98,offset+.30)},{transform:'none'}],opts)
- const lift=key[0]==='5'?key==='5c'?-102:-55:key[0]==='0'?-31:key[0]==='4'?key==='4c'?-62:key==='4b'?-38:-55:key[0]==='d'?-34:58
+ const lift=rosterPose?rosterPose[2]:key[0]==='5'?key==='5c'?-102:-55:key[0]==='0'?-31:key[0]==='4'?key==='4c'?-62:key==='4b'?-38:-55:key[0]==='d'?-34:58
  // Add the motion to the original weapon placement rather than replacing its SVG transform.
  prop?.animate?.([{transform:'rotate(0deg)'},{transform:'rotate('+lift+'deg)',offset:offset*.57},{transform:'rotate('+(-lift*.32)+'deg)',offset},{transform:'rotate(0deg)'}],{...opts,composite:'add'})
  cloth?.animate?.([{transform:'none'},{transform:'skewX('+(-dir*7)+'deg)',offset:offset*.9},{transform:'skewX('+(dir*4)+'deg)',offset:Math.min(.97,offset+.18)},{transform:'none'}],opts)
@@ -206,8 +208,9 @@ function giantFrame47(c,key,ms,hit,end){
   pop47(c,x,y,p,{n:breaker?89:jab?29:63,radius:w*(breaker?.37:.24),palette,seed:17,vertical:1.5})
  }
 }
-function stageAudio47(key){
+function stageAudio47(key,awake=false){
  if(!s.fx)return
+ if(key[0]==='r')return rosterAudio51(key,awake)
  if(key[0]==='5'){noteHz(335,.11,.045);noteHz(124,.21,.052);if(key==='5c')noteHz(74,.36,.06)}
  else if(key[0]==='d'){noteHz(165,.4,.025);noteHz(key==='db'?294:98,.45,.041);noteHz(440,.52,.021)}
  else if(key[0]==='4'){noteHz(key==='4c'?146:113,.28,.058);noteHz(key==='4c'?220:185,.35,.037);if(key==='4c')noteHz(55,.49,.052)}

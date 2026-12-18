@@ -25,3 +25,15 @@
 .trioView47 .sample40{isolation:isolate;background:radial-gradient(ellipse at 49% 9%,#ffd8a658,transparent 39%),linear-gradient(167deg,#151b31 12%,#4f3740 39%,#977551 61%,#362735 62%,#191622 90%)}
 .trioView47 .sample40:before{content:'';position:absolute;inset:20% 0 22%;background:linear-gradient(175deg,#b9988655,#372939f2 72%);clip-path:polygon(0 37%,10% 23%,17% 34%,27% 18%,32% 25%,41% 48%,49% 58%,60% 44%,69% 18%,77% 25%,86% 4%,94% 30%,100% 12%,100% 100%,0 100%);pointer-events:none;z-index:0}
 .trioView47 .sample40:after{content:'';position:absolute;inset:66% 0 0;background:repeating-linear-gradient(173deg,transparent 0 11px,#e8c79614 12px 13px,transparent 14px 27px),radial-gradient(ellipse at 50% 0%,#c9a5793b,transparent 65%);pointer-events:none;z-index:1}
+.rosterButtons51 i,.rosterCards51 i,.rosterStamp51>i{font-style:normal;display:inline-grid;place-items:center;color:inherit}
+.rosterButtons51 i{width:1.15em;margin-right:.12em}
+.rosterCards51>div{border-inline-start:2px solid var(--kit51);padding-inline-start:.72rem}
+.rosterCards51 h3,.rosterCards51 i{color:var(--kit51)}
+.rosterStamp51{display:flex;justify-content:center;align-items:center;gap:.55rem}
+.rosterStamp51>i{border:1px solid currentColor;border-radius:.4rem;width:1.75rem;height:1.75rem;font-size:1.05rem;box-shadow:0 0 .7rem color-mix(in srgb,var(--trio47),transparent 62%)}
+.rosterRef51{font-size:.84rem;margin:.6rem 0 0;color:#e9d7c7}
+.rosterRef51 small{letter-spacing:0}
+.sampleExtra51{position:absolute;right:1%;bottom:10%;width:clamp(53px,17vw,102px);z-index:1;filter:brightness(.83)}
+.sampleExtra51 svg{display:block;width:100%;height:auto}
+.rosterSample51 .sample40:has(.sampleExtra51) .sampleTarget40{right:18%;z-index:2}
+.rosterSample51 .sample40 .sampleActor40{z-index:2}

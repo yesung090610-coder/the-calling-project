@@ -1,3 +1,5 @@
+// Defaults let a cached pre-roster HTML shell run until reloaded.
+const rosterKits51={},rosterCues51={},rosterAilOwner51={},rosterAilType51={}
 // Timers count following player actions, not animation seconds or rounds.
 // Statuses are kept per enemy slot; a recast refreshes, never stacks the same effect.
 const ailDefs46={
@@ -84,7 +86,7 @@ function validAil46(f,party){
  if(a==null)return true
  if(!f.field||typeof a!=='object'||Array.isArray(a)||!Object.keys(a).length)return false
  return Object.entries(a).every(([k,v])=>/^[0-4]$/.test(k)&&foeHP46(f,+k)>0&&v&&typeof v==='object'&&!Array.isArray(v)&&
-  Object.keys(v).length>0&&Object.entries(v).every(([id,n])=>Object.hasOwn(ailDefs46,id)&&party.includes(id==='lionWard49'||id==='hush49'?14:id==='breach47'?4:id==='quarry47'?5:id==='decree47'||id==='counsel47'?0:moses45)&&(id!=='lionWard49'||+k===0&&lionDen49(f))&&Number.isInteger(n)&&n>0&&n<=ailDuration46(id)))
+  Object.keys(v).length>0&&Object.entries(v).every(([id,n])=>Object.hasOwn(ailDefs46,id)&&party.includes(rosterAilOwner51[id]??(id==='lionWard49'||id==='hush49'?14:id==='breach47'?4:id==='quarry47'?5:id==='decree47'||id==='counsel47'?0:moses45))&&(id!=='lionWard49'||+k===0&&lionDen49(f))&&Number.isInteger(n)&&n>0&&n<=ailDuration46(id)))
 }
 function ailBadges46(f,k){
  const a=ailAt46(f,k)

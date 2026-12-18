@@ -7,7 +7,7 @@ export default {
    if(!Object.hasOwn(assets,key))return new Response('Not found',{status:404})
    if(key.endsWith('.webp'))return new Response(Uint8Array.from(atob(assets[key]),c=>c.charCodeAt(0)),{headers:{'content-type':'image/webp','cache-control':'private,max-age=604800','x-content-type-options':'nosniff'}})
    const type=key.endsWith('.js')?'text/javascript':key.endsWith('.css')?'text/css':'text/html'
-   return new Response(assets[key],{headers:{'content-type':type+'; charset=utf-8','cache-control':'private,no-cache','x-content-type-options':'nosniff'}})
+   return new Response(assets[key],{headers:{'content-type':type+'; charset=utf-8','cache-control':key==='/index.html'?'private,no-store':'private,no-cache','x-content-type-options':'nosniff'}})
   }
   const owner=request.headers.get('oai-authenticated-user-id')
   if(!owner)return respond({error:'signin'},401)

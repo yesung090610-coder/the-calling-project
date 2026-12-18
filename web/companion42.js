@@ -15,7 +15,7 @@ function growth42(i,owned){
 }
 function skills42(i,owned){
  const [name,skill,story,ref]=allies[i],[,event,verse]=signatures[i]
- return `${i===moses45?mosesDetails45():stories47[i]?sourceDetail47(i):`<div class="spellList42"><div><div><small>기본 스킬</small><h3>${skill}</h3><p>${skillInfo35(i)}${owned?' · '+statLine(battleStats(i)):''}</p></div><button onclick="watchSkill40(${i},false)">연출 보기</button></div>
+ return `${i===moses45?mosesDetails45():stories47[i]?sourceDetail47(i):rosterKits51[i]?rosterDetails51(i,owned):`<div class="spellList42"><div><div><small>기본 스킬</small><h3>${skill}</h3><p>${skillInfo35(i)}${owned?' · '+statLine(battleStats(i)):''}</p></div><button onclick="watchSkill40(${i},false)">연출 보기</button></div>
  <div><div><small>각성 스킬</small><h3>${name40(i,true)}</h3><p>각성 외형과 전용 연출</p></div><button class="gold" onclick="watchSkill40(${i},true)">각성 보기</button></div></div>`}
  <details class="extra42"><summary>기본·각성 외형 비교</summary><div class="forms42">${[false,true].map(a=>`<figure>${figure(i,false,a,true)}<figcaption>${a?'각성':'기본'}</figcaption></figure>`).join('')}</div></details>
  <details class="extra42"><summary>${name}의 이야기와 던전 특기</summary>${bio32(i)}<p>${story} · ${ref}</p><blockquote>“${linesComp19[i]}”<small>창작 대사</small></blockquote><p>${event} · ${verse}</p><small>외형과 무기는 성경 일화에서 영감을 받은 게임 디자인이야.</small></details>`
