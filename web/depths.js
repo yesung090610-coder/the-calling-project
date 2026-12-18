@@ -101,28 +101,12 @@ function foeArt26(f){
 const tiers26=['R','SR','SSR','UR'],tints26=['#7bbaff','#d298ff','#ffdc81','#ff7955']
 const tier26=i=>[0,13].includes(i)?3:[4,5,14,15,16,18,26,28].includes(i)?2:[1,7,8,9,10,19,20,25,30,31].includes(i)?0:1
 const stars26=i=>ledger25().stars?.[i]||1
-function ascend26(i){
- const l=ledger25(),n=stars26(i),own=l.bits?.[i]||0
- if(lockedTab||journey().fight||!journey().met.includes(i)||n>=6||own+(l.wild||0)<n)return
- l.bits??={};l.stars??={}
- l.bits[i]=Math.max(0,own-n);l.wild=(l.wild||0)-Math.max(0,n-own);l.stars[i]=n+1
- go(tab);viewSignature(i)
- if(s.fx)chord24(i,false)
- byId('moment').classList.add('ascend26')
-}
-function starPanel26(i){
- const l=ledger25(),n=stars26(i),own=l.bits?.[i]||0
- return `<div class="star26" style="--glow:${tints26[tier26(i)]}"><b>${tiers26[tier26(i)]}　${'★'.repeat(n)+'☆'.repeat(6-n)}　${roleOf(i)} · 속도 ${speed26(i)}</b>
- <small>전용 조각 ${own} · 공용 ${l.wild||0}　/　돌파마다 평타 +1</small>
- <button onclick="ascend26(${i})" ${journey().fight||n>=6||own+(l.wild||0)<n?'disabled':''}>${n===6?'최종 돌파':journey().fight?'전투 후 돌파':'돌파 · 조각 '+n+'개'}</button>
- <small>${n>=3?'✓':''} 3성 · 행동 시 피해 차단 +2　${n===6?'✓':''} 6성 · 황금 후광과 각성 효과 2배</small></div>`
-}
 function roll25(rare=false){
  const l=ledger25(),j=journey(),floor=(l.pity||0)>=29?2:rare?1:0
  const pool=allies.map((_,n)=>n).filter(n=>tier26(n)>=floor&&(j.met.length>=5||!j.met.includes(n)))
  const i=pool[Math.floor(Math.random()*pool.length)],dup=j.met.includes(i)
  l.pity=tier26(i)>=2?0:(l.pity||0)+1
- if(dup){l.words+=15;l.bits??={};l.bits[i]=(l.bits[i]||0)+1}
+ if(dup)duplicate29(i)
  else{j.met.push(i);if(!j.fight&&j.party.length<5)addMember(j,i)}
  return {i,dup}
 }
@@ -150,7 +134,7 @@ function draw26(type,n,label){
    return {title:name,art:relic(name),rank:k,tone:colors[k],note:'무기고에 추가'}
   }
   const {i,dup}=roll25(pos<c.rare),rank=tier26(i)
-  return {title:tiers26[rank]+' · '+allies[i][0],art:cardArt24(i),rank,tone:tints26[rank],note:dup?'말씀 +15 · 전용 조각 +1':'새 동료',i}
+  return {title:tiers26[rank]+' · '+allies[i][0],art:cardArt24(i),rank,tone:tints26[rank],note:dup?(stars26(i)===6?'말씀 +15 · 공용 조각 +1':'말씀 +15 · 중복 카드 +1'):'새 동료',i,dup}
  })
  go(tab)
  vision28(byId('moment'),results,!!type)

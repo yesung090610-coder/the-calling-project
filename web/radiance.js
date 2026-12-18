@@ -33,7 +33,7 @@ function vision28(el,list,gear,demo=false){
  <header>${demo?'연출 미리보기 · 소모 및 지급 없음':title}</header>
  <section class="award28 ${many?'multi28':''}">${many?`<div class="array28 draws28">${cards}</div>`:`<div class="solo28 prize28">${best.art}</div>`}
  <div class="text28" style="--show:${reveal+(many?1550:310)}ms"><small>${many?'✦　10연속　/　최고 등급':best.note}</small><h2 id="momentTitle">${best.title}</h2><p>${note}</p></div></section>
- <footer><button class="gold" type="button" autofocus>건너뛰기</button><button class="again28" type="button">다시 보기</button>${el.id==='moment'&&!demo?'<button class="hall28" type="button">뽑기로</button>':''}</footer>`
+ <footer><button class="gold" type="button" autofocus>건너뛰기</button>${demo||gear?'':fusionRoute29(list)}<button class="again28" type="button">다시 보기</button>${el.id==='moment'&&!demo?'<button class="hall28" type="button">뽑기로</button>':''}</footer>`
  const btn=el.querySelector('button'),timers=[]
  let ready=false
  const clear=()=>timers.forEach(clearTimeout)

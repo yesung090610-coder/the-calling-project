@@ -29,7 +29,7 @@ function hall25(){
  <div class="portals25">
  ${portal26(0,1)}${portal26(1,1)}${portal26(0,10)}${portal26(1,10)}</div>
  <p>${j.fight?'전투를 마치면 다시 뽑을 수 있어.':'동료 '+j.met.length+' / 32 · 동료권 '+(book.friend||0)+' · SR+권 '+(book.rare||0)+' · 동료 5명까지 중복 없이 자동 편성'}</p>
- <div class="demo28">무료 연출 미리보기 <button onclick="previewDraw28()">동료 10연속</button> <button onclick="previewDraw28(true)">장비 10연속</button></div><details><summary>확률과 비용 · 중복 보상</summary>대상 인물마다 같은 확률로 뽑아. 기본 32명 중 R 10명, SR 12명, SSR 8명, UR 2명. SSR 이상 없이 29회가 지나면 다음은 SSR 이상 확정이야. 중복 시 말씀 15개와 전용 조각 1개를 받아. SR+권 → 동료권 → 공용 뽑기권 → 100 G 순으로 사용해. 장비는 공용권과 골드만 사용해.</details>
+ <div class="demo28">무료 연출 미리보기 <button onclick="previewDraw28()">동료 10연속</button> <button onclick="previewDraw28(true)">장비 10연속</button></div><details><summary>확률과 비용 · 중복 보상</summary>대상 인물마다 같은 확률로 뽑아. 기본 32명 중 R 10명, SR 12명, SSR 8명, UR 2명. SSR 이상 없이 29회가 지나면 다음은 SSR 이상 확정이야. 중복 시 말씀 15개와 같은 동료 카드 1장을 받아. 도감에서 1장마다 별 하나를 올릴 수 있어. 6성 이후엔 카드 대신 공용 조각 1개를 받아. SR+권 → 동료권 → 공용 뽑기권 → 100 G 순으로 사용해. 장비는 공용권과 골드만 사용해.</details>
   <small>퀘스트 완료 시 뽑기권 1장과 말씀 5개 · 공부 30분 보상 수령 시 말씀 10개</small>
  <div class="actions">${[[11,'동료 성장'],[12,'덱 편성'],[4,'무기고']].map(([n,label])=>`<button onclick="byId('hall25').close();openPage(${n})">${label}</button>`).join('')}</div>`
 }
@@ -47,6 +47,7 @@ function prepare25(){
 }
 function migrate25(){
  ledger25()
+ journey().met.forEach(settle29)
  const j=journey(),f=j.fight
  if(!f||f.meters)return
  // Older solo fights have no party to receive incoming attacks. Refund any paid entry.

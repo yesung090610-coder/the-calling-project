@@ -165,6 +165,7 @@ function signatureDetail(i){
 function viewSignature(i){
  const el=document.getElementById('moment')
  el.className='signatureInfo'
+ el.scrollTop=0
  el.style.setProperty('--a',allies[i][7])
  el.innerHTML=signatureDetail(i)
  if(!el.open)el.showModal()

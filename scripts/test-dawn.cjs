@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[012345678]"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[0123456789]"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -486,8 +486,8 @@ for(const type of [0,1]){
  assert.equal(s.box,0);assert(byId('moment').innerHTML.includes('draws28'))
  handlers(byId('moment').innerHTML);validatePack(snapshot())
 }
-ledger26.wild=15
-for(let n=1;n<=5;n++)ascend26(4)
+ledger26.wild=15;ledger26.bits[4]=0
+for(let n=1;n<=5;n++)merge29(4,n,true)
 assert.equal(stars26(4),6);assert(cardArt24(4).includes('crown26'))
 const prizes26=[]
 for(let d=1;d<=30;d++)p14.claimed['2026-04-'+String(d).padStart(2,'0')]=1
@@ -582,4 +582,36 @@ for(const gear of [false,true]){
  byId('moment').close()
 }
 console.log('PASS: 32 skill timelines, 2 sizes, 2 free preview types, unchanged inventory')
+`,ctx)
+vm.runInContext(`
+const l29=ledger25(),id29=13
+l29.stars[id29]=1;l29.bits[id29]=0;l29.wild=9;l29.pity=0
+const before29=[level25(id29),signatureRank(id29),j.party.join(),j.met.join(),l29.words,basic25(id29)]
+const rand29=Math.random;Math.random=()=>13.25/32
+for(let n=1;n<=5;n++){
+ const result=roll25()
+ assert(result.dup&&result.i===13)
+ assert.equal(copies29(13),1)
+ assert(fusionRoute29([result]).includes('모세 합성 보기'))
+ assert(codex24().includes('합성 가능'))
+ validatePack(snapshot())
+ merge29(13,n,false);merge29(13,n,false)
+ assert.equal(stars26(13),n+1);assert.equal(copies29(13),0)
+ assert.equal(l29.wild,9)
+ handlers(byId('moment').innerHTML)
+}
+roll25();Math.random=rand29
+assert.equal(l29.words,before29[4]+90);assert.equal(l29.wild,10)
+assert.equal(copies29(13),0);assert.equal(stars26(13),6)
+assert.equal(basic25(13),before29[5]+5)
+assert.deepEqual([level25(13),signatureRank(13),j.party.join(),j.met.join()],before29.slice(0,4))
+l29.bits[13]=3;migrate25();migrate25();assert.equal(l29.wild,13)
+l29.stars[5]=5;l29.bits[5]=3
+const frozen29=JSON.stringify(s)
+showMerge29(13);assert.equal(JSON.stringify(s),frozen29)
+j.fight={};merge29(5,5,false);j.fight=null
+assert.equal(copies29(5),3)
+merge29(5,5,false);assert.equal(l29.wild,15);assert.equal(stars26(5),6)
+validatePack(snapshot())
+console.log('PASS: duplicate fusion 1 to 6, stale inputs, combat lock, surplus exchange, old saves, preview, roster and weapon retention')
 `,ctx)
