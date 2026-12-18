@@ -24,9 +24,10 @@ function element(left=0,top=0,width=62,height=98){
 }
 const ctx=vm.createContext({Image:class{naturalWidth=1536},localStorage:{getItem:()=>'low'},s:{simple:false},document:{createElement:()=>element()},window:{devicePixelRatio:3},performance:{now:()=>0},
  requestAnimationFrame:fn=>frames.push(fn),setTimeout:fn=>timers.push(fn)})
-for(const name of ['signature40','exodus66','signs67','royal68','moses45','afflict46','trio47','trioMotion47','josh48','dan49','kits51a','kits51b','kits51c','kits51','kitMotion51','identity52a','identity52b','identity52c','legends69','impact56']){
+for(const name of ['signature40','exodus66','signs67','royal68','moses45','afflict46','trio47','trioMotion47','josh48','dan49','kits51a','kits51b','kits51c','kits51','kitMotion51','identity52a','identity52b','identity52c','paths70','legends69','impact56']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/'+name+'.js'),'utf8'),ctx,{filename:name+'.js'})
 }
+ctx.allies=Array.from({length:32},(_,i)=>['Actor '+i])
 const timings=vm.runInContext('timing47',ctx)
 function run(hit,end,pace){
  const before=paints

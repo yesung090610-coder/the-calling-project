@@ -65,6 +65,7 @@ function watchMoses45(kind=0,plague=null,awake=false){
  <footer> <button onclick="watchMoses45(${kind},${kind===2?plague:'null'},${awake})">다시 재생</button>${kind===2?'<button onclick="watchMoses45(2)">다른 재앙 뽑기</button>':`<button onclick="watchMoses45(${kind},null,${!awake})">${awake?'기본':'각성'} 보기</button>`}</footer>
  ${picker67(kind,plague)}`
  box.scrollTop=0
+ back69(box)
  if(!box.open)box.showModal()
  const stage=box.querySelector('.mosesSample45'),actor=stage?.querySelector('.sampleActor40'),target=stage?.querySelector('.sampleTarget40')
  if(!actor||!target)return

@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-ctx.location={search:['66','67','68','69'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
+ctx.location={search:['66','67','68','69','70'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
 ctx.URLSearchParams=URLSearchParams
 ctx.document.querySelector=()=>null
 ctx.localStorage.setItem=()=>assert.fail('unexpected save')
@@ -13,13 +13,21 @@ for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=\d+"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file})
 }
-if(process.argv[2]==='69'){
+if(['69','70'].includes(process.argv[2])){
  vm.runInContext(`
  assert.equal(chosenActor43(journey().fight),4)
- const box=byId('skillRoom40'),gallery=box.innerHTML
+ const box=byId('skillRoom40')
+ assert.equal(new Set(heroes69).size,30)
+ hall70(3);assert(box.innerHTML.includes('솔로몬')&&box.innerHTML.includes('모세'))
+ for(const rank of [2,1,0]){
+  hall70(rank)
+  assert.equal((box.innerHTML.match(/<section>/g)||[]).length,[10,12,8][rank])
+ }
  assert(box.open)
  for(const [idx,id] of heroes69.entries()){
-  assert.equal(tier26(id),2)
+  hall70(tier26(id))
+  const gallery=box.innerHTML
+  assert(gallery.includes(allies[id][0]))
   for(let k=0;k<2;k++){
    const label=stageNames47[keys69[idx*2+k]]
    assert(gallery.includes(label))

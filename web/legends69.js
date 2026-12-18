@@ -1,9 +1,10 @@
 // Consecutive pairs follow the companion codex. A normalized time of one is contact.
-const heroes69=[4,5,14,15,16,18,26,28]
+const heroes69=[4,5,14,15,16,18,26,28,...paths70.map(row=>row[0])]
 const keys69=['4b','4c','5b','5c','db','dc',...heroes69.slice(3).flatMap(i=>[0,1].map(k=>rosterKey51(i,k)))]
 keys69.forEach((key,n)=>{
  const hit=[1760,2130,1680,1930,1850,2110,1930,1770,1830,1970,2200,1810,1730,2060,1790,1950][n]
- timing47[key]=[hit,hit+880]
+ const contact=hit??(n<40?1640:1440)+(n%4)*65
+ timing47[key]=[contact,contact+880]
 })
 let veil69
 const fragment69=fragment66.slice(0,fragment66.indexOf('void main'))+`
@@ -118,10 +119,13 @@ function masonry69(g,x,y,h,t,gate){
 }
 function legend69(stage,c,n,pace,hit,end){
  const {g,w,h,a,b,team,awake}=c,i=Math.floor(n/2),id=heroes69[i],key=keys69[n]
- const support=[0,4,7,8,11,14,15].includes(n)
+ const path=paths70[i-8],kit=rosterCues51[key]?.kit
+ const motif=path?.[1+n%2],shade=path?shapes70.indexOf(motif):n
+ const support=kit?!kit[2]:[0,4].includes(n)
+ const rgb=path?kit[7].slice(1).match(/../g).map(v=>parseInt(v,16)/255):null
  const {x,y}=support&&team.length?team.reduce((v,p)=>({x:v.x+p.x/team.length,y:v.y+p.y/team.length}),{x:0,y:0}):b
  const low=localStorage.getItem('sea66')==='low'
- const gpu=low?null:(veil69??=surface66(fragment69,()=>{veil69=null}))
+ const gpu=low?null:path?(pathsGPU70??=surface66(fragment70,()=>{pathsGPU70=null})):(veil69??=surface66(fragment69,()=>{veil69=null}))
  const root=document.createElement('div');root.className='sea66'
  root.setAttribute('aria-hidden','true')
  if(gpu){
@@ -134,13 +138,18 @@ function legend69(stage,c,n,pace,hit,end){
  cut.style.setProperty('--portrait',portrait69(i))
  cut.style.setProperty('--strip',(i%4)*100/3+'%')
  cut.innerHTML='<div><small>SSR　·　'+['JOSHUA','DAVID','DANIEL','PAUL','ESTHER','ELIJAH','SAMSON','AARON'][i]+'</small><strong>'+stageNames47[key]+'</strong><span>'+ (awake?'각성　✦　':'')+['여호수아','다윗','다니엘','바울','에스더','엘리야','삼손','아론'][i]+'</span></div>'
+ if(path){
+  cut.className+=' path70'
+  cut.style.cssText=face70(i-8)+';font-size:'+Math.min(w*.043,h*.13)+'px'
+  cut.innerHTML='<div><small>'+(i<20?'SR':'R')+'　·　'+kit[8]+'</small><strong>'+kit[0]+'</strong><span>'+(awake?'각성　✦　':'')+allies[id][0]+'</span></div>'
+ }
  root.append(cut);stage.append(root)
  const camera=stage.animate?.([{scale:'1'},{scale:'1.025',offset:.25},{scale:'1',offset:.42},
   {scale:support?'1.025':'1.07',offset:.714},{scale:'1.045',translate:support?'0 0':'-.8% .85%',offset:.75},
   {scale:'1.03',translate:support?'0 0':'.5% -.42%',offset:.79},{scale:'1',translate:'0 0'}],{duration:hit*1.4/pace})
  const notes=[]
  if(s.fx&&window.AudioContext){
-  const base=[196,146,247,147,294,110,82,330][i]
+  const base=[196,146,247,147,294,110,82,330][i%8]
   for(const [j,ratio] of (support?[1,1.25,1.5,2]:[1,1.5,1,.5]).entries()){
    notes.push(setTimeout(()=>{if(s.fx&&root.isConnected&&!stage.closest('dialog:not([open])'))noteHz(base*ratio,.52/pace,.036)},hit*(.06+.21*j)/pace))
   }
@@ -149,12 +158,12 @@ function legend69(stage,c,n,pace,hit,end){
   const t=ms/hit,age=clamp45((ms-hit)/(end-hit))
   cut.style.opacity=smooth45(t/.067)*(1-smooth45((t-.32)/.13))
   cut.style.clipPath='inset('+45*(1-smooth45(t/.1))+'% 0)'
-  if(gpu&&gpu.canvas.parentNode===root)gpu.draw(t,x/w,y/h,awake,n)
+  if(gpu&&gpu.canvas.parentNode===root)gpu.draw(t,x/w,y/h,awake,shade,rgb)
   if(t<.34)return
   g.save();g.globalAlpha*=smooth45((t-.34)/.17)*(1-smooth45(age))
   if(n===1||n===13)masonry69(g,x,y,h,t,n===13)
-  const petals=[8,9,11,15].includes(n),fire=n===10
-  const ink=['#90ffeb','#ffe199','#aef5ff','#ffd180','#aacaed','#ffc457','#77d7ff','#fff4bd','#ffd883','#fb629b','#ff8532','#c6ed86','#ffc28a','#d4ac7d','#ffe2a2','#ffdef0'][n]
+  const petals=[8,9,11,15].includes(n)||['leaf','palm','wheat','veil'].includes(motif),fire=n===10||motif==='torch'
+  const ink=path?kit[7]:['#90ffeb','#ffe199','#aef5ff','#ffd180','#aacaed','#ffc457','#77d7ff','#fff4bd','#ffd883','#fb629b','#ff8532','#c6ed86','#ffc28a','#d4ac7d','#ffe2a2','#ffdef0'][n]
   for(let j=0;j<(low?24:74);j++){
    const u=rng45(j,i),v=rng45(j,7),z=(v+t*.88)%1,theta=j*2.4+t*3
    const px=fire?x+(u-.5)*h*(.26+z):petals?w*u+h*.085*Math.sin(theta):x+Math.cos(theta)*h*(.08+.58*v)*(1+age)
@@ -171,24 +180,16 @@ function legend69(stage,c,n,pace,hit,end){
  return {paint,cleanup(){root.remove();camera?.cancel();notes.forEach(id=>clearTimeout(id))}}
 }
 const portrait69=i=>'url(legends'+(i<4?'A':'B')+'69.webp)'
-function showcase69(){
- const box=byId('skillRoom40')
- box.className='skillRoom40 hall69'
- box.innerHTML=`<header><h2 id="skillTitle40">SSR · 스킬 전시관</h2><button onclick="this.closest('dialog').close()">전장 체험</button></header><div class="grid69">${heroes69.map((id,i)=>
-  `<section><div style="--portrait:${portrait69(i)};--strip:${i%4*100/3}%"><b>${allies[id][0]}</b></div>${[0,1].map(k=>`<button onclick="${i<3?'watchTrio47':'watchRoster51'}(${id},${k})">${stageNames47[keys69[i*2+k]]}</button>`).join('')}</section>`).join('')}</div>`
- box.scrollTop=0
- if(!box.open)box.showModal()
-}
 function back69(box){
- if(typeof exhibition56==='undefined'||exhibition56?.[0]!=='69')return
+ if(typeof exhibition56==='undefined'||!exhibition56)return
  const back=box.querySelector('header button')
- if(back){back.onclick=showcase69;back.textContent='목록';back.ariaLabel='스킬 전시관으로 돌아가기'}
+ if(back){back.onclick=()=>hall70();back.textContent='목록';back.ariaLabel='스킬 전시관으로 돌아가기'}
  box.scrollTop=0
 }
 
 // Keep ordinary attacks short. The leading tip reaches the target on the hit frame.
 function trace69({a,b,g,h},id,ms,hit){
- const i=heroes69.indexOf(id)
+ const i=heroes69.indexOf(id)%8
  if(i<0||ms>hit+245)return
  const palette=['#7affdb','#ffbe65','#9ea7ff','#83daff','#ff8dc7','#ff7334','#ffac61','#adff97']
  const u=clamp45(ms/hit),tail=clamp45((ms-hit)/245),color=palette[i]

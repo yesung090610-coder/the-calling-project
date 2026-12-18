@@ -77,8 +77,9 @@ function surface66(source=fragment66,onLoss=()=>{ocean66=null}){
  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
  const [time,ratio,aim,awake]=['t','aspect','aim','awake'].map(k=>gl.getUniformLocation(program,k))
  canvas.addEventListener('webglcontextlost',onLoss)
- const sign=gl.getUniformLocation(program,'signId')
- return {canvas,draw(t,x,y,aw,k){
+ const sign=gl.getUniformLocation(program,'signId'),tint=gl.getUniformLocation(program,'tint')
+ return {canvas,draw(t,x,y,aw,k,rgb){
+  if(tint)gl.uniform3fv(tint,rgb)
   if(sign)gl.uniform1f(sign,k)
   gl.viewport(0,0,canvas.width,canvas.height)
   gl.uniform1f(time,t);gl.uniform1f(ratio,canvas.width/canvas.height)
