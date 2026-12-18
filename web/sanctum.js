@@ -69,7 +69,7 @@ function court20(){
  <div class="worldNav20">
  <div><button onclick="openPage(5)">${uiIcon(5)}<span>학습 기록</span></button><button onclick="openPage(2)">${uiIcon(2)}<span>노트</span></button></div>
  <button class="journey20" onclick="depart21()"><small>${f?region(f):now?(k+1)+'장 · '+now[0]:'열두 장 완주'}</small><b>${f?f.hp&&f.enemy?'전투 복귀':'결과 보기':'모험 시작'}</b></button>
- <div><button onclick="openPage(10)">${uiIcon(10)}<span>스토리</span></button><button onclick="openPage(11)">${uiIcon(11)}<span>동료</span></button></div></div>
+ <div><button onclick="openRoute21(10)">${uiIcon(10)}<span>스토리</span></button><button onclick="openPage(11)">${uiIcon(11)}<span>동료</span></button></div></div>
  <button class="weather20" popovertarget="sky20" aria-label="풍경과 파티 정보">${icon20('view')}<span>풍경</span></button>
  ${scroll20('sky20','예루살렘',lobbyBar19()+linkStrip()+'<button onclick="openPage(12)">동료 편성</button>')}
  ${scroll20('loot20','여정의 보상',rewardsPanel())}
@@ -78,46 +78,52 @@ function court20(){
 }
 
 let crossing21=false
-function depart21(){
- if(crossing21||lockedTab||tab!==9)return
- const f=journey().fight,k=progression().chapter,c=chapters[k],target=f?8:10
- if((f&&(!f.hp||!f.enemy))||matchMedia('(prefers-reduced-motion: reduce)').matches)return openPage(target)
- const gate=document.createElement('dialog')
- if(!gate.showModal)return openPage(target)
- const title=f?region(f):c?c[0]:'열두 장의 여정'
- const subtitle=f?'전투 복귀':c?'제 '+(k+1)+' 장':'모험의 기록'
- const detail=f?fightName(f):c?c[2]+'　·　'+c[4]:'예루살렘'
+function routeGate21({title,subtitle,detail},onReady){
+ if(crossing21||lockedTab)return
+ const gate=document.createElement?.('dialog')
+ if(!gate?.showModal||!document.body.appendChild)return onReady()
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  gate.id='gate21'
  gate.setAttribute('aria-labelledby','destination21')
+ gate.setAttribute('aria-describedby','loadingVerse21')
  gate.innerHTML=`<div class="doors21" aria-hidden="true"><i></i><i></i></div>
  <div class="sun21" aria-hidden="true"></div>
- <div class="sparks21" aria-hidden="true">${Array.from({length:42},(_,i)=>'<i style="--a:'+i*137.51+'deg;--delay:'+(i%8)*44+'ms"></i>').join('')}</div>
- <div class="inscription21"><small>✦　${subtitle}　✦</small><b id="destination21">${esc(title)}</b><span>${esc(detail)}</span></div>
- <button type="button">건너뛰기　»</button>`
+ <div class="sparks21" aria-hidden="true">${reduced?'':Array.from({length:42},(_,i)=>'<i style="--a:'+i*137.51+'deg;--delay:'+(i%8)*44+'ms"></i>').join('')}</div>
+ <div class="inscription21"><small>✦　${esc(subtitle)}　✦</small><b id="destination21">${esc(title)}</b><span>${esc(detail)}</span></div>
+ <p id="loadingVerse21" class="loadingVerse21">${loadingVerseHtml50()}</p>
+ <button type="button" autofocus>건너뛰기　»</button>`
  const timers=[]
- let entered=false
- function enter(){
-  if(entered)return
-  entered=true
-  if(tab===9)openPage(target)
- }
  function finish(){
   if(!crossing21)return
-  timers.forEach(clearTimeout)
-  gate.close()
-  gate.remove()
   crossing21=false
-  enter()
+  timers.forEach(clearTimeout)
+  if(gate.open)gate.close()
+  gate.remove()
+  if(!lockedTab)onReady()
  }
- gate.onclick=finish
+ gate.querySelector('button').onclick=finish
  gate.oncancel=e=>{e.preventDefault();finish()}
  document.body.appendChild(gate)
- try{gate.showModal()}catch{gate.remove();return openPage(target)}
+ try{gate.showModal()}catch{gate.remove();return onReady()}
  crossing21=true
- timers.push(setTimeout(enter,1110),setTimeout(finish,1740))
- if(s.fx){
+ timers.push(setTimeout(finish,reduced?1150:1720))
+ if(s.fx&&!reduced){
   for(const [ms,hz,volume] of [[0,131,.07],[140,196,.04],[280,392,.036],[440,494,.03],[630,587,.03],[985,131,.07],[1040,784,.035]]){
    timers.push(setTimeout(()=>{if(s.fx)noteHz(hz,.68,volume)},ms))
   }
  }
+}
+function openRoute21(target){
+ if(target===tab)return
+ if(target!==3&&target!==10)return openPage(target)
+ const story=target===10
+ routeGate21({title:story?'스토리':'던전',subtitle:story?'믿음의 여정':'시련의 문',detail:story?'다음 장을 준비하는 중':'던전을 불러오는 중'},()=>openPage(target))
+}
+function depart21(){
+ if(crossing21||lockedTab||tab!==9)return
+ const f=journey().fight,k=progression().chapter,c=chapters[k],target=f?8:10
+ if(f&&(!f.hp||!f.enemy))return openPage(target)
+ routeGate21({title:f?region(f):c?c[0]:'열두 장의 여정',
+ subtitle:f?'전투 복귀':c?'제 '+(k+1)+' 장':'모험의 기록',
+ detail:f?fightName(f):c?c[2]+'　·　'+c[4]:'예루살렘'},()=>openPage(target))
 }

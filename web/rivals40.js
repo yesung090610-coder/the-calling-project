@@ -36,7 +36,6 @@ const villainProps40=[
  '<path fill="none" stroke-width="2.5" d="M88 86V12"/><path fill="#a74a65" d="M88 14q-9-6-16 0t-14 0l6 10-6 10q7 6 14 0t16 0Z"/>'
 ]
 function warrior(i){
- if(i===0)return giantArt47()
  const [kind,epithet,look,dark,tone,light,skin,body,head,trim]=villains40[i]
  return `<svg class="villain40 ${kind}40" viewBox="0 0 100 100" role="img" aria-label="${enemies[i][0]}" style="--vc40:${tone};--vl40:${light}">
  <ellipse cx="50" cy="94" rx="${i===0?43:35}" ry="4.7" fill="#090b16" opacity=".65"/>

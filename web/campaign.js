@@ -26,7 +26,7 @@ function campaign(){return adventurePanel()}
 function mission(mode,chapter=null,siege=true){
  const j=journey(),p=progression(),week=weekKey(todayNum())
  const stageChapter=mode==='story'?(chapter??p.chapter):p.chapter
- if(j.fight||!prepare25())return
+ if(crossing21||lockedTab||j.fight||!prepare25())return
  if(mode==='story'&&(!Number.isInteger(stageChapter)||!chapters[stageChapter]||stageChapter>p.chapter))return
  if(mode==='boss'){if(!p.tickets)return;p.tickets--}
  if(mode==='raid'&&p.raid[week])return
@@ -38,9 +38,14 @@ function mission(mode,chapter=null,siege=true){
  army30(j.fight,stage)
  if(mode==='boss'&&siege){j.fight.siege43={wave:1,base:max,stage};siegeSetup43(j.fight,1,stage);j.fight.log='적 선발대 5명 등장'}
  if(mode==='story'){j.fight.chapter=stageChapter;if(stageChapter<p.chapter)j.fight.replay37=true;if(siege)startFront44(j.fight)}
+ if(mode==='story'){
+  const [title,,theme,,ref]=chapters[stageChapter]
+  return routeGate21({title,subtitle:'스토리 · 제 '+(stageChapter+1)+' 장',detail:theme+' · '+ref},()=>{
+   openPage(8);chapterIntro(stageChapter);sound22(stageChapter)
+  })
+ }
  openPage(8)
- if(mode==='story'){chapterIntro(stageChapter);sound22(stageChapter)}
- else if(isBoss(j.fight))arrival19(j.fight)
+ if(isBoss(j.fight))arrival19(j.fight)
 }
 function fightName(f){
  return beforeFinal44(f)?profile44(f)[f.front44.wave]:preBoss43(f)?waveCaptain43[f.siege43.wave]:rival(f)[0]

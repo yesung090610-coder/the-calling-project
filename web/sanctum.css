@@ -176,3 +176,10 @@ body:has(#gate21[open]){overflow:hidden}
 @keyframes flare21{0%,100%{opacity:0;transform:scaleX(.05)}48%{opacity:.36;transform:scaleX(.26)}72%{opacity:1;transform:scaleX(2)}}
 @keyframes flight21{from{opacity:0;transform:translateY(-10vmin)}36%{opacity:1}to{opacity:0;transform:translateY(-75vmax) scaleY(5)}}
 @keyframes inscribe21{0%{opacity:0;transform:scale(.84)}24%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+#gate21 .loadingVerse21{position:absolute;z-index:1;bottom:max(13%,calc(env(safe-area-inset-bottom) + 3.6rem));left:50%;transform:translateX(-50%);margin:0;text-align:center;width:max-content;max-width:min(88%,50ch);padding:.55rem .8rem;border-radius:.4rem;color:#fff3d4;background:#100e22e6;font:500 .875rem/1.45 system-ui;text-wrap:pretty}
+#gate21 .loadingVerse21 cite{display:block;font:inherit;font-size:.78rem;color:#efc389;margin-top:.22rem}
+#gate21 .inscription21{padding-inline:5vw;text-align:center}
+#gate21 .inscription21 b{font-size:clamp(24px,6vmin,76px);letter-spacing:.07em}
+#gate21 button{z-index:2;min-height:44px}
+@media(max-height:440px){#gate21 .inscription21{align-self:start;margin-top:8vh;padding-block:2vh;gap:5px}#gate21 .loadingVerse21{bottom:max(17%,3.3rem)}}
+@media(prefers-reduced-motion:reduce){#gate21[open],#gate21 .doors21 i,#gate21 .sun21,#gate21 .inscription21{animation:none}#gate21 .sun21{display:none}}

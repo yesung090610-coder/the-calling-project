@@ -1,25 +1,4 @@
 // Limestone, patinated copper and reed cloth mark Joshua apart from the trio.
-function joshArt48(mini,awake){
- const id=awake?'joshGold48':'joshReed48',cloth=awake?'#66c2ad':'#377a77',edge=awake?'#f4e4ac':'#ccba80'
- return `<svg class="${mini?'friend':'traveler'} design47 josh48 ${awake?'regal40':''}" role="img" aria-label="여호수아 · 여리고의 나팔" viewBox="${mini?'15 1 78 70':'0 0 105 100'}">
- <defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="${edge}"/><stop offset=".37" stop-color="#ae7951"/><stop offset=".64" stop-color="#765644"/><stop offset="1" stop-color="#29403d"/></linearGradient></defs>
- <ellipse cx="52" cy="94" rx="35" ry="4" fill="#151724" opacity=".62"/>
- ${awake?'<path class="mantle40" d="M20 37Q17 10 46 6T78 32M14 54c-8-9 5-40 18-44m52 40c8-13 4-27-6-37" fill="none" stroke="#caffb8" stroke-dasharray="5 3"/><circle cx="49" cy="23" r="16" fill="none" stroke="#fdde97" opacity=".7"/>':''}
- <g class="actorCloth47" stroke-linejoin="round"><path d="M38 29 Q24 35 21 55L7 88 24 83 31 92 42 84 73 93 81 85 70 69 65 39 53 29Z" fill="${cloth}" stroke="#202e37" stroke-width="2"/><path d="M30 42L20 70 12 85M66 47l1 23 11 16M24 82l12-7m20 6 18 7" fill="none" stroke="${edge}" stroke-width="1.4"/>
- ${Array.from({length:11},(_,n)=>`<path d="M${13+6*n} ${84-(n%4)*1.1}l2-4 2 2-1 4Z" fill="${edge}" opacity=".61"/>`).join('')}</g>
- <g class="actorBody47" stroke-linejoin="round" stroke="#292733">
- <path d="M34 62l29-2 3 17 10 13-5 5-15-5-6-14-8 12-8 7H22l1-5 10-7Z" fill="#4e5550"/><path d="M26 90l9-5 4 3-4 6H23Zm37-8 5 3 7 6-3 4-12-6Z" fill="#513b37"/>
- <path d="M31 38l12-5 13 0 13 8-8 22 2 10-12 7-22-8 4-12Z" fill="#55716a"/><path d="M34 42l10-5 17 3 2 6-6 15-18 1-5-11Z" fill="url(#${id})"/>
- <path d="M38 48l20-3m-19 8 18-4m-18 8 15-3m-14 8 13-3" fill="none" stroke="#ecd8a0" stroke-width=".9"/>
- ${Array.from({length:12},(_,n)=>`<circle cx="${38+(n%4)*6}" cy="${44+Math.floor(n/4)*6-(n%4)*.7}" r="1" fill="#f1d490" stroke="none"/>`).join('')}
- <path d="M30 62l34-5 1 6-34 5Z" fill="#432e32"/><path d="M46 61l7-2 2 6-8 2Z" fill="#dac79b"/><path d="M30 39l-7 3-9 15-9 2 1 6 15 2 11-15Z" fill="url(#${id})"/>
- <path d="M36 20l7-9 13 2 6 8-2 12-11 7-10-5-4-7Z" fill="#ba855f"/><path d="M37 31l6 3 7-.5 8-4-3 7-7 4-8-4Z" fill="#483531" stroke="none"/>
- <path d="M33 24l-2-4 3-9 8-5 13 2 7 8 1 7-7-5-12 1-8 8Z" fill="#3d3c3f"/><path d="M33 16q13-6 27-2l3 4q-17-3-30 3Z" fill="${cloth}" stroke="${edge}" stroke-width=".72"/>
- <path d="M41 24l5-1m6 0 4 1m-7 2 1 4-3 1" fill="none" stroke="#523837" stroke-width="1.1"/>
- </g>
- <g class="actorArm47" stroke-linejoin="round" stroke="#343035"><path d="M64 39l10 3 10 17 8-2 2 6-10 4-5-2-13-11Z" fill="url(#${id})"/><path d="M85 57l7-4 5 2 2 4-4 5-6-2Z" fill="#bc8b66"/>
- <path d="M83 60q7-2 10-10 4-11-.5-16-7 7-17 4l-7-7q13 5 22-3 4-8 9-7 2 14-1 25-1 13-14 17Z" fill="#b8a37e"/><path d="M72 33q16 5 23-7m-10 33q11-10 13-29m-10 24 6 1" fill="none" stroke="#ece0aa" stroke-width="1.1"/></g></svg>`
-}
 function joshFrame48(c,key,ms,hit,end){
  const {g,a,b,w,h,awake,team,spread=[]}=c,peace=key==='4b',horn=key==='4c'
  const natural=clamp45(ms/hit),p=clamp45((ms-hit)/(end-hit)),post=ms>=hit

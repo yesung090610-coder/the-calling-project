@@ -2,34 +2,6 @@ const lionDen49=f=>dungeon26(f)&&f.depth===2&&!beforeFinal44(f)
 function chargeMate49(f,i){
  return journey().party.filter(n=>n!==i&&standing(n)&&!full25(f,n)).sort((a,b)=>(f.field.hp[a]/unitMax(a)-f.field.hp[b]/unitMax(b))||meter25(f,b)-meter25(f,a))[0]
 }
-function danArt49(mini,awake){
- const cloth=awake?'#7867a5':'#474d76',trim=awake?'#ffe3a1':'#ad9fbd',id=awake?'danMoon49':'danDust49'
- return `<svg class="${mini?'friend':'traveler'} design47 dan49 ${awake?'regal40':''}" role="img" aria-label="다니엘 · 다니엘의 지팡이" viewBox="${mini?'19 1 66 70':'0 0 104 100'}">
- <defs><linearGradient id="${id}" x2=".83" y2="1"><stop stop-color="${trim}"/><stop offset=".28" stop-color="${cloth}"/><stop offset=".71" stop-color="#343353"/><stop offset="1" stop-color="#27283c"/></linearGradient></defs>
- <ellipse cx="51" cy="94" rx="34" ry="4" fill="#111726" opacity=".72"/>
- ${awake?'<path class="mantle40" d="M15 61V34Q26 7 49 4 75 8 84 36v25M22 51V33Q31 13 49 10q19 4 28 23v18" fill="none" stroke="#dad9ff" stroke-width="1.1" stroke-dasharray="1 4"/><path d="m17 22 2-4 2 4-2 4Zm64 0 2-4 2 4-2 4Z" fill="#faeec0"/>':''}
- <g class="actorCloth47" stroke-linejoin="round"><path d="M36 29 24 34l-7 26L8 89l13 6 15-7 16 7 29-4-10-21-4-25-13-14Z" fill="url(#${id})" stroke="#222535" stroke-width="1.5"/>
- <path d="M26 41l-9 38-5 9 13 3 14-6 16 6 21-3-8-18-4-24" fill="none" stroke="${trim}" stroke-width="1.25"/>
- ${Array.from({length:13},(_,n)=>`<path d="m${14+n*4.7} ${89+(n%2)} 2-3 1 1-1 3Z" fill="${trim}" opacity=".63"/>`).join('')}
- <path d="M29 49l-2 21-8 15m43-29 2 16 7 11M44 65l-9 18m19-12 8 13" fill="none" stroke="#8883ab" opacity=".61"/></g>
- <g class="actorBody47" stroke="#242433" stroke-width="1.25" stroke-linejoin="round">
- <path d="M28 93l8-7 12 2v7H27Zm28-5 12-3 6 7-3 3H56Z" fill="#57434b"/>
- <path d="M31 38l13-5 10 1 15 7-8 20 3 17-13 7-23-8 5-19Z" fill="${cloth}"/>
- <path d="M35 40l8-5 13 5 9 3-4 10-10 18-6 6-4-4 2-17-7-10Z" fill="#b4a7b8"/>
- <path d="M42 42l10 5 8-4m-12 9 1 9-5 8m-11 8 16 4 13-5" fill="none" stroke="${trim}" stroke-width="1.15"/>
- <path d="M33 62l31-3 1 5-32 3Z" fill="#493641"/><path d="m46 63 4-3 5 1-1 3-6 2Z" fill="#d9bd91"/>
- <path d="M36 24l6-9 14 1 5 8-2 11-9 8-10-6-5-9Z" fill="#ab7556"/>
- <path d="M35 29l7 6 8-1 9-6-2 9-7 6-10-5Z" fill="#463240"/>
- <path d="M32 23l3-13 12-5 12 4 6 9-3 8-7-6-15 1-6 7Z" fill="#383340"/>
- <path d="M35 14q14-5 25 1l2 3q-17-3-27 1Z" fill="${trim}" stroke="none" opacity=".78"/>
- <path d="M40 25l4-1m8 0 4 1m-7 3 1 3-3 1" fill="none" stroke="#4f3239"/>
- <path d="M33 39l-8 4-6 9-10 2 2 6 13 1 11-10Z" fill="url(#${id})"/><path d="m11 54-6 2 1 5 8 1 4-3-2-4Z" fill="#ac7d62"/>
- </g>
- <g class="actorArm47" stroke-linejoin="round" stroke="#332b3a"><path d="M65 41l9 3 9 10 5-3 4 4-6 8-8-2-11-8Z" fill="url(#${id})"/>
- <path d="M86 55l6-5 6 5-4 6-8-1Z" fill="#b58060"/><path d="M90 90h-3l4-64 4 1Z" fill="#966944"/>
- <path d="M90 28q-6-5-2-11 6-9 11-1 4 6-4 10l-3-3q6-5 2-7-5 1-1 8Z" fill="${trim}"/>
- <path d="m89 63 4-2m-4 5 3-2" fill="none" stroke="#d7c1b7" stroke-width="1.1"/></g></svg>`
-}
 function danFrame49(c,key,ms,hit,end){
  const {g,a,b,w,h,awake,team}=c,prayer=key==='db',pause=key==='dc'
  const t=clamp45(ms/hit),p=clamp45((ms-hit)/(end-hit)),post=ms>=hit

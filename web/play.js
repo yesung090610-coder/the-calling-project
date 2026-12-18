@@ -10,7 +10,7 @@ function openPage(t){
 }
 function navigation(t){
  const active=menus.find(([,ids])=>ids.includes(t))
- const sub=active&&t!==9?'<nav class="subnav" aria-label="'+active[0]+' 메뉴">'+active[1].map(i=>`<button aria-pressed="${t===i}" onclick="openPage(${i})">${uiIcon(i)}${pages[i]}</button>`).join('')+'</nav>':''
+ const sub=active&&t!==9?'<nav class="subnav" aria-label="'+active[0]+' 메뉴">'+active[1].map(i=>`<button aria-pressed="${t===i}" onclick="openRoute21(${i})">${uiIcon(i)}${pages[i]}</button>`).join('')+'</nav>':''
  return sub+'<nav aria-label="주 메뉴" class="dock">'+menus.map(([name,ids,path])=>`<button aria-pressed="${ids.includes(t)}" onclick="openPage(${ids[0]})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>${name}</button>`).join('')+'</nav>'
 }
 function glitter(n=32){

@@ -98,13 +98,15 @@ function towerPanel27(){
 }
 function climb27(){
  const j=journey()
- if(lockedTab||j.fight||!prepare25())return
+ if(crossing21||lockedTab||j.fight||!prepare25())return
  const n=Math.min(100,ascent27().floor+1),boss=n%10===0,max=climbHP27(n)
  j.fight={mode:'tower',floor:n,week:localKey(new Date()),i:rival27(n),max,enemy:max,hp:teamMax25(),field:deployLine(false),meters:Object.fromEntries(j.party.map(i=>[i,0])),casts:{},training24:study24().skills,turn:0,charge:0,used:[],log:rules27[law27(n)]}
  army30(j.fight,Math.min(11,Math.floor(n/10)),6+Math.floor(n*.38))
- openPage(8)
- if(boss)arrival19(j.fight)
- else callout34(document.querySelector('.duel'),'시련의 탑　·　'+n+'층','#bfccff',1)
+ routeGate21({title:'시련의 탑',subtitle:'던전 · 층 입장',detail:n+'층'},()=>{
+  openPage(8)
+  if(boss)arrival19(j.fight)
+  else callout34(document.querySelector('.duel'),'시련의 탑　·　'+n+'층','#bfccff',1)
+ })
 }
 function summit27(n){
  const l=ledger25(),a=ascent27(),p=progression()
@@ -143,6 +145,6 @@ function swing27(actor,foe,i,pace,skill){
 }
 function nextFloor27(){
  const f=journey().fight
- if(lockedTab||!tower27(f)||f.enemy||f.floor>=100||ascent27().floor!==f.floor)return
+ if(crossing21||lockedTab||!tower27(f)||f.enemy||f.floor>=100||ascent27().floor!==f.floor)return
  autoTarget=null;journey().fight=null;climb27()
 }

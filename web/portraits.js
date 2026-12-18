@@ -86,9 +86,6 @@ function sigArt(i){
 }
 function figure(i,mini=false,awake=bondLevel(i)===4,preview=false){
  awake=awake||!preview&&stars26(i)===6
- if(i===14)return danArt49(mini,awake)
- if(i===4)return joshArt48(mini,awake)
- if(stories47[i])return heroArt47(i,mini,awake)
  const [weapon,,,look,cloth,hair]=signatures[i],c=allies[i][7]
  const ink='#19162d',trim='#ffdf96',skin=['#e1a074','#bd7954','#d69564','#eab084'][i%4]
  const shape=(d,fill,edge=false)=>`<path fill="${fill}" ${edge?'stroke="#19162d" stroke-width="1.2" stroke-linejoin="round"':''} d="${d}"/>`

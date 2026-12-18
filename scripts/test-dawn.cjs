@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -14,6 +14,13 @@ for(let i=0;i<32;i++)j.met.push(i)
 j.party=[0,5,13,26,27]
 const art=allies.map((a,i)=>figure(i))
 assert.equal(new Set(art).size,32)
+for(const i of [0,4,5,14]){
+ const full=figure(i),compact=figure(i,true,false,true),awake=figure(i,false,true,true)
+ assert(full.includes('viewBox="0 0 61 70"')&&full.includes('class="cape19"'))
+ assert(compact.includes('viewBox="9 1 46 49"'))
+ assert(awake.includes('awakened24')&&full!==awake)
+}
+assert(warrior(0).includes('viewBox="0 0 100 100"')&&warrior(0).includes('rivalProp40'))
 assert.equal(new Set(allies.map((a,i)=>sigArt(i))).size,32)
 assert(!art.join('').match(/undefined|NaN/))
 go(9);assert(village().includes('모세의 지팡이'))
@@ -314,32 +321,57 @@ journey().fight=null
 progression().chapter=0
 go(9)
 assert(court20().includes('depart21()'))
-matchMedia=()=>({matches:true})
-depart21()
-assert.equal(tab,10)
-go(9)
+const createBefore21=document.createElement,appendBefore21=document.body.appendChild
+const timeoutBefore21=setTimeout,clearBefore21=clearTimeout,mediaBefore21=matchMedia
 let modal21,created21=0,closed21=0,steps21=new Map()
-document.createElement=()=>({setAttribute(){},showModal(){created21++},close(){closed21++},remove(){}})
+document.createElement=()=>({open:false,skip:{},querySelector(){return this.skip},setAttribute(){},showModal(){created21++;this.open=true},close(){closed21++;this.open=false},remove(){}})
 document.body.appendChild=el=>modal21=el
-matchMedia=()=>({matches:false})
 setTimeout=(fn,t)=>{steps21.set(t,fn);return t}
 globalThis.clearTimeout=t=>steps21.delete(t)
+matchMedia=()=>({matches:true})
+depart21()
+assert.equal(tab,9)
+assert(modal21.innerHTML.includes('개역한글'))
+assert(!modal21.innerHTML.includes('--delay:'))
+steps21.get(1150)()
+assert.equal(tab,10)
+go(9)
+matchMedia=()=>({matches:false})
 depart21();depart21()
-assert.equal(created21,1)
+assert.equal(created21,2)
 assert(modal21.innerHTML.includes(chapters[0][0]))
 assert.equal(tab,9)
-modal21.onclick()
+const verse21=modal21.innerHTML.match(/<cite[^>]*>([^<]+)/)[1]
+modal21.skip.onclick()
 assert.equal(tab,10)
 assert.equal(steps21.size,0)
-go(9)
-depart21()
-steps21.get(1110)()
+openRoute21(3)
 assert.equal(tab,10)
-steps21.get(1740)()
-assert.equal(closed21,2)
+assert(modal21.innerHTML.includes('던전을 불러오는 중'))
+assert.notEqual(verse21,modal21.innerHTML.match(/<cite[^>]*>([^<]+)/)[1])
+steps21.get(1720)()
+assert.equal(tab,3)
+enter26(0);enter26(0)
+assert.equal(created21,4)
+assert(modal21.innerHTML.includes(depths26[0][0]))
+modal21.oncancel({preventDefault(){}})
+assert.equal(tab,8)
+assert.equal(journey().fight.mode,'depth')
+journey().fight=null
+go(10)
+mission('story')
+assert.equal(tab,10)
+assert(modal21.innerHTML.includes('스토리 · 제 1 장'))
+modal21.skip.onclick()
+assert.equal(tab,8)
+assert.equal(journey().fight.mode,'story')
+assert.equal(closed21,5)
 assert(!crossing21)
-assert.equal(steps21.size,0)
-console.log('PASS: reduced motion, skip, single entry, chapter title, scene change and cleanup')
+assert.deepEqual(new Set(Array.from({length:loadingVerses50.length},()=>nextLoadingVerse50()[0])).size,loadingVerses50.length)
+journey().fight=null
+document.createElement=createBefore21;document.body.appendChild=appendBefore21
+setTimeout=timeoutBefore21;globalThis.clearTimeout=clearBefore21;matchMedia=mediaBefore21
+console.log('PASS: rotating verses, home, story and dungeon portal, skip and reduced motion')
 `,ctx)
 vm.runInContext(`
 assert.equal(streak22({'2026-12-31':1800000,'2027-01-01':1800000},new Date(2027,0,1)),2)

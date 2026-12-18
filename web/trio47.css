@@ -18,12 +18,9 @@
 .trioStamp47 b{font-size:clamp(1.12rem,4vw,1.8rem)}
 .trioCanvas47{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;z-index:22;object-fit:fill;image-rendering:auto}
 .trioView47 .sample40{min-height:clamp(208px,42vw,286px);background:radial-gradient(ellipse at 70% 32%,#be82554b,transparent 63%),linear-gradient(#1c1929,#65432c 65%,#241d29 66%,#171420)}
-.trioView47 .sampleTarget40 svg.bronze40,.duel .designG47{transform-origin:57% 83%}
-.actorBody47,.actorArm47,.actorCloth47{transform-box:fill-box;transform-origin:49% 35%}
+.trioView47 .sample40 svg,.duel .foe0 svg.bronze40{transform-origin:57% 83%}
+:is(.trioView47 .sample40,.duel):has(>.trioCanvas47) :is(.cape19,.held,.rivalProp40){transform-box:fill-box;transform-origin:49% 35%}
 .trioView47 .sample40 .trioCanvas47{object-position:center}
-.trioView47 .sampleTarget40:has(.designG47){width:clamp(100px,32%,175px);right:11%;bottom:7%;aspect-ratio:1/1.03}
-#app .duel .foe0>svg.designG47{height:min(43cqh,25cqw)}
-#app .duel.line30 .foe0>svg.designG47{height:min(39cqh,23cqw)}
 .trioView47>small a{color:#f1c991;text-underline-offset:.22em}
 .trioView47 .sample40{isolation:isolate;background:radial-gradient(ellipse at 49% 9%,#ffd8a658,transparent 39%),linear-gradient(167deg,#151b31 12%,#4f3740 39%,#977551 61%,#362735 62%,#191622 90%)}
 .trioView47 .sample40:before{content:'';position:absolute;inset:20% 0 22%;background:linear-gradient(175deg,#b9988655,#372939f2 72%);clip-path:polygon(0 37%,10% 23%,17% 34%,27% 18%,32% 25%,41% 48%,49% 58%,60% 44%,69% 18%,77% 25%,86% 4%,94% 30%,100% 12%,100% 100%,0 100%);pointer-events:none;z-index:0}

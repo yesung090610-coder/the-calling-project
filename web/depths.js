@@ -20,14 +20,16 @@ function gatePage26(){
 }
 function enter26(k,front=true){
  const j=journey(),a=depths26[k]
- if(lockedTab||!a||j.fight||!prepare25())return
+ if(crossing21||lockedTab||!a||j.fight||!prepare25())return
  gate26=k
  const hp=depthHP36(k)
  const f=j.fight={depthCurve36:true,mode:'depth',depth:k,i:a[3],week:localKey(new Date()),max:hp,enemy:hp,hp:teamMax25(),turn:0,used:[],charge:0,field:deployLine(false),meters:Object.fromEntries(j.party.map(i=>[i,0])),casts:{},training24:study24().skills,log:a[8],wave:1,queue:[]}
  if(front)startFront44(f)
  else if([0,3,4].includes(k))army30(f,depthStage36(k),[5,0,0,12,19][k])
- openPage(8)
- if(s.fx)sound22(a[2])
+ routeGate21({title:a[0],subtitle:'던전 입장',detail:a[1]},()=>{
+  openPage(8)
+  if(s.fx)sound22(a[2])
+ })
 }
 function opponent26(f){
  const a=depths26[f.depth]
