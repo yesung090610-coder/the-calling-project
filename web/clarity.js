@@ -25,7 +25,7 @@ function adventurePanel(){
  const tip=ongoing?(ended?'전투 결과를 확인하고 지도로 돌아가자.':'남은 체력 '+ongoing.hp+' / '+teamMax25()+'　·　상대 체력 '+ongoing.enemy+' / '+ongoing.max):c?c[3]:'열두 장을 모두 마쳤어. 아래에서 새로운 도전을 골라 봐.'
  const card=(type,icon,title,name,body,mode,button,reason,complete=false)=>`<section class="route ${type}">
  <div class="routeTop">${uiIcon(icon)} ${title}<span class="condition ${complete?'done':reason?'heldBack':'ready'}">${complete?'✓ 완료':reason?'잠김':'도전 가능'}</span></div>
- <h3>${name}</h3><p>${body}</p><div class="entrySet36">${entryRule36(mode)}${mode==='trip'?chip36('ore','강화석 2개','승리 보상'):chip36('chest',mode==='raid'?'전설 이상 상자':'희귀 이상 상자','승리 보상')}</div>
+ <h3>${name}</h3><p>${body}</p>${comparePower41(mode,p.chapter)}<div class="entrySet36">${entryRule36(mode)}${mode==='trip'?chip36('ore','강화석 2개','승리 보상'):chip36('chest',mode==='raid'?'전설 이상 상자':'희귀 이상 상자','승리 보상')}</div>
  ${reason&&!complete?'<div class="blocked">'+reason+'</div>':''}
  <button class="routeBtn" onclick="mission('${mode}')" ${reason?'disabled':''}>${complete?'✓ 이번 주 완료':reason?'잠김 · '+title:button+'　→'}</button></section>`
  const wait=ongoing?'현재 전투를 먼저 마쳐 줘.':''

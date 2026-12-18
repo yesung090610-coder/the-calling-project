@@ -92,9 +92,9 @@ function towerPanel27(){
  const best=ascent27().floor,n=Math.min(100,best+1),f=journey().fight
  return `<section class="tower27" id="tower27"><small>THE CALLING　/　ASCENT　·　최고 ${best}층</small><h2>시련의 탑　${best===100?'완주':n+'층'}</h2><progress max="100" value="${best}"></progress>
  <p>${n%10===0?'보스':n%5===0?'정예':'시련'}　${enemies[rival27(n)][0]}　·　HP ${climbHP27(n)}<br>${rules27[law27(n)]} · ${eliteName36[eliteTier36(Math.floor(n/10))]||'일반'} 병력</p>
- <div class="entrySet36">${entryRule36('tower')}</div>
+ ${comparePower41('tower',n)}<div class="entrySet36">${entryRule36('tower')}</div>
  <button class="gold" onclick="${f?'openPage(8)':'climb27()'}">${f?'전투 복귀':best===100?'100층 연습':n+'층 도전　→'}</button>
- <details><summary>전투력 ${power27()}　·　등반 보상</summary>매 층 첫 승리 말씀 +10 · 5층마다 강화석 +3 · 10층마다 각성석 +2와 뽑기권 +1. 100층에서 ‘시련의 정복자’ 칭호와 최고 등급 정복자의 새벽검 +15을 받아. 패배해도 이전 층 기록은 유지돼.</details></section>`
+ <details><summary>등반 보상</summary>매 층 첫 승리 말씀 +10 · 5층마다 강화석 +3 · 10층마다 각성석 +2와 뽑기권 +1. 100층에서 ‘시련의 정복자’ 칭호와 최고 등급 정복자의 새벽검 +15을 받아. 패배해도 이전 층 기록은 유지돼.</details></section>`
 }
 function climb27(){
  const j=journey()

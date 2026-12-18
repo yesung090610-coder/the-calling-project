@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -958,5 +958,30 @@ vm.runInContext(`
  outcomeAction39(2);assert(!modal.open&&!j.fight);assert.equal(tab,12)
  handlers(labHome());document.querySelector=query
  console.log('PASS: distinct result dialogs, single autoplay, safe previews, settled rewards and defeat deck action')
+})()
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey(),original=j.party
+ for(const n of [1,3,5])for(const [mode,first,last] of [['story',0,11],['depth',0,5],['tower',1,100],['boss',0,11],['raid',0,11],['trip',0,11]]){
+  const values=Array.from({length:last-first+1},(_,i)=>recommended41(mode,first+i,n))
+  assert(values.every((v,i)=>Number.isSafeInteger(v)&&v>0&&(!i||v>=values[i-1])),mode+': '+values.join(','))
+  assert(values.at(-1)>values[0])
+ }
+ assert(recommended41('story',4,5)>recommended41('story',4,3))
+ j.party=[]
+ assert(comparePower41('boss',0).includes('미편성'))
+ j.party=[...original]
+ assert(comparePower41('depth',5).includes(powerNumber41(power27())))
+ assert(comparePower41('depth',5).includes('승리 보장 아님'))
+ const trial=gatePage26()
+ assert(trial.includes('권장 전투력'));assert(trial.includes('enter26(')||trial.includes('전투로 복귀'))
+ const routes=adventurePanel()
+ assert((routes.match(/권장 전투력/g)||[]).length>=4)
+ assert(chapterHint30(0).includes('권장 전투력'))
+ assert(towerPanel27().includes('권장 전투력'))
+ // A lower score only changes the label; entry still uses the existing conditions.
+ assert(!comparePower41('tower',100).includes('disabled'))
+ console.log('PASS: deck score, advisory thresholds by route and floor, no new entry lock')
 })()
 `,ctx)

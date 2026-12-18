@@ -36,5 +36,5 @@ function chapterReplay37(i){
 function chapterReplayList37(){
  const p=progression()
  if(!p.chapter)return ''
- return `<details class="archive37"><summary>챕터 별 기록 · ${totalStars37()} / 36</summary>${chapters.slice(0,p.chapter).map(([name],i)=>`<div><b>${i+1}장 · ${name}</b>${starIcons37(chapterStars37(i))}${journey().fight?'':chapterReplay37(i)}</div>`).join('')}</details>`
+ return `<details class="archive37"><summary>챕터 별 기록 · ${totalStars37()} / 36</summary>${chapters.slice(0,p.chapter).map(([name],i)=>`<div><b>${i+1}장 · ${name}</b>${starIcons37(chapterStars37(i))}${journey().fight?'':chapterReplay37(i)}${comparePower41('story',i,true)}</div>`).join('')}</details>`
 }
