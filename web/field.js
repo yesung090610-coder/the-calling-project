@@ -87,6 +87,7 @@ function arena(){
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
  ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
  ${end?'':aimBar32(f)+eliteWarn36(f)+badges35(f,'team')}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
+ ${!end&&f.mode==='story'&&chapters[f.chapter]?'<details><summary>별 조건 · '+chapterTurns37[f.chapter]+'턴 이내</summary>'+objectives37(f.chapter)+'</details>':''}
  ${end?'':terrain22(f)+bonus24(f)}${end?recap(f)+storyEnding(f):companyMoves25(f)}
  ${linkStrip(f)}
  ${tower27(f)&&!f.enemy&&f.floor<100?`<button class="gold" onclick="nextFloor27()">다음 층　·　${f.floor+1}층 →</button>`:''}

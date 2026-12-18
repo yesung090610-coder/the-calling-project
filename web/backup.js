@@ -54,6 +54,7 @@ function validatePack(raw){
  !indexes(p.chests,1e9)||p.chests.length!==3||!Array.isArray(p.pieces)||p.pieces.length>sacred.length||
  !p.pieces.every(v=>v===null||nat(v)&&v<=4)||!dict(p.slots)||!Object.entries(p.slots).every(([k,i])=>nat(i)&&sacred[i]?.[0]===k&&p.pieces[i])||
  !dict(p.bond)||!Object.values(p.bond).every(nat)))throw Error()
+ if(p?.chapterStars37!=null&&(!dict(p.chapterStars37)||!Object.entries(p.chapterStars37).every(([k,v])=>String(+k)===k&&indexes([+k],12)&&[1,3,5,7].includes(v))))throw Error()
  if(!indexes([c.subject??0],6)||c.subjects&&Object.values(c.subjects).some(v=>v.length!==6))throw Error()
  if(g.weather19!=null&&!indexes([g.weather19],6)||g.weekSeen!=null&&!validDay(g.weekSeen))throw Error()
  if(g.minutes&&(!dict(g.minutes)||Object.values(g.minutes).some(n=>!nat(n)||n<1||n>1440)))throw Error()
@@ -74,6 +75,8 @@ function validatePack(raw){
    const {en,ward,wardTurns,stunReady}=f.fx35
    if(!en||typeof en!=='object'||Array.isArray(en)||!Object.entries(en).every(([k,e])=>/^[0-4]$/.test(k)&&+k<=f.field.escorts.length&&e&&typeof e==='object'&&!Array.isArray(e)&&Object.entries(e).every(([n,v])=>['bleed','stun','silence','weaken'].includes(n)&&nat(v)&&v>=1&&v<=2))||![ward??0,wardTurns??0,stunReady??0].every(nat)||(ward??0)>10||(wardTurns??0)>2)throw Error()
   }
+  if(f.replay37!=null&&(f.mode!=='story'||f.replay37!==true||!nat(f.chapter)||f.chapter>=p.chapter))throw Error()
+  if(f.runStars37!=null&&(f.mode!=='story'||f.enemy!==0||![1,3,5,7].includes(f.runStars37)||!nat(f.newStars37)||(f.newStars37&f.runStars37)!==f.newStars37))throw Error()
   if(f.depthCurve36!=null&&(f.mode!=='depth'||f.depthCurve36!==true))throw Error()
   if(f.mode==='depth'&&(!indexes([f.depth],6)||!Array.isArray(f.queue)||!f.queue.every(i=>g.journey.party.includes(i))||!nat(f.wave)||f.wave<1||f.wave>3||![f.bleed??0,f.silence??0,f.shield??0].every(nat)))throw Error()
   if(f.meters){

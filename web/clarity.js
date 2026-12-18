@@ -32,13 +32,13 @@ function adventurePanel(){
  const story=s.simple?`<section class="storyFocus">
  <div class="storyArt">${hero}</div>
  <div class="routeTop">${uiIcon(10)} ${ongoing?'진행 중인 전투':c?'다음 여정':'여정 완료'}　·　${p.chapter}/12장</div>
- <h2>${next}</h2><p>${tip}</p>${!ongoing&&c?chapterHint30(p.chapter)+'<div class="entrySet36">'+entryRule36('story')+'</div>':''}
+ <h2>${next}</h2><p>${tip}</p>${!ongoing&&c?chapterHint30(p.chapter)+objectives37(p.chapter)+'<div class="entrySet36">'+entryRule36('story')+'</div>':''}
  ${!ongoing&&c?`<p class="rewardText">✦ 승리 보상　말씀 +20 · 출전 동료 친밀도 +1　·　${c[4]}</p>`:''}
  ${ongoing?`<button class="gold" onclick="openPage(8)">${ended?'전투 결과 보기':'전투 이어하기'}　→</button>`:c?`<button class="gold" onclick="mission('story')">${p.chapter+1}장 시작하기　→</button>`:'<button class="gold" onclick="openPage(11)">업적 보기　→</button>'}
  <div class="storySteps">${chapters.map((_,i)=>`<i class="${i<p.chapter?'past':i===p.chapter?'present':''}"></i>`).join('')}</div>
  <details><summary>전체 여정과 성경 구절</summary><p>성경 일화를 바탕으로 만든 게임이야. 동료를 뽑고 출전 덱을 편성해.</p>${chapters.map(([n,a,t,line,ref],i)=>`<p>${i<p.chapter?'✓':i===p.chapter?'▶':'◇'} ${i+1}. ${n} · ${t}　${allies[a][0]}${i<p.chapter?'<br>'+line+' '+ref:''}</p>`).join('')}</details></section>
 `:roadMap22()
- return story+'<button class="door26" onclick="openPage(3)">✦　던전　 /　여섯 가지 시련　→</button>'+adventures24()+`<h3 class="moreRoutes">다른 모험</h3><div class="sideRoutes">
+ return story+chapterReplayList37()+'<button class="door26" onclick="openPage(3)">✦　던전　 /　여섯 가지 시련　→</button>'+adventures24()+`<h3 class="moreRoutes">다른 모험</h3><div class="sideRoutes">
  ${card('redRoute',3,'보스전',foes[bossId()][0],'HP '+routeHP30('boss')+' · '+routeGuardHint36('boss'),'boss','보스전 입장',wait||(!p.tickets?'일일 퀘스트를 모두 완료하면 도전권과 기본 상자를 받아.':''))}
  ${card('violetRoute',11,'주간 레이드','느부갓네살','HP '+routeHP30('raid')+' · '+routeGuardHint36('raid'),'raid','레이드 시작',raidDone?'완료':wait,raidDone)}
  ${card('greenRoute',8,'원정','장비 탐색','HP '+routeHP30('trip')+' · '+routeGuardHint36('trip'),'trip','원정 출발',wait||(p.energy<5?'30분 공부한 뒤 홈에서 행동력 5를 받아.':''))}

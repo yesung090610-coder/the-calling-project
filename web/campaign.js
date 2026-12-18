@@ -23,21 +23,22 @@ const chapters=[
 const foes=[]
 const bossId=()=>progression().boss%foes.length
 function campaign(){return adventurePanel()}
-function mission(mode){
+function mission(mode,chapter=null){
  const j=journey(),p=progression(),week=weekKey(todayNum())
+ const stageChapter=mode==='story'?(chapter??p.chapter):p.chapter
  if(j.fight||!prepare25())return
+ if(mode==='story'&&(!Number.isInteger(stageChapter)||!chapters[stageChapter]||stageChapter>p.chapter))return
  if(mode==='boss'){if(!p.tickets)return;p.tickets--}
  if(mode==='raid'&&p.raid[week])return
  if(mode==='trip'){if(p.energy<5)return;p.energy-=5}
- if(mode==='story'&&!chapters[p.chapter])return
- const i=mode==='story'?storyFoes30[p.chapter]:mode==='boss'?bossId():mode==='raid'?4:p.expeditions%10
- const max=routeHP30(mode)
- const stage=routeStage36(mode,p.chapter)
+ const i=mode==='story'?storyFoes30[stageChapter]:mode==='boss'?bossId():mode==='raid'?4:p.expeditions%10
+ const max=routeHP30(mode,stageChapter)
+ const stage=routeStage36(mode,stageChapter)
  j.fight={training24:study24().skills,field:deployLine(false),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  army30(j.fight,stage)
- if(mode==='story')j.fight.chapter=p.chapter
+ if(mode==='story'){j.fight.chapter=stageChapter;if(stageChapter<p.chapter)j.fight.replay37=true}
  openPage(8)
- if(mode==='story'){chapterIntro(p.chapter);sound22(p.chapter)}
+ if(mode==='story'){chapterIntro(stageChapter);sound22(stageChapter)}
  else if(isBoss(j.fight))arrival19(j.fight)
 }
 function fightName(f){
@@ -48,6 +49,11 @@ function region(f){
 }
 function victoryPrize(f){
  const p=progression(),j=journey()
+ if(f.mode==='story'){
+  f.chapter??=p.chapter
+  const n=starEarn37(f,f.chapter)
+  if(f.chapter<p.chapter||f.replay37){f.replay37=true;return '재도전 완료 · '+(n?'새 별 +'+n:'별 기록 유지')+' · 첫 클리어 보상 없음'}
+ }
  if(!f.practice&&(!dungeon26(f)||!cleared26(f.depth))&&(!tower27(f)||f.floor===ascent27().floor+1)&&(f.mode||!j.wins.includes(f.i))){
   const wins=ascent27().wins
   for(const i of j.party)wins[i]=Math.min(50,(wins[i]||0)+1)
@@ -63,7 +69,7 @@ function victoryPrize(f){
  }
  s.xp+=50;s.g+=25
  if(f.mode==='story'){
-  f.chapter=p.chapter++
+  p.chapter++
   ledger25().words+=20
   return '말씀 +20 · 출전 동료 친밀도 +1'
  }

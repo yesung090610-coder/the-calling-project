@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -824,5 +824,47 @@ vm.runInContext(`
  assert(validField(early.field,j.party,ledger25().levels,early.army))
  j.party=originalParty
  console.log('PASS: entry icons, insufficient state and unchanged debits; progressive 12/100/6 difficulty, guard tiers, armor, damage and legacy formations')
+})()
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey(),p=progression()
+ const chapterBefore=p.chapter,starsBefore=p.chapterStars37,partyBefore=j.party,lineBefore=j.line
+ j.fight=null;p.chapter=0;delete p.chapterStars37;j.party=[13,1,4,5,6];j.line=null
+ j.party.forEach(i=>{if(!j.met.includes(i))j.met.push(i)})
+ mission('story',1);assert(!j.fight)
+ const wallet=()=>[s.xp,s.g,ledger25().words,JSON.stringify(p.bond),JSON.stringify(ascent27().wins)]
+ const finish37=(turn,ko)=>{
+  const f=j.fight
+  f.field.escorts.fill(0);f.field.mark=0;f.enemy=1;f.turn=turn-1
+  if(ko)f.field.hp[j.party[1]]=0
+  act(j.party[0]);assert.equal(f.enemy,0);assert.equal(f.turn,turn)
+  validatePack(snapshot());return f
+ }
+ mission('story');assert.equal(j.fight.chapter,0)
+ const starting=wallet()
+ let f=finish37(12,false)
+ assert.equal(p.chapter,1);assert.equal(f.runStars37,3);assert.equal(chapterStars37(0),3)
+ assert.deepEqual(wallet().slice(0,3),[starting[0]+50,starting[1]+25,starting[2]+20])
+ assert(arena().includes('새 별 +2'))
+ j.fight=null
+ const after=wallet()
+ mission('story',0);assert(j.fight.replay37);assert.equal(j.fight.chapter,0)
+ f=finish37(8,true)
+ assert.equal(f.runStars37,5);assert.equal(f.newStars37,4);assert.equal(chapterStars37(0),7)
+ assert.deepEqual(wallet(),after);assert.equal(p.chapter,1)
+ assert(arena().includes('새 별 +1'))
+ j.fight=null
+ mission('story',0);f=finish37(8,false)
+ assert.equal(f.newStars37,0);assert.equal(chapterStars37(0),7);assert.deepEqual(wallet(),after)
+ j.fight=null
+ delete p.chapterStars37;p.chapter=3
+ assert.equal(chapterStars37(0),1);assert.equal(chapterStars37(2),1);assert.equal(chapterStars37(3),0)
+ assert.equal(totalStars37(),3);assert(chapterReplayList37().includes('3 / 36'))
+ handlers(adventurePanel());handlers(chapterReplayList37())
+ p.chapter=chapterBefore
+ if(starsBefore)p.chapterStars37=starsBefore
+ j.party=partyBefore;j.line=lineBefore
+ console.log('PASS: chapter stars, cumulative conditions, replay rewards capped, locked stages and legacy clear stars')
 })()
 `,ctx)

@@ -205,8 +205,8 @@ function act(i,skill=false,pair=-1){
  row[0]+=damage;row[1]+=heal;row[2]+=f.summary.absorbed
  f.events=[...(f.events||[]).slice(-3),(f.turn+'T · '+f.log).slice(0,175)]
  if(!f.enemy){
-  f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':'')
-  if(f.mode&&!tower27(f)&&!dungeon26(f))growPet()
+  f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!f.replay37&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':'')
+  if(f.mode&&!f.replay37&&!tower27(f)&&!dungeon26(f))growPet()
  }
  go(8);turnEffects(f,move)
 }
