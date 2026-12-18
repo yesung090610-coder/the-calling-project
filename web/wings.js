@@ -21,10 +21,10 @@ function sides18(){
  const slot=(image,name,detail,amount,max,tone='#81e8c2')=>`<div class="row18" style="--tone:${tone}">${image}<div><b>${name}</b><span>${detail}</span>${max?`<progress max="${max}" value="${amount}"></progress>`:''}</div></div>`
  const group=j.party.map(i=>{
   const hp=f?.field?.hp[i]
-  return slot(face(i),allies[i][0],hp==null?rankBonus(i)+' · '+roleOf(i):hp?hp+'/'+unitMax(i)+'　'+(restTime(f,i)?restTime(f,i)+'T':'READY'):'OUT',hp,units18(hp,i))
+  return slot(face(i),allies[i][0],hp==null?rankBonus(i)+' · '+roleOf(i):hp?hp+'/'+unitMax(i)+'　'+(full25(f,i)?'READY':meter25(f,i)+'/2'):'OUT',hp,units18(hp,i))
  }).join('')
  const worn=[s.equip,s.armor].map(index=>s.bag[index]).filter(Boolean).map(a=>slot(relic(a.n,a.l),esc(gearName(a)),ranks[a.k]+' · +'+a.l,null,null,colors[a.k])).join('')
- let left=`<small>PARTY　/　${j.party.length} OF 5</small>${slot(avatar(),esc(s.role||'순례자'),f?'HP '+f.hp+'/24':'Lv. '+levelAt(s.xp)+' · '+progressXP()+' XP',f?f.hp:progressXP(),f?24:need(),'#f4ca80')}${group}`
+ let left=`<small>PARTY　/　${j.party.length} OF 5</small>${f?'':slot(avatar(),esc(s.role||'순례자'),f?'HP '+f.hp+'/24':'Lv. '+levelAt(s.xp)+' · '+progressXP()+' XP',f?f.hp:progressXP(),f?24:need(),'#f4ca80')}${group}`
  let right=''
  if(f){
   const done=!f.hp||!f.enemy
@@ -40,8 +40,8 @@ function sides18(){
  }else{
   left+=`<button onclick="openPage(12)">덱 편성 →</button>`
   right=`<small>ARMORY</small>${worn||'<p>장착한 장비 없음</p>'}<button onclick="openPage(4)">무기고 →</button><small>RESOURCES</small>
-  <p>골드 <b>${s.g.toLocaleString()} G</b></p><p>강화석 <b>${p.ore}</b></p><p>행동력 <b>${p.energy}</b></p><p>보스 도전권 <b>${p.tickets}</b></p>`
-  if(tab===4||tab===6)right+=`<small>SUMMON</small><p>전설 이상까지 최대 ${50-s.pity}회</p><p>신화 이상까지 최대 ${200-s.rare}회</p><button onclick="draw()">상자 열기</button>`
+  <p>말씀 <b>${ledger25().words}</b></p><p>골드 <b>${s.g.toLocaleString()} G</b></p><p>강화석 <b>${p.ore}</b></p><p>행동력 <b>${p.energy}</b></p><p>보스 도전권 <b>${p.tickets}</b></p>`
+  if(tab===4||tab===6)right+=`<small>SUMMON</small><p>전설 이상까지 최대 ${50-s.pity}회</p><p>신화 이상까지 최대 ${200-s.rare}회</p><button onclick="summon25()">동료 · 장비 뽑기</button>`
   else right+=`<button onclick="openPage(10)">${p.chapter<12?chapters[p.chapter][0]:'스토리'} →</button>`
  }
  host.innerHTML=`<aside class="rail18 left18">${left}</aside><aside class="rail18 right18">${right}</aside>`

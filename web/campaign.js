@@ -25,7 +25,7 @@ const bossId=()=>progression().boss%foes.length
 function campaign(){return adventurePanel()}
 function mission(mode){
  const j=journey(),p=progression(),week=weekKey(todayNum())
- if(j.fight)return
+ if(j.fight||!prepare25())return
  if(mode==='boss'){if(!p.tickets)return;p.tickets--}
  if(mode==='raid'&&p.raid[week])return
  if(mode==='trip'){if(p.energy<5)return;p.energy-=5}
@@ -49,19 +49,14 @@ function victoryPrize(f){
  j.party.forEach(i=>bondUp(i))
  if(!f.mode){
   if(j.wins.includes(f.i))return '재도전 성공 · 동료 친밀도 +1'
-  j.wins.push(f.i);s.xp+=30;s.g+=15
-  return '첫 승리 +30 XP · +15 G'+(j.wins.length===10?' · 모든 시련 완료!':'')
+  ledger25().words+=10;j.wins.push(f.i);s.xp+=30;s.g+=15
+  return '첫 승리 말씀 +10 · +30 XP · +15 G'+(j.wins.length===10?' · 모든 시련 완료!':'')
  }
  s.xp+=50;s.g+=25
  if(f.mode==='story'){
   f.chapter=p.chapter++
-  const i=chapters[f.chapter][1]
-  if(!j.met.includes(i)){
-   j.met.push(i);if(j.party.length<5)addMember(j,i)
-   f.recruit=i
-   return '동료 영입 · '+allies[i][0]
-  }
-  bondUp(i,3);return allies[i][0]+' 친밀도 +3'
+  ledger25().words+=20
+  return '말씀 +20 · 출전 동료 친밀도 +1'
  }
  if(f.mode==='trip'){p.ore+=2;return '강화석 +2 · '+findPiece(p.expeditions++)}
  if(f.mode==='boss'){p.boss++;p.chests[1]++;return '희귀 이상 상자 +1'}

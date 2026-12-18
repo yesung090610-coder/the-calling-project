@@ -30,7 +30,7 @@ function gameFrame20(t){
  return `<div class="hud20">
  ${home?identity:`<button class="return20" onclick="openPage(9)">${icon20('back')} 예루살렘</button><b class="title20">${sectionStyle[t][1]}</b>`}
  <div class="hudRight20">
- <span class="wealth20"><i>◆</i> ${s.g.toLocaleString()} <i>G</i>　<span>ϟ</span> ${p.energy}</span>
+ <span class="wealth20"><i>◆</i> ${s.g.toLocaleString()} <i>G</i>　<span>ϟ</span> ${p.energy}　·　말씀 ${ledger25().words}</span>
  <button class="time20" popovertarget="clock20" aria-label="공부 타이머">${icon20('time')}<span id="time20">${timeText20()}</span></button>
  <button class="round20" id="song20" aria-label="베드로의 고백 재생 또는 종료" title="베드로의 고백 · 송승현" aria-pressed="${!!musicLoop}" onclick="soundSwitch()">${icon20('music')}</button>
  <button class="round20" aria-label="환경 설정과 백업" title="환경 설정과 백업" onclick="optionsOpen()">${icon20('settings')}</button></div></div>
@@ -65,7 +65,7 @@ function court20(){
  <div class="right20 rail20">
  ${action('map','성경 지도','onclick="openPage(8)"')}
  ${action('deck','덱 편성','onclick="openPage(12)"')}
- ${action('blade','무기고','onclick="openPage(4)"')}</div>
+ ${action('crest','뽑기','onclick="summon25()"')}</div>
  <div class="worldNav20">
  <div><button onclick="openPage(5)">${uiIcon(5)}<span>학습 기록</span></button><button onclick="openPage(2)">${uiIcon(2)}<span>노트</span></button></div>
  <button class="journey20" onclick="depart21()"><small>${f?region(f):now?(k+1)+'장 · '+now[0]:'열두 장 완주'}</small><b>${f?f.hp&&f.enemy?'전투 복귀':'결과 보기':'모험 시작'}</b></button>

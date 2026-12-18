@@ -19,20 +19,19 @@ function face(i){return figure(i,true)}
 function effect(i){return statLine(skillStats(i))}
 function teamBar(){
  const {met,party,wins}=journey()
- return `<section class="party"><div><small>성경 동료 ${met.length}/${allies.length}　·　시련 ${wins.length}/10</small><h3>함께하는 동료 ${party.length}/5</h3><button onclick="openPage(12)">덱 편성</button></div>
+ return `<section class="party"><div><small>성경 동료 ${met.length}/${allies.length}　·　시련 ${wins.length}/10</small><h3>함께하는 동료 ${party.length}/5</h3><button class="gold" onclick="summon25()">뽑기</button><button onclick="openPage(12)">덱 편성</button></div>
  ${party.map(i=>`<button onclick="toggleAlly(${i})" aria-label="${allies[i][0]} 동행 해제">${face(i)}${allies[i][0]} ×</button>`).join('')}
- <div class="hint">${party.length===5?'동료를 눌러 교대할 자리를 만들어 줘.':'마을을 눌러 새 동료를 만나 봐.'}<br>첫 승리마다 30 XP와 15 G를 받아.</div>
- <label class="quickPlace">지역 이동 <select onchange="visit(+this.value)">${places.map(([name],k)=>`<option value="${k}" ${k===chosen?'selected':''}>${name} · ${allies[k][0]}</option>`).join('')}</select></label>
+ <div class="hint">${party.length===5?'동료를 눌러 교대할 자리를 만들어 줘.':'소환의 전당에서 동료를 뽑아 덱에 편성해.'}<br>첫 승리마다 말씀 10개, 30 XP와 15 G를 받아.</div>
+ <label class="quickPlace">지역 이동 <select onchange="visit(+this.value)">${places.map(([name],k)=>`<option value="${k}" ${k===chosen?'selected':''}>${name}</option>`).join('')}</select></label>
  ${met.length?`<details><summary>영입한 동료 보기</summary><div class="roster">${met.map(i=>`<button onclick="toggleAlly(${i})">${face(i)}<span>${allies[i][0]} · ${party.includes(i)?'해제':'동행'}<br>${effect(i)}</span></button>`).join('')}</div></details>`:''}</section>`
 }
 function encounter(i){
- const [name,skill,story,ref]=allies[i],{met,party,wins}=journey()
- return `<div class="encounter">${face(i)}<div><b>${name}</b>　${skill}<br><em>${effect(i)}</em></div></div>
- <p>${story}<br><strong>${ref}</strong></p>
- <button class="${met.includes(i)&&party.length?'':'gold'}" onclick="toggleAlly(${i})">${name} ${!met.includes(i)?'영입하기':party.includes(i)?'동행 해제':'동행하기'}</button>
- <button class="${met.includes(i)&&party.length?'gold':''}" onclick="startTrial(${i})" ${!party.length?'disabled':''}>${!party.length?'동료를 먼저 편성해 줘':enemies[i][0]+' '+(wins.includes(i)?'다시 도전':'도전')}</button>${meetings(i)}`
+ const j=journey()
+ return `<div class="encounter">${warrior(i)}<div><b>${enemies[i][0]}</b> · ${enemies[i][1]}<p>${enemies[i][5]}</p></div></div>
+ <button class="gold" onclick="startTrial(${i})">${!j.party.length?j.met.length?'덱 편성':'동료 뽑기':j.wins.includes(i)?'다시 도전':'시련 도전'}</button>`
 }
 function drawTrip(scroll=false){
+ migrate25()
  save()
  const panel=document.getElementById('panel')
  app.dataset.zone=journey().fight?'battle':'map'
@@ -41,104 +40,21 @@ function drawTrip(scroll=false){
  if(scroll)panel.scrollIntoView({block:'start'})
 }
 function toggleAlly(i){
- const j=journey(),newFriend=!j.met.includes(i)
- if(newFriend)j.met.push(i)
+ const j=journey()
+ if(j.fight||!j.met.includes(i))return
  if(j.party.includes(i)||j.party.length<5)addMember(j,i)
- else if(!newFriend)msg('동행 중인 동료 한 명을 해제해 줘.')
+ else msg('동행 중인 동료 한 명을 해제해 줘.')
  drawTrip()
- if(newFriend)recruitShow(i)
 }
 function startTrial(i){
  const j=journey()
- if(!j.party.length||j.fight)return
+ if(j.fight||!prepare25())return
  const max=54+4*i
  j.fight={training24:study24().skills,field:deployLine(false),i,max,enemy:max,hp:24,turn:0,used:[],log:'상대의 다음 공격을 보고 행동을 골라 봐.'}
  drawTrip(true)
  document.querySelector(".arena,.atlas").classList.add("arrive")
 }
 const incoming=f=>previewDamage(f)+(secondPhase(f)?2:0)+escortPower(f)+pressure(f)+surge19(f)
-function power(){
- const f=journey().fight,penalty=f&&(f.i===1||f.i===0&&f.turn%3===2)?2:0
- return 5+Math.floor((s.bag[s.equip]?.l||0)/5)+synergy()+gearStat('attack')-penalty
-}
-function act(id){
- const j=journey(),f=j.fight
- if(!f||!f.hp||!f.enemy||document.querySelector('.arena[aria-busy="true"]'))return
- const oldHp=f.hp,attack=incoming(f)
- let damage=power(),heal=0,block=0,name='STRIKE'
- if(!Number.isInteger(id)||restTime(f,id))return
- const live=f.awake>0
- if(id<=-10){
-  const index=-10-id
-  if(!equippedArts().includes(index))return
-  name=arts[index][live?1:0]
-  ;[damage,heal,block]=artValues(index,live)
- }else if(id===-2){damage=2;block=f.guarded?2:99;name='GUARD'}
- else if(id===-1){if(live)damage+=4}
- else{
-  if(!standing(id)||sealed(f)||!j.party.includes(id)||f.used.includes(id))return
-  name=allies[id][0]+'의 '+(live&&finals24[id]||allies[id][1])
-  ;[damage,heal,block]=battleStats(id)
- }
- ;[damage,heal,block]=lessonBuff24(f,id,damage,heal,block)
- const land=activate22(f,id)
- if(land){damage+=land[4];heal+=land[5];name+=' · '+land[0]}
- f.cool??={}
- if(id<=-10||id>=0)f.cool[id]=f.turn+(id>=0?3:2)-(active19(2)?1:0)-(id<=-10&&equippedIds().includes(16)?1:0)
- f.crit=false;f.burst=live&&id<=-10;f.allyBurst=live&&id>=0
- f.guarded=id===-2
- if(!f.transformed)f.charge=Math.min(3,(f.charge||0)+(!f.turn&&equippedIds().includes(15)?1:0)+(id<=-10||id>=0?2:1))
- if(live)f.awake--
- const procs={}
- const mark=targetIndex(f),enemyHp=mark?f.field.escorts[mark-1]:f.enemy
- const patient=injured(f),support=patient==null?0:Math.min(heal,unitMax(patient)-f.field.hp[patient])
- const exposed=frontTarget(f)
- const baseCrit=.12+gearStat('crit')*.06
- if(id===-1){
-  const roll=Math.random()
-  if(roll<baseCrit+(linked(1)?.2:0)){
-   if(roll>=baseCrit)procs[1]='CRIT'
-   damage*=2;f.crit=true;name='CRIT'
-  }
- }
- if(linked(3)&&f.i===2&&f.turn%2===1)procs[3]='IMMUNE'
- if(linked(2)&&heal>0){
-  const extra=Math.min(heal,24-f.hp)-Math.min(heal-3,24-f.hp)
-  if(extra>0)procs[2]='HP +'+extra
- }
- const ultimate=surge19(f)
- const weakness=f.legion&&!mark&&id===enemyLinks19[f.i][3]
- if(weakness)damage+=4
- const resisted=Math.min(Math.max(0,damage-1),enemyArmor(f))
- damage-=resisted
- if(isBoss(f)&&linked(4)&&damage>0&&damage<enemyHp)procs[4]='ATK +'+Math.min(3,enemyHp-damage)
- block+=(linked(0)?2:0)+gearStat('guard')+forwardGuard()
- heal=Math.min(24-f.hp,heal)
- if(isBoss(f)&&linked(4)&&damage)damage+=3
- damage=Math.min(damage,enemyHp)
- if(mark){f.field.escorts[mark-1]-=damage;if(!f.field.escorts[mark-1])f.field.mark=0}
- else f.enemy-=damage
- const hit=f.enemy?Math.max(0,attack-block):0
- f.hp=Math.max(0,f.hp+heal-hit)
- if(f.tactics)f.opening=previewDamage(f)>=10
- if(f.i===3)f.roll=foes[3][2][Math.floor(Math.random()*5)]
- f.turn++
- f.log=name+'  /  −'+damage+(heal?'   +'+heal:'')+(f.enemy?'   ·   '+(hit?'HP −'+hit:'GUARD'):'')
- if(linked(0)&&f.enemy){
-  const saved=Math.max(0,attack-block+2)-hit
-  if(saved)procs[0]='DMG −'+saved
- }
- f.summary={name,ultimate,weakness,damage,heal,hit,resisted,absorbed:f.enemy?attack-hit:0,procs}
- f.events=[...(f.events||[]).slice(-3),f.turn+"T · "+name+"　−"+damage+" / HP −"+hit]
- if(f.field)resolveField(f,id,mark,exposed,patient,support)
- const first=!f.enemy
- if(first){
-  f.prize=victoryPrize(f)
-  f.log+=' · '+f.prize+(f.mode?' · +50 XP · +25 G':'')
-  if(f.mode)growPet()
- }
- save();go(8);turnEffects(id,damage,heal,block,hit,f,first,oldHp,attack)
-}
 function leaveTrial(){
  const j=journey()
  autoTarget=null

@@ -1,10 +1,10 @@
-function unitMax(i){return roleOf(i)==='수호'?18:14}
+function unitMax(i){return max25(i,level25(i))}
 function deployLine(guarded){
  return {hp:Object.fromEntries(journey().party.map(i=>[i,unitMax(i)])),escorts:guarded?[9,9]:[],mark:0,stats:{}}
 }
-function validField(field,party){
+function validField(field,party,levels={}){
  const valid=n=>Number.isSafeInteger(n)&&n>=0
- return field.hp&&party.every(i=>valid(field.hp[i])&&field.hp[i]<=unitMax(i))&&Array.isArray(field.escorts)&&[0,2].includes(field.escorts.length)&&field.escorts.every(n=>valid(n)&&n<=9)&&valid(field.mark)&&field.mark<=field.escorts.length&&field.stats&&typeof field.stats==='object'&&Object.entries(field.stats).every(([k,v])=>(k==='-1'||party.includes(+k))&&Array.isArray(v)&&v.length===3&&v.every(valid))
+ return field.hp&&party.every(i=>valid(field.hp[i])&&field.hp[i]<=max25(i,levels[i]||1))&&Array.isArray(field.escorts)&&[0,2].includes(field.escorts.length)&&field.escorts.every(n=>valid(n)&&n<=9)&&valid(field.mark)&&field.mark<=field.escorts.length&&field.stats&&typeof field.stats==='object'&&Object.entries(field.stats).every(([k,v])=>(k==='-1'||party.includes(+k))&&Array.isArray(v)&&v.length===3&&v.every(valid))
 }
 function standing(i){return journey().fight?.field?.hp[i]!==0}
 function targetIndex(f){return f.field?.escorts[f.field.mark-1]?f.field.mark:0}
@@ -27,21 +27,12 @@ function injured(f){
  const missing=i=>unitMax(i)-f.field.hp[i]
  return journey().party.filter(i=>standing(i)&&missing(i)>0).sort((a,b)=>missing(b)-missing(a))[0]??null
 }
-function resolveField(f,id,mark,exposed,patient,support){
- const {hp,stats}=f.field,v=f.summary
- if(support)hp[patient]+=support
- const splash=exposed==null?0:Math.min(hp[exposed],Math.ceil(v.hit/2))
- if(splash)hp[exposed]-=splash
- Object.assign(v,{mark,exposed,patient,support,splash})
- const row=stats[id<0?-1:id]??=[0,0,0]
- row[0]+=v.damage;row[1]+=v.heal+support;row[2]+=v.absorbed
-}
 function recap(f){
  if(!f.field)return ''
  const score=([d,h,b])=>d+h+b
- const rows=Object.entries(f.field.stats).sort((a,b)=>score(b[1])-score(a[1]))
+ const rows=Object.entries(f.field.stats).filter(([i])=>i!=='-1').sort((a,b)=>score(b[1])-score(a[1]))
  if(!rows.length)return ''
- return `<section class="report17"><h3>전투 결산</h3>${rows.map(([i,v],k)=>`<div>${i==='-1'?avatar():face(+i)}<b>${k?'':'MVP · '}${i==='-1'?'순례자':allies[i][0]}</b><span>${metric('blade',v[0])} ${metric('heart',v[1])} ${metric('guard',v[2])}</span></div>`).join('')}<small>피해 · 회복 · 차단 합계 기준</small></section>`
+ return `<section class="report17"><h3>전투 결산</h3>${rows.map(([i,v],k)=>`<div>${face(+i)}<b>${k?'':'MVP · '}${allies[i][0]}</b><span>${metric('blade',v[0])} ${metric('heart',v[1])} ${metric('guard',v[2])}</span></div>`).join('')}<small>피해 · 회복 · 차단 합계 기준</small></section>`
 }
 function horizon(f){
  const theme=f.mode==='story'?f.chapter??progression().chapter:f.i
@@ -68,7 +59,7 @@ function partyField(f,end){
  return formation().map((i,k)=>{
   if(i===null)return ''
   const hp=f.field.hp[i]
-  return `<aside class="unit17 pos${k} ${hp?'':'down17'} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}">${figure(i)}<span>${hp?allies[i][0]:'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress></aside>`
+  return `<aside class="unit17 pos${k} ${hp?'':'down17'} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}">${figure(i,false,bondLevel(i)===4||full25(f,i))}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress></aside>`
  }).join('')
 }
 function fieldEnemy(f,k,end){
@@ -85,13 +76,13 @@ function arena(){
  return `<section style="--land:${sceneTone(f)}" class="arena stage17 ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
  <header class="head17"><div><small>${region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${title}</h2></div>
  ${end?'':fightTools(f)}</header>
- <div class="duel"><div class="leader17">${f.awake?ascended():avatar()}<b>순례자　${f.hp}/24</b><progress max="24" value="${f.hp}"></progress></div>
+ <div class="duel crew25 size${journey().party.length}">
  ${s.simple?horizon(f):sky22(f)}${partyField(f,end)}
  <strong>${end?'✦':metric('danger',incoming(f))}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
- ${end?'':`<div class="turnOrder"><span>YOUR TURN</span><span>${rival(f)[1]} → 순례자${threat==null?'':' + '+allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?'호위병 '+targetIndex(f):fightName(f)}　적을 눌러 변경</small>`:''}</div>`}
+ ${end?'':`<div class="turnOrder"><span>YOUR TURN</span><span>${rival(f)[1]} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?'호위병 '+targetIndex(f):fightName(f)}　적을 눌러 변경</small>`:''}</div>`}
  ${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
- ${end?'':terrain22(f)+bonus24(f)}${end?recap(f)+storyEnding(f):deckMoves(f)}
+ ${end?'':terrain22(f)+bonus24(f)}${end?recap(f)+storyEnding(f):companyMoves25(f)}
  ${linkStrip(f)}
  <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
 }

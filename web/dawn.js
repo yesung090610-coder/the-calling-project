@@ -4,7 +4,7 @@ function compareGear(a){
  const suit=suitNo(a)>=0,old=s.bag[suit?s.armor:s.equip]
  if(a===old)return '<small>현재 장착한 장비</small>'
  const delta=Math.floor(a.l/5)-Math.floor((old?.l||0)/5)
- return '<p class="comparison">'+(old?esc(old.n)+' +'+old.l:'미장착')+' → +'+a.l+'<br>'+(suit?'DEF ':'기본 공격 · 순례자 기술 ')+(delta>0?'+':'')+delta+'</p>'
+ return '<p class="comparison">'+(old?esc(old.n)+' +'+old.l:'미장착')+' → +'+a.l+'<br>'+(suit?'DEF ':'동료 평타 · 스킬 ')+(delta>0?'+':'')+delta+'</p>'
 }
 function optionsOpen(){
  const el=byId('optionsRoom')
@@ -90,7 +90,7 @@ function correctTime(k,i,prior){
  c.subjects??={};c.subjects[k]??=Array(6).fill(0);c.subjects[k][i]=n*60000;c.days[k]=total
  localStorage.setItem(clockKey,JSON.stringify(c));dirtyCloud();showStudyLog();msg('기록 수정 완료')
 }
-const bonds14=[[13,28,'받는 피해 −2','세겜에서 아론 영입'],[5,29,'기본 공격 치명타 +20%p','헤브론에서 요나단 영입'],[3,30,'회복 기술 +3','가버나움에서 요한 영입'],[15,31,'하만의 봉인 면역','가이사랴에서 실라 영입'],[4,21,'보스·레이드 공격 피해 +3','헤브론에서 갈렙 영입']]
+const bonds14=[[13,28,'받는 피해 −2','동료 뽑기 · 아론'],[5,29,'기본 공격 치명타 +20%p','동료 뽑기 · 요나단'],[3,30,'회복 기술 +3','동료 뽑기 · 요한'],[15,31,'하만의 봉인 면역','동료 뽑기 · 실라'],[4,21,'보스·레이드 공격 피해 +3','동료 뽑기 · 갈렙']]
 function linked(k){return bonds14[k].slice(0,2).every(i=>journey().party.includes(i)&&standing(i))}
 function roleOf(i){
  const [d,h,b]=allies[i].slice(4,7)
@@ -145,18 +145,6 @@ function togglePace(button){
  fastMode=!fastMode;button.textContent=fastMode?'2×':'1×';button.setAttribute('aria-pressed',fastMode)
  button.closest('.arena').classList.toggle('accelerate',fastMode)
 }
-function chooseMove(f){
- const moves=[[-1,power()+(f.awake?4:0),0,0],[-2,2,0,f.guarded?2:99]]
- for(const i of equippedArts())if(!restTime(f,-10-i))moves.push([-10-i,...artValues(i,f.awake)])
- if(!sealed(f))for(const i of journey().party)if(standing(i)&&!restTime(f,i)&&!f.used.includes(i))moves.push([i,...battleStats(i)])
- const threat=Math.max(0,incoming(f)-forwardGuard()-gearStat('guard')-(linked(0)?2:0))
- const score=([id,d,h,b])=>{
-  if(!targetIndex(f)&&d-enemyArmor(f)>=f.enemy)return 999
-  const loss=Math.max(0,threat-b),gain=Math.min(24-f.hp,h)-loss
-  return (f.hp+gain<=0?-200:0)+d+gain*(f.hp<12?1.6:1)+(id<=-10?1:0)
- }
- return moves.sort((a,b)=>score(b)-score(a))[0][0]
-}
 let nextTurn=0
 function advanceAuto(){
  const f=autoTarget
@@ -164,9 +152,8 @@ function advanceAuto(){
  if(tab!==8||journey().fight!==f||!f.enemy||!f.hp){autoTarget=null;return}
  if(document.hidden||lockedTab||Date.now()<nextTurn||document.querySelector('dialog[open],.arena[aria-busy="true"]'))return
  nextTurn=Date.now()+(fastMode?500:1000)
- if(!f.transformed&&f.charge===3)awaken(true)
  if(f.field)f.field.mark=autoMark(f)
- act(chooseMove(f))
+ const move=chooseMove(f);if(move)act(move.i,move.skill)
 }
 setInterval(advanceAuto,180)
 function awakenedArt(id,f){

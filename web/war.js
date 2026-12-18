@@ -34,12 +34,6 @@ const enemies=[
 foes.splice(0,foes.length,...enemies.map(([name,skill,ref,color,pattern,rule])=>[name,rule,pattern]))
 const rival=f=>enemies[f.i]
 const previewDamage=f=>f.roll??rival(f)[4][f.turn%rival(f)[4].length]
-function meetings(k){
- const j=journey()
- return [k+16,...(k<2?[26+k]:[]),...([6,5,3,7].includes(k)?[28+[6,5,3,7].indexOf(k)]:[])].map(i=>`<div class="guest"><div class="encounter">${face(i)}<div><b>${allies[i][0]}</b> · ${allies[i][1]}<br><em>${effect(i)}</em></div></div>
- <p>${allies[i][2]} <strong>${allies[i][3]}</strong></p>
- <button class="${!j.met.includes(i)?'equipAction':''}" onclick="toggleAlly(${i})">${allies[i][0]} ${!j.met.includes(i)?'영입하기':j.party.includes(i)?'동행 해제':'동행하기'}</button></div>`).join('')
-}
 function warrior(i){
  const [name,,,color]=enemies[i]
  const crown=['M11 18V9h4V5h4V2h4v9h14v7Z','M6 27L10 8l14-5 14 5 4 19-8-4-6-11h-9l-6 13z','M10 15l5-10h18l5 10z','M11 15L9 4l9 6 6-9 6 9 9-6-3 11Z','M10 16V6h4V3h20v3h4v10z'][i%5]

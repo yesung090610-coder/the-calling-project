@@ -24,13 +24,9 @@ function showcase(tone,label,title,portrait,description,button){
  <button class="gold" autofocus onclick="this.closest('dialog').close()">${button}</button>`
  el.showModal()
 }
-function recruitShow(i){
- const [n,skill,,, ,,,tone]=allies[i],joined=journey().party.includes(i)
- showcase(tone,'새 동료 영입',n,portrait22(i,{}),`<strong>${skill} · ${tokens[i]}</strong><div>${effect(i)}</div><p>${places[chosen][0]}에서 만난 동료 · ${joined?'파티 합류 완료':'동료 목록에 등록했어. 기존 동료를 해제하면 함께할 수 있어.'}</p>`,'모험 계속하기')
-}
 function wonShow(f){
  if(document.querySelector('dialog[open]'))return
  if(s.fx)noteHz(784,.65)
- const recruit=f.recruit
- showcase('#ffd578',recruit!=null?'시련 극복 · 동료 영입':'시련 극복',region(f),recruit!=null?portrait22(recruit,f):avatar(),`<strong>${fightName(f)} · ${f.turn}턴</strong><p>${esc(f.prize)}　${f.mode?'+50 XP · +25 G':journey().wins.length+'/10 완료'}</p>`,'결과 보기')
+ const star=Object.entries(f.field.stats).filter(([k])=>k!=='-1').sort((a,b)=>b[1][0]-a[1][0])[0]
+ showcase('#ffd578','시련 극복',region(f),cardArt24(star?+star[0]:journey().party[0]),`<strong>${fightName(f)} · ${f.turn}턴</strong><p>${esc(f.prize)}　${f.mode?'+50 XP · +25 G':f.practice?'':journey().wins.length+'/10 완료'}</p>`,'결과 보기')
 }

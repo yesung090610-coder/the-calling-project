@@ -11,7 +11,7 @@ function questGifts(i){
  const keyId=date+'-'+i
  p.rewarded??={}
  if(p.rewarded[keyId])return
- p.rewarded[keyId]=true
+ p.rewarded[keyId]=true;ledger25().words+=5
  if(i===9||i===32||i>=100)p.ore++
  if(i===14)journey().party.forEach(k=>bondUp(k,2))
  if(doneCount()===activeCount()&&!p.daily[date]){
@@ -41,7 +41,7 @@ function collectTime(){
   if(m<1&&n>=1){p.ore++;prizes.push('여정의 등불 · 강화석 ×1')}
   p.claimed[k]=n
  }
- p.energy+=gain;s.xp+=gain*2;prizes.unshift('공부 경험치 +'+gain*2+' XP');go(tab);showcase('#7ce6bb','학습 보상 수령','행동력 +'+gain,avatar(),'<p>'+prizes.join('<br>')+'</p><strong>보유 행동력 '+p.energy+'</strong>','확인')
+ p.energy+=gain;s.xp+=gain*2;ledger25().words+=gain*2;prizes.push('말씀 +'+gain*2);prizes.unshift('공부 경험치 +'+gain*2+' XP');go(tab);showcase('#7ce6bb','학습 보상 수령','행동력 +'+gain,avatar(),'<p>'+prizes.join('<br>')+'</p><strong>보유 행동력 '+p.energy+'</strong>','확인')
 }
 function prizeBox(i){
  const p=progression()
@@ -54,7 +54,7 @@ function prizeBox(i){
 function rewardsPanel(){
  const p=progression(),count=unclaimed().reduce((v,[,n,m])=>v+n-m,0)
  return `<section class="claimPanel"><small>학습 보상 · 실제 공부 시간 기준</small><h3>행동력 ${p.energy}　·　보스 도전권 ${p.tickets}　·　강화석 ${p.ore}</h3>
- <p>30분마다 10 XP와 행동력 +5 · 다음 목표 <span id="milestone">${nextMilestone()}</span></p><details><summary>시간별 보상 보기</summary>매일 첫 30분 강화석 1개 · 1시간 장비 소환 상자 · 2시간 강화석 3개 · 3시간 희귀 이상 상자와 각성석 · 5시간 전설 이상 상자 · 8시간 새벽의 학자 칭호와 황금 후광(최초 1회)</details>
+ <p>30분마다 말씀 10개 · 10 XP · 행동력 +5 · 다음 목표 <span id="milestone">${nextMilestone()}</span></p><details><summary>시간별 보상 보기</summary>매일 첫 30분 강화석 1개 · 1시간 장비 소환 상자 · 2시간 강화석 3개 · 3시간 희귀 이상 상자와 각성석 · 5시간 전설 이상 상자 · 8시간 새벽의 학자 칭호와 황금 후광(최초 1회)</details>
  <div class="actions"><button class="claimAction" ${count?'':'disabled'} onclick="collectTime()"><span id="pendingTime">${count?'행동력 +'+count*5+' 받기':'받을 시간 보상 없음'}</span></button>${['기본','희귀 이상','전설 이상'].map((n,i)=>`<button class="claimAction ${p.chests[i]?'attention':''}" onclick="prizeBox(${i})" ${!p.chests[i]?'disabled':''}>${n} 상자 ×${p.chests[i]}</button>`).join('')}</div>
  <details><summary>퀘스트 보상 기준</summary>하루 전체 완료 시 도전권 1장과 기본 상자 1개, 월~일 모두 완료 시 전설 이상 상자 1개. 오답 정리와 복습은 강화석 1개, 묵상은 동행 동료 친밀도 +2. 날짜를 바꾸는 테스트는 퀘스트에만 적용돼.</details></section>`
 }
@@ -69,16 +69,17 @@ function synergy(){
 function collection(){
  const p=progression(),j=journey()
  const badges=[['첫걸음',s.xp>0],['길잡이',j.met.length>=3],['개척자',j.wins.length>=10],['꾸준한 학자',Object.keys(p.daily).length>=3],['거인 사냥꾼',p.boss>0],['순례의 완성',p.chapter>=12],['빛의 수호자',Object.keys(p.raid).length>0]]
- return `${codex24()}<section><button class="gold" onclick="openPage(12)">덱 편성 · 순례자 기술 →</button></section><section><h2>업적과 칭호</h2><p>획득한 칭호를 누르면 홈에 표시돼.</p><div class="actions">${badges.map(([name,yes],i)=>`<button aria-pressed="${s.title===name}" title="${['경험치 얻기','동료 3명','지도 시련 10곳','일일 완료 3번','보스 격파','12장 완료','주간 레이드 승리'][i]}" ${yes?'':'disabled'} onclick="s.title='${name}';go(11)">${yes?'✦':'◇'} ${name}</button>`).join('')}</div></section>
+ return `${codex24()}<section><button class="gold" onclick="openPage(12)">덱 편성 →</button></section><section><h2>업적과 칭호</h2><p>획득한 칭호를 누르면 홈에 표시돼.</p><div class="actions">${badges.map(([name,yes],i)=>`<button aria-pressed="${s.title===name}" title="${['경험치 얻기','동료 3명','지도 시련 10곳','일일 완료 3번','보스 격파','12장 완료','주간 레이드 승리'][i]}" ${yes?'':'disabled'} onclick="s.title='${name}';go(11)">${yes?'✦':'◇'} ${name}</button>`).join('')}</div></section>
  ${p.scholar?`<section><button onclick="s.title='새벽의 학자';go(11)">새벽의 학자 칭호 장착</button><button onclick="progression().halo=!progression().halo;go(11)">황금 후광 ${p.halo?'끄기':'켜기'}</button></section>`: ''}<section><h3>동료 ${j.met.length} / ${allies.length}　·　연계 공격 +${synergy()}</h3>
  <p>두 명 이상 동행 시 공격 +1, 솔로몬과 다윗 · 베드로와 나다나엘 · 룻과 다비다는 +2. 친밀도 4마다 능력이 성장해. 전용 무기는 영입 즉시 장착되고, 친밀도 4단계에서 동료가 각성해.</p>
  <div class="pairGrid">${j.met.map(i=>`<section><div class="encounter">${face(i)}<b>${allies[i][0]}</b> ${allyStage(i)}</div><p>친밀도 ${p.bond[i]||0} · ${allies[i][1]}<br>${effect(i)}</p>
  ${(p.shards||0)&&bondLevel(i)<4?`<button onclick="useShard(${i})">각성석 사용 · 친밀도 +4 (보유 ${Number(p.shards)})</button>`:''}<button onclick="viewSignature(${i})">${tokens[i]} +${signatureRank(i)} · 상세</button><p>${allies[i][2]} ${allies[i][3]}</p>
- <button onclick="partyChange(${i})">${j.party.includes(i)?'동행 해제':'동행하기'}</button></section>`).join('')||'<button onclick="openPage(8)">성경 지도에서 영입하기</button>'}</div></section>`
+ <button onclick="partyChange(${i})">${j.party.includes(i)?'동행 해제':'동행하기'}</button></section>`).join('')||'<button onclick="summon25()">동료 뽑기</button>'}</div></section>`
 }
 function partyChange(i){
  const j=journey()
  if(j.fight)return msg('전투를 마친 뒤 교대할 수 있어.')
+ if(!j.met.includes(i))return
  if(j.party.includes(i)||j.party.length<5)addMember(j,i)
  else return msg('현재 동료 한 명을 먼저 해제해 줘.')
  go(11)
@@ -88,5 +89,5 @@ function allyStage(i){return (i===5?['양치기','용사','왕','시편의 다�
 function skillStats(i){
  const level=bondLevel(i),boost=level-1+(level>=2?1:0)+(level===4?2:0)
  const bonus=signatureBuff(i)
- return allies[i].slice(4,7).map((v,k)=>v===99?99:(v?v+boost:0)+bonus[k])
+ return allies[i].slice(4,7).map((v,k)=>v===99?99:(v?v+boost+Math.floor((level25(i)-1)/2):0)+bonus[k])
 }

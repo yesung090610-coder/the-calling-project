@@ -149,7 +149,7 @@ function figure(i,mini=false,awake=bondLevel(i)===4){
 }
 function signatureDetail(i){
  const [w,m,r]=signatures[i],a=allies[i],rank=signatureRank(i),p=progression()
- return `<div class="full24">${cardArt24(i)}<button onclick="previewFilm24(${i})">✦ ${finals24[i]||a[1]} · 각성 연출</button></div><small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
+ return `${growth25(i)}<div class="full24">${cardArt24(i)}<button onclick="previewFilm24(${i})">✦ ${finals24[i]||a[1]} · 각성 연출</button></div><small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
  <button onclick="preview19(this,${i})">각성 전후 비교</button>
  <blockquote class="line19">“${linesComp19[i]}”<small>창작 대사 · ${a[3]}</small></blockquote>
  <p>${m}<br><strong>${r}</strong></p>

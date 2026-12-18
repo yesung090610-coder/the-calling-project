@@ -43,6 +43,6 @@ function atlas(){
  <path stroke="#a8ced1" stroke-width=".5" fill="#23668b" d="M71 20l5-3 5 4-1 6-4 4-4-4ZM69 73l8-2 2 7-5 8 1 6-6 6-1-10 3-5Z"/>
  <path d="M19 59L32 38 51 28 48 16 72 17 51 28 54 49 69 65 46 73 45 84 34 94M19 59L46 73 54 49" fill="none" stroke="#ffdc91" stroke-width=".65" stroke-dasharray="1.3 1"/>
  </svg><b class="north">↑ N</b><i style="left:6%;top:31%">지중해</i><i style="left:80%;top:27%">갈릴리호</i><i style="left:79%;top:48%">요단강</i><i style="left:79%;top:83%">사해</i>
- ${places.map(([n,x,y],i)=>`<button class="pin ${journey().met.includes(i)?"known":""}" style="--a:${allies[i][7]};left:${x}%;top:${y}%" aria-pressed="${chosen===i}" onclick="visit(${i})">${face(i)}<span>${n}<b>${allies[i][0]}</b></span>${journey().wins.includes(i)?" ✓":""}</button>`).join('')}</div>
- <div class="legend"><small>THE CALLING　/　JOURNEY</small><h2>성경 지도</h2><div id="placeInfo" aria-live="polite">${placeCard()}</div><footer>구약과 신약의 장소를 함께 담은 게임 지도야. 동료 배치와 적의 등장 장소, 기술은 게임용 설정이야.</footer></div></section>`
+ ${places.map(([n,x,y],i)=>`<button class="pin ${journey().wins.includes(i)?"known":""}" style="--a:${allies[i][7]};left:${x}%;top:${y}%" aria-pressed="${chosen===i}" onclick="visit(${i})">${warrior(i)}<span>${n}<b>${enemies[i][0]}</b></span>${journey().wins.includes(i)?" ✓":""}</button>`).join('')}</div>
+ <div class="legend"><small>THE CALLING　/　JOURNEY</small><h2>성경 지도</h2><div id="placeInfo" aria-live="polite">${placeCard()}</div><footer>구약과 신약의 장소를 함께 담은 게임 지도야. 적의 등장 장소, 기술은 게임용 설정이야.</footer></div></section>`
 }

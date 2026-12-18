@@ -36,6 +36,10 @@ function validatePack(raw){
   if(j.fight&&(!indexes([j.fight.i],allies.length)||!indexes(j.fight.used,allies.length)||![j.fight.turn,j.fight.hp,j.fight.enemy,j.fight.max].every(nat)))throw Error()
  }
  const p=g.progress
+ if(p?.fellow25){
+  const {words,levels}=p.fellow25
+  if(!nat(words)||!dict(levels)||!Object.entries(levels).every(([i,l])=>String(+i)===i&&g.journey?.met.includes(+i)&&nat(l)&&l>=1&&l<=50))throw Error()
+ }
  const flags=o=>dict(o)&&Object.values(o).every(v=>v===true)
  if(p&&(![p.energy,p.tickets,p.ore,p.chapter,p.boss,p.pet,p.expeditions].every(nat)||p.chapter>12||
  !dict(p.claimed)||!Object.values(p.claimed).every(nat)||!flags(p.daily)||!flags(p.weekly)||!flags(p.raid)||
@@ -56,8 +60,13 @@ function validatePack(raw){
  if(g.journey?.fight){
   if(g.journey.fight.events&&(!Array.isArray(g.journey.fight.events)||g.journey.fight.events.length>4||!g.journey.fight.events.every(v=>typeof v==="string"&&v.length<180)))throw Error()
   const f=g.journey.fight
+  if(f.meters){
+   const ids=g.journey.party
+   if(!dict(f.meters)||!dict(f.casts)||!f.field||!ids.every(i=>nat(f.meters[i])&&f.meters[i]<=2&&nat(f.casts[i]??0))||!Object.keys(f.meters).every(i=>ids.includes(+i)))throw Error()
+   if(f.hp&&f.enemy&&f.hp!==ids.reduce((n,i)=>n+f.field.hp[i],0))throw Error()
+  }
   if(f.training24&&(!indexes(f.training24,4)||f.training24.length!==6))throw Error()
-  if(f.field&&!validField(f.field,g.journey.party))throw Error()
+  if(f.field&&!validField(f.field,g.journey.party,p?.fellow25?.levels))throw Error()
   if(!nat(f.landTurn??0)||(f.landTurn??0)>f.turn||!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip'].includes(f.mode)||f.i>=10||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
  }
  if(!indexes([g.rank??0,g.weapon??0],7)||!indexes([g.pet??0,g.hair??0],4)||!indexes([g.cape??0],5)||!indexes([g.unit??0],3))throw Error()

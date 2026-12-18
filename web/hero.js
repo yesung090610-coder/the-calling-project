@@ -80,7 +80,7 @@ function celebrate(title,xp,gold,up,preview=false){
  ${Array.from({length:32},(_,i)=>`<i style="--angle:${i*11.25}deg;--dist:${95+i%6*16}px;--lag:${(i%4)*60}ms"></i>`).join('')}
  <small>${preview?'미리보기':up?'✦　LEVEL UP　✦':'✦　QUEST COMPLETE　✦'}</small>
  <h2>${up?'레벨 업!　Lv. '+(levelAt(s.xp)+(preview?1:0)):doneCount()===activeCount()?'오늘의 퀘스트 모두 완료!':'퀘스트 완료!'}</h2>
- <div>${esc(title)}</div><strong>+${xp} XP　 ◆ +${gold} G　 상자 +1</strong></div>`
+ <div>${esc(title)}</div><strong>+${xp} XP　 ◆ +${gold} G　 뽑기권 +1　말씀 +5</strong></div>`
  void el.offsetWidth
  el.className='playing'
  rewardTimer=setTimeout(()=>{el.className='';el.replaceChildren()},2350)

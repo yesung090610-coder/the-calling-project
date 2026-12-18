@@ -14,11 +14,11 @@ const lands22=[
  ['열린 셋집','로마에 도착한 바울은 감시를 받았지만 셋집에서 찾아오는 사람을 모두 맞았어. 그 작은 방에서도 복음을 전하는 일은 계속됐지.','사도행전 28:16, 30–31','skill',3,3,'지금 내가 있는 곳에서 누구를 환대할 수 있을까?','#ffb697']
 ]
 const landIndex22=f=>f?.mode==='story'?Math.min(11,f.chapter??progression().chapter):-1
-const rule22=([,,,kind,atk,hp])=>({skill:'스킬',guard:'GUARD',strike:'STRIKE'})[kind]+' 시 '+[atk?'피해 +'+atk:'',hp?'HP +'+hp:''].filter(Boolean).join(' · ')
+const rule22=([,,,kind,atk,hp])=>({skill:'스킬',guard:'평타',strike:'평타'})[kind]+' 시 '+[atk?'피해 +'+atk:'',hp?'HP +'+hp:''].filter(Boolean).join(' · ')
 function activate22(f,id){
  const land=lands22[landIndex22(f)]
- if(!land||f.landTurn||land[3]!== (id===-1?'strike':id===-2?'guard':'skill'))return
- if(!land[4]&&f.hp>=24)return
+ if(!land||f.landTurn||(land[3]==='skill')!==(id!==-1&&id!==-2))return
+ if(!land[4]&&(f.field?injured(f)==null:f.hp>=24))return
  f.landTurn=f.turn+1
  return land
 }
@@ -45,7 +45,7 @@ function caption22(i){
  return `<div class="view22 vista22" style="${vista22(i)}">${face22(i)}<div><small>${status}　·　제 ${i+1}장</small><h2>${place}</h2><b>${i===10?'사울 (바울)':allies[a][0]}　·　${theme}</b></div></div>
  <div class="body22"><h3>${l[0]}</h3><p>${l[1]}</p><small>${l[2]}</small>
  <div class="gift22">✦ 지형 효과 · 전투당 1회<br><b>${rule22(l)}${l[4]?'':' (HP 부족 시)'}</b></div>
- ${i<k?`<details><summary>묵상 돌아보기</summary><p>${l[5]}</p><p>${esc(s.reflections?.[i]||'')}</p></details>`:`<small>승리 시 ${allies[a][0]} ${j.met.includes(a)?'친밀도 +3':'영입'}</small>`}
+ ${i<k?`<details><summary>묵상 돌아보기</summary><p>${l[5]}</p><p>${esc(s.reflections?.[i]||'')}</p></details>`:`<small>승리 시 말씀 +20 · 출전 동료 친밀도 +1</small>`}
  ${cta}${feature24(i)}</div>`
 }
 function select22(i){

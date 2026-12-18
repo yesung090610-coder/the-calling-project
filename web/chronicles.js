@@ -110,12 +110,12 @@ function cardArt24(i){
 }
 function codex24(){
  const met=journey().met
- return `<section class="codex24"><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2><div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}<b>${name}</b><small>${met.includes(i)?allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
+ return `<section class="codex24"><div class="call25"><b>말씀 ${ledger25().words}</b><button onclick="summon25()">동료 · 장비 뽑기</button><button onclick="openPage(12)">덱 편성</button></div><p>보유 동료를 누르면 말씀으로 레벨을 올릴 수 있어.</p><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2><div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}<b>${name}</b><small>${met.includes(i)?'Lv.'+level25(i)+' · '+allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
 }
 function inspect24(i){
  if(journey().met.includes(i))return viewSignature(i)
  const [name,skill,story,ref,,, ,tone]=allies[i]
- showcase(tone,'동료 도감 · 미영입',name,cardArt24(i),`<strong>${skill}　·　${signatures[i][0]}</strong><p>${story}　${ref}</p><button onclick="previewFilm24(${i})">각성 연출 보기</button>`,'닫기')
+ showcase(tone,'동료 도감 · 미영입',name,cardArt24(i),`<strong>${skill}　·　${signatures[i][0]}</strong><p>${story}　${ref}</p><button onclick="this.closest('dialog').close();summon25()">동료 뽑기</button><button onclick="previewFilm24(${i})">각성 연출 보기</button>`,'닫기')
 }
 const finals24={13:'홍해의 기적',5:'믿음의 일격',18:'갈멜산의 불',26:'마지막 힘',4:'여리고의 함성',3:'깊은 곳으로'}
 function movie24(i,pace=1){
@@ -140,7 +140,7 @@ function chord24(i,boss){
 function phase24(f){
  return `<aside class="phase24" style="--t:${rival(f)[3]}"><small>PHASE　II</small><b>${fightName(f)}　·　${rival(f)[1]}</b></aside>`
 }
-const perks24=['매 턴 순례자 HP +1','동료 스킬 피해 +2','첫 행동의 각성 게이지 +1','순례자 기술 대기 1턴 감소']
+const perks24=['매 턴 부상 동료 HP +1','동료 스킬 피해 +2','첫 행동의 각성 게이지 +1','스킬 사용 후 게이지 1칸 유지']
 function study24(clock=accrue(readTimer(),Date.now())){
  const week=weekStats19(clock,new Date()),total=Object.values(clock.days).reduce((a,b)=>a+b,0)
  const level=Math.min(4,Math.floor(total/18000000))
@@ -152,7 +152,7 @@ function lessons24(){
  return `<section class="study24"><small>월요일 시작 · 주간 공부</small><h3>성전 ${w.level+1}단계　·　${duration(w.sum)} / 10시간</h3>
  <progress max="36000000" value="${w.sum}"></progress>
  <p>누적 5시간마다 로비 성전의 빛이 강해져. 과목마다 이번 주 공부 1시간당 능력치 +1, 최대 +3이야. 전투 시작 시 적용돼.</p>
- <div>${studyNames.map((n,i)=>`<span>${n}　${['STRIKE','동료 피해','순례자 스킬','첫 턴 DEF','첫 회복','첫 타격'][i]} +${w.skills[i]}</span>`).join('')}</div>
+ <div>${studyNames.map((n,i)=>`<span>${n}　${['STRIKE','동료 피해','스킬','첫 턴 DEF','첫 회복','첫 타격'][i]} +${w.skills[i]}</span>`).join('')}</div>
  ${done?'이번 주 전설 장비 수령 완료':ready?`<h3>전설 장비 한 개 선택</h3><div>${weapons.map((name,i)=>`<button onclick="award24(${i})">${name}</button>`).join('')}</div>`:'이번 주 10시간 달성 시 전설 장비 한 개 선택'} </section>`
 }
 function award24(i){
@@ -161,14 +161,6 @@ function award24(i){
  p.study24??={};p.study24[w.key]=true
  const name=ranks[4]+' · '+weapons[i]
  giveItem(name,4);go(tab);revealLoot(name,4)
-}
-function lessonBuff24(f,id,damage,heal,block){
- const [strike,friend,art,guard,restore,first]=f.training24||[0,0,0,0,0,0]
- if(damage>0)damage+=(id===-1?strike:id>=0?friend:id<=-10?art:0)+(!f.turn?first:0)
- if(!f.turn)block+=guard
- if(equippedIds().includes(13))heal++
- if(heal&&f.hp<24&&!f.restored24){heal+=restore;f.restored24=true}
- return [damage,heal,block]
 }
 function bonus24(f){
  const stats=f.training24||[]

@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[01234]"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[012345]"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -43,9 +43,10 @@ assert(!campaign().includes('잠김 · 원정'))
 assert(!campaign().includes('잠김 · 보스전'))
 mission('story')
 assert(campaign().includes('전투 이어하기')&&!campaign().includes('1장 시작하기'))
-assert(arena().includes('충전 중'))
-journey().fight.charge=3
-assert(arena().includes('각성 발동'))
+assert(arena().includes('충전 0 / 2'))
+assert(!arena().includes('순례자'))
+journey().fight.meters[j.party[0]]=2
+assert(arena().includes('사용 가능'))
 journey().fight.enemy=0
 assert(campaign().includes('전투 결과 보기'))
 journey().fight=null
@@ -93,8 +94,7 @@ for(let n=0;n<12;n++){
  p14.chapter=n;mission('story');const f=j.fight
  handlers(arena())
  for(let u=0;u<55&&f.enemy&&f.hp;u++){
-  if(f.charge===3&&!f.transformed)awaken(true)
-  act(chooseMove(f))
+  const next25=chooseMove(f);act(next25.i,next25.skill)
  }
  assert(!f.enemy||!f.hp);assert(Number.isFinite(f.hp))
  assert.equal(f.enemy,0)
@@ -103,7 +103,7 @@ for(let n=0;n<12;n++){
 }
 p14.tickets=1;mission('boss');j.fight.enemy=48
 assert(secondPhase(j.fight));assert.equal(incoming(j.fight),previewDamage(j.fight)+2+2+pressure(j.fight))
-act(-1);assert(j.fight.enemy<=48-5-3+4)
+act(j.party[0]);assert(j.fight.enemy<48)
 validatePack(snapshot())
 console.log('PASS: button syntax, midnight split, rewards, five links, 12 chapters, boss, backup')
 `,ctx)
@@ -142,110 +142,51 @@ ctx.setTimeout=(fn,d)=>queue.push(fn)
 ctx.paintCtx=paintCtx
 vm.runInContext(`
 for(const kind of ['slash','guard','heal','star'])for(const t of [0,.1,.3,.5,.9])renderStrike(paintCtx,320,200,t,true,'#ffcc44',kind,true)
-assert(deckMoves(j.fight).includes('GUARD'))
 assert(!arena().includes('방어'))
-`,ctx)
-for(const reduced of [true,false])for(const fast of [true,false]){
- ctx.matchMedia=()=>({matches:reduced});ctx.fast=fast
- seen.length=0
- vm.runInContext(`fastMode=fast;oldEffects(-2,2,0,99,0,{...j.fight,enemy:20,hp:24,summary:{name:'GUARD'}},false,24,8)`,ctx)
- while(queue.length)queue.shift()()
- assert(!board.busy&&seen.includes('◆ 8')&&!seen.includes('−0'))
- seen.length=0
- vm.runInContext(`oldEffects(13,10,2,3,5,{...j.fight,enemy:20,hp:19,summary:{name:'모세'}},false,22,8)`,ctx)
- while(queue.length)queue.shift()()
- assert(!board.busy&&['−10','+2','◆ 3','−5'].every(v=>seen.includes(v)))
-}
-console.log('PASS: combat geometry, guard, partial damage, healing, reduced motion and double speed')
-ctx.document.querySelector=()=>null
-vm.runInContext(`
 assert.equal(motifs16.length,allies.length)
 assert.equal(new Set(motifs16.map(m=>m[1])).size,32)
 for(let i=0;i<32;i++)assert(!skillScene(i,2,true).match(/NaN|undefined/))
 for(const t of [0,.15,.45,.8,.99])sea16(paintCtx,320,200,t,true)
-function tryLink(k,id,args={}){
- j.arts=[0,2]
- j.party=bonds14[k].slice(0,2);formation()
- j.fight={practice:true,i:0,max:100,enemy:100,hp:24,turn:0,roll:12,charge:0,used:[],...args}
- assert(linkStrip().includes(allies[j.party[0]][0]))
- act(id)
- return j.fight.summary.procs[k]
-}
-assert.equal(tryLink(0,-1),'DMG −2')
-assert.equal(tryLink(0,-1,{roll:3}),'DMG −1')
-assert.equal(tryLink(0,-2),undefined)
-assert.equal(tryLink(0,-1,{enemy:1}),undefined)
-const savedRandom=Math.random
-Math.random=()=>.24
-assert.equal(tryLink(1,-1),'CRIT')
-Math.random=()=>.05
-assert.equal(tryLink(1,-1),undefined)
-Math.random=savedRandom
-assert.equal(tryLink(2,-12,{hp:24}),undefined)
-assert.equal(tryLink(2,-12,{hp:16}),'HP +1')
-assert.equal(tryLink(2,-12,{hp:10}),'HP +3')
-assert.equal(tryLink(3,15,{i:2,turn:1}),'IMMUNE')
-assert.equal(tryLink(3,15,{i:2,turn:0}),undefined)
-assert.equal(tryLink(4,-2,{mode:'boss',week:weekKey(todayNum()),practice:false,enemy:3}),'ATK +1')
-assert.equal(tryLink(4,-2),undefined)
-validatePack(snapshot())
-console.log('PASS: all 32 motifs, wave geometry, five synergy triggers, caps and redundant guards')
 `,ctx)
+const overlays=[]
+stage.insertAdjacentHTML=(_,markup)=>overlays.push(markup)
+stage.querySelector=k=>({...node(),offsetLeft:50,offsetTop:60})
+for(const reduced of [true,false])for(const fast of [true,false]){
+ ctx.matchMedia=()=>({matches:reduced});ctx.fast=fast
+ vm.runInContext(`fastMode=fast;oldEffects({...j.fight,summary:{i:5,skill:true,damage:9,heal:0,hit:2,exposed:5,mark:0,procs:{}}})`,ctx)
+ while(queue.length)queue.shift()()
+ assert(!board.busy)
+}
+assert(overlays.some(t=>t.includes('miracle16')))
+ctx.document.querySelector=()=>null
+ctx.toast=el()
 vm.runInContext(`
 j.fight=null
-j.party=[13,28,5,29,30];formation()
-practiceBattle()
+j.party=[13,28,5,29,30];formation();practiceBattle()
 const fld=j.fight
 assert.equal(escortPower(fld),2)
 assert.equal((arena().match(/data-unit=/g)||[]).length,5)
 handlers(arena())
 assert(arena().includes('data-enemy="2"'))
 pickTarget(1);assert.equal(targetIndex(fld),1)
-act(5)
-assert.equal(fld.enemy,100)
-assert.equal(fld.field.escorts[0],0)
-assert.equal(escortPower(fld),1)
-assert.equal(targetIndex(fld),0)
-validatePack(snapshot())
-fld.roll=24
-const risky=frontTarget(fld)
-fld.field.hp[risky]=1
-act(-1)
-assert(!standing(risky))
-assert(arena().includes('OUT'))
-const prev=fld.turn
-act(risky);assert.equal(prev,fld.turn)
-fld.hp=13;fld.roll=2;fld.field.hp[30]=2;fld.cool={}
-act(30);assert(fld.field.hp[30]>2)
-assert(!standing(risky))
-fld.enemy=1;act(-1)
-assert.equal(fld.enemy,0)
-assert(arena().includes('MVP'))
-validatePack(snapshot())
-j.fight=null;j.party=[];formation();practiceBattle();assert(!arena().includes('data-unit='))
-act(-1);assert.equal(j.fight.summary.exposed,null)
-validatePack(snapshot())
-console.log('PASS: 5-unit field, targeting, escort defeat, KO, healing, MVP, solo, save')
+act(-1);act(5,true);assert.equal(fld.turn,0)
+act(5);assert.equal(fld.meters[5],1);assert.equal(fld.meters[13],0)
+act(5);act(13)
+assert.equal(fld.meters[5],2);assert.equal(fld.meters[13],1)
+fld.field.mark=0;fld.enemy=100
+act(5,true);assert.equal(fld.meters[5],0);assert.equal(fld.meters[13],1)
+assert(fld.summary.skill)
+assert.equal(fld.summary.procs[0],'DEF +2')
+assert.equal(fld.hp,teamHP25(fld))
+fld.field.hp[5]=0;fld.hp=teamHP25(fld);const prev=fld.turn
+act(5);assert.equal(prev,fld.turn)
+fld.field.hp[30]=2;fld.meters[30]=2;fld.roll=1
+act(30,true);assert(fld.field.hp[30]>2)
+fld.enemy=1;act(13)
+assert.equal(fld.enemy,0);assert(arena().includes('MVP'))
+validatePack(snapshot());j.fight=null
+console.log('PASS: companion-only field, individual gauges, KO, healing, MVP and cinematics')
 `,ctx)
-ctx.document.querySelector=k=>k==='.arena'?board:null
-ctx.matchMedia=()=>({matches:false})
-const escort=node(),companion=node()
-escort.offsetLeft=195;escort.offsetTop=62
-companion.offsetLeft=56;companion.offsetTop=90
-const overlays=[]
-stage.insertAdjacentHTML=(_,markup)=>overlays.push(markup)
-stage.querySelector=k=>k.startsWith('[data-enemy')?escort:k.startsWith('[data-unit')?companion:node()
-vm.runInContext(`
- j.fight=null;j.party=[5,29];formation();practiceBattle()
- j.fight.field.escorts[0]=0
- j.fight.summary={name:'물맷돌',mark:1,splash:2,exposed:5}
- oldEffects(5,9,0,0,4,j.fight,false,24,4)
-`,ctx)
-while(queue.length)queue.shift()()
-assert(escort.hidden&&!board.busy)
-assert(overlays.some(s=>s.includes('--center:60.9375%')&&s.includes('--height:27%')))
-console.log('PASS: directed sling and defeated target cleanup')
-ctx.document.querySelector=()=>null
 els.sides18=el();els.wings18=node()
 els.sideClock18=el()
 ctx.toast=el();ctx.performance={now:()=>0}
@@ -265,9 +206,9 @@ p14.tickets=1;p14.boss=0;mission('boss')
 const foe18=j.fight
 assert(foe18.tactics&&enemyArmor(foe18)===4)
 assert(byId('sides18').innerHTML.includes('OPPOSITION'))
-foe18.roll=13;act(-2)
+foe18.roll=13;act(0)
 assert(foe18.opening&&enemyArmor(foe18)===0)
-foe18.roll=3;act(-1);assert.equal(enemyArmor(foe18),4)
+foe18.roll=3;act(0);assert.equal(enemyArmor(foe18),4)
 assert.equal(foe18.events.length,2)
 validatePack(snapshot())
 for(const [index,rank] of ranks.entries()){
@@ -298,7 +239,7 @@ for(let i=0;i<5;i++){
  assert(active19(i));assert(avatar().includes('aura19'));handlers(setsPanel19())
  if(i===0)assert(gearStat('crit')>=2)
  if(i===1)assert(gearStat('skill')>=2)
- if(i===2){practiceBattle();act(-10);assert.equal(restTime(j.fight,-10),0);j.fight=null}
+ if(i===2){practiceBattle();assert.equal(meter25(j.fight,j.party[0]),1);j.fight=null}
  if(i===3)assert(!sealed({turn:1,i:2}))
  if(i===4)assert(gearStat('attack')&&gearStat('skill')&&gearStat('guard'))
  validatePack(snapshot())
@@ -387,8 +328,8 @@ for(let i=0;i<12;i++){
  assert(html.includes(area[2])&&html.includes((i+1)+'장 시작하기'))
  assert(!caption22((i+1)%12).includes("mission('story')"))
  const f={mode:'story',turn:0,hp:12,enemy:20}
- const id={skill:-10,strike:-1,guard:-2}[area[3]]
- assert(!activate22(f,id===-1?-2:-1))
+ const id={skill:5,strike:-1,guard:-1}[area[3]]
+ assert(!activate22(f,id===-1?5:-1))
  assert.equal(activate22(f,id),area)
  f.turn++
  assert(terrain22(f).includes('발동'))
@@ -434,7 +375,7 @@ assert.equal(sacred.length,17)
 for(let i=0;i<17;i++)assert(!/undefined|NaN/.test(sacred18(i,3,sacred[i][4])))
 const p24=progression()
 p24.pieces[13]=1;p24.slots['무기']=13
-assert.equal(lessonBuff24({turn:0,hp:18,training24:[1,2,3,2,1,1]},-1,8,0,0).join(), '10,2,2')
+assert(equippedIds().includes(13))
 validatePack(snapshot())
 const c24=study24({days:{[todayKey]:36000000},subjects:{[todayKey]:[14400000,10800000,10800000,0,0,0]}})
 assert.equal(c24.skills.join(),'3,3,3,0,0,0')
@@ -454,4 +395,62 @@ assert.equal(s.bag[0].n,ranks[4]+' · '+weapons[1])
 revealLoot=show24
 validatePack(snapshot())
 console.log('PASS: 10-hour weekly selection threshold and double claim prevention')
+`,ctx)
+els.hall25={...el(),close(){this.open=false}}
+els.moment.close=function(){this.open=false}
+vm.runInContext(`
+j.fight=null;j.party=[];j.met=[];j.line=null
+s.box=0;s.g=150
+delete p14.fellow25
+go(9);go(9)
+assert.equal(s.box,5)
+assert.equal(ledger25().words,10)
+byId('moment').close()
+mission('story')
+assert(!j.fight&&byId('hall25').open)
+toggleAlly(0);partyChange(0);assert.equal(j.met.length,0)
+for(let i=0;i<5;i++){
+ summon25();handlers(hall25());pull25(0,true)
+ byId('moment').close()
+}
+assert.equal(j.party.length,5);assert.equal(new Set(j.met).size,5)
+assert.equal(s.box,0)
+const lead25=j.party[0],startMax25=unitMax(lead25)
+levelUp25(lead25);levelUp25(lead25)
+assert.equal(level25(lead25),2);assert.equal(ledger25().words,0)
+assert.equal(unitMax(lead25),startMax25+2)
+const oldRandom25=Math.random
+Math.random=()=> (lead25+.1)/32
+summon25();pull25(0,false);byId('moment').close()
+Math.random=oldRandom25
+assert.equal(j.met.length,5);assert.equal(ledger25().words,15)
+assert.equal(s.g,50)
+const prevBag25=s.bag.length
+summon25();pull25(1,false);assert.equal(s.bag.length,prevBag25)
+s.box=1;revealLoot=()=>{};summon25();pull25(1,true)
+assert.equal(s.bag.length,prevBag25+1);assert.equal(s.box,0)
+assert(!atlas().includes('영입하기'))
+const members25=j.met.join()
+p14.chapter=0;const prize25=victoryPrize({mode:'story'})
+assert.equal(j.met.join(),members25);assert.equal(ledger25().words,35)
+j.fight={i:0,mode:'story',week:weekKey(todayNum()),hp:18,max:46,enemy:26,used:[],turn:3,charge:2,field:deployLine(false)}
+migrate25();assert.equal(j.fight.enemy,26);assert.equal(j.fight.turn,3);assert.equal(j.fight.meters[lead25],2)
+validatePack(snapshot())
+const bad25=JSON.parse(snapshot());bad25.game.journey.fight.meters[lead25]=45;assert.throws(()=>validatePack(JSON.stringify(bad25)))
+j.fight=null
+p14.slots={};j.met=allies.map((_,i)=>i)
+for(let i=0;i<32;i++){
+ j.party=[i];formation();practiceBattle()
+ const f=j.fight
+ f.roll=1;f.enemy=f.max=500;f.field.escorts=[]
+ assert(!arena().includes('픽셀 순례자'))
+ act(i,true);assert.equal(f.turn,0)
+ act(i);act(i);assert.equal(f.meters[i],2)
+ act(i,true);assert.equal(f.meters[i],0);assert.equal(f.casts[i],1)
+ validatePack(snapshot())
+ f.field.hp[i]=1;f.roll=99;act(i)
+ assert.equal(f.hp,0);assert(arena().includes('DEFEAT'))
+ j.fight=null
+}
+console.log('PASS: first five, two banners, duplicate currency, level cost, roster retention, old saves, 32 basic attacks, individual skills and all-KO')
 `,ctx)

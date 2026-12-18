@@ -94,6 +94,6 @@ function bag(){
  <span>${!book&&v.fresh?'<b class="newTag">NEW</b> ':''}${ranks[v.k]} ${book?'':('+'+v.l)}</span>${relic(v.n,book?found.get(v.n)?.l||0:v.l)}<b>${gearName(v)}</b>
  <em>${book?(found.has(v.n)?'✓ 수집':'미수집'):wearing(v)?'◆ 장착 중':''}</em></button>`).join('')}</div>
  </div></div>
- <div class="bar bottomGear"><button onclick="go(7)">내 캐릭터 꾸미기</button><button class="claimAction" onclick="draw()">상자 열기 ∞</button></div>
+ <div class="bar bottomGear"><button onclick="go(7)">내 캐릭터 꾸미기</button><button class="claimAction" onclick="summon25()">뽑기</button></div>
  <details><summary>등급별 기본 확률</summary>일반 45% · 고급 30% · 희귀 15% · 영웅 7% · 전설 2.5% · 신화 0.45% · 초월 0.05%<br>전설 이상 50회, 신화 이상 200회 이내 보장</details></section>`
 }
