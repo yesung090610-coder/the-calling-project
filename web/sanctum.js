@@ -61,7 +61,8 @@ function court20(){
  <aside id="speech27" hidden></aside><div class="left20 rail20">
  ${action('scroll','퀘스트 <sup>'+doneCount()+'/'+activeCount()+'</sup>','onclick="openPage(0)"')}
  ${action('bible','묵상','popovertarget="verse20"')}
- ${action('loot','보상','id="treasure20" popovertarget="loot20"')}</div>
+ ${action('loot','보상','id="treasure20" popovertarget="loot20"')}
+ ${action('crest','3D 체험전',`onclick="location.href='/elah.html'"`)}</div>
  <div class="right20 rail20">
  ${action('map','성경 지도','onclick="openPage(8)"')}
  ${action('deck','덱 편성','onclick="openPage(12)"')}
