@@ -84,8 +84,8 @@ function sigArt(i){
  sigCache.push(...arms)
  return sigCache[i]
 }
-function figure(i,mini=false,awake=bondLevel(i)===4){
- awake=awake||stars26(i)===6
+function figure(i,mini=false,awake=bondLevel(i)===4,preview=false){
+ awake=awake||!preview&&stars26(i)===6
  const [weapon,,,look,cloth,hair]=signatures[i],c=allies[i][7]
  const ink='#19162d',trim='#ffdf96',skin=['#e1a074','#bd7954','#d69564','#eab084'][i%4]
  const shape=(d,fill,edge=false)=>`<path fill="${fill}" ${edge?'stroke="#19162d" stroke-width="1.2" stroke-linejoin="round"':''} d="${d}"/>`
@@ -114,7 +114,7 @@ function figure(i,mini=false,awake=bondLevel(i)===4){
  const width=[4,7,26,28].includes(i)?1.1:[1,2,5,8,17,30].includes(i) ? .88 : 1
  const star=stars26(i)
  const graphic=`${star===6?halo27(i):''}<g transform="translate(32 0) scale(${width} 1) translate(-32 0)">
- ${awake?mantle19(i,c):''}
+ ${awake?mantle19(i,c)+aura40(i):''}
  <path class="cape19" d="M21 30L8 53l6-2-3 9 17-6 17 4 11-3-9-6 4 1-9-21Z" fill="${cloth}" stroke="${c}" stroke-width="1"/>
  <ellipse cx="32" cy="66" rx="23" ry="3" fill="#101025" opacity=".6"/>
  ${shape('M22 49h21v17h-10v-8h-3v8H19v-4h3Z','#563748',true)}
@@ -144,7 +144,7 @@ function figure(i,mini=false,awake=bondLevel(i)===4){
  ${beard?shape('M21 24l5 3h13l4-3-2 8-8 '+(['elder','turban'].includes(look)?'8':'3')+'-10-4Z',hair,true)+shape('M28 28h9v1h-9Z','#a27458'):shape('M30 27h5v1h-5Z','#a94d47')}
  ${hat}
  ${!hat?shape('M19 17l3-9h19l5 9-7-3-4 3-6-4-3 3Z',hair):''}
- ${awake?shape('M19 35l12 7 14-8-6 9-7 2-8-2Z',trim,true)+regalia19(i,c):''}
+ ${awake?shape('M19 35l12 7 14-8-6 9-7 2-8-2Z',trim,true)+regalia19(i,c)+aura40(i,true):''}
  </g><g style="--glint:${c}" class="held grade27-${star} ${exalt27(i)?'ascended27':''} ${awake?'awakened24':''}" transform="translate(4 17) scale(1.12)">${sigArt(i)}</g>
  ${shape('M10 44h7v5h-7Z',skin,true)}
  ${shape('M10 45h6v1h-6Z','#ffe1bd')}
@@ -153,7 +153,7 @@ function figure(i,mini=false,awake=bondLevel(i)===4){
 }
 function signatureDetail(i){
  const [w,m,r]=signatures[i],a=allies[i],rank=signatureRank(i),p=progression()
- return `${bio32(i)}${growth25(i)}${growth27(i)}<div class="full24">${cardArt24(i)}<button onclick="trial28(${i})">스킬 미리보기</button><button onclick="previewFilm24(${i})">✦ ${finals24[i]||a[1]} · 각성 연출</button></div><small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
+ return `${bio32(i)}${growth25(i)}${growth27(i)}<div class="full24">${cardArt24(i)}<button onclick="trial28(${i})">스킬 미리보기</button><button onclick="previewFilm24(${i})">✦ ${name40(i,true)} · 각성 연출</button></div><small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
  <button onclick="preview19(this,${i})">각성 전후 비교</button>
  <blockquote class="line19">“${linesComp19[i]}”<small>창작 대사 · ${a[3]}</small></blockquote>
  <p>${m}<br><strong>${r}</strong></p>

@@ -82,7 +82,7 @@ function companyMoves25(f){
  const active=journey().party
  return comboPanel27(f)+`<div class="order25">${active.map(i=>{
  const wait=dungeon26(f)&&order26(f)[0]!==i,hp=f.field.hp[i],m=meter25(f,i),max=unitMax(i),ready=full25(f,i),charged=charged25(f,i)
- const title=charged?finals24[i]||allies[i][1]:allies[i][1]
+ const title=name40(i,charged)
  return `<div data-action34="${i}" class="unit25 ${wait?'wait26':''} ${hp?'':'ko25'} ${ready&&hp?'ready25':''}" style="--c:${allies[i][7]}">
  <div>${cardArt24(i)}<span><b>${allies[i][0]}　Lv.${level25(i)}</b>${badge32(i)}<small>HP ${hp} / ${max}</small><progress value="${hp}" max="${max}"></progress></span></div>
  <button onclick="act(${i},false)" ${hp&&!wait?'':'disabled'}>${sigil('blade')} 평타 · ${basic25(i)}</button>
@@ -121,7 +121,7 @@ function act(i,skill=false,pair=-1){
  const [scope,fx]=skill&&!duo?spellBook35[i]:['single','']
  const target=frontTarget(f),patient=injured(f),procs={},burst=skill&&(!!duo||charged25(f,i))
  let [d,h,b]=skill?battleStats(i):[basic25(i),0,0]
- let name=allies[i][0]+' · '+(skill?(burst?finals24[i]||allies[i][1]:allies[i][1]):'평타')
+ let name=allies[i][0]+' · '+(skill?name40(i,burst):'평타')
  if(skill){f.meters[i]=equippedIds().includes(16)?1:0;f.casts[i]=(f.casts[i]||0)+1}
  else f.meters[i]=Math.min(2,meter25(f,i)+1+(!f.turn&&equippedIds().includes(15)?1:0))
  if(duo){
@@ -220,7 +220,8 @@ function turnEffects(f,move){
  if(!actor||!foe||!target||!major){announceOutcome39(f);return}
  const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const duo=duos27[v.pair]
- const lead=duo?1320:burst?1400:skill?425:0,impact=lead+(skill?497:175),win=!f.enemy
+ const [windup,travel]=spellTime40[signatures40[i][1]]
+ const lead=duo?1320:skill?windup+(burst?500:0):0,impact=lead+(skill?(duo?497:travel):175),win=!f.enemy
  const later=(ms,fn)=>setTimeout(()=>{if(board.isConnected)fn()},reduced?0:ms/pace)
  const flash=(html,selector,duration)=>{
   if(reduced)return
@@ -248,36 +249,47 @@ function turnEffects(f,move){
  }
  for(const k of new Set([mark,...(v.hits||[]).map(h=>h.k)]))if(k){const el=stage.querySelector('[data-enemy="'+k+'"]');if(el)el.hidden=false}
  if(!reduced&&duo){flash(duet27(v.pair,pace),'.duet27',1360);if(s.fx)chord24(i,false)}
- else if(!reduced&&burst){flash(movie24(i,pace),'.film24',1470);if(s.fx)chord24(i,false)}
- else if(!reduced&&skill)flash(`<aside class="cutIn" aria-hidden="true" style="--a:${allies[i][7]};animation-duration:${360/pace}ms">${cardArt24(i)}<b>${v.name}</b></aside>`,'.cutIn',370)
+ else if(!reduced&&skill){
+  flash(castCard40(i,burst,pace),'.castCard40',burst?1080:750)
+  if(burst){
+   const unit=actor.querySelector('svg.traveler')
+   if(unit?.outerHTML)unit.outerHTML=figure(i,false,true,true)
+  }
+  later(lead-windup,()=>pose40(actor,i,burst,pace))
+ }
  later(lead,()=>{
   if(duo&&!reduced)strike27(stage,v.pair,pace)
   if(skill){
-   if(!reduced)launch28(stage,spellId,actor,aim,burst,v.pair,pace)
-   castMiracle(stage,spellId,pace,burst,reduced,aim,actor)
-   if(s.fx)noteHz(294,.29)
+   if(duo){if(!reduced)launch28(stage,spellId,actor,aim,burst,v.pair,pace);castMiracle(stage,spellId,pace,burst,reduced,aim,actor)}
+   else if(!reduced)flash(spellNodes40(stage,actor,aim,i,burst,pace),'.spell40',1050)
+   sound40(i,'release',burst)
   }
-  if(!reduced)swing27(actor,foe,i,pace,skill)
-  if(!reduced)impact19(stage,actor,foe,pace,win,!skill)
+  if(!skill&&!reduced){swing27(actor,foe,i,pace,false);impact19(stage,actor,foe,pace,win,true)}
   if(v.land)flash(landFlash22(f),'.flash22',960)
  })
  later(impact,()=>{
   for(const k of Object.keys(v.procs))flash(linkFlash(+k,v.procs[k],pace),'[data-flash="'+k+'"]',850)
   if(!reduced&&v.name?.includes('CRIT')){punch27(stage,foe,pace);number(foe,'CRITICAL','#fff6b7')}
-  if(skill&&!reduced&&damage)hit28(stage,burst,pace)
-  if(skill&&s.fx){noteHz(damage?82:523,.48,.07);if(burst)noteHz(123,.57)}
+  if(skill&&!reduced&&damage&&(burst||duo))hit28(stage,burst,pace)
+  if(skill)sound40(i,'hit',burst)
+  const markHit=unit=>{
+   if(!unit||!skill||reduced||duo)return
+   unit.insertAdjacentHTML('beforeend',ringHit40(i,burst,pace))
+   later(810,()=>unit.querySelector('.hitSeal40')?.remove())
+  }
+  if(skill&&!damage&&!heal)markHit(aim)
   for(const {k,damage,down} of v.hits??[]){
    const unit=stage.querySelector('[data-enemy="'+k+'"]')
    if(!unit)continue
-   shake(unit);number(unit,'−'+damage,'#ffdc94')
+   markHit(unit);shake(unit);number(unit,'−'+damage,'#ffdc94')
    if(!reduced&&down)scatter19(unit,pace,!k)
   }
   for(const {n,amount} of v.heals??[]){
    const unit=stage.querySelector('[data-unit="'+n+'"]')
-   number(unit,'+'+amount,'#8effbc')
+   markHit(unit);number(unit,'+'+amount,'#8effbc')
    if(!reduced)cue34(unit,'#74ffc4',[])
   }
-  if(s.fx)noteHz(skill?660:196,.24)
+  if(s.fx&&!skill)noteHz(196,.24)
   if(!reduced&&move.breach&&!win){
    callout34(stage,'전열 돌파　✦　후열 조준 가능','#ffe095',pace)
    cue34(board.querySelector('.aim32')||major,'#ffe095',[196,392,587],true)
@@ -285,7 +297,7 @@ function turnEffects(f,move){
  })
  if(!win)later(impact+(skill?610:435),()=>{
   if(v.entering){
-   flash(phase24(f),'.phase24',850);if(s.fx)chord24(f.i,true)
+   flash(phase24(f),'.phase24',850);if(!dungeon26(f)||![1,2,5].includes(f.depth))flash(villainAura40(f.i,pace,true),'.rivalAura40',1050);if(s.fx)chord24(f.i,true)
   }
   if(!reduced&&!v.entering)counterFX31(stage,target,f,move,pace,later,number,shake)
   later(move.special?630:390,()=>{
@@ -300,6 +312,10 @@ function turnEffects(f,move){
   for(const el of stage.querySelectorAll('[data-enemy]'))if(+el.dataset.enemy&&!f.field.escorts[+el.dataset.enemy-1])el.hidden=true
   if(skill&&!reduced){
    actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')
+   if(burst&&!duo){
+    const sprite=actor.querySelector('svg.traveler')
+    if(sprite?.outerHTML)sprite.outerHTML=figure(i,false,bondLevel(i)===4)
+   }
   }
   if(!reduced&&!win){
    if(f.hp&&move.ready&&f.field.hp[i]){

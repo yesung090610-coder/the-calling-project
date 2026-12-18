@@ -1,0 +1,66 @@
+/* Vector layers are stage-local: no flashing the whole page or blocking touch. */
+.castCard40,.spell40,.hitSeal40{pointer-events:none}
+.castCard40{position:absolute;z-index:12;inset:7% 6% auto;min-height:67px;max-height:38%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.4rem .66rem;padding:.3rem .8rem;color:var(--rim40);border-block:1px solid var(--spell);overflow:hidden;background:linear-gradient(105deg,#0d152fed,#2b2348ef 55%,#16132de9);box-shadow:0 .4rem 1.4rem #070626a0;text-align:left;animation:castBanner40 calc(730ms * var(--pace40)) cubic-bezier(.2,.69,.24,1) both}
+.castCard40.ascend40{min-height:92px;animation-duration:calc(1060ms * var(--pace40));background:radial-gradient(ellipse at 20% 45%,color-mix(in srgb,var(--spell) 43%,#272046),#18122ce9 70%);border-color:var(--rim40)}
+.crest40{width:clamp(30px,9vw,65px);filter:drop-shadow(0 0 8px var(--spell));grid-column:1;grid-row:1;color:var(--rim40)}
+.crest40 svg,.sampleStamp40 svg{display:block;width:100%}
+.duoImage40{grid-column:3;grid-row:1;width:clamp(45px,10vw,74px);height:63px;display:grid;place-items:center;overflow:hidden;transform:scale(1.34) translateY(5%)}
+.duoImage40>svg,.duoImage40>span{height:100%;width:100%;object-fit:contain}
+.ascend40 .duoImage40{height:78px;transform:scale(1.33)}
+.castName40{grid-column:2;grid-row:1;line-height:1.15;min-width:0}
+.castName40 small,.castName40 b{display:block}
+.castName40 small{color:#fff0cb;font-size:.75rem;margin-bottom:.22rem}
+.castName40 b{font-size:clamp(.98rem,4vw,1.67rem);color:#fff7ed;text-shadow:0 0 12px color-mix(in srgb,var(--spell) 68%,transparent)}
+.spell40{position:absolute;z-index:10;inset:0;width:100%;height:100%;overflow:hidden}
+.spell40 :is(.trail40,.trace40){stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:drawSpell40 calc(730ms * var(--pace40)) cubic-bezier(.15,.73,.26,1) both;vector-effect:non-scaling-stroke}
+.trail40{stroke:var(--spell);stroke-width:5;filter:drop-shadow(0 0 5px var(--spell))}
+.trace40{stroke:var(--rim40);stroke-width:1.75}
+.rain40 .trail40,.tide40 .trail40{stroke-width:7}
+.sling40 .trail40,.aim40 .trail40{stroke-width:2.75}
+.wave40,.debris40{transform-box:fill-box;transform-origin:center;opacity:0}
+.wave40{stroke:var(--rim40);stroke-width:.39;animation:waveSpell40 calc(580ms * var(--pace40)) calc((135ms + 44ms * var(--n)) * var(--pace40)) ease-out both}
+.debris40{fill:var(--spell);animation:debrisSpell40 calc(535ms * var(--pace40)) calc((200ms + 47ms * var(--n)) * var(--pace40)) ease-out both}
+.hitSeal40{position:absolute;z-index:8;left:50%;top:40%;width:clamp(33px,8vw,66px);aspect-ratio:1;color:var(--rim40);transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px var(--spell));animation:hitSpell40 calc(640ms * var(--pace40)) ease-out both}
+.hitSeal40.ascend40{width:clamp(45px,12vw,96px);animation-duration:calc(790ms * var(--pace40))}
+#skillRoom40{width:min(94vw,620px);max-height:90dvh;background:#17172d;color:#fcf0e3;border:1px solid var(--spell);border-radius:1rem;padding:clamp(.65rem,3vw,1rem)}
+#skillRoom40::backdrop{background:#080916df}
+.skillRoom40 header{display:flex;gap:.5rem;justify-content:space-between;align-items:flex-start}
+.skillRoom40 h2,.skillRoom40 p{margin:.1rem 0 .25rem}
+.skillRoom40 h2,.skillRoom40 small{color:var(--rim40)}
+.skillRoom40 header button,.skillRoom40 footer button{min-height:44px}
+.sample40{position:relative;height:clamp(165px,35dvh,290px);overflow:hidden;isolation:isolate;border-radius:.65rem;background:radial-gradient(ellipse at 50% 82%,#494263 0%,#24213c 38%,#112138 76%);border:1px solid #685a7e;margin:.62rem 0}
+.sampleActor40,.sampleTarget40{position:absolute;bottom:10%;width:clamp(55px,23%,115px);aspect-ratio:1/1.15;z-index:3}
+.sampleActor40{left:15%}.sampleTarget40{right:15%}
+.sampleActor40>svg,.sampleTarget40>svg{width:100%;height:100%;display:block}
+.sampleStamp40{width:clamp(62px,21%,117px);color:var(--spell);position:absolute;left:50%;top:30%;transform:translate(-50%,-30%);opacity:.36}
+.compare40{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.43rem 0}
+.compare40 figure{display:grid;place-items:center;margin:0;padding:.25rem;background:#23243b;border:1px solid #625776;border-radius:.55rem}
+.compare40 figure+figure{border-color:var(--spell)}
+.compare40 figure>svg{width:clamp(49px,16vw,86px);height:auto}
+.compare40 figcaption{font-size:.8rem;color:#f3dec7}
+.skillRoom40 footer{display:flex;flex-wrap:wrap;gap:.38rem;margin-top:.55rem}
+.skillRoom40 footer [aria-pressed=true]{border-color:var(--spell);color:var(--rim40);background:#343148}
+@keyframes castBanner40{0%{opacity:0;transform:translateX(8%) scale(.96);clip-path:inset(30% 0 30% 80%)}22%,68%{opacity:1;transform:none;clip-path:inset(0)}100%{opacity:0;transform:translateX(-7%);clip-path:inset(0 64% 0 0)}}
+@keyframes drawSpell40{0%{stroke-dashoffset:1;opacity:.8}42%{stroke-dashoffset:0;opacity:1}70%{stroke-dashoffset:0;opacity:.85}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes waveSpell40{0%{transform:scale(.3);opacity:0}28%{opacity:.95}100%{transform:scale(1.85);opacity:0}}
+@keyframes debrisSpell40{0%{opacity:0;transform:translate(0,0) scale(.2)}25%{opacity:.9}100%{opacity:0;transform:translate(var(--dx40),var(--dy40)) rotate(74deg) scale(.3)}}
+@keyframes hitSpell40{0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}76%{opacity:.64}100%{opacity:0;transform:translate(-50%,-50%) scale(1.62)}}
+@media(prefers-reduced-motion:reduce){.castCard40,.spell40 *,.hitSeal40{animation:none!important}.hitSeal40{opacity:.78}.sampleStamp40{opacity:.65}}
+.spell40 .setpiece40{fill:color-mix(in srgb,var(--spell) 21%,transparent);stroke:var(--rim40);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:center;animation:setpiece40 calc(900ms * var(--pace40)) ease-out both}
+.setpiece40 path{vector-effect:non-scaling-stroke}
+.setpiece40 .bottom40{fill:none;stroke-width:2;opacity:.84}
+.setpiece40 .shore40{fill:color-mix(in srgb,var(--spell) 39%,transparent)}
+.setpiece40 .meteor40{fill:var(--rim40)}
+@keyframes setpiece40{0%{opacity:0;transform:translateY(12%) scale(.86)}36%,58%{opacity:.86;transform:none}100%{opacity:0;transform:translateY(-6%) scale(1.05)}}
+.rivalAura40{position:absolute;inset:0;width:100%;height:100%;z-index:21;pointer-events:none;overflow:hidden;animation:rivalFade40 calc(1000ms * var(--pace40)) ease-out both}
+.rivalBackdrop40{fill:var(--vc40);opacity:.24}
+.rivalEtch40{fill:none;stroke:var(--vl40);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 4px var(--vc40));animation:drawSpell40 calc(920ms * var(--pace40)) cubic-bezier(.18,.66,.3,1) both}
+.rivalAura40.phaseAura40 .rivalBackdrop40{opacity:.45}
+.rivalBio40{color:#f2dcca}
+:is(.enemyBook,.demo31,.arena) svg.villain40,.showcase svg.villain40{filter:drop-shadow(0 1px 5px #141223)}
+:is(.enemyBook,.demo31,.arena) svg.bronze40{scale:1.1;transform-origin:50% 86%}
+@keyframes rivalFade40{0%{opacity:0;transform:translateX(5%)}25%,53%{opacity:.92;transform:none}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.rivalAura40,.spell40 .setpiece40{animation:none}}
+.warnArt40{display:inline-block;width:.95em;height:.95em;fill:currentColor;vertical-align:-.14em}
+#moment .summon>.rivalAura40{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#moment .summon>.villain40{position:relative;z-index:2}

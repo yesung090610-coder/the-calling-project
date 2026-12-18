@@ -186,19 +186,4 @@ function launch28(stage,id,actor,target,burst,pair,pace){
 function hit28(stage,burst,pace){
  stage.animate([{transform:'scale(1)'},{transform:'scale('+(burst?1.065:1.028)+') translateX(-.6%)',offset:.17},{transform:'scale(1.024) translateX(.5%)',offset:.54},{transform:'none'}],{duration:330/pace})
 }
-function trial28(i){
- const box=byId('screen24'),support=!allies[i][4]
- box.innerHTML=`<div class="demoStage28"><div class="ally28">${figure(i,false,true)}</div><div class="rival28">${warrior(0)}</div><b>${allies[i][0]}　·　${allies[i][1]}</b><small>스킬 미리보기　 /　 눌러서 닫기</small></div>`
- if(!box.open)box.showModal()
- const stage=box.querySelector('.demoStage28'),actor=stage.querySelector('.ally28'),foe=stage.querySelector('.rival28')
- const target=support?actor:foe,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
- if(!reduce)launch28(stage,i,actor,target,true,-1,.55)
- castMiracle(stage,i,.55,true,reduce,target,actor)
- if(s.fx)noteHz(164,.45)
- setTimeout(()=>{
-  if(!box.open||!stage.isConnected)return
-  if(!reduce)hit28(stage,true,.7)
-  if(s.fx)noteHz(98,.48)
- },900)
- setTimeout(()=>{if(box.open&&stage.isConnected)box.close()},2300)
-}
+function trial28(i){watchSkill40(i)}

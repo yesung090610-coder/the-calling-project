@@ -61,7 +61,7 @@ function partyField(f,end){
  return formation().map((i,k)=>{
   if(i===null)return ''
   const hp=f.field.hp[i]
-  return `<aside class="unit17 pos${k} ${hp?'':'down17'} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}">${figure(i,false,bondLevel(i)===4||full25(f,i))}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress></aside>`
+  return `<aside class="unit17 pos${k} ${hp?'':'down17'} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}">${figure(i,false,bondLevel(i)===4)}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress></aside>`
  }).join('')
 }
 function fieldEnemy(f,k,end){

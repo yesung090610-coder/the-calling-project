@@ -34,7 +34,7 @@ const enemies=[
 foes.splice(0,foes.length,...enemies.map(([name,skill,ref,color,pattern,rule])=>[name,rule,pattern]))
 const rival=f=>dungeon26(f)?opponent26(f):enemies[f.i]
 const previewDamage=f=>f.roll??rival(f)[4][f.turn%rival(f)[4].length]
-function warrior(i){
+function mapWarrior40(i){
  const [name,,,color]=enemies[i]
  const crown=['M11 18V9h4V5h4V2h4v9h14v7Z','M6 27L10 8l14-5 14 5 4 19-8-4-6-11h-9l-6 13z','M10 15l5-10h18l5 10z','M11 15L9 4l9 6 6-9 6 9 9-6-3 11Z','M10 16V6h4V3h20v3h4v10z'][i%5]
  const weapon=[

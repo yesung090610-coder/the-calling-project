@@ -28,6 +28,8 @@ function labHome(){
  <div class="actions"><button onclick="finishDay()">모두 완료</button><button class="caution" onclick="clearDay()">완료 표시 초기화</button><button onclick="go(0)">미션 보기</button></div>
  <p>완료 표시를 초기화해도 노트와 획득한 보상은 남아.</p></section></div>
  <section><small>04　/　BATTLE RESULTS</small><h3>전투 결과 연출</h3><div class="actions"><button class="gold" onclick="previewOutcome39(true)">승리 연출 보기</button><button onclick="previewOutcome39(false)">패배 연출 보기</button></div><p>재화 소모나 보상 지급 없이 확인할 수 있어.</p></section>
+ <section><small>05　/　SIGNATURE LAB</small><h3>동료 스킬·각성 연출</h3><label>동료 선택 <select id="sigPick40">${selectList(allies.map(a=>a[0]),13)}</select></label><div class="actions"><button onclick="watchSkill40(Number(byId('sigPick40').value),false)">기본 스킬 보기</button><button class="gold" onclick="watchSkill40(Number(byId('sigPick40').value),true)">각성 스킬 보기</button></div></section>
+ <section><small>06　/　RIVAL LAB</small><h3>적 보스 연출</h3><label>보스 선택 <select id="foePick40">${selectList(enemies.map(e=>e[0]),0)}</select></label><div class="actions"><button onclick="preview31(Number(byId('foePick40').value),false)">평타 보기</button><button class="gold" onclick="preview31(Number(byId('foePick40').value))">전용기 보기</button></div></section>
  <section class="row"><span>테스트룸 계정에도 저장돼. 초기화하면 클라우드 기록도 교체돼.</span><button onclick="intro()">프롤로그</button><button class="caution" onclick="resetLab()">테스트 데이터 초기화</button></section>`
 }
 function forced(keep){

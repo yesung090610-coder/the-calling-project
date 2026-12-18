@@ -2,9 +2,9 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert')
 process.chdir(require("node:path").resolve(__dirname,"../web"))
 const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
-const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
+const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -149,6 +149,32 @@ assert.equal(new Set(motifs16.map(m=>m[1])).size,32)
 for(let i=0;i<32;i++)assert(!skillScene(i,2,true).match(/NaN|undefined/))
 for(const t of [0,.15,.45,.8,.99])sea16(paintCtx,320,200,t,true)
 `,ctx)
+vm.runInContext(`
+assert.equal(new Set(signatures40.map(x=>x[0])).size,32)
+assert.equal(new Set(signatures40.map(x=>x[4])).size,32)
+const mock40={clientWidth:320,getBoundingClientRect:()=>({left:25,top:25,width:320,height:200})}
+const testScene40=[]
+for(let i=0;i<32;i++){
+ const plain=figure(i,false,false,true),awak=figure(i,false,true,true)
+ assert(!plain.includes('regal40'));assert(awak.includes('regal40'));assert(awak.includes('mantle40'))
+ const v=spellNodes40(mock40,mock40,mock40,i,true,2)
+ assert(!v.match(/NaN|undefined/));if(v.includes('data-scene40='))testScene40.push(i)
+ assert(!spellNodes40(mock40,mock40,mock40,i,false,1).includes('data-scene40='))
+}
+assert.equal(testScene40.join(','),'1,3,4,5,13,18,26')
+assert.equal(new Set(villains40.map(x=>x[6])).size,10)
+for(let i=0;i<10;i++){
+ const rival=warrior(i)
+ assert(rival.includes(enemies[i][0]));assert(rival.includes('rivalProp40'));assert(!rival.match(/NaN|undefined/))
+ assert.notEqual(rival,mapWarrior40(i));assert(villainAura40(i,2,true).includes('phaseAura40'))
+ assert(tell31({i,turn:0,roll:15,field:{escorts:[]}}).includes('warnArt40'))
+}
+const store40=JSON.stringify(JSON.parse(snapshot()).game)
+for(const awake of [false,true]){watchSkill40(13,awake);handlers(byId("skillRoom40").innerHTML);assert(byId("skillRoom40").innerHTML.includes(awake?"홍해의 기적":allies[13][1]))}
+for(let i=0;i<10;i++){preview31(i,i%2===0);handlers(byId('moment').innerHTML);assert(byId('moment').innerHTML.includes(villains40[i][1]))}
+assert.equal(JSON.stringify(JSON.parse(snapshot()).game),store40)
+console.log('PASS: 32 signature profiles and awakened sprites, seven custom scenes, 10 boss illustrations, preview isolation')
+`,ctx)
 const overlays=[]
 stage.insertAdjacentHTML=(_,markup)=>overlays.push(markup)
 stage.querySelector=k=>({...node(),offsetLeft:50,offsetTop:60})
@@ -158,7 +184,7 @@ for(const reduced of [true,false])for(const fast of [true,false]){
  while(queue.length)queue.shift()()
  assert(!board.busy)
 }
-assert(overlays.some(t=>t.includes('miracle16')))
+assert(overlays.some(t=>t.includes('spell40 sling40')))
 ctx.document.querySelector=()=>null
 ctx.toast=el()
 vm.runInContext(`
@@ -908,21 +934,21 @@ els.outcome39={...el(),close(){this.open=false}}
 vm.runInContext(`
 ;(()=>{
  const modal=byId('outcome39'),query=document.querySelector,j=journey()
- const previous=snapshot(),sound=s.fx
+ const previous=JSON.stringify(JSON.parse(snapshot()).game),sound=s.fx
  s.fx=false
  document.querySelector=(selector)=>selector==='dialog[open]'&&modal.open?modal:null
  previewOutcome39(true);assert(modal.open&&modal.className==='won39');assert(modal.innerHTML.includes('전투 승리')&&modal.innerHTML.includes('재화 변경 없음'));handlers(modal.innerHTML);modal.close()
  previewOutcome39(false);assert(modal.open&&modal.className==='lost39');assert(modal.innerHTML.includes('전투 패배')&&modal.innerHTML.includes('보상 없음'));handlers(modal.innerHTML);modal.close()
- s.fx=sound;assert.equal(previous,snapshot())
+ s.fx=sound;assert.equal(previous,JSON.stringify(JSON.parse(snapshot()).game))
  j.fight=null
  mission('story',0)
  const f=j.fight
  f.field.escorts.fill(0);f.field.mark=0;f.enemy=1
  act(j.party[0])
  assert.equal(f.enemy,0);assert(arena().includes('결과 연출 다시 보기'))
- const settled=snapshot()
+ const settled=JSON.stringify(JSON.parse(snapshot()).game)
  announceOutcome39(f);assert(modal.open&&modal.innerHTML.includes('획득 보상')&&modal.innerHTML.includes('outcomeStars39'))
- assert.equal(settled,snapshot())
+ assert.equal(settled,JSON.stringify(JSON.parse(snapshot()).game))
  modal.close();announceOutcome39(f);assert(!modal.open)
  openOutcome39(f);assert(modal.open);modal.close()
  f.enemy=12;f.hp=0

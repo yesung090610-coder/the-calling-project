@@ -33,7 +33,7 @@ function focus31(f,live,front){
 }
 function tell31(f){
  const a=intent31(f)
- return `<b class="${a.special?'warn31':''}">${a.special?'✦ ':'평타 · '}${a.name}${a.hits>1?' ×'+a.hits:''}</b>`
+ return `<b class="${a.special?'warn31':''}">${a.special?`<svg class="warnArt40" viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="${glyph31[a.art]||glyph31.cut}"/></svg> 전용기 · `:'평타 · '}${a.name}${a.hits>1?' ×'+a.hits:''}</b>`
 }
 function blows31(f,move,total){
  const guards=f.field.escorts.flatMap((hp,n)=>hp&&f.army?[n+1]:[])
@@ -80,6 +80,10 @@ function counterFX31(stage,target,f,move,pace,later,number,shake){
  if(move.stopped)return
  if(move.special){
   layer.classList.add('eclipse31')
+  if(!dungeon26(f)||![1,2,5].includes(f.depth)){
+   const mark=rivalCast40(stage,stage.querySelector('[data-enemy="0"]'),f,pace)
+   later(1000,()=>mark?.remove())
+  }
   if(s.fx)noteHz(98,.42,.045)
  }
  let chain=0
@@ -133,7 +137,7 @@ function preview31(i,special=true){
  box.className='demo31'
  box.innerHTML=`<small>적 도감　·　연출 미리보기</small><h2 id="momentTitle">${fightName(f)}　${move.name}</h2>
  <div class="scene31"><div>${figure(5,false,false)}</div><div data-enemy="0">${warrior(i)}</div></div>
- <p>${move.tip}　·　${move.hits}회 타격</p>
+ <p class="rivalBio40"><b>${villains40[i][1]}</b> · ${villains40[i][2]}</p><p>${move.tip}　·　${move.hits}회 타격</p>
  <button onclick="preview31(${i},false)">평타</button><button class="gold" onclick="preview31(${i})">전용기</button>
  <button onclick="this.closest('dialog').close()">닫기</button>`
  if(!box.open)box.showModal()
