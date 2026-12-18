@@ -58,12 +58,12 @@ void main(){
  col+=gold*exp(-abs(t-1.28)*9.)*exp(-abs(x)*13.);
  gl_FragColor=vec4(col,alpha*smoothstep(.55,1.15,t)*(1.-smoothstep(2.91,3.5,t)));
 }`
-function surface66(){
+function surface66(source=fragment66,onLoss=()=>{ocean66=null}){
  const canvas=document.createElement('canvas')
  const gl=canvas.getContext('webgl',{antialias:false,premultipliedAlpha:false,depth:false})
  if(!gl)return null
  const program=gl.createProgram()
- for(const [type,src] of [[gl.VERTEX_SHADER,vertex66],[gl.FRAGMENT_SHADER,fragment66]]){
+ for(const [type,src] of [[gl.VERTEX_SHADER,vertex66],[gl.FRAGMENT_SHADER,source]]){
   const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh)
   if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))return null
   gl.attachShader(program,sh);gl.deleteShader(sh)
@@ -76,8 +76,10 @@ function surface66(){
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
  const [time,ratio,aim,awake]=['t','aspect','aim','awake'].map(k=>gl.getUniformLocation(program,k))
- canvas.addEventListener('webglcontextlost',()=>{ocean66=null})
- return {canvas,draw(t,x,y,aw){
+ canvas.addEventListener('webglcontextlost',onLoss)
+ const sign=gl.getUniformLocation(program,'signId')
+ return {canvas,draw(t,x,y,aw,k){
+  if(sign)gl.uniform1f(sign,k)
   gl.viewport(0,0,canvas.width,canvas.height)
   gl.uniform1f(time,t);gl.uniform1f(ratio,canvas.width/canvas.height)
   gl.uniform2f(aim,x,1-y);gl.uniform1f(awake,+!!aw);gl.drawArrays(gl.TRIANGLES,0,3)

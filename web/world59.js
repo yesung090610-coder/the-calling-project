@@ -280,7 +280,7 @@ function launch59(start='shop'){
      ['효과음   '+(s.fx?'켜짐':'꺼짐'),()=>{s.fx=!s.fx;save();if(s.fx)noteHz(660)}],
      [s.simple?'RPG 모드로 전환':'학습 모드로 전환',()=>leave(()=>{s.simple=!s.simple;go(tab)})],
      ['계정 동기화 · 백업 및 복원',()=>leave(optionsOpen)],
-     ['홍해 연출   '+(localStorage.getItem('sea66')==='low'?'경량':'고화질'),()=>localStorage.setItem('sea66',localStorage.getItem('sea66')==='low'?'high':'low')],
+     ['모세 연출   '+(localStorage.getItem('sea66')==='low'?'경량':'고화질'),()=>localStorage.setItem('sea66',localStorage.getItem('sea66')==='low'?'high':'low')],
      ['개발자 도구',()=>leave(()=>openPage(6))]
     ]
     rows.forEach(([name,fn],k)=>button(name,28,y+gap*(.49+k*.76),span,gap*.66,fn,k===0&&s.fx))

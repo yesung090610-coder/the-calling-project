@@ -1,0 +1,11 @@
+.omen67{position:absolute;left:0;top:11%;padding:1% 9% 1% 5%;background:linear-gradient(105deg,#080e1fef 65%,transparent 92%);text-shadow:0 2px 4px black;color:#fff3cf;opacity:0}
+.omen67 b{font:700 1em/1.5 Ink31,serif}
+.omen67 small{display:block;font:700 .38em/1.6 Guild65,sans-serif;letter-spacing:.18em;color:#ffe8a8}
+.omen67:after{content:'';position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,var(--aura),#fff4cd,transparent)}
+#skillRoom40 .pick67{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+#skillRoom40 .pick67 button{font:700 clamp(11px,1.5vw,16px) Guild65,sans-serif;color:#ffefcd;border:1px solid #776340;border-top:3px solid var(--gem);background:linear-gradient(#243456,#101626);padding:7px 2px;min-height:43px}
+#skillRoom40 .pick67 button[aria-pressed=true]{background:#105054;border-color:#ffdf85}
+#skillRoom40 .pick67 button:nth-child(-n+2){grid-column:span 2}
+#skillRoom40 .pick67 button:nth-child(2){grid-column:span 3}
+#skillRoom40.showSea66:has(.pick67) .sample40{height:min(42dvh,44vw);min-height:140px}
+@media(max-height:510px){#skillRoom40.showSea66:has(.pick67) header :is(p,small),#skillRoom40.showSea66:has(.pick67) .demoResult45{display:none}}
