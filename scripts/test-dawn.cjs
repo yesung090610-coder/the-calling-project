@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -1132,4 +1132,47 @@ vm.runInContext(`
  }
 })()
 console.log('PASS: 18 authored encounters, 3 waves each, exact force size and HP, no transition hit, carryover, restore guards, final-only loot, story stars')
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey(),p=progression(),rand=Math.random
+ j.fight=null;j.party=[13,4,5,14,0];j.line=null;p.chapter=8
+ Math.random=()=>.99
+ const begin=()=>{j.fight=null;mission('story');const f=j.fight;f.field.escorts=[30,30];f.army.hp=30;f.meters[13]=2;return f}
+ let f=begin()
+ handlers(skills42(13,true));assert(skills42(13,true).includes('재앙 10종'))
+ assert(arena().includes('act(13,true,-1,0)')&&arena().includes('act(13,true,-1,2)'))
+ act(13,true,-1,2);assert.equal(f.turn,0)
+ act(13,true,-1,0)
+ assert.equal(f.summary.moses45,0);assert.equal(f.summary.hits.length,1);assert.equal(f.field.escorts[1],30)
+ assert.equal(exodus45(f),2);assert(meter25(f,13)<2)
+ act(13);assert.equal(exodus45(f),3)
+ f=begin();act(13,true,-1,1)
+ assert.equal(f.summary.moses45,1);assert.equal(f.summary.hits.length,2);assert(f.summary.hits.every(a=>a.k<=2&&a.k>0))
+ assert.equal(exodus45(f),2)
+ for(let k=0;k<10;k++){
+  f=begin();f.exodus45=6;f.field.escorts.fill(0);f.field.mark=0;const meter=f.meters[13]
+  Math.random=()=>((k+.5)/10)
+  act(13,true,-1,2)
+  assert.equal(f.summary.plague45,k);assert.equal(f.summary.moses45,2);assert(f.log.includes(calamities45[k][0]))
+  assert(f.summary.damage>0);assert.equal(exodus45(f),0);assert.equal(f.meters[13],meter)
+  assert(stampMoses45(2,k,false).includes(calamities45[k][0]))
+ }
+ Math.random=rand
+ j.fight=null;mission('story');f=j.fight
+ f.exodus45=5;f.field.escorts.fill(0);f.field.mark=0;f.enemy=1
+ act(13);assert.equal(f.front44.wave,2);assert.equal(exodus45(f),6)
+ assert(!mosesControls45(f,10,false).includes('undefined'))
+ validatePack(snapshot());const bad=JSON.parse(snapshot());bad.game.journey.fight.exodus45=7
+ assert.throws(()=>validatePack(JSON.stringify(bad)))
+ const fakeGrad={addColorStop(){}}
+ const fake=new Proxy({createRadialGradient:()=>fakeGrad,createLinearGradient:()=>fakeGrad},{get:(o,k)=>o[k]||(()=>{})})
+ const scene={g:fake,ax:80,ay:130,bx:270,by:130,w:360,h:240,aw:true}
+ for(const t of [.05,.2,.5,.72,.94]){
+  snakeDraw45(scene,t);seaDraw45(scene,t)
+  for(let n=0;n<10;n++)calamityDraw45(scene,t,n)
+ }
+ j.fight=null
+})()
+console.log('PASS: Moses single and area skills, reachability, all 10 rolls, separate gauge, carryover, save validation, and all 12 procedural FX')
 `,ctx)

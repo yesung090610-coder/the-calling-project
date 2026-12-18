@@ -1,0 +1,20 @@
+#app .bronze43 .battleControls43 .mosesBtns45{display:grid;grid-template-columns:1fr 1fr;grid-column:1/-1;gap:.42rem;background:none;padding:0}
+#app .mosesBtns45 .mosesNormal45{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(65px,1fr);gap:.6rem;align-items:center;color:#e9e6c4;font-size:.88rem}
+.mosesNormal45 progress,.exodus45 progress{width:100%;max-width:none}
+#app .mosesBtns45 .action45{min-height:48px;white-space:normal;line-height:1.2;padding:.43rem .35rem;border:1px solid #8b8457;color:#eee7be;background:linear-gradient(145deg,#323327,#292437)}
+#app .mosesBtns45 .action45-1{background:linear-gradient(145deg,#25424e,#232a40);border-color:#5e90a0;color:#c9f2ff}
+#app .mosesBtns45 .exodus45{grid-column:1/-1;display:grid;grid-template-columns:1fr minmax(62px,120px);gap:.7rem;align-items:center;border-color:#bd8553;color:#ffe2af;background:linear-gradient(145deg,#493034,#382435);text-align:left;padding:.48rem .64rem}
+#app .mosesBtns45 .exodus45:not(:disabled){border-color:#ffca84;box-shadow:0 0 14px #ffae504d}
+.mosesBtns45 .action45 b,.mosesBtns45 .action45 small{display:block}
+.mosesBtns45 small,.plagueList45 small{color:#ddcdb5;font-size:.8rem;letter-spacing:0;margin-top:.15rem}
+.mosesRule45,.demoResult45{margin:.6rem 0;color:#ead0aa}
+.plagueList45{display:grid;grid-template-columns:1fr 1fr;gap:.38rem;margin-top:.6rem}
+.plagueList45 button{text-align:left;min-height:44px;padding:.37rem .55rem;border-left:3px solid var(--plague45,#ad8057)}
+.plagueList45 b,.plagueList45 small{display:block}
+.mosesSample45{isolation:isolate;background:radial-gradient(ellipse at 66% 38%,#9d705644,transparent 56%),linear-gradient(#181723,#523928 65%,#281e25 66%,#181721)}
+.mosesLayer45{position:absolute;inset:0;width:100%;height:100%;z-index:22;object-fit:fill;image-rendering:auto;pointer-events:none}
+.mosesStamp45{position:absolute;z-index:32;inset:8% 6% auto;color:var(--tone45);text-align:center;pointer-events:none;background:linear-gradient(90deg,transparent,#1c1425f5,transparent);padding:.36rem .22rem;border-bottom:1px solid color-mix(in srgb,var(--tone45),transparent 48%)}
+.mosesStamp45 b,.mosesStamp45 small{display:block;color:inherit}
+.mosesStamp45 b{font-size:clamp(1.05rem,4vw,1.75rem);font-weight:750}
+.mosesStamp45 small{font-size:.77rem}
+.mosesRoom45 .sample40{min-height:clamp(190px,42vw,262px)}
