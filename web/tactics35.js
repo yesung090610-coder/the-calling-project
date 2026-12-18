@@ -71,11 +71,11 @@ function addFx35(f,k,fx){
  if(fx==='stun')all.stunReady=f.turn+3
  return true
 }
-function tickBleed35(f){
+function tickBleed35(f,holdBoss=false){
  // A bleed cannot bypass a closed front line or carry through a fresh wave.
  const hits=[]
  for(const k of enemyTargets35(f,targetIndex(f),'enemies')){
-  if(!activeFx35(f,k,'bleed'))continue
+  if(!k&&holdBoss||!activeFx35(f,k,'bleed'))continue
   const h=strike35(f,k,3);hits.push(h)
   const e=enemyFx35(f,k);if(--e.bleed===0)delete e.bleed
  }
@@ -87,6 +87,7 @@ function ward35(f,power){
  a.wardTurns=2
 }
 function counterFx35(f,counter,b){
+ counter=weakenAil46(f,counter)
  const a=f.fx35
  if(!a)return {counter,blocked:0}
  if(threatened35(f,'stun'))counter=0
@@ -104,17 +105,17 @@ function counterFx35(f,counter,b){
  return {counter:counter-blocked,blocked}
 }
 function badges35(f,k){
- const e=enemyFx35(f,k),ward=k==='team'&&f.fx35?.ward
- if(!e&&!ward)return ''
- return '<span class="effects35">'+(ward?'<span class="effect35" aria-label="보호막 '+ward+' · 남은 '+f.fx35.wardTurns+'턴">⬡ '+ward+' · '+f.fx35.wardTurns+'턴</span>':Object.entries(e).filter(([n,v])=>effects35[n]&&v>0).map(([n,v])=>'<span class="effect35 '+n+'35" title="'+effects35[n][2]+'" aria-label="'+effects35[n][0]+' '+v+'턴">'+effects35[n][1]+' '+effects35[n][0]+' '+v+'T</span>').join(''))+'</span>'
+ const e=enemyFx35(f,k),ward=k==='team'&&f.fx35?.ward,ail=ailBadges46(f,k)
+ if(!e&&!ward&&!ail)return ''
+ return '<span class="effects35">'+(ward?'<span class="effect35" aria-label="보호막 '+ward+' · 남은 '+f.fx35.wardTurns+'턴">⬡ '+ward+' · '+f.fx35.wardTurns+'턴</span>':Object.entries(e||{}).filter(([n,v])=>effects35[n]&&v>0).map(([n,v])=>'<span class="effect35 '+n+'35" title="'+effects35[n][2]+'" aria-label="'+effects35[n][0]+' '+v+'턴">'+effects35[n][1]+' '+effects35[n][0]+' '+v+'T</span>').join(''))+ail+'</span>'
 }
 function telegraph35(f){
  if(!isBoss(f)||!f.enemy)return ''
  const [name,move,,,tip,color]=phase35(f)
- return '<div class="plan35" style="--phase35:'+color+'"><b>'+(secondPhase(f)?'Ⅱ '+name:'Ⅰ · 체력 50%에서 2페이즈')+'</b><span>'+(secondPhase(f)?(phaseSpecial35(f)?'다음 반격 · '+move+' · '+tip+' (기절·침묵으로 대응)':'지금은 기본 패턴 · 다음 턴에 전용기'):'2페이즈 전용기 · '+move)+'</span></div>'
+ return '<div class="plan35" style="--phase35:'+color+'"><b>'+(secondPhase(f)?'Ⅱ '+name:'Ⅰ · 체력 50%에서 2페이즈')+'</b><span>'+(secondPhase(f)?(silenced46(f)?'재앙으로 전용기 봉인':phaseSpecial35(f)?'다음 반격 · '+move+' · '+tip+' (기절·침묵으로 대응)':'지금은 기본 패턴 · 다음 턴에 전용기'):'2페이즈 전용기 · '+move)+'</span></div>'
 }
 function forecast35(f){
- let power=incoming(f)
+ let power=weakenAil46(f,incoming(f))
  if(threatened35(f,'stun'))return 0
  if(threatened35(f,'silence'))power=Math.min(power,5+Math.floor((f.army?.stage||0)/2))
  if(threatened35(f,'weaken'))power=Math.floor(power*.75)

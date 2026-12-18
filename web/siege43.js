@@ -13,7 +13,7 @@ function siegeSetup43(f,wave,stage,size=size30()){
  f.enemy=f.max
  f.field.escorts=Array.from({length:4},(_,k)=>guardMax36(f,k+1))
  f.field.mark=1;f.legion=true;f.tactics=true;f.opening=false
- delete f.phaseTurn35
+ delete f.phaseTurn35;delete f.ail46
  if(f.fx35){f.fx35.en={};delete f.fx35.stunReady}
  delete f.roll
 }

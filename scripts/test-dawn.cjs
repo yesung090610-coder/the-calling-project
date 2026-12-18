@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -1175,4 +1175,63 @@ vm.runInContext(`
  j.fight=null
 })()
 console.log('PASS: Moses single and area skills, reachability, all 10 rolls, separate gauge, carryover, save validation, and all 12 procedural FX')
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey(),p=progression(),random=Math.random
+ j.fight=null;j.party=[13,4,5,14,0];j.line=null;p.chapter=10
+ const start=(mode='story')=>{
+  j.fight=null
+  if(mode==='story')mission('story');else enter26(4)
+  const f=j.fight
+  if(mode==='depth')f.queue=[13]
+  f.meters[13]=2
+  return f
+ }
+ Math.random=()=>.99
+ let f=start();f.field.escorts.fill(0);f.field.mark=0;f.enemy=180
+ // No immediate tick on the cast. Duration follows player actions, not fighter identity.
+ act(13,true,-1,0)
+ assert.equal(affliction46(f,0,'bite'),3);assert(f.log.includes('출혈 3턴'));assert(badges35(f,0).includes('출혈'))
+ assert(!f.summary.hits.some(x=>x.ail46))
+ for(let remain=2;remain>=-1;remain--){
+  act(4)
+  const hits=f.summary.hits.filter(x=>x.ail46)
+  if(remain>=0){assert.equal(hits.length,1);assert.equal(hits[0].damage,2);assert(f.log.includes('출혈 피해 2'))}
+  else assert.equal(hits.length,0)
+  assert.equal(affliction46(f,0,'bite'),Math.max(0,remain))
+ }
+ f=start('depth');f.field.escorts.fill(0);f.field.mark=0;f.enemy=100
+ act(13,true,-1,0);assert.equal(affliction46(f,0,'bite'),3)
+ for(let id=0;id<10;id++){
+  f=start();f.enemy=130;f.field.escorts.fill(70);f.field.mark=1;f.exodus45=6
+  Math.random=()=>((id+.5)/10)
+  act(13,true,-1,2)
+  const [,,,fx,,scope]=calamities45[id]
+  if(fx)assert.equal(affliction46(f,1,fx),ailDuration46(fx))
+  else assert(!f.ail46)
+  assert(!f.ail46?.[0]);assert.equal(f.summary.hits.filter(x=>!x.ail46).length,scope==='single'?1:2)
+ }
+ handlers(skills42(13,true));assert(skills42(13,true).includes('기준 위력 186%'))
+ // Use a real entry and untouched HP bounds for validation, refresh, and a fresh wave.
+ f=start()
+ addAil46(f,1,'bite');assert.equal(affliction46(f,1,'bite'),3)
+ tickAil46(f);ageAil46(f);addAil46(f,1,'bite')
+ assert.equal(affliction46(f,1,'bite'),3)
+ const rec=validatePack(snapshot());assert.equal(rec.game.journey.fight.ail46[1].bite,3)
+ const broken=JSON.parse(snapshot());broken.game.journey.fight.ail46[1].bite=4;assert.throws(()=>validatePack(JSON.stringify(broken)))
+ const other=JSON.parse(snapshot());other.game.journey.fight.ail46[4]={bite:1};assert.throws(()=>validatePack(JSON.stringify(other)))
+ setupFront44(f,2);assert(!f.ail46)
+ addAil46(f,1,'frost');assert.equal(boostAil46(f,1,20),24);assert.equal(boostAil46(f,2,20),20)
+ addAil46(f,1,'soak');assert.equal(boostAil46(f,1,20),24)
+ addAil46(f,1,'scatter');assert(weakenAil46(f,40)<40)
+ f.field.escorts.fill(0);addAil46(f,0,'dark');assert(silenced46(f));assert(!intent31(f).special)
+ assert(weakenAil46(f,40)<=10)
+ setupFront44(f,3);f.field.escorts.fill(0);f.field.mark=0
+ f.enemy=Math.floor(f.max/2)+1;addAil46(f,0,'bite')
+ act(4)
+ assert(secondPhase(f));assert(f.summary.entering);assert.equal(f.enemy,Math.floor(f.max/2))
+ Math.random=random;j.fight=null
+})()
+console.log('PASS: 3 real bleed ticks and expiry, dungeon status, all ten tailored effects and scope, refresh not stack, weakening, silence, old save safety, phase and wave boundaries')
 `,ctx)

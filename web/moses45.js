@@ -1,43 +1,48 @@
 // Moses' normal skills share the existing meter; Exodus has its own meter.
 const moses45=13,exodusMax45=6
+// Name, palette, play pattern, status, primary damage factor, targeting, splash share.
 const calamities45=[
- ['피로 변한 물','#b73747','약화','weaken',1.26],
- ['개구리 떼','#88c274','집중 타격','',1.45],
- ['이 떼','#dea86a','단일 지속 피해','bleed',1.48],
- ['파리 떼','#9fb576','침묵','silence',1.18],
- ['가축의 역병','#bbae97','약화','weaken',1.23],
- ['악성 종기','#da8272','단일 지속 피해','bleed',1.49],
- ['우박과 불','#c9eaf6','광역 강타','',1.49],
- ['메뚜기 떼','#d4c481','광역 연타','',1.40],
- ['깊은 흑암','#a8a4d1','침묵','silence',1.19],
- ['장자의 재앙','#f0c9a5','단일 강타','',1.79]
+ ['피로 변한 물','#b73747','광역 약공','taint',1.15,'enemies',.67],
+ ['개구리 떼','#88c274','광역 교란','scatter',1.06,'enemies',.83],
+ ['이 떼','#dea86a','단일 지속 피해','itch',1.25,'single',0],
+ ['파리 떼','#9fb576','광역 방해','buzz',1.08,'enemies',.63],
+ ['가축의 역병','#bbae97','광역 약화','fatigue',.98,'enemies',.66],
+ ['악성 종기','#da8272','단일 지속 피해','sores',1.31,'single',0],
+ ['우박과 불','#c9eaf6','광역 강타','frost',1.48,'enemies',.73],
+ ['메뚜기 떼','#d4c481','광역 지속 피해','locust',1.14,'enemies',.80],
+ ['깊은 흑암','#a8a4d1','광역 제어','dark',.91,'enemies',.65],
+ ['장자의 재앙','#f0c9a5','최고 위력 단일 타격','',1.86,'single',0]
 ]
+const calamityNote46=k=>{
+ const [,,label,fx,power,scope,splash]=calamities45[k]
+ return `${label} · 기준 위력 ${Math.round(power*100)}%${scope==='enemies'?' · 주변 '+Math.round(splash*100)+'%':''}${fx?' · '+ailText46(fx):''}`
+}
 const mosesSkills45=[
- ['지팡이의 뱀','단일 집중 · 선택한 적을 따라가 물어뜯어.','출애굽기 4:2–5'],
- ['갈라진 홍해','광역 · 현재 조준할 수 있는 모든 적에게 파도가 덮쳐.','출애굽기 14:21–31'],
+ ['지팡이의 뱀','단일 집중 · 물린 적은 다음 3턴 동안 턴마다 출혈 피해 2.','출애굽기 4:2–5'],
+ ['갈라진 홍해','광역 · 조준 가능한 적을 덮쳐. 젖은 적은 다음 1턴에 받는 피해 +20%.','출애굽기 14:21–31'],
  ['열 가지 재앙','궁극기 · 재앙 하나를 무작위로 내려.','출애굽기 7–12장']
 ]
 const exodus45=f=>f.exodus45??0
 const exodusReady45=f=>exodus45(f)===exodusMax45
 const plague45=()=>Math.floor(Math.random()*calamities45.length)
-const mosesScope45=(kind,plague)=>kind===0||kind===2&&[2,5,9].includes(plague)?'single':'enemies'
+const mosesScope45=(kind,plague)=>kind===2?calamities45[plague][5]:kind===0?'single':'enemies'
 const mosesName45=(kind,awake=false)=>kind===2?mosesSkills45[2][0]:awake?(kind?'각성 · 바다의 심판':'각성 · 청동빛 매복'):mosesSkills45[kind][0]
 function mosesStats45(i,kind,plague){
  const [d,h,b]=battleStats(i)
- return kind===0?[Math.ceil(d*1.18)+2,0,Math.floor(b*.6)]:kind===1?[d,0,b]:[Math.ceil(d*calamities45[plague][4])+4,0,b+2]
+ return kind===0?[Math.ceil(d*1.04)+2,0,Math.floor(b*.6)]:kind===1?[d,0,b]:[Math.ceil(d*calamities45[plague][4])+4,0,b+2]
 }
 function addExodus45(f,n){f.exodus45=Math.min(exodusMax45,exodus45(f)+n)}
 function mosesControls45(f,hp,wait){
  const m=meter25(f,moses45),n=exodus45(f),seal=sealed(f),ready=m===2,awake=charged25(f,moses45)
  const disabled=!hp||wait||seal
  return `<div class="mosesBtns45"><div class="mosesNormal45"><span>일반 스킬 <b>${m} / 2</b></span><progress max="2" value="${m}" aria-label="모세 일반 스킬 게이지"></progress></div>
- ${[0,1].map(k=>`<button class="magic25 action45 action45-${k}" onclick="act(13,true,-1,${k})" ${disabled||!ready?'disabled':''}><b>${mosesName45(k,awake)}</b><small>${k?'조준 가능한 적 전체':'단일 집중'}</small></button>`).join('')}
+ ${[0,1].map(k=>`<button class="magic25 action45 action45-${k}" onclick="act(13,true,-1,${k})" ${disabled||!ready?'disabled':''}><b>${mosesName45(k,awake)}</b><small>${k?'광역 · 젖음 1턴':'단일 · 출혈 3턴'}</small></button>`).join('')}
  <button class="action45 exodus45" onclick="act(13,true,-1,2)" ${disabled||!exodusReady45(f)?'disabled':''}><span><b>열 가지 재앙</b><small>${seal?'봉인':exodusReady45(f)?'궁극기 사용 가능':'궁극기 · 무작위 재앙'}</small></span><span><b>${n} / 6</b><progress max="6" value="${n}" aria-label="모세 궁극기 게이지"></progress></span></button></div>`
 }
 function mosesDetails45(){
  return `<div class="spellList42 mosesDetails45">${mosesSkills45.map(([name,note,ref],k)=>`<div><div><small>${k===2?'궁극기 · 별도 게이지 6칸':'일반 스킬 · 공용 게이지 2칸'}</small><h3>${name}</h3><p>${note}</p><small>${ref}</small></div><button onclick="watchMoses45(${k})">연출 보기</button></div>`).join('')}</div>
  <p class="mosesRule45">모세의 평타는 궁극기 +1, 일반 스킬이나 합동기는 +2. 웨이브가 바뀌어도 게이지는 유지돼.</p>
- <details class="extra42"><summary>재앙 10종 · 하나씩 연출 보기</summary><div class="plagueList45">${calamities45.map(([name,color,tip],k)=>`<button style="--plague45:${color}" onclick="watchMoses45(2,${k})"><b>${String(k+1).padStart(2,'0')} ${name}</b><small>${tip}</small></button>`).join('')}</div></details>`
+ <details class="extra42"><summary>재앙 10종 · 하나씩 연출 보기</summary><div class="plagueList45">${calamities45.map(([name,color],k)=>`<button style="--plague45:${color}" onclick="watchMoses45(2,${k})"><b>${String(k+1).padStart(2,'0')} ${name}</b><span class="plaguePower46">${calamityNote46(k)}</span></button>`).join('')}</div></details>`
 }
 const mosesTiming45=[[500,650,1510],[520,1140,2080],[560,1190,2200]]
 const clamp45=x=>Math.max(0,Math.min(1,x))
@@ -56,10 +61,10 @@ function watchMoses45(kind=0,plague=null,awake=false){
  box.style.setProperty('--spell','#ae8057');box.style.setProperty('--rim40','#ffe2ba')
  box.innerHTML=`<header><div><small>모세 스킬 시연 · 재화 소모 없음</small><h2 id="skillTitle40">${name}</h2><p>${note}</p><small>${ref}</small></div><button onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
  <div class="sample40 mosesSample45"><div class="sampleActor40">${figure(13,false,awake,true)}</div><div class="sampleTarget40">${warrior(0)}</div></div>
- <div role="status" class="demoResult45">${kind===2?'재앙 결과: '+calamities45[plague][0]+' · '+calamities45[plague][2]:mosesName45(kind,awake)}</div>
+ <div role="status" class="demoResult45">${kind===2?'재앙 결과: '+calamities45[plague][0]+' · '+calamityNote46(plague):mosesName45(kind,awake)}</div>
  <footer>${mosesSkills45.map(([skill],k)=>`<button aria-pressed="${k===kind}" onclick="watchMoses45(${k})">${skill}</button>`).join('')}
  <button onclick="watchMoses45(${kind},${kind===2?plague:'null'},${awake})">다시 재생</button>${kind===2?'<button onclick="watchMoses45(2)">다른 재앙 뽑기</button>':`<button onclick="watchMoses45(${kind},null,${!awake})">${awake?'기본':'각성'} 보기</button>`}</footer>
- ${kind===2?`<details class="extra42"><summary>재앙 개별 시연</summary><div class="plagueList45">${calamities45.map(([a],k)=>`<button aria-pressed="${k===plague}" onclick="watchMoses45(2,${k})">${a}</button>`).join('')}</div></details>`:''}`
+ ${kind===2?`<details class="extra42"><summary>재앙 개별 시연</summary><div class="plagueList45">${calamities45.map(([a],k)=>`<button aria-pressed="${k===plague}" onclick="watchMoses45(2,${k})"><b>${a}</b><small>${calamityNote46(k)}</small></button>`).join('')}</div></details>`:''}`
  if(!box.open)box.showModal()
  const stage=box.querySelector('.mosesSample45'),actor=stage?.querySelector('.sampleActor40'),target=stage?.querySelector('.sampleTarget40')
  if(!actor||!target)return

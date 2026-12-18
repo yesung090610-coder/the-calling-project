@@ -13,6 +13,7 @@ const arts31=[
  ['기병 참격','flag','게이지 최다 추격',2]
 ]
 function intent31(f,muted=false){
+ muted=muted||silenced46(f)
  if(preBoss43(f))return siegeIntent43(f,muted)
  if(beforeFinal44(f))return intent44(f,muted)
  if(!muted&&!threatened35(f,'silence')&&phaseSpecial35(f)){
