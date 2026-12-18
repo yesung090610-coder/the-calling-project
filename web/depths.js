@@ -153,11 +153,7 @@ function draw26(type,n,label){
   return {title:tiers26[rank]+' · '+allies[i][0],art:cardArt24(i),rank,tone:tints26[rank],note:dup?'말씀 +15 · 전용 조각 +1':'새 동료',i}
  })
  go(tab)
- const best=results.reduce((a,b)=>b.rank>a.rank?b:a),top=!type&&best.rank===3
- if(s.fx)chord24(best.i??0,false)
- const cards=n===10?`<div class="draws26">${results.map(r=>`<div style="--glow:${r.tone}">${r.art}<b>${r.title}</b><small>${r.note}</small></div>`).join('')}</div>`:`<p>${allies[best.i][1]} · ${signatures[best.i][0]}</p>`
- showcase(best.tone,n===10?'10연속 · 최고 등급':best.note,best.title,best.art,(top?'<blockquote>“'+linesComp19[best.i]+'”</blockquote>':'')+cards+'<button onclick="this.closest(\'dialog\').close();summon25()">뽑기로 돌아가기</button>','확인')
- byId('moment').className='reveal26'+(top?' ultra26':'')
+ vision28(byId('moment'),results,!!type)
 }
 function goals26(n,m,prizes){
  const l=ledger25(),p=progression()

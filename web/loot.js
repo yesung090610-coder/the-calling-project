@@ -28,38 +28,5 @@ function chestArt(){
  </g></svg>`
 }
 function revealLoot(name,k){
- const [grade,item]=name.split(' · '),rare=k>=4,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- const count=24+7*k,timers=[]
- loot.style.setProperty('--hue',colors[k])
- loot.className='vault18'+(rare?' rare18':'')+(k===6?' max18':'')
- const stars=Array.from({length:k+1},(_,n)=>`<span style="--step:${n}">✦</span>`).join('')
- const sparks=Array.from({length:count},(_,i)=>{
-  const a=i*2*Math.PI/count,r=85+(i*41%124)
-  return `<i style="--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-40}px;--d:${i*47%165}ms"></i>`
- }).join('')
- loot.innerHTML=`<div class="stage"><div class="halo"></div><div class="rays"></div><div class="seal18"></div>
- <div class="crate">${chestArt()}</div><div class="beam18"></div><div class="shock18"></div><div class="flare"></div>${sparks}
- <div class="prize18">${relic(name)}</div></div>
- <div class="caption" aria-live="polite"><div class="stars18" aria-hidden="true">${stars}</div><b>${grade}</b><h2>${item}</h2></div>
- <button class="gold" type="button">건너뛰기</button>`
- loot.showModal()
- const btn=loot.querySelector('button')
- let ready=false
- function clear(){timers.forEach(clearTimeout)}
- function cue(ms,fn){timers.push(setTimeout(()=>{if(loot.open)fn()},ms))}
- function finish(skip){
-  clear();ready=true
-  if(skip)loot.classList.add('done')
-  btn.textContent='확인'
- }
- if(reduced)finish(true)
- else{
-  if(s.fx){
-   noteHz(147,.24)
-   ;[[430,196],[780,294],[1040,110],[1110,392],[1260,494],[1430,587],...(rare?[[1610,784],[1760,988]]:[]),...(k===6?[[1930,1175]]:[])].forEach(([ms,hz])=>cue(ms,()=>{if(s.fx)noteHz(hz,ms>1000?.49:.15,.034)}))
-  }
-  cue(rare?2170:1900,()=>finish(false))
- }
- btn.onclick=()=>{if(ready)loot.close();else finish(true)}
- loot.onclose=()=>{clear();loot.replaceChildren()}
+ vision28(loot,[{title:name,rank:k,art:relic(name),tone:colors[k],note:'무기고에 추가'}],true)
 }

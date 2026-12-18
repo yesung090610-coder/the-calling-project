@@ -29,7 +29,7 @@ function hall25(){
  <div class="portals25">
  ${portal26(0,1)}${portal26(1,1)}${portal26(0,10)}${portal26(1,10)}</div>
  <p>${j.fight?'전투를 마치면 다시 뽑을 수 있어.':'동료 '+j.met.length+' / 32 · 동료권 '+(book.friend||0)+' · SR+권 '+(book.rare||0)+' · 동료 5명까지 중복 없이 자동 편성'}</p>
- <details><summary>확률과 비용 · 중복 보상</summary>대상 인물마다 같은 확률로 뽑아. 기본 32명 중 R 10명, SR 12명, SSR 8명, UR 2명. SSR 이상 없이 29회가 지나면 다음은 SSR 이상 확정이야. 중복 시 말씀 15개와 전용 조각 1개를 받아. SR+권 → 동료권 → 공용 뽑기권 → 100 G 순으로 사용해. 장비는 공용권과 골드만 사용해.</details>
+ <div class="demo28">무료 연출 미리보기 <button onclick="previewDraw28()">동료 10연속</button> <button onclick="previewDraw28(true)">장비 10연속</button></div><details><summary>확률과 비용 · 중복 보상</summary>대상 인물마다 같은 확률로 뽑아. 기본 32명 중 R 10명, SR 12명, SSR 8명, UR 2명. SSR 이상 없이 29회가 지나면 다음은 SSR 이상 확정이야. 중복 시 말씀 15개와 전용 조각 1개를 받아. SR+권 → 동료권 → 공용 뽑기권 → 100 G 순으로 사용해. 장비는 공용권과 골드만 사용해.</details>
   <small>퀘스트 완료 시 뽑기권 1장과 말씀 5개 · 공부 30분 보상 수령 시 말씀 10개</small>
  <div class="actions">${[[11,'동료 성장'],[12,'덱 편성'],[4,'무기고']].map(([n,label])=>`<button onclick="byId('hall25').close();openPage(${n})">${label}</button>`).join('')}</div>`
 }
@@ -187,7 +187,7 @@ function turnEffects(f){
  if(!actor||!foe||!target||!major)return
  const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const duo=duos27[v.pair]
- const lead=duo?1230:burst?1080:skill?300:0,impact=lead+(skill?330:175),win=!f.enemy
+ const lead=duo?1320:burst?1400:skill?425:0,impact=lead+(skill?497:175),win=!f.enemy
  const later=(ms,fn)=>setTimeout(()=>{if(board.isConnected)fn()},reduced?0:ms/pace)
  const flash=(html,selector,duration)=>{
   if(reduced)return
@@ -202,13 +202,28 @@ function turnEffects(f){
  }
  const shake=unit=>{if(!reduced)unit.animate([{filter:'brightness(2.6)',translate:'-46% -50%'},{translate:'-54% -50%'},{translate:'-50% -50%'}],{duration:310/pace})}
  board.setAttribute('aria-busy','true')
+ const spellId=duo?duo[0]:i
+ const receiver=heal?stage.querySelector('[data-unit="'+v.patient+'"]'):actor
+ const aim=damage?foe:receiver
+ const sky=stage.querySelector('.warSky20')
+ if(skill&&!reduced){
+  sky?.style.setProperty('--cast28',(lead+1040)/pace+'ms')
+  sky?.classList.add('charging28')
+  actor.style.setProperty('--glow28',tint28[i]);actor.classList.add('caster28')
+  aim.classList.add('target28')
+  if(s.fx)noteHz(147,.36)
+ }
  if(mark)foe.hidden=false
  if(!reduced&&duo){flash(duet27(v.pair,pace),'.duet27',1360);if(s.fx)chord24(i,false)}
  else if(!reduced&&burst){flash(movie24(i,pace),'.film24',1470);if(s.fx)chord24(i,false)}
  else if(!reduced&&skill)flash(`<aside class="cutIn" aria-hidden="true" style="--a:${allies[i][7]};animation-duration:${360/pace}ms">${cardArt24(i)}<b>${v.name}</b></aside>`,'.cutIn',370)
  later(lead,()=>{
   if(duo&&!reduced)strike27(stage,v.pair,pace)
-  if(skill)castMiracle(stage,duo?duo[0]:i,pace,burst,reduced,foe,actor)
+  if(skill){
+   if(!reduced)launch28(stage,spellId,actor,aim,burst,v.pair,pace)
+   castMiracle(stage,spellId,pace,burst,reduced,aim,actor)
+   if(s.fx)noteHz(294,.29)
+  }
   if(!reduced)swing27(actor,foe,i,pace,skill)
   if(!reduced)impact19(stage,actor,foe,pace,win,!skill)
   if(v.land)flash(landFlash22(f),'.flash22',960)
@@ -216,12 +231,14 @@ function turnEffects(f){
  later(impact,()=>{
   for(const k of Object.keys(v.procs))flash(linkFlash(+k,v.procs[k],pace),'[data-flash="'+k+'"]',850)
   if(!reduced&&v.name?.includes('CRIT')){punch27(stage,foe,pace);number(foe,'CRITICAL','#fff6b7')}
+  if(skill&&!reduced&&damage)hit28(stage,burst,pace)
+  if(skill&&s.fx){noteHz(damage?82:523,.48,.07);if(burst)noteHz(123,.57)}
   if(damage){shake(foe);number(foe,'−'+damage,'#ffdc94')}
   if(heal)number(stage.querySelector('[data-unit="'+v.patient+'"]'),'+'+heal,'#8effbc')
   if(!reduced&&(win||mark&&!f.field.escorts[mark-1]))scatter19(foe,pace,win)
   if(s.fx)noteHz(skill?660:196,.24)
  })
- if(!win)later(impact+435,()=>{
+ if(!win)later(impact+(skill?610:435),()=>{
   if(!mark&&isBoss(f)&&secondPhase(f)&&f.enemy+damage>f.max/2){
    flash(phase24(f),'.phase24',850);if(s.fx)chord24(f.i,true)
   }
@@ -232,6 +249,9 @@ function turnEffects(f){
  })
  later(impact+(win?980:1270),()=>{
   if(mark&&!f.field.escorts[mark-1])foe.hidden=true
+  if(skill&&!reduced){
+   actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')
+  }
   board.removeAttribute('aria-busy')
   if(win)wonShow(f)
  })

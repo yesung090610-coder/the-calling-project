@@ -115,7 +115,7 @@ function codex24(){
 function inspect24(i){
  if(journey().met.includes(i))return viewSignature(i)
  const [name,skill,story,ref,,, ,tone]=allies[i]
- showcase(tone,'동료 도감 · 미영입',name,cardArt24(i),`<strong>${skill}　·　${signatures[i][0]}</strong><p>${story}　${ref}</p><button onclick="this.closest('dialog').close();summon25()">동료 뽑기</button><button onclick="previewFilm24(${i})">각성 연출 보기</button>`,'닫기')
+ showcase(tone,'동료 도감 · 미영입',name,cardArt24(i),`<strong>${skill}　·　${signatures[i][0]}</strong><p>${story}　${ref}</p><button onclick="this.closest('dialog').close();summon25()">동료 뽑기</button><button onclick="trial28(${i})">스킬 미리보기</button><button onclick="previewFilm24(${i})">각성 연출 보기</button>`,'닫기')
 }
 const finals24={13:'홍해의 기적',5:'믿음의 일격',18:'갈멜산의 불',26:'마지막 힘',4:'여리고의 함성',3:'깊은 곳으로'}
 function movie24(i,pace=1){

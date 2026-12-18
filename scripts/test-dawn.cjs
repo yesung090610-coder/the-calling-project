@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[01234567]"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[012345678]"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -218,7 +218,7 @@ for(const [index,rank] of ranks.entries()){
  assert(art18.includes('linearGradient')&&!/undefined|NaN/.test(art18))
  }
  revealLoot(rank+' · '+weapons[index],index)
- assert(loot.innerHTML.includes('prize18'))
+ assert(loot.innerHTML.includes('prize28'))
  loot.querySelector('button').onclick()
  assert.equal(loot.querySelector('button').textContent,'확인')
  loot.querySelector('button').onclick()
@@ -483,7 +483,7 @@ const next26=roll25();assert(tier26(next26.i)>=2)
 for(const type of [0,1]){
  s.box=10;byId('moment').close();summon25()
  draw26(type,10,cost26(type,10).label)
- assert.equal(s.box,0);assert(byId('moment').innerHTML.includes('draws26'))
+ assert.equal(s.box,0);assert(byId('moment').innerHTML.includes('draws28'))
  handlers(byId('moment').innerHTML);validatePack(snapshot())
 }
 ledger26.wild=15
@@ -561,4 +561,25 @@ assert.equal(s.bag[0].l,15);assert.equal(s.bag[0].k,6)
 assert.equal(mastery27(5),10)
 assert(power27()>0);handlers(towerPanel27());handlers(duoBook27())
 console.log('PASS: all five joint attacks, gauge checks, 100 tower floors, mastery, transcendence, first clear persistence')
+`,ctx)
+vm.runInContext(`
+assert.equal(tint28.length,32)
+assert.equal(kind28.length,32)
+for(let n=0;n<32;n++){
+ for(const t of [0,.12,.39,.46,.58,.93,1]){
+  paint28(paintCtx,960,400,t,n,[180,194],[765,160],false,-1)
+  paint28(paintCtx,375,277,t,n,[75,195],[75,195],true,n%5)
+ }
+}
+const saved28=JSON.stringify(s)
+for(const gear of [false,true]){
+ previewDraw28(gear)
+ const html=byId('moment').innerHTML
+ assert(html.includes('연출 미리보기'))
+ assert.equal((html.match(/class="leaf28/g)||[]).length,10)
+ assert(!html.match(/undefined|NaN/))
+ assert.equal(JSON.stringify(s),saved28)
+ byId('moment').close()
+}
+console.log('PASS: 32 skill timelines, 2 sizes, 2 free preview types, unchanged inventory')
 `,ctx)
