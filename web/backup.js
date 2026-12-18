@@ -21,6 +21,7 @@ function validatePack(raw){
  const indexes=(arr,n)=>Array.isArray(arr)&&arr.every(i=>nat(i)&&i<n)
  if(pack.format!=='calling-lab-1'||!dict(g)||!dict(c)||!nat(g.xp)||!nat(g.g)||!nat(g.n)||!dict(g.days)||!indexes(g.fav,verses.length)||!Array.isArray(g.bag)||!dict(c.days)||c.since!==null||!nat(c.session))throw Error()
  const validDay=k=>/^\d{4}-\d\d-\d\d$/.test(k)
+ check59(g)
  for(const a of g.bag)if(!nat(a.k)||a.k>=ranks.length||!weapons.some(w=>a.n===ranks[a.k]+' · '+w)||!nat(a.l)||a.l>15)throw Error()
  for(const [key,d] of Object.entries(g.days))if(!/^\d{1,6}$/.test(key)||!indexes(d.done,1000)||!nat(d.n)||!nat(d.v)||d.v>=verses.length||!indexes(d.miss||[],q.length)||!indexes([d.topic,d.lesson??0,d.unit??0],4)||d.lesson>2||d.unit>2)throw Error()
  for(const [key,value] of Object.entries(c.days))if(!validDay(key)||!nat(value))throw Error()

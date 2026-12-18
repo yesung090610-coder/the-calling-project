@@ -76,7 +76,7 @@ const meter25=(f,i)=>f.meters?.[i]||0
 const full25=(f,i)=>meter25(f,i)>=2
 const charged25=(f,i)=>bondLevel(i)===4||((f.casts?.[i]||0)+1)%2===0
 function basic25(i){
- return 3+(jobs32[i][0]===2?1:0)+collection27()+stars26(i)+Math.ceil(allies[i][4]/4)+level25(i)+Math.floor((s.bag[s.equip]?.l||0)/5)+gearStat('attack')+synergy()
+ return bonus59(i)[0]+3+(jobs32[i][0]===2?1:0)+collection27()+stars26(i)+Math.ceil(allies[i][4]/4)+level25(i)+Math.floor((s.bag[s.equip]?.l||0)/5)+gearStat('attack')+synergy()
 }
 function companyMoves25(f,part="all"){
  const active=journey().party,chosen=chosenActor43(f)
@@ -170,6 +170,7 @@ function act(i,skill=false,pair=-1,moses=null){
  const [scope,fx]=mKind!=null?[mosesScope45(mKind,plague),mKind===1?'stun':'']:kit!=null?[(i===0||i===4)&&kit===0?'allies':i===4&&kit===1?'enemies':'single','']:rosterKit?[rosterKit[1],'']:skill&&!duo?spellBook35[i]:['single','']
  const target=frontTarget(f),patient=injured(f),procs={},burst=skill&&!ultimate&&(!!duo||charged25(f,i))
  let [d,h,b]=mKind!=null?mosesStats45(i,mKind,plague):kit!=null?customStats47(i,kit):rosterKit?rosterStats51(i,rosterK):skill?battleStats(i):[basic25(i),0,0]
+ if(skill){const extra=bonus59(i)[2];if(d)d+=extra;else if(h)h+=extra;else b+=extra}
  let name=allies[i][0]+' · '+(mKind==null?kit!=null?artName47(i,kit,burst):artKey?stageNames47[artKey]+(rosterKit&&burst?' · 각성':''):skill?name40(i,burst):'평타':mosesName45(mKind,burst)+(ultimate?' · '+calamities45[plague][0]:''))
  if(skill&&!ultimate){f.meters[i]=equippedIds().includes(16)?1:0;f.casts[i]=(f.casts[i]||0)+1}
  else if(!skill)f.meters[i]=Math.min(2,meter25(f,i)+1+(!f.turn&&equippedIds().includes(15)?1:0))
@@ -292,7 +293,7 @@ function act(i,skill=false,pair=-1,moses=null){
  if(periodic){const names=[...new Set(ailHits.map(x=>ailDefs46[x.ail46][0]))];tags.push(names.join('·')+' 피해 '+periodic)}
  if(entering&&dungeon26(f))f.stun=false
  const counter=entering?0:f.enemy&&dungeon26(f)?retaliate26(f,i,result.counter,b,tags):result.counter
- const hit=f.enemy?Math.min(f.field.hp[target],Math.max(0,counter-b)):0
+ const hit=f.enemy?Math.min(f.field.hp[target],Math.max(0,counter-b-bonus59(target)[1])):0
  move.blows=blows31(f,move,hit)
  if(tags.length)name+=' · '+tags.join(' · ')
  f.field.hp[target]-=hit;f.hp=teamHP25(f);if(dungeon26(f)&&!f.queue.some(standing))f.changed=false

@@ -30,6 +30,7 @@ function gameFrame20(t){
  return `<div class="hud20">
  ${home?identity:`<button class="return20" onclick="openPage(9)">${icon20('back')} 예루살렘</button><b class="title20">${sectionStyle[t][1]}</b>`}
  <div class="hudRight20">
+ ${home?'<button onclick="launch59()">시장 · 장비</button>':''}
  <span class="wealth20">${icon32('g')} ${s.g.toLocaleString()} <i>G</i>　${icon32('energy')} ${p.energy}　${icon32('words')} 말씀 ${ledger25().words}</span>
  <button class="time20" popovertarget="clock20" aria-label="공부 타이머">${icon20('time')}<span id="time20">${timeText20()}</span></button>
  <button class="round20" id="song20" aria-label="베드로의 고백 재생 또는 종료" title="베드로의 고백 · 송승현" aria-pressed="${!!musicLoop}" onclick="soundSwitch()">${icon20('music')}</button>
