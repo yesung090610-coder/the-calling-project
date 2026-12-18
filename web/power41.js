@@ -18,11 +18,11 @@ function recommended41(mode,stage,partySize=size30()){
   const base=mode==='story'?storyHP30(c):({boss:150,raid:205,trip:92})[mode]+c*(mode==='trip'?5:10)
   hp=leaderHP30(base,count)
   level=routeStage36(mode,c)
-  guard=guardHP30(level)
-  extra=mode==='raid'?65:mode==='boss'?37:mode==='trip'?14:0
+  guard=mode==='boss'?Math.max(6,Math.floor(guardHP30(level)*(.53+count*.086))):guardHP30(level)
+  extra=mode==='raid'?65:mode==='boss'?37+Math.ceil(hp*.26)+Math.ceil(guard*.9)+25:mode==='trip'?14:0
  }
  const army={hp:guard,elite36:eliteTier36(level)}
- const guards=guard?Array.from({length:count-1},(_,k)=>guardMax36({army},k+1)).reduce((a,b)=>a+b,0):0
+ const guards=guard?Array.from({length:mode==='boss'?4:count-1},(_,k)=>guardMax36({army},k+1)).reduce((a,b)=>a+b,0):0
  return Math.ceil((.72*hp+.84*guards+10*(4+1.4*level)+26*count+extra)/5)*5
 }
 function comparePower41(mode,stage,compact=false){

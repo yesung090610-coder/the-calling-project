@@ -13,6 +13,7 @@ const arts31=[
  ['기병 참격','flag','게이지 최다 추격',2]
 ]
 function intent31(f,muted=false){
+ if(preBoss43(f))return siegeIntent43(f,muted)
  if(!muted&&!threatened35(f,'silence')&&phaseSpecial35(f)){
   const [,name,art,hits,tip]=phase35(f)
   return {special:true,art,projectile:art,name,tip,hits}
@@ -80,7 +81,7 @@ function counterFX31(stage,target,f,move,pace,later,number,shake){
  if(move.stopped)return
  if(move.special){
   layer.classList.add('eclipse31')
-  if(!dungeon26(f)||![1,2,5].includes(f.depth)){
+  if(!preBoss43(f)&&(!dungeon26(f)||![1,2,5].includes(f.depth))){
    const mark=rivalCast40(stage,stage.querySelector('[data-enemy="0"]'),f,pace)
    later(1000,()=>mark?.remove())
   }

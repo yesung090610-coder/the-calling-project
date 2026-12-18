@@ -38,7 +38,7 @@ function counter30(f){
 }
 function tactics30(f){
  const live=escortPower(f),def=live*guardDEF30(f.army.stage)
- const note=shield32(f)?'전열을 모두 쓰러뜨리면 후열과 대장 조준 가능':f.opening?'대장 노출 · 이번 턴 DEF 0':live?'대장 DEF '+def+(cover30(f)?' · 피해 −'+cover30(f)+'%':'')+' · 병사 처치 시 반격 약화':'부대 격파 · 대장 노출'
+ const note=siege43(f)&&live?(shield32(f)?'전열 격파 후 후열 조준 가능':'남은 호위병 '+live+'명 · 모두 격파하면 대장 조준 가능'):shield32(f)?'전열을 모두 쓰러뜨리면 후열과 대장 조준 가능':f.opening?'대장 노출 · 이번 턴 DEF 0':live?'대장 DEF '+def+(cover30(f)?' · 피해 −'+cover30(f)+'%':'')+' · 병사 처치 시 반격 약화':'부대 격파 · 대장 노출'
  return `<div class="warning18">${note}${live&&!shield32(f)&&previewDamage(f)>=10?'　·　강공격 후 1턴 노출':''}</div>`
 }
 function guardArt30(f,k){

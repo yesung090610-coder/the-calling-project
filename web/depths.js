@@ -96,6 +96,7 @@ function retaliate26(f,i,attack,b,tags){
  return attack
 }
 function foeArt26(f){
+ if(preBoss43(f))return guardArt30(f,4)
  if(!dungeon26(f)||![1,2,5].includes(f.depth))return warrior(f.i)
  if(f.depth===1&&!wall26(f))return '<svg viewBox="0 0 100 100"><path fill="#aa6343" stroke="#ffc880" d="M3 96V45H18V60L30 70 38 65 53 78 73 64V52H96V96Z"/><path fill="#f7bb69" d="M12 86l8-12 7 9 15 4 8 8H14ZM57 94l9-13 17-7 12 20Z"/></svg>'
  const shape=f.depth===2?`<path fill="#743623" d="M50 3 69 15 94 12 89 36 99 60 74 91 50 99 23 89 1 59 11 35 6 12 31 15Z"/><path fill="#da883d" d="M13 22 40 26 50 14 60 26 87 22 71 48 66 78 50 89 34 78 29 48Z"/><path fill="#ffea91" d="M25 38 45 46 36 48ZM75 38 55 46 64 48Z"/><path fill="#fce4aa" d="M30 65 50 53 70 65 60 80 50 75 40 80Z"/><path fill="#301725" d="M39 57H61L50 68Z"/>`:f.depth===1?`<path fill="#bd7e56" d="M4 93V16h10v9h9v-9h10v24h34V16h10v9h9v-9h10v77Z"/><path fill="#392639" d="M34 93V68Q50 41 66 68V93M16 38h6v13h-6zm62 0h6v13h-6z"/><path fill="none" stroke="#ffda91" d="M5 56h90M5 73h28M68 73h27"/>`:`<path stroke="#ffdf96" stroke-width="6" fill="none" d="M6 16Q57 1 96 23L15 35 81 45 30 60 65 67 45 91"/>`

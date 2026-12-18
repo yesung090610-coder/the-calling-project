@@ -142,7 +142,7 @@ let manualAim38=null
 function saveFightPrefs38(){
  try{localStorage.setItem(fightPrefsKey38,JSON.stringify({auto:autoEnabled38,fast:fastMode}))}catch{}
 }
-function isBoss(f){return f?.army&&f.mode==='story'||tower27(f)&&f.floor%10===0||dungeon26(f)||f?.mode==='boss'||f?.mode==='raid'}
+function isBoss(f){return f?.army&&f.mode==='story'||tower27(f)&&f.floor%10===0||dungeon26(f)||f?.mode==='boss'&&!preBoss43(f)||f?.mode==='raid'}
 function secondPhase(f){return isBoss(f)&&f.enemy>0&&f.enemy<=f.max/2}
 function sceneTone(f){
  return f.mode==='story'?['#20564a','#414d75','#796032','#854f38','#13597d','#71403d','#64652f','#75613a','#573b75','#1b5670','#9c5d32','#633648'][f.chapter??progression().chapter]||'#343855':rival(f)[3]+'44'

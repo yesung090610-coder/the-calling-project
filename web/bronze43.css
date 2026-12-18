@@ -1,0 +1,63 @@
+#app .arena.bronze43{--bronze:#d9a371;--bronze-ink:#18171d;--bronze-edge:#5e4b45;max-width:1100px;margin-inline:auto;padding:clamp(7px,2vw,19px);background:#18171d;color:#f9e8d6;border:1px solid var(--bronze-edge);border-radius:.6rem}
+#app .bronze43 .head17{margin:0 0 .44rem;padding:.2rem .3rem .48rem;border:0;border-bottom:1px solid var(--bronze-edge);box-shadow:none;background:none}
+#app .bronze43 .head17 h2{margin:.1rem 0;color:#f9e8d6;font:800 clamp(20px,4.8vw,34px)/1.12 system-ui,sans-serif;text-shadow:none}
+#app .bronze43 .head17 small{font-size:.73rem;letter-spacing:.08em;color:#ebba88}
+#app .bronze43 .head17 button{background:#29242c;color:#f8dfc7;border:1px solid #846755;min-height:41px;box-shadow:none;border-radius:5px}
+#app .bronze43 .head17 button[aria-pressed=true]{background:#e2af7c;color:#241a1b;font-weight:800}
+#app .bronze43 .duel{height:clamp(318px,46vw,470px);border:1px solid #a1785f;border-radius:.35rem;background:#362a30;box-shadow:0 7px 21px #0a0912a0}
+#app .bronze43 .duel::after{content:"";position:absolute;inset:0;z-index:2;box-shadow:inset 0 0 54px 6px #1b12159e,inset 0 -44px 45px #27192188;pointer-events:none}
+#app .bronze43 .bronzeSky43,#app .bronze43 .bronzePlate43{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#app .bronze43 .bronzePlate43 .warSky20{filter:sepia(.26) saturate(.83) brightness(.85)}
+#app .bronze43 .bronzePlate43::after{content:"";position:absolute;inset:0;background:linear-gradient(#6c3a233a,transparent 40%,#3922295e);pointer-events:none}
+#app .bronze43 .duel :is(.enemy17,.unit17)>:is(b,span:not(.effects35)){background:#20191dee;color:#fff0db;border-bottom:1px solid #9f765879}
+#app .bronze43 .duel .locked17>b{background:#5f3a2d;border-bottom-color:#ffc98f}
+#app .bronze43 .duel progress{accent-color:#a8d4ae;background:#271d26;border:none;border-radius:2px}
+#app .bronze43 .duel .enemy17 progress{--hp:#e88c67;accent-color:#e88c67}
+#app .bronze43 .turnOrder{padding:.48rem .55rem;margin:.42rem 0;border:0;border-left:2px solid #b57f55;border-radius:0;background:#2b2227;color:#fde5c7;font-size:.83rem;box-shadow:none}
+#app .bronze43 .turnOrder small{color:#d9bea5}
+#app .bronze43 .plan35,#app .bronze43 .life27{background:#251f26;border-color:#805d4b;border-radius:.26rem;color:#f9e2ca;box-shadow:none}
+#app .bronze43 :is(.aim32,.order25,.combo27){background:transparent}
+#app .bronze43 .aim32 button{background:#2d242a;border:1px solid #6d5047;color:#f2d3b8;box-shadow:none;font-size:.77rem}
+#app .bronze43 .aim32 button[aria-pressed=true]{background:#af774e;color:#170f13;border-color:#f4c394}
+#app .bronze43 .order25{gap:5px}
+#app .bronze43 .order25>div{background:#251f27;border:1px solid #614b47;box-shadow:none;border-radius:.32rem}
+#app .bronze43 .order25 button{box-shadow:none;border-radius:.24rem;border:1px solid #806045;background:#30252d;color:#fbe5ce}
+#app .bronze43 .order25 .magic25:not(:disabled){color:#21171a;background:linear-gradient(110deg,#e8b380,#d59764);border-color:#f0c397}
+#app .bronze43 .order25 .magic25:not(:disabled) small,#app .bronze43 .order25 .magic25:not(:disabled) .scope35{color:#3c2424}
+#app .bronze43 .waveTrack43{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:.4rem 0;color:#d2b9a9}
+#app .bronze43 .waveTrack43 span{background:#251f27;border-bottom:2px solid #60483e;padding:.44rem .2rem;text-align:center;font-size:clamp(.68rem,2.45vw,.87rem);line-height:1.23}
+#app .bronze43 .waveTrack43 b{color:#e4ad7c;font-variant-numeric:tabular-nums}
+#app .bronze43 .waveTrack43 [aria-current=step]{color:#ffe4c2;background:#422d2c;border-color:#edaa70}
+#app .bronze43 .waveTrack43 .passed43 b{color:#abd3af}
+#app .bronze43 .duel.arriving43 .enemy17{opacity:.33}
+.waveCard43{position:absolute;z-index:33;inset:17% 6% auto;text-align:center;pointer-events:none;background:linear-gradient(95deg,#2c1b2370,#482a24fa,#2c1b2370);color:#ffdfb5;border-block:1px solid #e5a471;padding:.68rem .5rem;box-shadow:0 8px 40px #211219a9;animation:waveCard43 calc(910ms * var(--wavePace43,1)) ease-out both}
+.waveCard43 b,.waveCard43 span,.waveCard43 small{display:block}.waveCard43 b{font-size:clamp(1.25rem,6vw,2.2rem)}.waveCard43 span{font-size:.78rem}
+@keyframes waveCard43{0%{opacity:0;transform:translateY(-12px)}22%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(6px)}}
+@media(max-width:550px){
+ #app .bronze43 .head17{display:flex;align-items:start;justify-content:space-between;gap:.2rem;flex-wrap:wrap}
+ #app .bronze43 .head17 .fightTools{justify-content:flex-end;gap:4px}
+ #app .bronze43 .head17 .fightTools button{font-size:.73rem;padding-inline:.43rem}
+ #app .bronze43 .duel{height:clamp(278px,41dvh,405px)}
+ #app .bronze43 .duel .unit17>span{font-size:9px;padding:1px 3px}
+ #app .bronze43 .turnOrder{font-size:.72rem}
+ #app .bronze43 .duel.line30 .foe0{left:81%}
+}
+@media(prefers-reduced-motion:reduce){.waveCard43{animation:none}}
+#app .bronze43 .power41{margin:.32rem 0;background:#201c24;border-color:#a57a5c}
+#app .bronze43 .battleControls43{background:#1e1a21;border-block:1px solid #71503f;padding:.38rem .35rem}
+#app .bronze43 .battleRoster43{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1.25vw,9px);margin-bottom:5px}
+#app .bronze43 .battleRoster43 button{display:grid;justify-items:center;min-width:0;padding:4px 1px;background:#2b242a;color:#e5c9b3;border:1px solid #735649;box-shadow:none;border-radius:4px}
+#app .bronze43 .battleRoster43 button[aria-pressed=true]{background:#47312c;color:#ffe1aa;border-color:#e2a66f;outline:1px solid #b98153}
+#app .bronze43 .battleRoster43 button:disabled{opacity:.58}
+#app .bronze43 .battleRoster43 svg{display:block;width:clamp(21px,8vw,44px);height:clamp(23px,8vw,44px);margin:0 auto}
+#app .bronze43 .battleRoster43 b{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(.63rem,2.5vw,.82rem);font-weight:700}
+#app .bronze43 .battleRoster43 progress{width:88%;height:4px;accent-color:#b4d6ac}
+#app .bronze43 .order25{display:block;margin:0}
+#app .bronze43 .order25 [hidden]{display:none!important}
+#app .bronze43 .order25 .unit25{display:grid;grid-template-columns:1fr 1.23fr;align-items:stretch;gap:4px;padding:4px;background:transparent;border:0}
+#app .bronze43 .unit25>div:first-child{display:none}
+#app .bronze43 .unit25 .gauge25{order:3;grid-column:1/-1;margin:.08rem auto;width:40%;max-width:165px}
+#app .bronze43 .unit25>button{margin:0;padding:.32rem .2rem;min-height:44px;line-height:1.15;font-size:clamp(.71rem,2.7vw,.89rem)}
+#app .bronze43 .unit25>button:disabled{color:#d2bdaf;opacity:.77}
+#app .bronze43 .unit25 .magic25 small,#app .bronze43 .unit25 .scope35{font-size:.71rem}
+#app .bronze43 .battleExtra43{background:#211d25;border-color:#644b43}

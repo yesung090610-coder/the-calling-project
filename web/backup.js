@@ -85,7 +85,11 @@ function validatePack(raw){
    if(f.hp&&f.enemy&&f.hp!==ids.reduce((n,i)=>n+f.field.hp[i],0))throw Error()
   }
   if(f.training24&&(!indexes(f.training24,4)||f.training24.length!==6))throw Error()
-  if(f.field&&!validField(f.field,g.journey.party,p?.fellow25?.levels,f.army))throw Error()
+  if(f.siege43!=null){
+   const z=f.siege43
+   if(!dict(z)||!siege43(f)||!nat(z.stage)||z.stage<4||z.stage>11||!nat(z.base)||z.base<70||z.base>260||!f.army||!f.field||f.army.stage!==siegeStage43(z.stage,z.wave)||f.max!==(z.wave===3?z.base:Math.max(12,Math.ceil(z.base*(z.wave===1?.18:.28))))||(!f.enemy&&(z.wave!==3||f.field.escorts.some(Boolean))))throw Error()
+  }
+  if(f.field&&!validField(f.field,g.journey.party,p?.fellow25?.levels,f.army,siege43(f)))throw Error()
   if(!nat(f.landTurn??0)||(f.landTurn??0)>f.turn||!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip','depth','tower'].includes(f.mode)||f.i>=10||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
  }
  if(!indexes([g.rank??0,g.weapon??0],7)||!indexes([g.pet??0,g.hair??0],4)||!indexes([g.cape??0],5)||!indexes([g.unit??0],3))throw Error()

@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -102,7 +102,7 @@ for(let n=0;n<12;n++){
  if(!f.enemy){assert(arena().includes('묵상 한 줄'));handlers(routeHistory())}
  validatePack(snapshot());j.fight=null
 }
-ledger25().levels={};p14.tickets=1;mission('boss');j.fight.enemy=48
+ledger25().levels={};p14.tickets=1;mission('boss',null,false);j.fight.enemy=48
 assert(secondPhase(j.fight));assert.equal(incoming(j.fight),power30(j.fight,previewDamage(j.fight))+2+troopsPower36(j.fight))
 act(j.party[0]);assert.equal(j.fight.enemy,48);assert.equal(j.fight.summary.mark,1);assert(j.fight.summary.damage>0)
 validatePack(snapshot())
@@ -229,7 +229,7 @@ for(let t=0;t<13;t++){
  assert(!/undefined|NaN/.test(byId('sides18').innerHTML))
  handlers(byId('sides18').innerHTML)
 }
-p14.tickets=1;p14.boss=0;mission('boss')
+p14.tickets=1;p14.boss=0;mission('boss',null,false)
 const foe18=j.fight
 assert(foe18.tactics&&shield32(foe18)&&!canAim32(foe18,0))
 assert(byId('sides18').innerHTML.includes('OPPOSITION'))
@@ -273,7 +273,7 @@ for(let i=0;i<5;i++){
 }
 p14.slots={}
 for(let i=0;i<10;i++){
- p14.boss=i;p14.tickets=1;mission('boss');const f=j.fight
+ p14.boss=i;p14.tickets=1;mission('boss',null,false);const f=j.fight
  f.turn=3;assert.equal(surge19(f),8)
  f.field.escorts=[0,9];assert.equal(surge19(f),2)
  f.field.escorts=[0,0];assert.equal(surge19(f),0)
@@ -827,7 +827,7 @@ vm.runInContext(`
  assert(cards.includes('주 1회 보상 도전')&&cards.includes('재화 소모 없음'))
  assert(gatePage26().includes('무료 입장')&&towerPanel27().includes('이전 층 클리어'))
  handlers(cards);handlers(gatePage26())
- p.tickets=1;mission('boss');assert.equal(p.tickets,0);assert.equal(j.fight.mode,'boss');j.fight=null
+ p.tickets=1;mission('boss',null,false);assert.equal(p.tickets,0);assert.equal(j.fight.mode,'boss');j.fight=null
  p.energy=5;mission('trip');assert.equal(p.energy,0);assert.equal(j.fight.mode,'trip');j.fight=null
  for(let c=1;c<12;c++){
   assert(storyHP30(c)>storyHP30(c-1));assert(guardHP30(c)>guardHP30(c-1))
@@ -1011,5 +1011,61 @@ vm.runInContext(`
  for(const key of ['words','wild','stars','bits','levels'])book[key]=old[key]
  j.met=old.met;j.fight=old.fight
  console.log('PASS: companion summary, 3 tab panels, annotated Lv.24 / 2-star growth, ownership and entry restrictions')
+})()
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey(),p=progression()
+ j.fight=null;j.party=[5];j.line=[5,null,null,null,null];formation()
+ p.tickets=2;p.boss=0
+ s.simple=false
+ mission('boss')
+ const f=j.fight,firstHP=f.max,prize=p.chests[1],xp=s.xp
+ assert.equal(p.tickets,1);assert.equal(f.siege43.wave,1);assert(!isBoss(f))
+ assert.equal(f.field.escorts.filter(Boolean).length,4)
+ assert(!canAim32(f,0));assert.equal(targetIndex(f),1)
+ assert(arena().includes('적 웨이브 1 / 3')&&arena().includes('bronzeSky43')&&!arena().includes('svg class="villain40'))
+ validatePack(snapshot())
+ for(const wave of [2,3]){
+  f.field.escorts=[0,0,0,2]
+  assert(!canAim32(f,0));assert(canAim32(f,4))
+  f.field.mark=targetIndex(f);assert.equal(f.field.mark,4)
+  f.field.escorts[3]=0;f.field.mark=0;f.enemy=1
+  const before={hp:f.field.hp[5],turn:f.turn,meter:f.meters[5]}
+  act(5)
+  assert.equal(f.siege43.wave,wave)
+  assert.equal(f.field.hp[5],before.hp)
+  assert.equal(f.meters[5],Math.min(2,before.meter+1))
+  assert.equal(f.turn,before.turn+1)
+  assert.equal(f.field.escorts.filter(Boolean).length,4)
+  assert(f.max>firstHP);assert.equal(p.chests[1],prize);assert.equal(s.xp,xp);assert(!f.prize)
+  assert.equal(f.summary.wave43,wave);validatePack(snapshot())
+ }
+ assert(isBoss(f));assert.equal(fightName(f),'골리앗');assert(arena().includes('villain40 bronze40'))
+ const bad=JSON.parse(snapshot());bad.game.journey.fight.siege43.wave=4
+ assert.throws(()=>validatePack(JSON.stringify(bad)))
+ f.field.escorts.fill(0);f.field.mark=0;f.enemy=1
+ act(5);assert.equal(f.enemy,0);assert(f.prize);assert.equal(p.chests[1],prize+1);assert.equal(p.tickets,1)
+ act(5);assert.equal(p.chests[1],prize+1);validatePack(snapshot())
+ console.log('PASS: real 5/5/boss+4 flow, targeting, save validation, carry-over and single charge and reward')
+})()
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey()
+ j.fight=null;j.party=[5,13];j.line=[5,13,null,null,null];formation()
+ practiceBattle()
+ const f=j.fight
+ const layout=()=>companyMoves25(f)
+ assert(layout().includes('data-actor-pick43="5" aria-pressed="true"'))
+ assert(layout().includes('data-action34="13" hidden'))
+ const make=i=>({dataset:{actorPick43:String(i),action34:String(i)},setAttribute(k,v){this[k]=v}})
+ const pick=[5,13].map(make),controls=[5,13].map(make)
+ chooseActor43(13,{closest:()=>({querySelectorAll:n=>n==='[data-action34]'?controls:pick})})
+ assert.equal(chosenActor43(f),13);assert.equal(controls[0].hidden,true);assert.equal(controls[1].hidden,false)
+ assert(layout().includes('data-action34="5" hidden'))
+ f.field.hp[13]=0;assert.equal(chosenActor43(f),5)
+ handlers(layout())
+ console.log('PASS: active-companion control strip switches attacks and falls back from KO')
 })()
 `,ctx)
