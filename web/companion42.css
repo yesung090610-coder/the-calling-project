@@ -1,0 +1,46 @@
+#moment.companion42{box-sizing:border-box;width:min(94vw,525px);max-height:min(88dvh,735px);padding:clamp(12px,3vw,23px);border:1px solid #68707e;border-radius:16px;background:#151b27;color:#f7eddf;text-align:left;overscroll-behavior:contain}
+#moment.companion42 [hidden]{display:none!important}
+#moment.companion42 button{margin:0;min-height:44px;padding:.43rem .72rem;line-height:1.23;font-size:.85rem}
+#moment.companion42 button:focus-visible,#moment.companion42 summary:focus-visible{outline:2px solid #f6d797;outline-offset:2px}
+#moment.companion42 h2,#moment.companion42 h3{animation:none;font-family:inherit;letter-spacing:normal;text-shadow:none;overflow-wrap:anywhere}
+#moment.companion42 h2{margin:2px 0 5px;font-size:clamp(1.55rem,6vw,2.2rem);line-height:1.05}
+#moment.companion42 h3{font-size:1rem;line-height:1.26;margin:0;color:#fff0d7}
+#moment.companion42 p{margin:.25rem 0;color:#c0c9d5;font-size:.81rem;line-height:1.42}
+#moment.companion42 small{letter-spacing:normal;font-size:.76rem}
+.companion42 .compHead42{display:grid;position:relative;grid-template-columns:clamp(64px,20vw,93px) minmax(0,1fr) 44px;align-items:center;gap:.58rem}
+.compArt42{aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border:1px solid #5d5867;border-radius:.55rem;background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--a) 26%,#233044),#202839 75%)}
+.compArt42 svg{display:block;width:92%;height:92%;filter:drop-shadow(0 3px 4px #09101a)}
+.compTier42{font-weight:800;color:color-mix(in srgb,var(--tier42) 62%,#ffedcd)}
+.compRole42{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;line-height:1.2}
+.compRole42>span:last-child:not(.job32){color:#ffcf74;white-space:nowrap;font-size:clamp(.69rem,2.8vw,.96rem);letter-spacing:.045em}
+.empty42{color:#b8bfc9}
+#moment.companion42 .close42{align-self:start;min-width:44px;font-size:1.38rem;background:none;border:1px solid #59677b}
+.compStats42{display:grid;grid-template-columns:repeat(var(--count42),minmax(0,1fr));margin:.65rem 0;border-block:1px solid #475164;background:#1a2331}
+.compStats42>div{padding:.42rem .3rem;text-align:center}
+.compStats42>div+div{border-left:1px solid #475164}
+.compStats42 dt{font-size:.74rem;color:#b9c6d6}
+.compStats42 dd{margin:0;font-size:1.23rem;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums;color:#fff0d7}
+.compNav42{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.2rem;border-bottom:1px solid #4c5666}
+#moment.companion42 .compNav42 button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:4px 4px 0 0;color:#c4cedb;white-space:nowrap}
+#moment.companion42 .compNav42 [aria-selected=true]{color:#ffe4a6;background:#263044;border-bottom-color:#ffd687;font-weight:800}
+.compPanel42{padding-top:.45rem}
+.upgradeRow42,.spellList42>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.37rem .6rem;padding:.68rem .1rem;border-bottom:1px solid #414d5e}
+#moment.companion42 .upgradeRow42.train25{margin:0;border:0;border-bottom:1px solid #414d5e;background:transparent;box-shadow:none}
+.upgradeRow42 h3 span{display:inline-block;color:#c8d9ef;font-weight:600;font-size:.8rem;margin-left:.27rem;white-space:nowrap}
+.matNote42{display:flex;align-items:center;flex-wrap:wrap;gap:.22rem;color:#c2cede;font-size:.75rem;line-height:1.4}
+#moment.companion42 .matNote42 svg{width:.9rem;height:.9rem;flex:none;vertical-align:middle}
+.matNote42 b{color:#f7dfb3}
+#moment.companion42 button:disabled{color:#c1c6cf;background:#2b3240;border:1px solid #586375;opacity:1;box-shadow:none}
+.extra42{margin-top:.4rem;padding:.4rem 0;border:0;border-bottom:1px solid #424d5d;background:transparent}
+.extra42 summary{min-height:36px;box-sizing:border-box;padding:.36rem .08rem;color:#d5dfeb;font-size:.82rem;cursor:pointer}
+.extra42 blockquote{margin:.4rem 0;color:#f3d5a9;font-size:.83rem}
+.extra42 blockquote small{display:block}
+.forms42{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.forms42 figure{margin:0;display:grid;place-items:center;color:#d5dfeb;font-size:.8rem;background:#222c3d;border-radius:.45rem;padding:.4rem}
+.forms42 svg{width:min(90%,95px)}
+#moment.companion42 .weaponArt42{justify-content:start;text-align:left;margin:.15rem 0 .35rem;min-height:72px}
+#moment.companion42 .weaponArt42 .traveler{width:65px;max-height:73px}
+#moment.companion42 .weaponArt42 svg:not(.traveler){width:1em;vertical-align:middle}
+.batchLink42,.unowned42{padding-top:.5rem}
+#moment.companion42 .batchLink42 button{background:#202b3a;color:#f5db9d;border:1px solid #6c6153;min-width:0;width:auto}
+@media(max-width:350px){#moment.companion42 button{padding-inline:.47rem}.compHead42{gap:.4rem}.compRole42{gap:.25rem}.compPanel42 .upgradeRow42{column-gap:.4rem}}

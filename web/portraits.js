@@ -151,23 +151,17 @@ function figure(i,mini=false,awake=bondLevel(i)===4,preview=false){
  ${signatureRank(i)>0?shape('M6 10l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z',trim):''}`
  return `<svg class="${mini?'friend':'traveler'}" viewBox="${mini?'9 1 46 49':'0 0 61 70'}" role="img" aria-label="${allies[i][0]} · ${weapon}" shape-rendering="crispEdges">${graphic}</svg>`
 }
-function signatureDetail(i){
- const [w,m,r]=signatures[i],a=allies[i],rank=signatureRank(i),p=progression()
- return `${bio32(i)}${growth25(i)}${growth27(i)}<div class="full24">${cardArt24(i)}<button onclick="trial28(${i})">스킬 미리보기</button><button onclick="previewFilm24(${i})">✦ ${name40(i,true)} · 각성 연출</button></div><small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
- <button onclick="preview19(this,${i})">각성 전후 비교</button>
- <blockquote class="line19">“${linesComp19[i]}”<small>창작 대사 · ${a[3]}</small></blockquote>
- <p>${m}<br><strong>${r}</strong></p>
- <p>${a[1]}　·　${statLine(battleStats(i))}</p>
- <p class="loreNote">외형과 무기는 성경 일화를 바탕으로 한 게임 디자인이야.</p>
- <button class="gold" onclick="forgeSignature(${i})" ${rank>=5||p.ore<2?'disabled':''}>${icon32('ore')}${rank>=5?'최대 강화':'강화석 2개로 강화 · 보유 '+p.ore+'개'}</button>
- <button onclick="this.closest('dialog').close()">닫기</button>`
-}
+function signatureDetail(i,selected=0){return profile42(i,selected)}
 function viewSignature(i){
  const el=document.getElementById('moment')
- el.className='signatureInfo'
- el.scrollTop=0
+ const same=el.open&&el.classList.contains('companion42')&&el.dataset.companion42===String(i)
+ const selected=same?Number(el.dataset.compTab42)||0:0
+ el.className='signatureInfo companion42'
+ el.dataset.companion42=i
+ el.dataset.compTab42=selected
  el.style.setProperty('--a',allies[i][7])
- el.innerHTML=signatureDetail(i)
+ el.innerHTML=signatureDetail(i,selected)
+ el.scrollTop=0
  if(!el.open)el.showModal()
 }
 function forgeSignature(i){
