@@ -43,7 +43,7 @@ function launch59(){
  screen.style.cssText='position:fixed;inset:0;width:100%;height:100dvh;z-index:1000;touch-action:none;cursor:pointer;object-fit:fill;background:#101528'
  screen.setAttribute('aria-label','예루살렘 · 로비, 동료 장비, 시장')
  screen.addEventListener('webglcontextlost',()=>screen.remove())
- let page=new URLSearchParams(location.search).get('view')||'home',index=0,offset=0,focus=-1,notice='',buttons=[],filter=-1,W,H,confirm=-1
+ let page='shop',index=0,offset=0,focus=-1,notice='',buttons=[],filter=-1,W,H,confirm=-1
  const icons=new Map(),cache=new Map(),gold='#ffdf94',white='#fff8e8',dark='#11182a'
  function art(src,x,y,w,h,alpha=1){
   if(!cache.has(src)){
@@ -88,31 +88,31 @@ function launch59(){
   label(title,x+size/2,y+size-12,13,white,size-6)
   buttons.push([x,y,size,size,fn])
  }
+ let group=0,burst=-1000,off=false
+ function pulse(remove){
+  off=remove;burst=performance.now()
+  if(s.fx!==false){
+   noteHz(remove?520:440,.14)
+   setTimeout(()=>noteHz(remove?294:880,.28),80)
+   if(!remove)setTimeout(()=>noteHz(1320,.32,.023),145)
+  }
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+   const loop=()=>{if(screen.isConnected&&performance.now()-burst<610){paint();requestAnimationFrame(loop)}else paint()}
+   requestAnimationFrame(loop)
+  }
+ }
  function paint(){
   if(!screen.isConnected)return
-  const box=screen.getBoundingClientRect(),scale=Math.min(box.width/360,box.height/655,1.4)
+  const box=screen.getBoundingClientRect(),scale=Math.min(box.width/360,box.height/(page==="shop"&&box.width>box.height*1.25?470:655),1.4)
   if(!scale)return
-  W=Math.min(780,box.width/scale);H=box.height/scale
+  W=Math.min(page==="shop"?1200:780,box.width/scale);H=box.height/scale
   const ratio=Math.min(2,devicePixelRatio,1850/Math.max(box.width,box.height))
   sheet.width=screen.width=box.width*ratio;sheet.height=screen.height=box.height*ratio
   c.setTransform(scale*ratio,0,0,scale*ratio,(box.width-W*scale)*ratio/2,0)
   buttons=[]
   const j=journey(),ids=j.met,i=ids[index%ids.length],mid=W/2
   const base=H-64
-  if(page==='home'){
-   const width=Math.max(W,H*1.5)
-   art('jerusalem.webp',mid-width/2,0,width,H)
-   const fade=c.createLinearGradient(0,0,0,H)
-   fade.addColorStop(0,'#07152cdd');fade.addColorStop(.55,'#10163611');fade.addColorStop(1,'#090e22')
-   rect(0,0,W,H,fade,'',0)
-   label('T H E   C A L L I N G',mid,104,18,gold)
-   label('예루살렘',mid,154,45)
-   label('제 '+Math.min(12,progression().chapter+1)+'장   ·   '+(chapters[progression().chapter]?.[0]||'여정 완주'),mid,200,17)
-   const line=j.party.length?j.party:[5,13,4]
-   line.forEach((id,k)=>sprite(id,mid+(k-(line.length-1)/2)*W/(line.length+1),H*.51,Math.min(195,W/(line.length+.45)*1.28)))
-   button(j.fight?'전투 복귀':'모험 시작',mid-128,base-158,256,54,()=>leave(()=>j.fight?openPage(8):depart21()),true)
-   ;[['동료 소환',()=>leave(summon25)],['덱 편성',()=>leave(()=>openPage(12))],['전장 체험',()=>location.href='/?arena=58']].forEach(([n,fn],k)=>button(n,12+k*(W-16)/3,base-88,(W-16)/3-8,44,fn))
-  }else if(page==='gear'){
+if(page==='gear'){
    if(i==null){
     label('먼저 동료를 영입해 줘.',mid,H*.38,22)
     button('소환의 전당',mid-95,H*.5,190,50,()=>leave(summon25),true)
@@ -127,35 +127,82 @@ function launch59(){
     c.fillStyle='#e6a04133';c.beginPath();c.ellipse(mid,end-32,W*.23,17,0,0,7);c.fill()
     sprite(i,mid,(end+129)/2,Math.min(W*.59,end-155))
     slots59.forEach((n,k)=>tile(inv.find(v=>v.id===load[k]),k<3?15:W-15-size,144+k%3*(size+6),size,n,()=>{filter=k;focus=inv.findIndex(v=>v.id===load[k]);offset=0;notice=''},filter===k))
+    const t=(performance.now()-burst)/600
+    if(t<1&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+     c.save();c.translate(mid,(end+129)/2);c.globalAlpha=1-t
+     for(let n=0;n<16;n++){c.rotate(Math.PI/8);rect(43+60*t,0,24*(1-t),4,off?'#ff6868':'#ffed75')}
+     c.restore()
+    }
     const item=inv[focus],own=item&&owner59(item.id)
-    label(item?item.name+' · '+ranks[item.rank]+' · '+(own==null?'미착용':allies[own][0]+' 착용'):filter<0?'장비를 선택해 줘':slots59[filter]+' 선택',mid,end+12,15,gold)
-    button('전체',12,end+32,65,39,()=>change('gear'))
-    button('강화소',84,end+32,76,39,()=>leave(()=>openPage(4)))
-    button(j.fight?'전투 중 잠김':+own===i?'해제':own!=null?'옮겨 착용':'착용',171,end+32,W-183,39,()=>{
-     if(item&&equip59(i,item.id))notice=+own===i?'장비 해제 완료':'착용 완료 · 외형 유지'
-     else notice=j.fight?'전투 종료 후 변경 가능':'보관함에서 장비를 선택해 줘'
-    },!!item&&!j.fight)
+    const effect=item?['평타 +','스킬 +','평타 +','피해 감소 ','피해 감소 ','스킬 +'][item.slot]+([0,3].includes(item.slot)?1+Math.floor((item.rank+item.lv)/3):item.slot===1?2:1):''
+    label(item?item.name+' · '+ranks[item.rank]+' · '+effect+' · '+(own==null?'미착용':allies[own][0]+' 착용'):filter<0?'장비를 선택해 줘':slots59[filter]+' 선택',mid,end+12,15,gold,W-16)
+    const bw=(W-36)/4
+    button('전체',9,end+32,bw,39,()=>change('gear'))
+    button('강화소',15+bw,end+32,bw,39,()=>leave(()=>openPage(4)))
+    function apply(remove){
+     if(j.fight){notice='전투 종료 후 변경 가능';return}
+     if(!item){notice='장비를 선택해 줘';return}
+     if(remove!==(+own===i)){notice=remove?'착용 중인 장비를 선택해 줘':'이미 장착했어';return}
+     if(equip59(i,item.id)){notice=remove?'장비 해제 완료':'장착 완료 · '+effect;pulse(remove)}
+    }
+    button(own!=null&&+own!==i?'옮겨 장착':'장착',21+bw*2,end+32,bw,39,()=>apply(false),!!item&&+own!==i&&!j.fight)
+    const rx=27+bw*3
+    rect(rx,end+32,bw,39,+own===i?'#de263c':'#872637','#ff7576')
+    label('해제',rx+bw/2,end+52)
+    buttons.push([rx,end+32,bw,39,()=>apply(true)])
     const list=inv.filter(a=>filter<0||a.slot===filter),cols=Math.min(8,Math.floor(W/69)),cell=(W-20)/cols,cap=cols*Math.max(1,Math.floor((base-end-139)/cell))
     list.slice(offset,offset+cap).forEach((a,k)=>tile(a,12+k%cols*cell,end+81+Math.floor(k/cols)*cell,cell-5,owner59(a.id)!=null?allies[owner59(a.id)][0]:a.name,()=>{focus=inv.indexOf(a);notice=''},a===item))
     if(!list.length)label('보관함이 비어 있어. 시장에서 구입할 수 있어.',mid,end+107,14)
     pager(list.length,cap)
    }
   }else{
-   label('예루살렘 시장',mid,86,26,gold)
-   label('현지 자정 갱신   ·   오늘의 할인 30%',mid,120,15)
-   const list=stock59(),cap=Math.min(12,Math.floor((base-210)/67))
-   list.slice(offset,offset+cap).forEach((a,k)=>{
-    const y=143+k*67,id=k+offset
-    rect(12,y,W-24,60,'#212b42dd',a.sale?gold:'#424a64')
-    label((a.sale?'할인  ':'')+a.name,(W-92)/2,y+20,16,white,W-133)
-    label('남은 수량 '+a.left,(W-92)/2,y+43,13,gold)
-    button(!a.left?'품절':confirm===id?'구매 확정':!a.cost?'무료 받기':a.cost+(a.word?' 말씀':' G'),W-112,y+8,92,44,()=>{
+   const wide=W>665,blue=c.createRadialGradient(mid,H*.55,20,mid,H*.55,W*.85)
+   blue.addColorStop(0,'#3387ec');blue.addColorStop(1,'#102b86')
+   rect(0,0,W,H,blue,'',0)
+   c.save();c.globalAlpha=.07
+   for(let y=72;y<H;y+=70)for(let x=y%140;x<W;x+=84)label('✦',x,y,30)
+   c.restore()
+   label('예루살렘 시장',mid,79,24)
+   const stock=stock59(),daily=[0,1,2,3,11,Math.max(4,stock.findIndex(a=>a.sale))],ids60=group?[4,5,6,7,8,9]:daily
+   const featured=group?11:10
+   const icon=[14,6,14,8,0,3,13,15,3,7,0,14]
+   function card(id,x,y,w,h,big){
+    const a=stock[id],active=id===confirm
+    const fill=c.createLinearGradient(x,y,x,y+h)
+    fill.addColorStop(0,big?'#7937d9':id===0?'#ff9e11':a.sale?'#138954':'#1068b6')
+    fill.addColorStop(.77,big?'#eb91ff':id===0?'#ffe83e':a.sale?'#6bf083':'#5fcfff')
+    rect(x,y,w,h,fill,active?'#fff599':'#071942',9)
+    rect(x+2,y+2,w-4,26,'#101c4799','',7)
+    label(a.name,x+w/2,y+15,16,white,w-10)
+    const size=Math.min(w*.7,h-72),cx=x+w/2,cy=y+29+size/2
+    if(big)sprite(group?13:0,cx,cy,size)
+    else{
+     art('abilities56.webp',0,0,0,0)
+     const im=cache.get('abilities56.webp'),n=icon[id]
+     if(im.naturalWidth){
+      const u=im.naturalWidth/4
+      c.save();c.beginPath();c.roundRect(cx-size/2,cy-size/2,size,size,9);c.clip()
+      c.drawImage(im,n%4*u,Math.floor(n/4)*u,u,u,cx-size/2,cy-size/2,size,size);c.restore()
+     }
+    }
+    if(big&&h>size+117)label(group?'말씀 교환':'신비 상인',cx,cy+size/2+22,17,dark,w-10)
+    label((a.sale?'30% 할인  ':'')+'남은 수량 '+a.left,cx,y+h-38,12,dark,w-8)
+    rect(x+2,y+h-29,w-4,27,!a.left?'#526075':active?'#ffcd50':!a.cost?'#098741':'#142448','',5)
+    label(!a.left?'품절':active?'구매 확정':!a.cost?'무료 받기':a.cost+(a.word?' 말씀':' G'),cx,y+h-15,16,active?dark:gold,w-10)
+    buttons.push([x,y,w,h,()=>{
      if(!a.left)return
-     if(a.cost&&confirm!==id){confirm=id;notice='한 번 더 누르면 구매해.';return}
-     confirm=-1;notice=buy59(id,a.day)?a.name+' 획득!':'잔액이나 오늘의 재고를 확인해 줘'
-    },!!a.left&&(confirm===id||!a.cost||a.sale))
-   })
-   pager(list.length,cap)
+     if(a.cost&&!active){confirm=id;notice=a.name+' · 다시 눌러 구매';return}
+     confirm=-1;notice=buy59(id,a.day)?a.name+' 획득!':'잔액이나 재고를 확인해 줘'
+    }])
+   }
+   const top=106,area=base-top-41
+   const side=wide?W*.24:0,cols=wide?3:2,cw=(W-20-side)/cols,ch=area/(wide?2:3)
+   if(wide)card(featured,10,top,side-9,area-8,true)
+   ids60.forEach((id,k)=>card(id,10+side+k%cols*cw,top+Math.floor(k/cols)*ch,cw-7,ch-8,false))
+   if(!wide)button(stock[featured].name+' · '+(confirm===featured?'구매 확정':stock[featured].cost+(group?' 말씀':' G')),10,base-46,W-20,36,()=>{
+    if(confirm!==featured){confirm=featured;notice='';return}
+    notice=buy59(featured,stock[featured].day)?'획득 완료':'잔액이나 재고를 확인해 줘';confirm=-1
+   },true)
   }
   function pager(n,cap){
    if(n<=cap)return
@@ -165,8 +212,12 @@ function launch59(){
   }
   rect(0,0,W,52,'#10182bea','',0)
   label('Lv.'+levelAt(s.xp)+'     ⚡ '+progression().energy+'      말씀 '+ledger25().words+'      '+s.g.toLocaleString()+' G',mid,27,16,gold)
-  if(notice)label(notice,mid,base-29,15,gold,W-154)
-  ;['로비','동료 장비','시장','전체 메뉴'].forEach((n,k)=>button(n,6+k*(W-8)/4,base+4,(W-8)/4-5,48,()=>k===3?leave(()=>openPage(9)):change(['home','gear','shop'][k]),page===['home','gear','shop'][k]))
+  if(notice&&page==='shop'){rect(0,56,W,42,'#101830','',0);label(notice,mid,77,16,gold)}
+  else if(notice)label(notice,mid,base-29,15,gold,W-154)
+  ;['로비','오늘의 특가','장비 상점','동료 장비'].forEach((n,k)=>button(n,6+k*(W-8)/4,base+4,(W-8)/4-5,48,()=>{
+   if(!k){leave(()=>openPage(9));return}
+   group=k-1;change(k===3?'gear':'shop')
+  },page==='gear'?k===3:k===group+1))
   draw(true)
  }
  screen.onclick=e=>{
@@ -177,7 +228,7 @@ function launch59(){
  }
  window.addEventListener('resize',paint)
  if(gl&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(screen.isConnected&&!document.hidden)draw(false)},70)
- world59=()=>{document.body.append(screen);change('home');paint()}
+ world59=()=>{document.body.append(screen);group=0;change('shop');paint()}
  document.body.append(screen);paint()
 }
 
