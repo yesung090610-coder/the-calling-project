@@ -32,7 +32,7 @@ const enemies=[
  ['압살롬','반역의 깃발','사무엘하 15:10–12','#ed727d',[4,9,4,12],'짝수 턴에 강공격']
 ]
 foes.splice(0,foes.length,...enemies.map(([name,skill,ref,color,pattern,rule])=>[name,rule,pattern]))
-const rival=f=>enemies[f.i]
+const rival=f=>dungeon26(f)?opponent26(f):enemies[f.i]
 const previewDamage=f=>f.roll??rival(f)[4][f.turn%rival(f)[4].length]
 function warrior(i){
  const [name,,,color]=enemies[i]

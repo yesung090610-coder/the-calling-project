@@ -38,13 +38,14 @@ function mission(mode){
  else if(isBoss(j.fight))arrival19(j.fight)
 }
 function fightName(f){
- return enemies[f.i][0]
+ return rival(f)[0]
 }
 function region(f){
- return f.practice?'연습장':f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
+ return dungeon26(f)?depths26[f.depth][0]:f.practice?'연습장':f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
 }
 function victoryPrize(f){
  const p=progression(),j=journey()
+ if(dungeon26(f))return spoils26(f)
  if(f.practice)return '연습 완료 · 보상 없음'
  j.party.forEach(i=>bondUp(i))
  if(!f.mode){

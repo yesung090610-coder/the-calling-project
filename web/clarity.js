@@ -2,7 +2,7 @@ const sectionStyle=[
  ['study','퀘스트','M5 4h14v17H5zM9 3h6v4H9zM8 14l3 3 5-6'],
  ['pray','묵상','M12 21V4M5 10h14'],
  ['notes','학습 노트','M4 5h10M4 5v16h16v-9M8 17l1-5L19 2l3 3-10 11Z'],
- ['battle','연습 던전','M4 3l4 1 12 14-2 2L4 7zM14 19l6-6M20 3l-4 1-3 4M8 13l-5 6 2 2 6-6'],
+ ['battle','던전','M4 3l4 1 12 14-2 2L4 7zM14 19l6-6M20 3l-4 1-3 4M8 13l-5 6 2 2 6-6'],
  ['gear','무기고','M12 2l9 4v6q-2 7-9 10-7-3-9-10V6zM12 6v12'],
  ['stats','학습 기록','M3 3v18h18M7 17v-4m5 4V8m5 9V4'],
  ['lab','개발자 도구','M8 3h8M10 3v7L3 21h18l-7-11V3M7 15h10'],
@@ -21,8 +21,8 @@ function adventurePanel(){
  const ongoing=j.fight,ended=ongoing&&(!ongoing.hp||!ongoing.enemy)
  const chapterLabel=c?(p.chapter+1)+'장 · '+c[0]:'모든 여정 완료'
  const next=ongoing?region(ongoing)+' · '+fightName(ongoing):chapterLabel
- const hero=ongoing?warrior(ongoing.i):c?figure(c[1]):avatar()
- const tip=ongoing?(ended?'전투 결과를 확인하고 지도로 돌아가자.':'남은 체력 '+ongoing.hp+' / 24　·　상대 체력 '+ongoing.enemy+' / '+ongoing.max):c?c[3]:'열두 장을 모두 마쳤어. 아래에서 새로운 도전을 골라 봐.'
+ const hero=ongoing?foeArt26(ongoing):c?figure(c[1]):avatar()
+ const tip=ongoing?(ended?'전투 결과를 확인하고 지도로 돌아가자.':'남은 체력 '+ongoing.hp+' / '+teamMax25()+'　·　상대 체력 '+ongoing.enemy+' / '+ongoing.max):c?c[3]:'열두 장을 모두 마쳤어. 아래에서 새로운 도전을 골라 봐.'
  const card=(type,icon,title,name,body,mode,button,reason,complete=false)=>`<section class="route ${type}">
  <div class="routeTop">${uiIcon(icon)} ${title}<span class="condition ${complete?'done':reason?'heldBack':'ready'}">${complete?'✓ 완료':reason?'잠김':'도전 가능'}</span></div>
  <h3>${name}</h3><p>${body}</p>
@@ -38,7 +38,7 @@ function adventurePanel(){
  <div class="storySteps">${chapters.map((_,i)=>`<i class="${i<p.chapter?'past':i===p.chapter?'present':''}"></i>`).join('')}</div>
  <details><summary>전체 여정과 성경 구절</summary><p>성경 일화를 바탕으로 만든 게임이야. 동료를 뽑고 출전 덱을 편성해.</p>${chapters.map(([n,a,t,line,ref],i)=>`<p>${i<p.chapter?'✓':i===p.chapter?'▶':'◇'} ${i+1}. ${n} · ${t}　${allies[a][0]}${i<p.chapter?'<br>'+line+' '+ref:''}</p>`).join('')}</details></section>
 `:roadMap22()
- return story+adventures24()+`<h3 class="moreRoutes">다른 모험</h3><div class="sideRoutes">
+ return story+'<button class="door26" onclick="openPage(3)">✦　던전　 /　여섯 가지 시련　→</button>'+adventures24()+`<h3 class="moreRoutes">다른 모험</h3><div class="sideRoutes">
  ${card('redRoute',3,'보스전',foes[bossId()][0],'HP 118 · 도전권 '+p.tickets+'장 보유 · 희귀 이상 상자','boss','도전권 1장 사용',wait||(!p.tickets?'일일 퀘스트를 모두 완료하면 도전권과 기본 상자를 받아.':''))}
  ${card('violetRoute',11,'주간 레이드','느부갓네살','HP 142 · 매주 월요일 갱신 · 전설 이상 상자','raid','레이드 시작',raidDone?'완료':wait,raidDone)}
  ${card('greenRoute',8,'원정','장비 탐색','행동력 '+p.energy+' 보유 · 장비와 강화석 2개','trip','행동력 5 사용',wait||(p.energy<5?'30분 공부한 뒤 홈에서 행동력 5를 받아.':''))}

@@ -67,22 +67,24 @@ function fieldEnemy(f,k,end){
  const label=k?'호위병':fightName(f)
  const active=!end&&targetIndex(f)===k
  const selectable=!end&&hp&&escortPower(f)
- return `<div data-enemy="${k}" class="enemy17 foe${k} ${active?'locked17':''}" ${k&&!hp?'hidden':''}>${k?warrior((f.i+k+4)%10).replace(/aria-label="[^"]*"/,'aria-label="호위병"'):warrior(f.i)}<b>${label}　${hp}/${k?9:f.max}</b><progress max="${k?9:f.max}" value="${hp}"></progress>${selectable?`<button class="aim17" aria-pressed="${active}" aria-label="${label}${k||''} 조준" onclick="pickTarget(${k})"></button>`:''}</div>`
+ return `<div data-enemy="${k}" class="enemy17 foe${k} ${active?'locked17':''}" ${k&&!hp?'hidden':''}>${k?warrior((f.i+k+4)%10).replace(/aria-label="[^"]*"/,'aria-label="호위병"'):foeArt26(f)}<b>${label}　${hp}/${k?9:f.max}</b><progress max="${k?9:f.max}" value="${hp}"></progress>${selectable?`<button class="aim17" aria-pressed="${active}" aria-label="${label}${k||''} 조준" onclick="pickTarget(${k})"></button>`:''}</div>`
 }
 function arena(){
  const f=journey().fight,end=!f.hp||!f.enemy
  const threat=frontTarget(f),escort=escortPower(f)
  const title=!f.enemy?'VICTORY':!f.hp?'DEFEAT':fightName(f)
- return `<section style="--land:${sceneTone(f)}" class="arena stage17 ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
+ return `<section style="--land:${sceneTone(f)}" class="arena stage17 ${dungeon26(f)&&!f.turn?'entry26':''} ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
  <header class="head17"><div><small>${region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${title}</h2></div>
  ${end?'':fightTools(f)}</header>
  <div class="duel crew25 size${journey().party.length}">
  ${s.simple?horizon(f):sky22(f)}${partyField(f,end)}
+
+ ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
  <strong>${end?'✦':metric('danger',incoming(f))}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
- ${end?'':`<div class="turnOrder"><span>YOUR TURN</span><span>${rival(f)[1]} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?'호위병 '+targetIndex(f):fightName(f)}　적을 눌러 변경</small>`:''}</div>`}
- ${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
+ ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${rival(f)[1]} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?'호위병 '+targetIndex(f):fightName(f)}　적을 눌러 변경</small>`:''}</div>`}
+ ${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
  ${end?'':terrain22(f)+bonus24(f)}${end?recap(f)+storyEnding(f):companyMoves25(f)}
  ${linkStrip(f)}
- <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
+ <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${dungeon26(f)?(end?'던전으로 돌아가기':'전투 포기'):f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
 }

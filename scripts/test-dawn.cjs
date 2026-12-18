@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[012345]"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[0123456]"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -79,7 +79,8 @@ localStorage.setItem(clockKey,JSON.stringify(clock))
 const p14=progression(),previous=p14.energy,ore14=p14.ore
 collectTime()
 assert.equal(p14.energy-previous,80);assert.equal(p14.ore-ore14,4);assert(p14.scholar&&p14.shards===1);assert.equal(unclaimed().length,0)
-assert.equal(p14.chests.join(), '1,1,1')
+assert.equal(p14.chests.join(), '1,1,2')
+assert.equal(ledger25().rare,1);assert.equal(ledger25().friend,2)
 assert(collection().includes('새벽의 학자'))
 focusRoomOpen();handlers(byId('focusRoom').innerHTML)
 optionsOpen();handlers(byId('optionsRoom').innerHTML)
@@ -410,7 +411,7 @@ mission('story')
 assert(!j.fight&&byId('hall25').open)
 toggleAlly(0);partyChange(0);assert.equal(j.met.length,0)
 for(let i=0;i<5;i++){
- summon25();handlers(hall25());pull25(0,true)
+ summon25();handlers(hall25());draw26(0,1,cost26(0,1).label)
  byId('moment').close()
 }
 assert.equal(j.party.length,5);assert.equal(new Set(j.met).size,5)
@@ -421,13 +422,13 @@ assert.equal(level25(lead25),2);assert.equal(ledger25().words,0)
 assert.equal(unitMax(lead25),startMax25+2)
 const oldRandom25=Math.random
 Math.random=()=> (lead25+.1)/32
-summon25();pull25(0,false);byId('moment').close()
+summon25();draw26(0,1,cost26(0,1).label);byId('moment').close()
 Math.random=oldRandom25
 assert.equal(j.met.length,5);assert.equal(ledger25().words,15)
 assert.equal(s.g,50)
 const prevBag25=s.bag.length
-summon25();pull25(1,false);assert.equal(s.bag.length,prevBag25)
-s.box=1;revealLoot=()=>{};summon25();pull25(1,true)
+summon25();draw26(1,1,cost26(1,1).label);assert.equal(s.bag.length,prevBag25)
+s.box=1;revealLoot=()=>{};summon25();draw26(1,1,cost26(1,1).label)
 assert.equal(s.bag.length,prevBag25+1);assert.equal(s.box,0)
 assert(!atlas().includes('영입하기'))
 const members25=j.met.join()
@@ -453,4 +454,65 @@ for(let i=0;i<32;i++){
  j.fight=null
 }
 console.log('PASS: first five, two banners, duplicate currency, level cost, roster retention, old saves, 32 basic attacks, individual skills and all-KO')
+`,ctx)
+vm.runInContext(`
+j.fight=null;j.party=[4,14,5,0,13];j.line=null
+s.fx=false
+turnEffects=()=>{}
+const ledger26=ledger25()
+for(let k=0;k<6;k++){
+ enter26(k)
+ const f=j.fight
+ assert.equal(f.depth,k);handlers(arena());validatePack(snapshot())
+ const wrong=order26(f)[1];act(wrong);assert.equal(f.turn,0)
+ lead26(wrong);assert.equal(order26(f)[0],wrong);lead26(order26(f)[1]);assert.equal(order26(f)[0],wrong)
+ for(let step=0;step<50&&f.hp&&f.enemy;step++){
+  if(k===5&&step===5){drink26();assert(f.water)}
+  const move=chooseMove(f)
+  act(move.i,move.skill)
+  assert.equal(f.turn,step+1)
+  validatePack(snapshot())
+ }
+ assert.equal(f.enemy,0,'dungeon '+k+' not cleared')
+ assert(cleared26(k));assert(spoils26(f).includes('연습'))
+ if(k===5)assert.equal(f.wave,3)
+ leaveTrial();assert.equal(tab,3);handlers(gatePage26())
+}
+s.g=0;s.box=10;ledger26.pity=29
+const next26=roll25();assert(tier26(next26.i)>=2)
+for(const type of [0,1]){
+ s.box=10;byId('moment').close();summon25()
+ draw26(type,10,cost26(type,10).label)
+ assert.equal(s.box,0);assert(byId('moment').innerHTML.includes('draws26'))
+ handlers(byId('moment').innerHTML);validatePack(snapshot())
+}
+ledger26.wild=15
+for(let n=1;n<=5;n++)ascend26(4)
+assert.equal(stars26(4),6);assert(cardArt24(4).includes('crown26'))
+const prizes26=[]
+for(let d=1;d<=30;d++)p14.claimed['2026-04-'+String(d).padStart(2,'0')]=1
+chains26(prizes26);chains26(prizes26);assert.equal(prizes26.length,2)
+validatePack(snapshot())
+console.log('PASS: six dungeons, formations, turn order, daily lock, waves, pity, ten pulls, six stars, streaks, backup')
+`,ctx)
+vm.runInContext(`
+byId('moment').close()
+enter26(0)
+const red26=j.fight
+red26.enemy=red26.max=9999
+red26.turn=11
+act(order26(red26)[0])
+assert.equal(red26.hp,0);assert(red26.log.includes('시간 초과'));validatePack(snapshot())
+leaveTrial()
+enter26(3)
+const heat26=j.fight
+heat26.turn=1
+lead26(0)
+const first26=order26(heat26)[0]
+heat26.meters[first26]=2
+act(first26,true)
+assert(heat26.log.includes('기절'));assert(heat26.log.includes('화염'))
+assert.equal(heat26.summary.hit,0)
+leaveTrial()
+console.log('PASS: timeout, flame, control, time rewards')
 `,ctx)

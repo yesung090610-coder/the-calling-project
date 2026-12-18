@@ -106,11 +106,11 @@ function adventures24(){
 
 function cardArt24(i){
  const y=i<16?[0,339,689,1024,1448]:[0,362,724,1086,1448],r=(i>>2)%4,h=y[r+1]-y[r]-6
- return `<span class="hero24" role="img" aria-label="${allies[i][0]} 전신화" style="background-image:url(heroes${i<16?'A':'B'}.webp?v=24);background-size:406% ${144800/h}%;background-position:${(2+i%4*271.5)*100/819}% ${(y[r]+3)*100/(1448-h)}%;--t:${allies[i][7]}"></span>`
+ return `<span class="hero24 ${stars26(i)===6?'crown26':''}" role="img" aria-label="${allies[i][0]} 전신화" style="background-image:url(heroes${i<16?'A':'B'}.webp?v=24);background-size:406% ${144800/h}%;background-position:${(2+i%4*271.5)*100/819}% ${(y[r]+3)*100/(1448-h)}%;--t:${allies[i][7]}"></span>`
 }
 function codex24(){
  const met=journey().met
- return `<section class="codex24"><div class="call25"><b>말씀 ${ledger25().words}</b><button onclick="summon25()">동료 · 장비 뽑기</button><button onclick="openPage(12)">덱 편성</button></div><p>보유 동료를 누르면 말씀으로 레벨을 올릴 수 있어.</p><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2><div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}<b>${name}</b><small>${met.includes(i)?'Lv.'+level25(i)+' · '+allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
+ return `<section class="codex24"><div class="call25"><b>말씀 ${ledger25().words}</b><button onclick="summon25()">동료 · 장비 뽑기</button><button onclick="openPage(12)">덱 편성</button></div><p>보유 동료를 누르면 말씀으로 레벨을 올릴 수 있어.</p><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2><div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}<b>${name}</b><em style="color:${tints26[tier26(i)]}">${tiers26[tier26(i)]} ${met.includes(i)?stars26(i)+'★':''}</em><small>${met.includes(i)?'Lv.'+level25(i)+' · '+allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
 }
 function inspect24(i){
  if(journey().met.includes(i))return viewSignature(i)

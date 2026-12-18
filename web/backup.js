@@ -37,7 +37,9 @@ function validatePack(raw){
  }
  const p=g.progress
  if(p?.fellow25){
-  const {words,levels}=p.fellow25
+  const {words,levels,stars={},bits={},pity=0,rare=0,friend=0,wild=0,cleared={}}=p.fellow25
+  if(![pity,rare,friend,wild].every(nat)||pity>29||!dict(stars)||!dict(bits)||!dict(cleared)||!Object.values(cleared).every(validDay))throw Error()
+  if(!Object.entries(stars).every(([k,n])=>g.journey.met.includes(+k)&&nat(n)&&n>=1&&n<=6)||!Object.values(bits).every(nat))throw Error()
   if(!nat(words)||!dict(levels)||!Object.entries(levels).every(([i,l])=>String(+i)===i&&g.journey?.met.includes(+i)&&nat(l)&&l>=1&&l<=50))throw Error()
  }
  const flags=o=>dict(o)&&Object.values(o).every(v=>v===true)
@@ -60,6 +62,7 @@ function validatePack(raw){
  if(g.journey?.fight){
   if(g.journey.fight.events&&(!Array.isArray(g.journey.fight.events)||g.journey.fight.events.length>4||!g.journey.fight.events.every(v=>typeof v==="string"&&v.length<180)))throw Error()
   const f=g.journey.fight
+  if(f.mode==='depth'&&(!indexes([f.depth],6)||!Array.isArray(f.queue)||!f.queue.every(i=>g.journey.party.includes(i))||!nat(f.wave)||f.wave<1||f.wave>3||![f.bleed??0,f.silence??0,f.shield??0].every(nat)))throw Error()
   if(f.meters){
    const ids=g.journey.party
    if(!dict(f.meters)||!dict(f.casts)||!f.field||!ids.every(i=>nat(f.meters[i])&&f.meters[i]<=2&&nat(f.casts[i]??0))||!Object.keys(f.meters).every(i=>ids.includes(+i)))throw Error()
@@ -67,7 +70,7 @@ function validatePack(raw){
   }
   if(f.training24&&(!indexes(f.training24,4)||f.training24.length!==6))throw Error()
   if(f.field&&!validField(f.field,g.journey.party,p?.fellow25?.levels))throw Error()
-  if(!nat(f.landTurn??0)||(f.landTurn??0)>f.turn||!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip'].includes(f.mode)||f.i>=10||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
+  if(!nat(f.landTurn??0)||(f.landTurn??0)>f.turn||!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip','depth'].includes(f.mode)||f.i>=10||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
  }
  if(!indexes([g.rank??0,g.weapon??0],7)||!indexes([g.pet??0,g.hair??0],4)||!indexes([g.cape??0],5)||!indexes([g.unit??0],3))throw Error()
  if([g.equip,g.armor].some(i=>i!=null&&i!==-1&&(!nat(i)||!g.bag[i])))throw Error()

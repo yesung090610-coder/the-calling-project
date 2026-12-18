@@ -107,7 +107,7 @@
 #app .battleDeck button:not(:disabled){border-color:#a081d6;background:#33264f}
 #app .battleDeck button:disabled .friend{filter:grayscale(1);opacity:.6}
 #app .arena .charged button{background:#ffda80;color:#281803;font-weight:800}
-#app[data-page="3"] #panel section button{background:#173c54;color:#d9f1ff;border-color:#5bb6e4;min-width:34%;margin:5px}
+#app[data-page="3"] #panel details section button{background:#173c54;color:#d9f1ff;border-color:#5bb6e4;min-width:34%;margin:5px}
 #app .setupDeck .unitRow [aria-pressed=true],#app .gearGrid [aria-pressed=true],#app .filters [aria-pressed=true],#app .arsenal .on,#app .actions button[aria-pressed=true]{outline:2px solid var(--selected);outline-offset:-3px;background:#163c52;color:#dcf7ff;box-shadow:none}
 #app .setupDeck .unitRow [aria-pressed=true]:after,#app .gearGrid [aria-pressed=true] em:before{content:" ✓";color:#bceeff}
 #app .setupDeck .lineup{background:linear-gradient(#452a36,#171d35 50%,#1b3553)}

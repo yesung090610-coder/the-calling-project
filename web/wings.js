@@ -29,7 +29,7 @@ function sides18(){
  if(f){
   const done=!f.hp||!f.enemy
   left+='<small>COMBAT LOG</small>'+((f.events||[]).slice(-4).reverse().map(x=>'<p>'+esc(x)+'</p>').join('')||'<p>첫 행동을 선택해 줘.</p>')
-  right=`<small>OPPOSITION</small>${slot(warrior(f.i),fightName(f),f.enemy+' / '+f.max,f.enemy,f.max,'#ff9285')}
+  right=`<small>OPPOSITION</small>${slot(foeArt26(f),fightName(f),f.enemy+' / '+f.max,f.enemy,f.max,'#ff9285')}
   <h4>${rival(f)[1]}</h4><p>${rival(f)[5]}</p>
   ${done?'':`<div class="intent18">${metric('danger',incoming(f))} 이번 턴</div><p>${f.i===3?'다음 공격은 무작위':('다음 기본 위력　'+rival(f)[4][(f.turn+1)%rival(f)[4].length])}</p>`}
   ${f.tactics&&!done?`<p>호위병마다 대장 DEF +2<br>강공격 직후 한 턴 무효</p><p>전투가 길어지면 적 공격이 5턴마다 1씩 증가해. 최대 +2.</p>`:''}

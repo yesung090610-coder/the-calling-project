@@ -24,7 +24,7 @@ function useShard(i){
 }
 function nextMilestone(){
  const c=accrue(readTimer(),Date.now()),ms=c.days[localKey(new Date())]||0
- const target=[1,2,3,5,...(progression().scholar?[]:[8])].find(h=>h*3600000>ms)
+ const target=[1,2,3,5,7,...(progression().scholar?[]:[8])].find(h=>h*3600000>ms)
  return target?target+'시간까지 '+duration(target*3600000-ms):'오늘의 특별 보상 달성'
 }
 function finishSession(ms){
@@ -93,6 +93,7 @@ function correctTime(k,i,prior){
 const bonds14=[[13,28,'받는 피해 −2','동료 뽑기 · 아론'],[5,29,'기본 공격 치명타 +20%p','동료 뽑기 · 요나단'],[3,30,'회복 기술 +3','동료 뽑기 · 요한'],[15,31,'하만의 봉인 면역','동료 뽑기 · 실라'],[4,21,'보스·레이드 공격 피해 +3','동료 뽑기 · 갈렙']]
 function linked(k){return bonds14[k].slice(0,2).every(i=>journey().party.includes(i)&&standing(i))}
 function roleOf(i){
+ if([0,3,17,23].includes(i))return '제어'
  const [d,h,b]=allies[i].slice(4,7)
  return b>=8?'수호':h>=8?'치유':d>=9?'공격':'지원'
 }
@@ -128,7 +129,7 @@ function routeHistory(){
  return `<details class="path14"><summary>걸어온 길 · ${k}/12장　${chapters[k]?.[0]||'완주'}</summary><div>${chapters.map(([name],i)=>i<k?`<details><summary>✓ ${i+1}장 · ${name}</summary>${reflection14(i)}</details>`:`<p>${i===k?'◆ 다음':'◇'} ${name}</p>`).join('')}</div></details>`
 }
 let fastMode=false,autoTarget=null
-function isBoss(f){return f?.mode==='boss'||f?.mode==='raid'}
+function isBoss(f){return dungeon26(f)||f?.mode==='boss'||f?.mode==='raid'}
 function secondPhase(f){return isBoss(f)&&f.enemy>0&&f.enemy<=f.max/2}
 function sceneTone(f){
  return f.mode==='story'?['#20564a','#414d75','#796032','#854f38','#13597d','#71403d','#64652f','#75613a','#573b75','#1b5670','#9c5d32','#633648'][f.chapter??progression().chapter]||'#343855':rival(f)[3]+'44'

@@ -22,7 +22,7 @@ function placeCard(){
  const [name,,,role,line,ref,dest]=places[chosen]
  return `<small>${role} · ${journey().wins.includes(chosen)?'시련 완료':'미도전'}</small><h2>${name}</h2>${encounter(chosen)}
  <details><summary>이곳의 이야기</summary>${line} <strong>${ref}</strong></details>
- <button onclick="openPage(${dest})">${pages[dest]} 열기 →</button>`
+ <button onclick="${dest===3?'gate26=1;':''}openPage(${dest})">${pages[dest]} 열기 →</button>`
 }
 function atlas(){
  if(journey().fight)return arena()
