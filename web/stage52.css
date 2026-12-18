@@ -42,3 +42,45 @@
  #app .depthStage52 .stagePlate52 .warSky20{animation:none}
  #app .depthStage52 .duel :is(.stagePlate52,.ground52,.foreground52){transform:none}
 }
+
+/* Elah • the central lane stays clear for casts and melee travel */
+#app[data-zone=battle]{max-width:1500px;padding-inline:1vw}
+#app .arena.bronze43.depthStage52{max-width:1440px;padding:0;overflow:clip;background:#121323;border-color:#604d45}
+#app .depthStage52 .head17{padding:.45rem 1rem;margin:0;background:linear-gradient(110deg,#322439,#141a2a)}
+#app .depthStage52 .head17 h2{font:800 clamp(17px,2vw,26px) Georgia,Batang,serif;color:#ffe5ac}
+#app .depthStage52 .duel.crew25{height:clamp(350px,min(54vw,62dvh),760px);border:0;border-radius:0}
+#app .depthStage52 .duel.crew25 .pos0{left:31%;top:39%}
+#app .depthStage52 .duel.crew25 .pos1{left:33%;top:75%}
+#app .depthStage52 .duel.crew25 .pos2{left:15%;top:24%}
+#app .depthStage52 .duel.crew25 .pos3{left:11%;top:52%}
+#app .depthStage52 .duel.crew25 .pos4{left:16%;top:82%}
+#app .depthStage52 .duel.crew25.size1 .unit17{left:25%;top:57%}
+#app .depthStage52 .duel.crew25 .foe1{left:69%;top:39%}
+#app .depthStage52 .duel.crew25 .foe2{left:67%;top:75%}
+#app .depthStage52 .duel.crew25 .foe3{left:85%;top:22%}
+#app .depthStage52 .duel.crew25 .foe4{left:85%;top:82%}
+#app .depthStage52 .duel.crew25 .enemy17.foe0{left:86%;top:51%;width:19%}
+#app .depthStage52 .duel.crew25 .enemy17.foe0:only-of-type,#app .depthStage52 .duel.crew25:not(:has(.foe1)) .enemy17.foe0{left:76%;width:26%}
+#app .depthStage52 .duel.crew25.line30 .enemy17.foe0{--sprite52:min(24cqh,18cqw)}
+#app .depthStage52 .duel.crew25 :is(.unit17,.enemy17)>progress{position:absolute;bottom:100%;left:14%;width:72%;height:6px;border:1px solid #19101c;border-radius:9px;overflow:hidden;accent-color:#96f691;--hp54:#8ff09a;background:#241d26}
+#app .depthStage52 .duel.crew25 .enemy17>progress{--hp54:#ff6544;accent-color:#ff6544}
+#app .depthStage52 .duel.crew25 progress::-webkit-progress-bar{background:#251c2b}
+#app .depthStage52 .duel.crew25 progress::-webkit-progress-value{background:linear-gradient(#fff8,var(--hp54) 36%,var(--hp54))}
+#app .depthStage52 .duel.crew25 :is(.unit17,.enemy17)>:is(span:not(.effects35),b){font-size:clamp(10px,1.12cqw,14px);white-space:nowrap;max-width:126%;overflow:hidden;text-overflow:ellipsis;border:0;background:#120f1d99;border-radius:10px;text-shadow:0 1px 2px black;padding:1px 5px}
+#app .depthStage52 .battleControls43{position:relative;z-index:8;margin:0;padding:6px 1%;background:linear-gradient(105deg,#1b2439,#151422 48%,#312233);border-top:2px solid #d5a35f;align-items:center}
+#app .depthStage52 .battleRoster43{margin:0;gap:5px}
+#app .depthStage52 .battleRoster43 button{background:radial-gradient(ellipse at top,#495a77,#191729);border-radius:30px 30px 7px 7px;border-color:#796c68}
+#app .depthStage52 .battleRoster43 button[aria-pressed=true]{background:linear-gradient(#ad7339,#412029);box-shadow:0 0 12px #ffbf547a;border-color:#ffe2a0}
+#app .depthStage52 .order25 button:not(:disabled){background:linear-gradient(145deg,#325476,#182139);border-color:#97ceda}
+#app .depthStage52 .order25 button.magic25:not(:disabled){background:linear-gradient(135deg,#ffe699,#da9047);color:#321c15;box-shadow:0 0 13px #edaa485c}
+#app .depthStage52>:is(p,details,.turnOrder){margin-inline:1%;padding-inline:1%}
+@media(min-width:740px){
+ #app .depthStage52 .battleControls43{display:grid;grid-template-columns:38% 1fr;gap:2%}
+ #app .depthStage52 .battleControls43 .unit25:has(.trioButtons47){grid-template-columns:24% 1fr}
+ #app .depthStage52 .battleControls43 .unit25 .trioButtons47{grid-column:2}
+}
+@media(max-width:739px){
+ #app .depthStage52 .duel.crew25{height:clamp(265px,45dvh,410px)}
+ #app .depthStage52 .battleRoster43 svg{height:28px}
+ #app .depthStage52 .battleRoster43 button{padding:1px}
+}

@@ -86,10 +86,11 @@ function arena(){
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
  <strong>${end?'✦':metric('danger',forecast35(f))}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
+ ${end?'':companyMoves25(f,'controls')}
  ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
  ${end?'':arenaPower43(f)+aimBar32(f)+badges35(f,'team')}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end&&!preBoss43(f)?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
  ${!end&&f.mode==='story'&&chapters[f.chapter]?'<details><summary>별 조건 · '+turnGoal37(f.chapter,f)+'턴 이내</summary>'+objectives37(f.chapter)+'</details>':''}
- ${end?recap(f)+storyEnding(f):companyMoves25(f)}${end?'':'<details class="battleExtra43"><summary>전투 보조 효과</summary>'+terrain22(f)+bonus24(f)+eliteWarn36(f)+'</details>'}
+ ${end?recap(f)+storyEnding(f):companyMoves25(f,"notes")}${end?'':'<details class="battleExtra43"><summary>전투 보조 효과</summary>'+terrain22(f)+bonus24(f)+eliteWarn36(f)+'</details>'}
  ${linkStrip(f)}
  ${tower27(f)&&!f.enemy&&f.floor<100?`<button class="gold" onclick="nextFloor27()">다음 층　·　${f.floor+1}층 →</button>`:''}
  <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${tower27(f)?'시련의 탑으로 돌아가기':dungeon26(f)?(end?'던전으로 돌아가기':'전투 포기'):f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`

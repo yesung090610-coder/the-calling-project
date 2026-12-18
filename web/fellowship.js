@@ -78,9 +78,9 @@ const charged25=(f,i)=>bondLevel(i)===4||((f.casts?.[i]||0)+1)%2===0
 function basic25(i){
  return 3+(jobs32[i][0]===2?1:0)+collection27()+stars26(i)+Math.ceil(allies[i][4]/4)+level25(i)+Math.floor((s.bag[s.equip]?.l||0)/5)+gearStat('attack')+synergy()
 }
-function companyMoves25(f){
+function companyMoves25(f,part="all"){
  const active=journey().party,chosen=chosenActor43(f)
- return `<div class="battleControls43">${roster43(f,chosen)}<div class="order25">${active.map(i=>{
+ const controls54=`<div class="battleControls43">${roster43(f,chosen)}<div class="order25">${active.map(i=>{
  const wait=dungeon26(f)&&order26(f)[0]!==i,hp=f.field.hp[i],m=meter25(f,i),max=unitMax(i),ready=full25(f,i),charged=charged25(f,i)
  const title=name40(i,charged)
  return `<div data-action34="${i}" ${i!==chosen?'hidden':''} class="unit25 ${wait?'wait26':''} ${hp?'':'ko25'} ${ready&&hp?'ready25':''}" style="--c:${allies[i][7]}">
@@ -88,7 +88,9 @@ function companyMoves25(f){
  <button onclick="act(${i},false)" ${hp&&!wait?'':'disabled'}>${sigil('blade')} 평타 · ${basic25(i)}</button>
  ${i===moses45?mosesControls45(f,hp,wait):stories47[i]?kitButtons47(f,i,hp,wait):rosterKits51[i]?rosterButtons51(f,i,hp,wait):`<div class="gauge25" aria-label="스킬 게이지 ${m}/2"><i class="${m?'fill25':''}"></i><i class="${ready?'fill25':''}"></i></div>
  <button class="magic25" onclick="act(${i},true)" ${wait||!hp||!ready||sealed(f)?'disabled':''}><b>${title}</b><span class="scope35">${skillInfo35(i)}</span><small>${!hp?'OUT':sealed(f)?'봉인':wait&&ready?"충전 완료":ready?(charged?'✦ 각성':'사용 가능'):'충전 '+m+' / 2'}</small></button>`}</div>`
- }).join('')}</div></div>${comboPanel27(f)}<details><summary>개인 게이지와 스킬 효과</summary>평타 두 번으로 해당 동료의 스킬을 충전해. 스킬을 쓰면 그 동료만 0으로 돌아가. 두 번째 스킬마다 각성하며 친밀도 4단계는 매번 각성해. 전체 지원은 살아 있는 모든 아군에게 적용돼. 다른 회복 기술은 가장 많이 다친 생존 동료를 회복해.
+ }).join('')}</div></div>`
+ if(part==="controls")return controls54
+ return `${part==="notes"?"":controls54}${comboPanel27(f)}<details><summary>개인 게이지와 스킬 효과</summary>평타 두 번으로 해당 동료의 스킬을 충전해. 스킬을 쓰면 그 동료만 0으로 돌아가. 두 번째 스킬마다 각성하며 친밀도 4단계는 매번 각성해. 전체 지원은 살아 있는 모든 아군에게 적용돼. 다른 회복 기술은 가장 많이 다친 생존 동료를 회복해.
  ${active.map(i=>'<p>'+allies[i][0]+' · '+(rosterKits51[i]?.map(([name])=>name).join(' / ')||allies[i][1]+' '+statLine(battleStats(i)))+'</p>').join('')}</details>`
 }
 function chooseMove(f){
