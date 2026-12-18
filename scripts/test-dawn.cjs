@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -206,18 +206,20 @@ handlers(arena())
 assert(arena().includes('data-enemy="2"'))
 pickTarget(1);assert.equal(targetIndex(fld),1)
 act(-1);act(5,true);assert.equal(fld.turn,0)
-act(5);assert.equal(fld.meters[5],1);assert.equal(fld.meters[13],0)
-act(5);act(13)
+// Set the previous actor for isolated ability fixtures. Full rotations use act directly in test-arena56.
+function prepareTurn58(i,...args){const line=formation().filter(n=>n!=null);j.fight.summary={i:line[(line.indexOf(i)+line.length-1)%line.length]};act(i,...args)}
+prepareTurn58(5);assert.equal(fld.meters[5],1);assert.equal(fld.meters[13],0)
+prepareTurn58(5);prepareTurn58(13)
 assert.equal(fld.meters[5],2);assert.equal(fld.meters[13],1)
 fld.field.mark=0;fld.enemy=100
-act(5,true);assert.equal(fld.meters[5],0);assert.equal(fld.meters[13],1)
+prepareTurn58(5,true);assert.equal(fld.meters[5],0);assert.equal(fld.meters[13],1)
 assert(fld.summary.skill)
 assert.equal(fld.summary.procs[0],'DEF +2')
 assert.equal(fld.hp,teamHP25(fld))
 fld.field.hp[5]=0;fld.hp=teamHP25(fld);const prev=fld.turn
 act(5);assert.equal(prev,fld.turn)
 fld.field.hp[30]=2;fld.meters[30]=2;fld.roll=1
-act(30,true);assert(fld.field.hp[30]>2)
+prepareTurn58(30,true);assert(fld.field.hp[30]>2)
 fld.field.escorts.fill(0);fld.enemy=1;act(13)
 assert.equal(fld.enemy,0);assert(arena().includes('MVP'))
 validatePack(snapshot());j.fight=null
@@ -525,7 +527,7 @@ for(let k=0;k<6;k++){
  const f=j.fight
  assert.equal(f.depth,k);handlers(arena());validatePack(snapshot())
  const wrong=order26(f)[1];act(wrong);assert.equal(f.turn,0)
- lead26(wrong);assert.equal(order26(f)[0],wrong);lead26(order26(f)[1]);assert.equal(order26(f)[0],wrong)
+ assert.notEqual(order26(f)[0],wrong)
  for(let step=0;step<50&&f.hp&&f.enemy;step++){
   if(k===5&&step===5){drink26();assert(f.water)}
   const move=chooseMove(f)
@@ -567,7 +569,7 @@ leaveTrial()
 enter26(3,false)
 const heat26=j.fight
 heat26.turn=1
-lead26(0)
+const heatLine=formation().filter(i=>i!=null);heat26.summary={i:heatLine.at(heatLine.indexOf(0)-1)}
 const first26=order26(heat26)[0]
 heat26.meters[first26]=2
 act(first26,true)
@@ -752,12 +754,12 @@ pickTarget(2);row32.meters[5]=2;act(5,true)
 assert.equal(row32.summary.mark,2);assert.equal(row32.enemy,300)
 assert.deepEqual(row32.field.escorts,[1,0,1,1])
 pickTarget(4);assert.equal(targetIndex(row32),1)
-act(13);assert.equal(shield32(row32),false)
+prepareTurn58(13);assert.equal(shield32(row32),false)
 pickTarget(3);row32.meters[5]=row32.meters[29]=2
 const pair32=duos27.findIndex(([a,b])=>a===5&&b===29||a===29&&b===5)
-assert(pair32>=0);act(duos27[pair32][0],true,pair32)
+assert(pair32>=0);prepareTurn58(duos27[pair32][0],true,pair32)
 assert.equal(row32.summary.mark,3);assert.equal(row32.field.escorts[3],1)
-pickTarget(0);act(5);assert(row32.enemy<300)
+pickTarget(0);prepareTurn58(5);assert(row32.enemy<300)
 validatePack(snapshot());j.fight=null
 s.xp=threshold(10);s.xpCurve=1;delete p14.rewardLevel32
 const pre32=p14.tickets,ore32=p14.ore,word32=l29.words
@@ -821,22 +823,22 @@ assert.deepEqual({...count35},{single:5,row:5,enemies:8,allies:14})
  let f=fresh(3)
  f.field.escorts[2]=20;f.field.escorts[3]=20
  assert(!canAim32(f,0));assert(!canAim32(f,3))
- act(13,true)
+ prepareTurn58(13,true)
  assert.deepEqual(f.field.escorts,[0,0,20,20]);assert.equal(f.enemy,100)
  assert.deepEqual(f.summary.hits.map(h=>h.k),[1,2])
  assert(canAim32(f,0));assert(canAim32(f,3))
  f.meters[13]=2
- act(13,true)
+ prepareTurn58(13,true)
  assert(f.summary.hits.some(h=>h.k===0));assert(f.summary.hits.some(h=>h.k===3));assert(f.enemy<100)
  f=fresh();f.field.hp[13]=5;f.field.hp[5]=5;f.field.hp[6]=0
- act(1,true)
+ prepareTurn58(1,true)
  assert(f.summary.heals.some(v=>v.n===13));assert(f.summary.heals.some(v=>v.n===5))
  assert.equal(f.field.hp[6],0)
  f=fresh();f.field.escorts=[0,0,0,0];f.field.mark=0;f.enemy=54
- act(5,false)
+ prepareTurn58(5,false)
  assert.equal(f.enemy,50);assert.equal(f.summary.hit,0);assert(f.summary.entering);assert.equal(f.phaseTurn35,f.turn)
  assert.equal(intent31(f).name,phaseBook35[0][1]);assert(arena().includes('거인의 분노'))
- f.meters[6]=2;act(6,true)
+ f.meters[6]=2;prepareTurn58(6,true)
  assert(!f.summary.entering);assert(f.fx35?.wardTurns===1||f.fx35?.ward==null)
  validatePack(snapshot())
  f=fresh();f.field.escorts=[0,0,0,0];f.field.mark=0
@@ -1066,7 +1068,7 @@ vm.runInContext(`
   f.field.mark=targetIndex(f);assert.equal(f.field.mark,4)
   f.field.escorts[3]=0;f.field.mark=0;f.enemy=1
   const before={hp:f.field.hp[5],turn:f.turn,meter:f.meters[5]}
-  act(5)
+  prepareTurn58(5)
   assert.equal(f.siege43.wave,wave)
   assert.equal(f.field.hp[5],before.hp)
   assert.equal(f.meters[5],Math.min(2,before.meter+1))
@@ -1079,7 +1081,7 @@ vm.runInContext(`
  const bad=JSON.parse(snapshot());bad.game.journey.fight.siege43.wave=4
  assert.throws(()=>validatePack(JSON.stringify(bad)))
  f.field.escorts.fill(0);f.field.mark=0;f.enemy=1
- act(5);assert.equal(f.enemy,0);assert(f.prize);assert.equal(p.chests[1],prize+1);assert.equal(p.tickets,1)
+ prepareTurn58(5);assert.equal(f.enemy,0);assert(f.prize);assert.equal(p.chests[1],prize+1);assert.equal(p.tickets,1)
  act(5);assert.equal(p.chests[1],prize+1);validatePack(snapshot())
  console.log('PASS: real 5/5/boss+4 flow, targeting, save validation, carry-over and single charge and reward')
 })()
@@ -1096,7 +1098,7 @@ vm.runInContext(`
  const make=i=>({dataset:{actorPick43:String(i),action34:String(i)},setAttribute(k,v){this[k]=v}})
  const pick=[5,13].map(make),controls=[5,13].map(make)
  chooseActor43(13,{closest:()=>({querySelectorAll:n=>n==='[data-action34]'?controls:pick})})
- assert.equal(chosenActor43(f),13);assert.equal(controls[0].hidden,true);assert.equal(controls[1].hidden,false)
+ assert.equal(chosenActor43(f),5);act(5);assert.equal(chosenActor43(f),13)
  assert(layout().includes('data-action34="5" hidden'))
  f.field.hp[13]=0;assert.equal(chosenActor43(f),5)
  handlers(layout())
@@ -1132,7 +1134,7 @@ vm.runInContext(`
    if(spec.count){assert(!canAim32(f,0));f.field.escorts.fill(0)}
    assert(canAim32(f,0))
    f.field.mark=0;f.enemy=1
-   const actor=mode==='depth'?order26(f)[0]:13
+   const actor=order26(f)[0]
    const ally=party.find(i=>i!==actor),meters=meter25(f,ally)
    const health=JSON.stringify(f.field.hp)
    act(actor)
@@ -1177,17 +1179,17 @@ vm.runInContext(`
  handlers(skills42(13,true));assert(skills42(13,true).includes('재앙 10종'))
  assert(arena().includes('act(13,true,-1,0)')&&arena().includes('act(13,true,-1,2)'))
  act(13,true,-1,2);assert.equal(f.turn,0)
- act(13,true,-1,0)
+ prepareTurn58(13,true,-1,0)
  assert.equal(f.summary.moses45,0);assert.equal(f.summary.hits.length,1);assert.equal(f.field.escorts[1],30)
  assert.equal(exodus45(f),2);assert(meter25(f,13)<2)
- act(13);assert.equal(exodus45(f),3)
- f=begin();act(13,true,-1,1)
+ prepareTurn58(13);assert.equal(exodus45(f),3)
+ f=begin();prepareTurn58(13,true,-1,1)
  assert.equal(f.summary.moses45,1);assert.equal(f.summary.hits.length,2);assert(f.summary.hits.every(a=>a.k<=2&&a.k>0))
  assert.equal(exodus45(f),2)
  for(let k=0;k<10;k++){
   f=begin();f.exodus45=6;f.field.escorts.fill(0);f.field.mark=0;const meter=f.meters[13]
   Math.random=()=>((k+.5)/10)
-  act(13,true,-1,2)
+  prepareTurn58(13,true,-1,2)
   assert.equal(f.summary.plague45,k);assert.equal(f.summary.moses45,2);assert(f.log.includes(calamities45[k][0]))
   assert(f.summary.damage>0);assert.equal(exodus45(f),0);assert.equal(f.meters[13],meter)
   assert(stampMoses45(2,k,false).includes(calamities45[k][0]))
@@ -1195,7 +1197,7 @@ vm.runInContext(`
  Math.random=rand
  j.fight=null;mission('story');f=j.fight
  f.exodus45=5;f.field.escorts.fill(0);f.field.mark=0;f.enemy=1
- act(13);assert.equal(f.front44.wave,2);assert.equal(exodus45(f),6)
+ prepareTurn58(13);assert.equal(f.front44.wave,2);assert.equal(exodus45(f),6)
  assert(!mosesControls45(f,10,false).includes('undefined'))
  validatePack(snapshot());const bad=JSON.parse(snapshot());bad.game.journey.fight.exodus45=7
  assert.throws(()=>validatePack(JSON.stringify(bad)))
@@ -1225,22 +1227,22 @@ vm.runInContext(`
  Math.random=()=>.99
  let f=start();f.field.escorts.fill(0);f.field.mark=0;f.enemy=180
  // No immediate tick on the cast. Duration follows player actions, not fighter identity.
- act(13,true,-1,0)
+ prepareTurn58(13,true,-1,0)
  assert.equal(affliction46(f,0,'bite'),3);assert(f.log.includes('출혈 3턴'));assert(badges35(f,0).includes('출혈'))
  assert(!f.summary.hits.some(x=>x.ail46))
  for(let remain=2;remain>=-1;remain--){
-  act(4)
+  prepareTurn58(4)
   const hits=f.summary.hits.filter(x=>x.ail46)
   if(remain>=0){assert.equal(hits.length,1);assert.equal(hits[0].damage,2);assert(f.log.includes('출혈 피해 2'))}
   else assert.equal(hits.length,0)
   assert.equal(affliction46(f,0,'bite'),Math.max(0,remain))
  }
  f=start('depth');f.field.escorts.fill(0);f.field.mark=0;f.enemy=100
- act(13,true,-1,0);assert.equal(affliction46(f,0,'bite'),3)
+ prepareTurn58(13,true,-1,0);assert.equal(affliction46(f,0,'bite'),3)
  for(let id=0;id<10;id++){
   f=start();f.enemy=130;f.field.escorts.fill(70);f.field.mark=1;f.exodus45=6
   Math.random=()=>((id+.5)/10)
-  act(13,true,-1,2)
+  prepareTurn58(13,true,-1,2)
   const [,,,fx,,scope]=calamities45[id]
   if(fx)assert.equal(affliction46(f,1,fx),ailDuration46(fx))
   else assert(!f.ail46)
@@ -1263,7 +1265,7 @@ vm.runInContext(`
  assert(weakenAil46(f,40)<=10)
  setupFront44(f,3);f.field.escorts.fill(0);f.field.mark=0
  f.enemy=Math.floor(f.max/2)+1;addAil46(f,0,'bite')
- act(4)
+ prepareTurn58(4)
  assert(secondPhase(f));assert(f.summary.entering);assert.equal(f.enemy,Math.floor(f.max/2))
  Math.random=random;j.fight=null
 })()
@@ -1282,34 +1284,34 @@ vm.runInContext(`
   f.meters[5]=f.meters[0]=2;return f
  }
  let f=start(3,0,true)
- act(5,true,-1,0)
+ prepareTurn58(5,true,-1,0)
  assert.equal(f.summary.trio47,'5b');assert(f.summary.hits.every(x=>x.k===1))
  if(f.field.escorts[0])assert.equal(affliction46(f,1,'quarry47'),3)
  assert.equal(affliction46(f,0,'quarry47'),0)
- f=start();act(5)
+ f=start();prepareTurn58(5)
  assert.equal(f.summary.trio47,'5a');assert.equal(affliction46(f,0,'quarry47'),3)
  validatePack(snapshot())
  const t=JSON.parse(snapshot());t.game.journey.party=t.game.journey.party.filter(i=>i!==5)
  assert(!validAil46(t.game.journey.fight,t.game.journey.party))
  f.meters[5]=2
- act(5,true,-1,1)
+ prepareTurn58(5,true,-1,1)
  assert.equal(f.summary.trio47,'5c');assert(f.summary.marked47);assert(!affliction46(f,0,'quarry47'))
  f=start(3,1);assert.equal(intent31(f).giant47,'sweep')
- act(0,true,-1,1)
+ prepareTurn58(0,true,-1,1)
  assert(f.log.includes('전용기 차단'));assert(!gap47(f));assert(silenced46(f));assert(f.summary.answer.includes('거인의 찌르기'))
  assert.equal(affliction46(f,0,'decree47'),1)
- f=start(3,1);act(4)
+ f=start(3,1);prepareTurn58(4)
  assert(gap47(f));assert(!intent31(f).special);assert(giantCue47(f).includes('+22%'))
  validatePack(snapshot())
  const invalid=JSON.parse(snapshot());invalid.game.journey.fight.gap47++
  assert.throws(()=>validatePack(JSON.stringify(invalid)))
- act(5,true,-1,1)
+ prepareTurn58(5,true,-1,1)
  assert(f.summary.gapHit47);assert(!gap47(f))
  f=start()
  f.field.hp[5]-=11;f.field.hp[4]-=5;f.hp=teamHP25(f)
- act(0,true,-1,0)
+ prepareTurn58(0,true,-1,0)
  assert.equal(f.summary.damage,0);assert(f.summary.heals.length>=2);assert(f.log.includes('아군 보호막'))
- f=start();act(0,true,-1,1);assert.equal(affliction46(f,0,'counsel47'),2)
+ f=start();prepareTurn58(0,true,-1,1);assert.equal(affliction46(f,0,'counsel47'),2)
  const stat=[50,20,10]
  assert(tierStats47(0,stat)[0]>tierStats47(5,stat)[0])
  assert(tierStats47(5,stat)[0]>tierStats47(1,stat)[0])
@@ -1338,7 +1340,7 @@ vm.runInContext(`
  mission('story');const f=j.fight
  setupFront44(f,3);f.meters[4]=2
  const guards=f.field.escorts.slice()
- act(4,true,-1,1)
+ prepareTurn58(4,true,-1,1)
  assert.equal(f.summary.trio47,'4c')
  assert(f.summary.hits.filter(x=>x.damage).length>=2)
  assert(f.summary.hits.every(x=>x.k>0))
@@ -1353,7 +1355,7 @@ vm.runInContext(`
   assert(pierce.resisted<normal.resisted)
  }
  f.meters[4]=2
- act(4,true,-1,0)
+ prepareTurn58(4,true,-1,0)
  assert.equal(f.summary.trio47,'4b');assert(f.log.includes('아군 보호막'))
  assert.equal(f.summary.damage,0);assert.equal(f.summary.heal,0)
  j.fight=null;Math.random=old
@@ -1367,13 +1369,13 @@ vm.runInContext(`
  Math.random=()=>.99
  mission('story');let f=j.fight
  f.field.hp[4]-=10;f.hp=teamHP25(f);f.meters[4]=1;f.meters[14]=2
- act(14,true,-1,0)
+ prepareTurn58(14,true,-1,0)
  assert.equal(f.summary.trio47,'db');assert.equal(f.summary.charge49,4)
  assert.equal(f.summary.damage,0);assert(f.summary.heal>0);assert.equal(meter25(f,4),2)
  validatePack(snapshot())
  j.fight=null;enter26(2);f=j.fight;setupFront44(f,3)
  f.queue=[14];f.field.escorts.fill(0);f.field.mark=0;f.meters[14]=2
- act(14,true,-1,1)
+ prepareTurn58(14,true,-1,1)
  assert.equal(f.summary.trio47,'dc');assert.equal(affliction46(f,0,'lionWard49'),1)
  assert(weakenAil46(f,25)<=12);assert(f.log.includes('반격 −55%'))
  validatePack(snapshot())
@@ -1443,7 +1445,7 @@ vm.runInContext(`
     const before=f.turn
     assert(rosterButtons51(f,i,f.field.hp[i],false).includes(title))
     assert(canRoster51(f,i,k))
-    act(i,true,-1,k)
+    prepareTurn58(i,true,-1,k)
     assert.equal(f.turn,before+1)
     assert.equal(f.summary.trio47,key)
     assert.equal(f.meters[i],0)
@@ -1477,14 +1479,14 @@ vm.runInContext(`
  const tabithaFight=giveFight(8,'story')
  tabithaFight.field.hp[13]=0
  tabithaFight.hp=teamHP25(tabithaFight)
- act(8,true,-1,1)
+ prepareTurn58(8,true,-1,1)
  assert(tabithaFight.field.hp[13]>0&&tabithaFight.log.includes('부활'))
  validatePack(snapshot())
  const jonahWorkout=mode=>{
   const f=giveFight(24,mode),key=rosterKey51(24,1)
   f.field.escorts[0]=100;f.field.escorts[1]=100
   const blocked=f.field.escorts.slice(2)
-  act(24,true,-1,1)
+  prepareTurn58(24,true,-1,1)
   assert(f.summary.hits.find(x=>x.k===1)?.damage>0&&f.summary.hits.find(x=>x.k===2)?.damage>0)
   assert.equal(f.summary.trio47,key)
   assert(f.log.includes('깊음의 물결'))
@@ -1494,10 +1496,10 @@ vm.runInContext(`
  let f=giveFight(26)
  f.field.escorts[0]=100;f.field.escorts[1]=100
  const bleed=rosterKey51(26,0)
- act(26,true,-1,0)
+ prepareTurn58(26,true,-1,0)
  assert(affliction46(f,1,bleed))
  const original=f.field.stats[26][0]
- act(0)
+ prepareTurn58(0)
  assert(f.summary.hits.some(x=>x.ail46===bleed))
  assert(f.field.stats[26][0]>original)
  assert(!f.field.stats[13]?.[0])
@@ -1507,7 +1509,7 @@ vm.runInContext(`
  const invalid=JSON.parse(snapshot());invalid.game.journey.fight.ail46[1]={'r9-0':1}
  assert.throws(()=>validatePack(JSON.stringify(invalid)))
  f=giveFight(3);f.field.escorts.fill(0);f.field.mark=0;f.enemy=f.max
- if(f.max>25){act(3,true,-1,0);assert(f.log.includes('대장 기절'))}
+ if(f.max>25){prepareTurn58(3,true,-1,0);assert(f.log.includes('대장 기절'))}
  j.fight=null;Math.random=rand
 })()
 console.log('PASS: 27 additional kits / 54 unique skills in real story and dungeon combat, new FX on both forms, valid saves, reachability, and effect ownership')

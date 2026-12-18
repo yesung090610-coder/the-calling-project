@@ -16,7 +16,7 @@ function gatePage26(){
  ${frontPreview44('depth',k)}${comparePower41('depth',k)}<div class="entrySet36">${entryRule36('depth')}${depthReward36(k)}</div>
  <div><button class="gold" onclick="${f?'openPage(8)':'enter26('+k+')'}">${f?'전투로 복귀':cleared26(k)?'연습 입장':'던전 입장'}　→</button> <button onclick="openPage(12)">덱 편성</button>${k===4?` <button onclick="watchTrio47(-1,1)">골리앗 연출 보기</button>`:''}</div></div></div>
  <button class="jump27" onclick="byId('tower27').scrollIntoView({block:'center'})">시련의 탑　·　${ascent27().floor} / 100층　↓</button><div class="paths26">${depths26.map((v,n)=>`<button aria-pressed="${n===k}" onclick="gate26=${n};go(3)" style="--glow:${v[10]}"><i style="${vista22(v[2])}"></i><span>${cleared26(n)?'✓ ':'0'+(n+1)+' '}${v[0]}</span>${depthReward36(n)}</button>`).join('')}</div>
- <details><summary>전투 안내 · 속도와 역할</summary><p>속도가 빠른 동료부터 한 번씩 행동해. 같은 속도면 배치 순서가 먼저야. 전열 두 명이 적의 공격을 주로 받아. 각자 평타 두 번으로 스킬을 열고, 스킬을 쓰면 동료별 특기가 발동해.</p><p>출혈 · 이후 2턴 출혈 피해 +3<br>보호막 · 피해 10을 막는 보호막<br>기절 · 이번 반격 기절로 취소<br>침묵 · 2턴 침묵으로 적 위력 최대 5<br>불길 억제 · 풀무불의 광역 화염 차단</p></details><small>지역마다 하루 첫 승리에 보상 지급 · 입장 무료 · 성경 사건을 바탕으로 재구성한 전투</small></section>${towerPanel27()}<details ${day.hit?"open":""}><summary>지식의 수호자 · 복습 퀴즈</summary>${battle()}</details>`
+ <details><summary>전투 안내 · 순서와 역할</summary><p>편성 순서대로 한 명씩 행동하고 쓰러진 동료는 건너뛰어. 전열 두 명이 적의 공격을 주로 받아. 각자 평타 두 번으로 스킬을 열고, 스킬을 쓰면 동료별 특기가 발동해.</p><p>출혈 · 이후 2턴 출혈 피해 +3<br>보호막 · 피해 10을 막는 보호막<br>기절 · 이번 반격 기절로 취소<br>침묵 · 2턴 침묵으로 적 위력 최대 5<br>불길 억제 · 풀무불의 광역 화염 차단</p></details><small>지역마다 하루 첫 승리에 보상 지급 · 입장 무료 · 성경 사건을 바탕으로 재구성한 전투</small></section>${towerPanel27()}<details ${day.hit?"open":""}><summary>지식의 수호자 · 복습 퀴즈</summary>${battle()}</details>`
 }
 function enter26(k,front=true){
  const j=journey(),a=depths26[k]
@@ -49,10 +49,9 @@ function spoils26(f){
 }
 const speed26=i=>({'제어':15,'지원':14,'공격':13,'치유':12,'수호':11}[trait26(i)])+i%3
 function order26(f){
- const line=formation().filter(i=>i!=null&&standing(i)).sort((a,b)=>speed26(b)-speed26(a))
- if(!dungeon26(f))return line
- const q=f.queue.filter(i=>standing(i))
- return q.length?q:line
+ const line=formation().filter(i=>i!=null)
+ const start=line.indexOf(f.summary?.i)+1
+ return line.slice(start).concat(line.slice(0,start)).filter(standing)
 }
 function drink26(){
  const f=journey().fight
@@ -66,8 +65,8 @@ const wall26=f=>Math.max(0,(standing(4)&&journey().party.includes(4)?4:6)-waveTu
 function status26(f){
  const t=waveTurn44(f)+1,k=f.depth
  const tip=['탈출까지 '+(13-t)+'턴 · 모세 +6',wall26(f)?'성벽 유지 · '+wall26(f)+'턴 후 붕괴':'성벽 붕괴 · 피해 +5',t%3?'맹공까지 '+(3-t%3)+'턴':'맹공 경고',t%2?'다음 턴 불길':'🔥 전원 −1 · 치유형으로 해제',giant47(f)?gap47(f)?'✦ 약점 노출 · 피해 +22%':'다음 공격 · '+intent31(f).name:t%3?'약점까지 '+(3-t%3)+'턴':'✦ 약점 노출 ×2','시험 '+f.wave+' / 3'][k]
- return `<div class="flow26"><b>${beforeFinal44(f)&&k!==5?'다음 기술 · '+intent31(f).name:tip}</b>${k===5?`<button onclick="drink26()" ${f.water||injured(f)==null?'disabled':''}>${f.water?'식수 소진':'식수 · 전원 HP +10'}</button>`:''}<span>행동 순서　${order26(f).map((i,n)=>n&&!f.changed?`<button onclick="lead26(${i})" title="이번 차례로 당기기">${allies[i][0]} ${speed26(i)} ↑</button>`:allies[i][0]+' '+speed26(i)).join(' › ')}</span>
- <small>${f.changed?'이번 라운드 순서 변경 완료':'라운드당 한 번 ↑로 순서 변경'}　${f.bleed?'출혈 '+f.bleed+'턴 ':''}${f.silence?'침묵 '+f.silence+'턴 ':''}${f.shield?'보호막 '+f.shield:''}</small></div>`
+ return `<div class="flow26"><b>${beforeFinal44(f)&&k!==5?'다음 기술 · '+intent31(f).name:tip}</b>${k===5?`<button onclick="drink26()" ${f.water||injured(f)==null?'disabled':''}>${f.water?'식수 소진':'식수 · 전원 HP +10'}</button>`:''}<span>행동 순서　${order26(f).map(i=>allies[i][0]).join(' › ')}</span>
+ <small>편성 순서 고정　${f.bleed?'출혈 '+f.bleed+'턴 ':''}${f.silence?'침묵 '+f.silence+'턴 ':''}${f.shield?'보호막 '+f.shield:''}</small></div>`
 }
 function rules26(f,i,skill,d){
  const k=f.depth,role=trait26(i),tags=[]
@@ -170,13 +169,4 @@ function chains26(prizes){
   if(run===7&&!l.seven){l.seven=true;s.box+=3;prizes.push('7일 연속 · 뽑기권 +3')}
   if(run===30&&!l.month){l.month=true;l.rare=(l.rare||0)+2;prizes.push('30일 연속 · SR 이상 동료권 +2')}
  }
-}
-function lead26(i){
- const f=journey().fight
- if(lockedTab||!dungeon26(f)||!f.hp||!f.enemy||f.changed||document.querySelector('.arena[aria-busy="true"]'))return
- const q=order26(f)
- if(q.indexOf(i)<1)return
- f.queue=[i,...q.filter(id=>id!==i)];f.changed=true;autoTarget=null
- const y=window.scrollY;go(8);window.scrollTo(0,y)
- cue34(document.querySelector('[data-unit="'+i+'"]'),'#9cefff',[392,523])
 }

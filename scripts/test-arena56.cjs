@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-ctx.location={search:'?arena=57'}
+ctx.location={search:'?arena=58'}
 ctx.URLSearchParams=URLSearchParams
 ctx.document.querySelector=()=>null
 ctx.localStorage.setItem=()=>assert.fail('unexpected save')
@@ -20,7 +20,20 @@ assert.equal((app.innerHTML.match(/class="keys57"/g)||[]).length,5)
 assert.equal((app.innerHTML.match(/data-enemy=/g)||[]).length,5)
 for(let n=0;n<4;n++){rehearsalScene56=n;go(8);assert(app.innerHTML.includes('data-place="'+theatres56[n][0]+'"'))}
 act(5,true,-1,0)
-assert.equal(journey().fight.turn,1)
+const j58=journey()
+act(5,false)
+act(13,true,-1,2)
+assert.equal(j58.fight.turn,1)
+for(const i of [4,13,16,14,5]){
+ j58.fight=JSON.parse(JSON.stringify(j58.fight))
+ assert.equal(chooseMove(j58.fight).i,i)
+ assert.equal(chosenActor43(j58.fight),i)
+ act(i,false)
+ assert.equal(j58.fight.summary.i,i)
+}
+j58.fight.field.hp[4]=0
+assert.equal(chosenActor43(j58.fight),13)
+assert.equal(j58.fight.turn,6)
 rehearsal56()
 assert.equal(journey().fight.turn,0)
 assert(!readyCloud)

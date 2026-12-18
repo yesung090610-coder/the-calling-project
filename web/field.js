@@ -61,7 +61,7 @@ function partyField(f,end){
  return formation().map((i,k)=>{
   if(i===null)return ''
   const hp=f.field.hp[i]
-  return `<aside class="unit17 pos${k} ${!end&&chosenActor43(f)===i?"selected56":""} ${hp?'':'down17'} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}">${figure(i,false,bondLevel(i)===4,false,true)}${typeof groundShadow52==='function'?groundShadow52():''}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress>${!end&&hp&&!dungeon26(f)?`<button class="pick56" aria-label="${allies[i][0]} 선택" onclick="fieldPick56(${i})"></button>`:''}</aside>`
+  return `<aside class="unit17 pos${k} ${!end&&chosenActor43(f)===i?"selected56":""} ${hp?'':'down17'} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}">${figure(i,false,bondLevel(i)===4,false,true)}${typeof groundShadow52==='function'?groundShadow52():''}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress>${!end&&hp&&chosenActor43(f)===i?`<button class="pick56" aria-label="${allies[i][0]} 선택" onclick="fieldPick56(${i})"></button>`:''}</aside>`
  }).join('')
 }
 function fieldEnemy(f,k,end){
@@ -86,11 +86,11 @@ function arena(){
  ${stageDepth?stageScenery52(f):bronzeSky43(f)}${frontVfx44(f)}${s.simple?"":weather56(scene)}${partyField(f,end)}
 
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
- <strong>${end?'✦':`<span>반격</span> ${metric('danger',forecast35(f))} <span>${threat==null?'':allies[threat][0]}</span>`}</strong>
+ <strong>${end?'✦':`<span>지금 ${allies[chosenActor43(f)][0]} · 반격</span> ${metric('danger',forecast35(f))} <span>${threat==null?'':allies[threat][0]}</span>`}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
  ${end?'':companyMoves25(f,'controls')}</div>
  ${end&&exhibition56?'<button class="gold" onclick="rehearsal56()">다시 대결</button>':''}
- ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
+ ${end?'':`<div class="turnOrder"><span>${allies[chosenActor43(f)][0]+' 차례'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
  ${end?'':arenaPower43(f)+aimBar32(f)+badges35(f,'team')}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end&&!preBoss43(f)?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
  ${!end&&f.mode==='story'&&chapters[f.chapter]?'<details><summary>별 조건 · '+turnGoal37(f.chapter,f)+'턴 이내</summary>'+objectives37(f.chapter)+'</details>':''}
  ${end?recap(f)+storyEnding(f):companyMoves25(f,"notes")}${end?'':'<details class="battleExtra43"><summary>전투 보조 효과</summary>'+terrain22(f)+bonus24(f)+eliteWarn36(f)+'</details>'}

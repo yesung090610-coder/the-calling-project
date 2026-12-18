@@ -1,6 +1,6 @@
 // A rehearsal is a disposable in-memory game, using the same turn resolver and
 // renderer as the campaign. It never starts the account sync loop or saves a deck.
-const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57)$/)
+const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57|58)$/)
 const theatres56=[
  ['valley','엘라 골짜기','valley55.webp'],
  ['sea','홍해','sea56.webp'],
@@ -33,7 +33,7 @@ function rehearsal56(){
  }
  formation()
  const f=j.fight={field:deployLine(false),practice:true,i:0,max:126,enemy:126,hp:teamMax25(),turn:0,charge:0,used:[],
-  meters:Object.fromEntries(j.party.map(i=>[i,2])),casts:{},exodus45:6,log:'전장 체험 · 원하는 동료를 선택하고 스킬을 사용해 봐. 체험 기록은 저장되지 않아.'}
+  meters:Object.fromEntries(j.party.map(i=>[i,2])),casts:{},exodus45:6,log:'전장 체험 · 편성 순서대로 스킬을 사용해 봐. 체험 기록은 저장되지 않아.'}
  army30(f,2,14)
  openPage(8)
 }

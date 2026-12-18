@@ -9,7 +9,7 @@ const duos27=[
 function duoActor27(f,k){
  const ids=duos27[k].slice(0,2)
  if(!ids.every(i=>journey().party.includes(i)&&standing(i)&&full25(f,i)))return null
- const actor=dungeon26(f)?order26(f)[0]:ids[0]
+ const actor=order26(f)[0]
  return ids.includes(actor)?actor:null
 }
 function comboPanel27(f){

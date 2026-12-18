@@ -81,7 +81,7 @@ function basic25(i){
 function companyMoves25(f,part="all"){
  const active=journey().party,chosen=chosenActor43(f)
  const controls54=`<div class="battleControls43">${roster43(f,chosen)}<div class="order25">${active.map(i=>{
- const wait=dungeon26(f)&&order26(f)[0]!==i,hp=f.field.hp[i],m=meter25(f,i),max=unitMax(i),ready=full25(f,i),charged=charged25(f,i)
+ const wait=order26(f)[0]!==i,hp=f.field.hp[i],m=meter25(f,i),max=unitMax(i),ready=full25(f,i),charged=charged25(f,i)
  const title=name40(i,charged)
  return `<div data-action34="${i}" ${i!==chosen?'hidden':''} class="unit25 ${wait?'wait26':''} ${hp?'':'ko25'} ${ready&&hp?'ready25':''}" style="--c:${allies[i][7]};${abilityStyle56(i)}">
  <div>${cardArt24(i)}<span><b>${allies[i][0]}　Lv.${level25(i)}</b>${badge32(i)}<small>HP ${hp} / ${max}</small><progress value="${hp}" max="${max}"></progress></span></div>
@@ -100,7 +100,7 @@ function chooseMove(f){
  }
  const moves=[]
  for(const i of journey().party.filter(standing)){
-  if(dungeon26(f)&&order26(f)[0]!==i)continue
+  if(order26(f)[0]!==i)continue
   const a=basic25(i),[d,h,b]=battleStats(i),patient=injured(f),[scope]=spellBook35[i]
   moves.push({i,skill:false,score:a+(full25(f,i)?0:journey().party.some(n=>n!==i&&standing(n)&&full25(f,n)&&duos27.some(([x,y])=>x===i&&y===n||x===n&&y===i))?100:2)})
   if(i===moses45&&!sealed(f)){
@@ -149,7 +149,7 @@ function chooseMove(f){
 function act(i,skill=false,pair=-1,moses=null){
  const j=journey(),f=j.fight
  if(lockedTab||!f||!f.hp||!f.enemy||!j.party.includes(i)||!standing(i)||document.querySelector('.arena[aria-busy="true"]'))return
- if(dungeon26(f)&&order26(f)[0]!==i)return
+ if(order26(f)[0]!==i)return
  const duo=duos27[pair]
  if(pair!==-1&&(!skill||!duo||duoActor27(f,pair)!==i))return
  selected43={fight:f,i}
