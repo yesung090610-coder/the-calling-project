@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -130,7 +130,7 @@ console.log('PASS: edit time, focus, reflection, automation and navigation stop'
 const queue=[],seen=[]
 const gradient={addColorStop(){}}
 const paintCtx=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(o,k)=>o[k]||((...args)=>assert(!args.some(Number.isNaN)))})
-const node=()=>({...el(),isConnected:true,clientWidth:320,clientHeight:200,animate:()=>({}),append(n){if(n.textContent)seen.push(n.textContent)},setAttribute(){},removeAttribute(){},remove(){},getContext:()=>paintCtx,querySelectorAll:()=>[],querySelector:()=>node()})
+const node=()=>({...el(),getBoundingClientRect:()=>({left:0,top:0,width:320,height:200}),isConnected:true,clientWidth:320,clientHeight:200,animate:()=>({}),append(n){if(n.textContent)seen.push(n.textContent)},setAttribute(){},removeAttribute(){},remove(){},getContext:()=>paintCtx,querySelectorAll:()=>[],querySelector:()=>node()})
 const board=node(),stage=node()
 stage.firstElementChild=node();stage.lastElementChild=node()
 board.querySelector=k=>k==='.duel'?stage:node()
@@ -154,7 +154,7 @@ stage.insertAdjacentHTML=(_,markup)=>overlays.push(markup)
 stage.querySelector=k=>({...node(),offsetLeft:50,offsetTop:60})
 for(const reduced of [true,false])for(const fast of [true,false]){
  ctx.matchMedia=()=>({matches:reduced});ctx.fast=fast
- vm.runInContext(`fastMode=fast;oldEffects({...j.fight,summary:{i:5,skill:true,damage:9,heal:0,hit:2,exposed:5,mark:0,procs:{}}})`,ctx)
+ vm.runInContext(`fastMode=fast;oldEffects({...j.fight,summary:{i:5,skill:true,damage:9,heal:0,hit:2,exposed:5,mark:0,procs:{}}},{...intent31(j.fight),blows:[{k:0,loss:2}]})`,ctx)
  while(queue.length)queue.shift()()
  assert(!board.busy)
 }
@@ -637,4 +637,35 @@ for(let n=1;n<=5;n++)for(let c=0;c<12;c++){
  j.fight=null;byId('moment').close()
 }
 console.log('PASS: 60 formations, targets, counter, opening and save validation')
+`,ctx)
+
+ctx.document.createElement=node
+ctx.stage31=stage
+vm.runInContext(`
+for(let i=0;i<10;i++){
+ const moves=new Set()
+ for(let turn=0;turn<enemies[i][4].length;turn++){
+  const f={i,turn,army:{stage:5},field:{escorts:[9,0,9,9],hp:{13:30,28:10}},meters:{13:1,28:2}}
+  const m=intent31(f)
+  moves.add(m.special)
+  assert(glyph31[m.art]);assert(tell31(f).includes(m.name))
+  for(let d=0;d<24;d++){
+   m.blows=blows31(f,m,d)
+   assert.equal(m.blows.reduce((a,v)=>a+v.loss,0),d)
+   assert(!m.blows.some(v=>v.k===2))
+  }
+  if(m.special)assert([13,28].includes(focus31(f,[13,28],[13])))
+  counterFX31(stage31,stage31.firstElementChild,f,m,1,(ms,fn)=>fn(),()=>{},()=>{})
+ }
+ assert.equal(moves.size,2)
+}
+l29.bits={13:7,28:2};l29.stars[13]=1;l29.stars[28]=2
+const before31=l29.wild
+j.fight={};batch31();assert.equal(pending31,null);j.fight=null
+batch31();handlers(byId('moment').innerHTML);assert.equal(stars26(13),1)
+l29.bits[28]=3;batch31(true);assert.equal(stars26(13),1)
+batch31(true);assert.equal(stars26(13),6);assert.equal(stars26(28),5);assert.equal(l29.wild,before31+2)
+batch31(true);assert.equal(l29.wild,before31+2);assert.equal(plan31().length,0)
+validatePack(snapshot())
+console.log('PASS: ten enemy kits, target priority, multi-hit totals and bulk merge replay protection')
 `,ctx)

@@ -160,8 +160,10 @@ function act(i,skill=false,pair=-1){
  b+=gearStat('guard')+forwardGuard()
  if(!f.enemy&&dungeon26(f)&&f.depth===5&&f.wave<3){f.wave++;f.enemy=f.max;tags.push('시험 '+f.wave+' 진입')}
  const reply=f.army&&mark&&!f.field.escorts[mark-1]?incoming(f):attack
+ const move=intent31(f);move.stopped=!!f.stun
  const counter=f.enemy&&dungeon26(f)?retaliate26(f,i,reply,b,tags):reply
  const hit=f.enemy?Math.min(f.field.hp[target],Math.max(0,counter-b)):0
+ move.blows=blows31(f,move,hit)
  if(tags.length)name+=' · '+tags.join(' · ')
  f.field.hp[target]-=hit;f.hp=teamHP25(f);if(dungeon26(f)&&!f.queue.some(standing))f.changed=false
  if(f.tactics)f.opening=previewDamage(f)>=10
@@ -169,18 +171,20 @@ function act(i,skill=false,pair=-1){
  f.turn++
  if(dungeon26(f)&&f.depth===0&&f.turn>=12&&f.enemy){for(const n of j.party)f.field.hp[n]=0;f.hp=0;name+=' · 시간 초과'}
  f.log=name+' · 피해 '+damage+(heal?' · '+allies[patient][0]+' HP +'+heal:'')+(hit?' · '+allies[target][0]+' HP −'+hit:'')
- f.summary={name,pair,weakness:weak,damage,heal,hit,resisted,absorbed:f.enemy?Math.min(reply,b):0,procs,patient,exposed:target,mark,burst,skill,i,land:!!land}
+ const answer=f.enemy?fightName(f)+" · "+(move.stopped?"기절":(move.special?"✦ ":"평타 ")+move.name)+" → "+allies[target][0]:""
+ if(answer)f.log+=" · "+answer
+ f.summary={answer,name,pair,weakness:weak,damage,heal,hit,resisted,absorbed:f.enemy?Math.min(reply,b):0,procs,patient,exposed:target,mark,burst,skill,i,land:!!land}
  const row=f.field.stats[i]??=[0,0,0]
  row[0]+=damage;row[1]+=heal;row[2]+=f.summary.absorbed
- f.events=[...(f.events||[]).slice(-3),f.turn+'T · '+f.log]
+ f.events=[...(f.events||[]).slice(-3),(f.turn+'T · '+f.log).slice(0,175)]
  if(!f.enemy){
   f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':'')
   if(f.mode&&!tower27(f)&&!dungeon26(f))growPet()
  }
- go(8);turnEffects(f)
+ go(8);turnEffects(f,move)
 }
 
-function turnEffects(f){
+function turnEffects(f,move){
  const board=document.querySelector('.arena'),stage=board?.querySelector('.duel')
  if(!stage)return
  const v=f.summary,{i,skill,burst,damage,hit,heal,exposed,mark}=v
@@ -197,9 +201,9 @@ function turnEffects(f){
   const el=stage.querySelector(selector)
   later(duration,()=>el?.remove())
  }
- const number=(unit,text,color)=>{
+ const number=(unit,text,color,offset=0)=>{
   if(!unit||reduced)return
-  const tag=document.createElement('em');tag.className='num25';tag.style.color=color;tag.textContent=text;unit.append(tag)
+  const tag=document.createElement('em');tag.className='num25';tag.style.color=color;tag.style.marginLeft=offset+'px';tag.textContent=text;unit.append(tag)
   later(790,()=>tag.remove())
  }
  const shake=unit=>{if(!reduced)unit.animate([{filter:'brightness(2.6)',translate:'-46% -50%'},{translate:'-54% -50%'},{translate:'-50% -50%'}],{duration:310/pace})}
@@ -244,15 +248,12 @@ function turnEffects(f){
   if(!mark&&isBoss(f)&&secondPhase(f)&&f.enemy+damage>f.max/2){
    flash(phase24(f),'.phase24',850);if(s.fx)chord24(f.i,true)
   }
-  if(!reduced&&f.army)f.field.escorts.forEach((hp,n)=>{
-   if(hp)stage.querySelector('[data-enemy="'+(n+1)+'"]')?.animate([{transform:'none'},{transform:'translateX(-25%)'},{transform:'none'}],{duration:310/pace,delay:n*30/pace})
-  })
-  if(!reduced)major.animate([{transform:'none'},{transform:'translateX(-22%)'},{transform:'none'}],{duration:310/pace})
-  if(hit)shake(target)
+  if(!reduced)counterFX31(stage,target,f,move,pace,later,number,shake)
+  later(move.special?630:390,()=>{
   if(!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})
-  number(target,hit?'−'+hit:'◆',hit?'#ff8e95':'#8feaff')
+  })
  })
- later(impact+(win?980:1270),()=>{
+ later(impact+(win?980:move.special?1970:1430),()=>{
   if(mark&&!f.field.escorts[mark-1])foe.hidden=true
   if(skill&&!reduced){
    actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')

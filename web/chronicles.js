@@ -110,7 +110,7 @@ function cardArt24(i,star=stars26(i)){
 }
 function codex24(){
  const met=journey().met
- return `<section class="codex24"><div class="call25"><b>말씀 ${ledger25().words}</b><button onclick="summon25()">동료 · 장비 뽑기</button><button onclick="openPage(12)">덱 편성</button></div><p>같은 동료 카드 1장으로 별 하나를 올려. 1성부터 6성까지 중복 카드 5장이 필요해. 기존 전용 조각 1개는 카드 1장으로 인정돼.</p><button onclick="showMerge29(13)">6성 합성 미리보기</button><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2><div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}${met.includes(i)?badge29(i):''}<b>${name}</b><em style="color:${tints26[tier26(i)]}">${tiers26[tier26(i)]} ${met.includes(i)?stars26(i)+'★':''}</em><small>${met.includes(i)?'Lv.'+level25(i)+' · '+allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
+ return `<section class="codex24"><div class="call25"><b>말씀 ${ledger25().words}</b><button onclick="summon25()">동료 · 장비 뽑기</button><button onclick="openPage(12)">덱 편성</button></div><p>같은 동료 카드 1장으로 별 하나를 올려. 1성부터 6성까지 중복 카드 5장이 필요해. 기존 전용 조각 1개는 카드 1장으로 인정돼.</p>${batchButton31()}<button onclick="showMerge29(13)">6성 합성 미리보기</button><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2><div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}${met.includes(i)?badge29(i):''}<b>${name}</b><em style="color:${tints26[tier26(i)]}">${tiers26[tier26(i)]} ${met.includes(i)?stars26(i)+'★':''}</em><small>${met.includes(i)?'Lv.'+level25(i)+' · '+allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
 }
 function inspect24(i){
  if(journey().met.includes(i))return viewSignature(i)

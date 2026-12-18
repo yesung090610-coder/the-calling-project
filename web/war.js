@@ -68,5 +68,5 @@ function turnHeader(f){
  return `<div class="turnOrder" style="--enemy:${tone}"><span>YOUR TURN</span><span>${name} · ${move}</span></div><small>${rule}　·　${ref}</small>`
 }
 function codexFoes(){
- return `<details class="enemyBook"><summary>성경 속 적 도감 · 10명</summary><p>성경 속 인물에서 영감을 얻은 창작 대결이야. 실제 사건과 등장 장소, 기술은 다를 수 있어.</p><div class="pairGrid">${enemies.map(([n,m,r,c,,rule],i)=>`<section style="border-color:${c}">${warrior(i)}<b>${n} · ${m}</b><p>${rule}<br>${r}</p></section>`).join('')}</div></details>`
+ return `<details class="enemyBook"><summary>성경 속 적 도감 · 10명</summary><p>성경 속 인물에서 영감을 얻은 창작 대결이야. 실제 사건과 등장 장소, 기술은 다를 수 있어.</p><div class="pairGrid">${enemies.map(([n,m,r,c,,rule],i)=>`<section style="border-color:${c}">${warrior(i)}<b>${n} · ${m}</b><p>${rule}<br>${r}</p><button onclick="preview31(${i})">평타 · 전용기 보기</button></section>`).join('')}</div></details>`
 }

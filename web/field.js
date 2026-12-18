@@ -20,7 +20,7 @@ function frontTarget(f){
  const live=formation().filter(i=>i!==null&&standing(i))
  const front=live.filter(i=>rankBonus(i)==='전열')
  const line=front.length&&f.turn%3!==2?front:live
- return line[f.turn%line.length]??null
+ return focus31(f,live,front)??line[f.turn%line.length]??null
 }
 function injured(f){
  if(!f.field)return null
@@ -83,7 +83,7 @@ function arena(){
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
  <strong>${end?'✦':metric('danger',incoming(f))}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
- ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${rival(f)[1]} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank30(targetIndex(f)):fightName(f)}　적을 눌러 변경</small>`:''}</div>`}
+ ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank30(targetIndex(f)):fightName(f)}　적을 눌러 변경</small>`:''}</div>`}
  ${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
  ${end?'':terrain22(f)+bonus24(f)}${end?recap(f)+storyEnding(f):companyMoves25(f)}
  ${linkStrip(f)}

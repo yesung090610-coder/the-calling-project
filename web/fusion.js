@@ -28,7 +28,7 @@ function starPanel26(i){
  return `<div class="star26 forge29" style="--glow:${tints26[tier26(i)]}"><b>${tiers26[tier26(i)]}　${name}　·　${roleOf(i)}　·　속도 ${speed26(i)}</b>
  ${starLine29(n)}
  ${n===6?'<b>최고 6성 · 이후 중복은 공용 조각으로 전환</b>':`<div class="pair29">${cardArt24(i)}<span>＋</span>${own?cardArt24(i):'<i>?</i>'}<span>→</span><b>${n+1}★</b></div>`}
- <small>중복 카드 ${own}장　·　공용 조각 ${wild}개</small>${action}
+ <small>중복 카드 ${own}장　·　공용 조각 ${wild}개</small>${action}${batchButton31()}
  <small>별마다 평타 +1　·　${n>=3?'✓ ':''}3성 피해 차단 +2　·　${n===6?'✓ ':''}6성 황금 후광과 각성 추가 효과 2배</small></div>`
 }
 function merge29(i,expected,useWild){
@@ -71,4 +71,41 @@ function showMerge29(i,n=5,wild=false,extra=0,demo=true){
 function fusionRoute29(list){
  const ready=list.find(r=>r.i!=null&&r.dup&&copies29(r.i)&&stars26(r.i)<6)
  return ready?`<button class="fuseLink29" onclick="viewSignature(${ready.i})">${allies[ready.i][0]} 합성 보기</button>`:''
+}
+
+function plan31(){
+ return [...new Set(journey().met)].map(i=>{
+  const star=stars26(i),cards=copies29(i),gain=Math.min(cards,6-star)
+  return {i,star,cards,gain}
+ }).filter(r=>r.gain>0)
+}
+function batchButton31(){
+ const n=plan31().length
+ return `<button class="gold bulk31" onclick="batch31()" ${!n||journey().fight?'disabled':''}>일괄 합성 · ${journey().fight?'전투 종료 후':n+'명'}</button>`
+}
+let pending31=null
+function batch31(confirm=false){
+ const rows=plan31(),box=byId('moment')
+ if(lockedTab||journey().fight||!rows.length){pending31=null;return box.close()}
+ const key=JSON.stringify(rows),changed=confirm&&pending31!==key,done=confirm&&!changed
+ const spent=rows.reduce((a,r)=>a+r.gain,0),extra=rows.reduce((a,r)=>a+r.cards-r.gain,0)
+ pending31=done?null:key
+ if(done){
+  const l=ledger25()
+  l.stars??={}
+  for(const {i,star,gain} of rows){
+   l.bits[i]-=gain;l.stars[i]=star+gain;settle29(i)
+  }
+  go(tab)
+  if(s.fx)[262,392,523,784].forEach((hz,k)=>setTimeout(()=>{if(box.open&&s.fx)noteHz(hz,.42)},130*k))
+ }
+ box.className='batch31'+(done?' crowned31':'')
+ box.innerHTML=`<h2 id="momentTitle">${rows.length}명 일괄 합성${done?' 완료':''}</h2>
+ ${changed?'<p>보유 카드가 바뀌었어. 다시 확인해 줘.</p>':''}
+ <p>중복 ${spent}장 사용 · 공용 조각 ${extra?'+'+extra+'개 (남은 카드 전환)':'소모 없음'}</p>
+ <div>${rows.map(({i,star,gain})=>`<article>${cardArt24(i,done?star+gain:star)}<b>${allies[i][0]}<br>${star}성 → ${star+gain}성</b>${starLine29(star+gain)}<small>−${gain}장</small></article>`).join('')}</div>
+ ${done?'':'<button class="gold" onclick="batch31(true)">중복 카드로 모두 합성</button>'}
+ <button onclick="pending31=null;this.closest('dialog').close()">${done?'확인':'취소'}</button>`
+ box.scrollTop=0
+ if(!box.open)box.showModal()
 }

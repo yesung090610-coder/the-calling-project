@@ -1,0 +1,64 @@
+
+:root{--epic:Ink31,"Noto Serif KR",Batang,serif}
+:is(#app .arena .duel,#moment .scene31)>.salvo31{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:30;isolation:isolate}
+.eclipse31{background:radial-gradient(ellipse at 30% 48%,transparent 18%,#14082175 80%);box-shadow:inset 0 0 30px color-mix(in srgb,var(--ink) 46%,transparent)}
+:is(#app,#moment) .salvo31 .chant31{position:absolute;top:6%;right:0;min-width:48%;padding:5px 6%;text-align:right;background:linear-gradient(90deg,transparent,#140b1ceb 30%,#301426);border-block:1px solid var(--ink);font:700 clamp(13px,3cqw,24px) var(--epic);color:#fff3dd;text-shadow:0 0 12px var(--ink)}
+.bolt31,.spark31{position:absolute;translate:-50% -50%;pointer-events:none}
+:is(#app,#moment) .salvo31 .bolt31 svg{display:block;width:100%;height:100%;fill:var(--ink);stroke:#fff4cf;stroke-width:1.7;filter:drop-shadow(0 0 5px var(--ink)) drop-shadow(0 0 11px var(--ink))}
+.spark31{height:2px;width:22px;background:#fffbd7;box-shadow:0 0 6px 2px var(--ink)}
+#app .turnOrder .warn31,#sides18 .warn31{color:#ffab81;text-shadow:0 0 9px #fd392f99}
+#moment.batch31{width:min(94vw,540px);padding:20px;border:3px double #eaca7a;background:radial-gradient(ellipse at top,#38314b,#0b1021 75%);color:#fff4d8;text-align:center}
+#moment.batch31>div{max-height:50dvh;overflow:auto;margin-bottom:16px}
+#moment.batch31 article{display:grid;grid-template-columns:48px 1fr 1fr auto;align-items:center;gap:7px;padding:6px;border-bottom:1px solid #83786570;font-size:14px}
+#moment.batch31 article .hero24{width:44px;height:56px;display:block}
+#moment.batch31 article .stars29 i{font-size:clamp(11px,3.5vw,18px)}
+#moment.batch31 h2,.chant31{font-family:var(--epic);color:#ffda88}
+#app[data-page="10"] :is(.title20,.subnav button,.dock button,.route h3,.routeBtn,.storyFocus,.storyFocus *,.door26,.moreRoutes,summary,.return20),#gate21 .inscription21 *,#moment:has(.intel30) :is(h2,button,strong,small),#app #roads22,#app #roads22 :is(button,small,h2,h3,b,i,strong,p,summary){font-family:var(--epic)!important;font-weight:700}
+#app #roads22{position:relative;border:4px double #c99d5b;box-shadow:0 14px 40px #040716ab,inset 0 0 36px #301600;background:#111524;grid-template-columns:minmax(0,1fr) clamp(326px,29vw,450px)}
+#roads22 .world22{background:#211920;isolation:isolate}
+#roads22 .map22{box-shadow:inset 0 0 65px 10px #130e19b8}
+#roads22 .atlas31{position:absolute;z-index:3;left:50%;translate:-50%;white-space:nowrap;pointer-events:none;background:linear-gradient(180deg,#17162e,#361b29);padding:4px 38px 9px;clip-path:polygon(0 0,100% 0,93% 83%,61% 83%,50% 100%,39% 83%,7% 83%);font-size:clamp(12px,1.2vw,19px);color:#ffe2a5;text-shadow:0 1px 6px #ffc27080}
+.atlas31 span{font-size:.8em;color:#fff6df}
+#app .map22 .pin22 i{border:3px double #f9d68a;border-radius:50% 50% 50% 5%;transform:rotate(0deg);box-shadow:0 3px 8px #190f17,inset 0 0 8px #000}
+#app .map22 .pin22 b{border:none;clip-path:polygon(0 50%,7% 0,93% 0,100% 50%,93% 100%,7% 100%);padding:2px 14px;background:linear-gradient(#443345,#161420 55%,#392638);color:#fff1d7}
+#app .map22 .pin22[aria-pressed=true] b{color:#391910;background:linear-gradient(#fff1bf,#ffc467)}
+#app .map22 .pin22[aria-pressed=true] i{background:radial-gradient(#c04728,#6a161a);outline:2px solid #ffebad}
+#app #caption22{background:radial-gradient(ellipse at 30% 18%,#263045,#101224 60%,#110f1d);border-color:#d6a960}
+#app #caption22 .view22{min-height:158px;border-bottom:1px solid #cd9d64}
+#app #caption22 .view22 h2{font-size:clamp(25px,2.4vw,44px);letter-spacing:.08em;color:#fff2cf;text-shadow:0 2px 4px #0d0714,0 0 18px #ec974e99}
+#app #caption22 .body22{padding:0 6% 14px;text-align:center;line-height:1.65}
+.rune31{color:#f8d791;margin:-.82em auto 4px;position:relative;text-shadow:0 0 6px #482611,0 0 3px #140c18}
+#app #caption22 .body22 h3{color:#ffde98;letter-spacing:.06em}
+#app #caption22 .body22 p{font-size:14px;text-align:left;line-height:1.82;color:#f4e7d3}
+#app #caption22 .intel30{border:0;border-block:1px solid #b9865d85;background:linear-gradient(90deg,transparent,#51273685,transparent);padding:8px 0;gap:2px}
+#app #caption22 .intel30 small{font-size:12px;color:#e4dbea}
+#app #caption22 .gift22{border:0;margin:5px;padding:0;color:var(--t)}
+#app #caption22 .play31{filter:drop-shadow(0 3px 8px #f09b2f44)}
+#app #caption22 .play31 button,#app .storyFocus button.gold{clip-path:polygon(0 50%,6% 0,94% 0,100% 50%,94% 100%,6% 100%);font-size:18px;letter-spacing:.1em;background:linear-gradient(#fff1be,#f1c064 46%,#e6a34a 50%,#ffd77d);color:#441f0e;border:4px double #75441e;text-shadow:0 1px 0 #fff3b8}
+#app #caption22 .play24{background:transparent;border:none;box-shadow:none;color:#ebd6aa;font-size:14px;padding:3px}
+@media(prefers-reduced-motion:no-preference){
+ #caption22 .view22,#caption22 .body22,.crowned31 article{animation:unveil31 .42s ease-out both}
+ #caption22 .play31 button:hover{filter:brightness(1.18)}
+ @keyframes unveil31{from{opacity:.3;translate:0 7px;filter:brightness(1.8)}}
+}
+@media(max-width:900px){
+ #app #roads22{grid-template-columns:1fr}
+ #app #caption22{display:block}
+ #app #caption22 .view22{min-height:126px}
+ #app #caption22 .view22>div{margin:0 6% 12px auto;text-align:right}
+ #app #caption22 .face22{width:38%;height:100%;mask-image:linear-gradient(90deg,black 65%,transparent)}
+ #app #caption22 .body22{display:flex;flex-direction:column}
+ #app #caption22 .play31{order:-1;margin:4px 0 12px}
+ #app #caption22 .rune31{display:none}
+ #app .map22 .pin22 b{padding:1px 6px}
+ #app .map22 .party22{z-index:1;translate:-50% -103%}
+ #app .world22{min-height:334px}
+}
+
+
+#moment.demo31{width:min(96vw,720px);background:#111227;color:#ffeab8;text-align:center;font-family:var(--epic)}
+#moment .scene31{position:relative;height:min(42dvh,330px);overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:space-around;background:linear-gradient(#13132655,#15132591),url(jericho.webp) center/cover;container-type:inline-size}
+#moment .scene31>div:not(.salvo31){width:26%}
+#moment .scene31>div>svg{width:100%;height:min(26dvh,190px)}
+
+.sig31{position:absolute;width:min(32cqw,155px);translate:-50% -50%;mix-blend-mode:screen}.sig31.wheel31{width:min(58cqw,345px);translate:-10% -55%}.sig31.spear31{translate:-50% -30%}.sig31.fire31{--ink:#ff7629}

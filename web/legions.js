@@ -18,7 +18,7 @@ function army30(f,c,guard=guardHP30(c)){
 }
 function chapterHint30(c){
  const n=size30(),i=storyFoes30[c]
- return `<div class="intel30"><strong>${c+1}장　·　${enemies[i][0]}　HP ${leaderHP30(storyHP30(c))}</strong><span>${journey().party.length?n+' 대 '+n:'덱 편성 전 · 1인 기준'}　·　${n===1?'단독 대결':enemyLinks19[i][0]+' '+(n-1)+'명　각 HP '+guardHP30(c)}</span><small>권장 동료 레벨 ${1+2*c}　·　약점 ${allies[enemyLinks19[i][3]][0]}의 ${enemyLinks19[i][2]}</small></div>`
+ return `<div class="intel30"><strong>${c+1}장　·　${enemies[i][0]}　♥ ${leaderHP30(storyHP30(c))}</strong><span>✦ ${enemies[i][1]} · ${arts31[i][2]}</span><span>${journey().party.length?n+' 대 '+n:'덱 편성 전 · 1인 기준'}　·　${n===1?'단독 대결':enemyLinks19[i][0]+' '+(n-1)+'명　각 HP '+guardHP30(c)}</span><small>권장 동료 레벨 ${1+2*c}　·　약점 ${allies[enemyLinks19[i][3]][0]}의 ${enemyLinks19[i][2]}</small></div>`
 }
 function power30(f,raw){
  const c=f.army.stage

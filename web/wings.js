@@ -32,7 +32,7 @@ function sides18(){
   const done=!f.hp||!f.enemy
   left+='<small>COMBAT LOG</small>'+((f.events||[]).slice(-4).reverse().map(x=>'<p>'+esc(x)+'</p>').join('')||'<p>첫 행동을 선택해 줘.</p>')
   right=`<small>OPPOSITION</small>${slot(foeArt26(f),fightName(f),f.enemy+' / '+f.max,f.enemy,f.max,'#ff9285')}
-  <h4>${rival(f)[1]}</h4><p>${rival(f)[5]}</p>
+  <h4>${tell31(f)}</h4><p>${intent31(f).tip}</p><p>${rival(f)[5]}</p>
   ${done?'':`<div class="intent18">${metric('danger',incoming(f))} 이번 턴</div><p>${f.i===3?'다음 공격은 무작위':('다음 기본 위력　'+(f.army?power30(f,rival(f)[4][(f.turn+1)%rival(f)[4].length]):rival(f)[4][(f.turn+1)%rival(f)[4].length]))}</p>`}
   ${f.tactics&&!done?`<p>병사마다 대장 DEF +${f.army?guardDEF30(f.army.stage):2}<br>강공격 직후 한 턴 무효</p><p>${f.army?'병사마다 반격 +1 · 4턴마다 병사당 추가 +2':'5턴마다 적 공격 +1 · 최대 +2'}</p>`:''}
   ${escortPower(f)&&!done?[0,...f.field.escorts.map((_,i)=>i+1)].map(k=>!k||f.field.escorts[k-1]?`<button aria-pressed="${targetIndex(f)===k}" onclick="pickTarget(${k})">${!k?'대장':(rank30(k)+' · '+f.field.escorts[k-1]+' HP')}</button>`:'').join(''):''}`
