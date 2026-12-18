@@ -30,11 +30,12 @@ function gameFrame20(t){
  return `<div class="hud20">
  ${home?identity:`<button class="return20" onclick="openPage(9)">${icon20('back')} 예루살렘</button><b class="title20">${sectionStyle[t][1]}</b>`}
  <div class="hudRight20">
+ <button class="menu62" aria-label="전체 메뉴" title="전체 메뉴" onclick="launch59('menu')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>
  ${home?'<button onclick="launch59()">시장</button>':''}
  <span class="wealth20">${icon32('g')} ${s.g.toLocaleString()} <i>G</i>　${icon32('energy')} ${p.energy}　${icon32('words')} 말씀 ${ledger25().words}</span>
- <button class="time20" popovertarget="clock20" aria-label="공부 타이머">${icon20('time')}<span id="time20">${timeText20()}</span></button>
+ <button class="time20" onclick="launch59('timer')" aria-label="공부 타이머">${icon20('time')}<span id="time20">${timeText20()}</span></button>
  <button class="round20" id="song20" aria-label="베드로의 고백 재생 또는 종료" title="베드로의 고백 · 송승현" aria-pressed="${!!musicLoop}" onclick="soundSwitch()">${icon20('music')}</button>
- <button class="round20" aria-label="환경 설정과 백업" title="환경 설정과 백업" onclick="optionsOpen()">${icon20('settings')}</button></div></div>
+ <button class="round20" aria-label="환경 설정과 백업" title="환경 설정과 백업" onclick="launch59('options')">${icon20('settings')}</button></div></div>
  ${scroll20('clock20','공부 시간','<div id="studyClock"></div>')}
  ${home?'':navigation(t)}
  <div class="workspace18">${home?'':'<button type=button id=wings18 aria-controls=sides18 aria-expanded=false onclick="toggleSides18()">상태 보기</button><div id=sides18></div>'}<div id=panel></div></div>`

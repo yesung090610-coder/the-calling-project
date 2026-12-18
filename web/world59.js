@@ -1,7 +1,7 @@
 // One GPU surface. Text and vector artwork are rasterized into an offscreen atlas.
 let world59
-function launch59(){
- if(world59){world59();return}
+function launch59(start='shop'){
+ if(world59){world59(start);return}
  const screen=document.createElement('canvas'),sheet=document.createElement('canvas'),c=sheet.getContext('2d')
  const gl=screen.getContext('webgl',{alpha:false,antialias:false})
  let draw
@@ -43,7 +43,7 @@ function launch59(){
  screen.style.cssText='position:fixed;inset:0;width:100%;height:100dvh;z-index:1000;touch-action:none;cursor:pointer;object-fit:fill;background:#101528'
  screen.setAttribute('aria-label','예루살렘 · 로비, 동료 장비, 시장')
  screen.addEventListener('webglcontextlost',()=>screen.remove())
- let page='shop',index=0,offset=0,focus=-1,notice='',buttons=[],filter=-1,W,H,confirm=-1
+ let page=start,index=0,offset=0,focus=-1,notice='',buttons=[],filter=-1,W,H,confirm=-1
  const icons=new Map(),cache=new Map(),gold='#ffdf94',white='#fff8e8',dark='#11182a'
  function art(src,x,y,w,h,alpha=1){
   if(!cache.has(src)){
@@ -144,16 +144,75 @@ function launch59(){
  }
  function paint(){
   if(!screen.isConnected)return
-  const box=screen.getBoundingClientRect(),scale=Math.min(box.width/360,box.height/(page==="shop"&&box.width>box.height*1.25?470:655),1.4)
+  const box=screen.getBoundingClientRect(),scale=Math.min(box.width/360,box.height/(page!=="gear"&&box.width>box.height*1.25?470:655),1.4)
   if(!scale)return
-  W=Math.min(page==="shop"?1200:780,box.width/scale);H=box.height/scale
+  W=Math.min(page!=="gear"?1200:780,box.width/scale);H=box.height/scale
   const ratio=Math.min(2,devicePixelRatio,1850/Math.max(box.width,box.height))
   sheet.width=screen.width=box.width*ratio;sheet.height=screen.height=box.height*ratio
   c.setTransform(scale*ratio,0,0,scale*ratio,(box.width-W*scale)*ratio/2,0)
   buttons=[]
   const j=journey(),ids=j.met,i=ids[index%ids.length],mid=W/2
   const base=H-64
-if(page==='gear'){
+  if(page==='timer'||page==='options'){
+   const timer=page==='timer',gap=Math.min(80,(H-140)/5.5),y=H/2-gap*2
+   rect(10,y-28,W-20,gap*4.7+50,'#101b31ed','#9e8151',18)
+   label(timer?'공부 타이머':'환경 설정',mid,y+5,25,gold)
+   const span=W-56
+   if(timer){
+    const now=Date.now(),clock=accrue(readTimer(),now),live=clock.since!==null
+    label(duration(clock.session),mid,y+gap*.86,Math.min(43,gap*.59))
+    label('오늘 '+duration(clock.days[localKey(new Date())]||0),mid,y+gap*1.36,15,gold)
+    studyNames.forEach((name,k)=>button(name,28+k%3*span/3,y+gap*(1.64+Math.floor(k/3)*.62),span/3-4,gap*.56,()=>changeTimer(k),(clock.subject??0)===k))
+    button(live?'일시정지':clock.session?'계속하기':'시작',28,y+gap*3,span*.6-4,gap*.68,()=>changeTimer(live?'pause':'start'),true)
+    button('종료',28+span*.6,y+gap*3,span*.4,gap*.68,()=>{if(live||clock.session)leave(()=>changeTimer('end'))})
+    button('집중 화면',28,y+gap*3.84,span/2-4,gap*.62,()=>leave(focusRoomOpen))
+    button('공부 기록',32+span/2,y+gap*3.84,span/2-4,gap*.62,()=>leave(showStudyLog))
+   }else{
+    const rows=[
+     ['효과음   '+(s.fx?'켜짐':'꺼짐'),()=>{s.fx=!s.fx;save();if(s.fx)noteHz(660)}],
+     [s.simple?'RPG 모드로 전환':'학습 모드로 전환',()=>leave(()=>{s.simple=!s.simple;go(tab)})],
+     ['계정 동기화 · 백업 및 복원',()=>leave(optionsOpen)],
+     ['개발자 도구',()=>leave(()=>openPage(6))]
+    ]
+    rows.forEach(([name,fn],k)=>button(name,28,y+gap*(.56+k*.91),span,gap*.75,fn,k===0&&s.fx))
+    label(cloudMessage,mid,y+gap*4.37,14,gold,span)
+   }
+   button('전체 메뉴',18,H-61,mid-24,48,()=>change('menu'))
+   button('닫기',mid+6,H-61,mid-24,48,()=>screen.remove(),true)
+   draw(true);return
+  }
+  if(page==='menu'){
+   const wide=W>650,cols=wide?4:3
+   const entries=[8,10,3,12,11,4,7,0,2,1,5,6]
+   const cw=(W-20)/cols,ch=(H-164)/(12/cols)
+   rect(0,0,W,49,'#101a30')
+   label('THE CALLING   ·   전체 메뉴',mid,25,18,gold)
+   label('Lv.'+levelAt(s.xp)+'     행동력 '+progression().energy+'     말씀 '+ledger25().words+'     '+s.g.toLocaleString()+' G',mid,66,15)
+   entries.forEach((id,k)=>{
+    const x=14+k%cols*cw,y=91+Math.floor(k/cols)*ch,w=cw-8,h=ch-9
+    const color=['#173966','#733c25','#4f3575','#165251'][k%4]
+    c.save();c.beginPath();c.roundRect(x,y,w,h,13);c.clip()
+    const background=['valley55.webp','jerusalem.webp','moon56.webp','rampart56.webp','sea56.webp'][k%5]
+    art(background,x,y,w,h)
+    const shade=c.createLinearGradient(x,y,x,y+h)
+    shade.addColorStop(0,color+'64');shade.addColorStop(.7,color+'ed');shade.addColorStop(1,'#0a1124')
+    rect(x,y,w,h,shade,'#c6a477',13)
+    const r=Math.min(23,h*.22),cy=y+h*.36
+    rect(x+w/2-r,cy-r,r*2,r*2,'#08172ec9','#ffd38b',r)
+    c.save();c.translate(x+w/2-r*.64,cy-r*.64);c.scale(r/19,r/19)
+    c.strokeStyle=gold;c.lineWidth=2;c.lineJoin='round';c.lineCap='round'
+    c.stroke(new Path2D(sectionStyle[id][2]));c.restore()
+    label(id===8&&j.fight?'전투 복귀':sectionStyle[id][1],x+w/2,y+h*.78,16,white,w-10)
+    c.restore()
+    buttons.push([x,y,w,h,()=>leave(()=>openRoute21(id))])
+   })
+   ;['닫기','타이머','설정','시장'].forEach((name,k)=>button(name,10+k*(W-12)/4,H-61,(W-12)/4-8,46,()=>{
+    if(k===3){change('shop');return}
+    if(k===0)screen.remove();else change(k===1?'timer':'options')
+   },k===3))
+   draw(true);return
+  }
+  if(page==='gear'){
    if(i==null){
     label('먼저 동료를 영입해 줘.',mid,H*.38,22)
     button('소환의 전당',mid-95,H*.5,190,50,()=>leave(summon25),true)
@@ -268,9 +327,10 @@ if(page==='gear'){
   const hit=buttons.find(([l,t,w,h])=>x>=l&&x<=l+w&&y>=t&&y<=t+h)
   if(hit){hit[4]();paint()}
  }
+ setInterval(()=>{if(screen.isConnected&&!document.hidden&&page==='timer')paint()},1000)
  window.addEventListener('resize',paint)
  if(gl&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(screen.isConnected&&!document.hidden)draw(false)},70)
- world59=()=>{document.body.append(screen);group=0;change('shop');paint()}
+ world59=next=>{document.body.append(screen);group=0;change(next);paint()}
  document.body.append(screen);paint()
 }
 

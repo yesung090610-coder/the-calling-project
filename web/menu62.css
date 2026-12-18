@@ -1,0 +1,7 @@
+.realm20 #app nav.layout62{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:58px;gap:0;padding:0;overflow:hidden;isolation:isolate;box-sizing:border-box;border:1px solid #947953;border-radius:12px}
+.realm20 #app nav.subnav.layout62{position:relative;margin:8px 0 14px}
+.realm20 #app nav.layout62 button{position:relative;order:0;min-width:0;padding:0;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:1px}
+.realm20 #app nav.layout62.gpu62 button{opacity:0}
+.realm20 #app nav.layout62.gpu62 button:focus-visible{opacity:1;outline:2px solid #ffe2a8;outline-offset:-4px;background:#182234;color:white}
+#app .hud20 .menu62{padding:0;width:37px;justify-content:center;border-radius:50%}
+@media(max-width:500px){#app .hud20 .menu62{width:32px}#app .hud20 .hudRight20{gap:3px}#app .hud20 .hudRight20 button[onclick="launch59()"]{padding-inline:6px}}
