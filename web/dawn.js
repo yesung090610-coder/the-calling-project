@@ -128,32 +128,58 @@ function routeHistory(){
  const k=progression().chapter
  return `<details class="path14"><summary>걸어온 길 · ${k}/12장　${chapters[k]?.[0]||'완주'}</summary><div>${chapters.map(([name],i)=>i<k?`<details><summary>✓ ${i+1}장 · ${name}</summary>${reflection14(i)}</details>`:`<p>${i===k?'◆ 다음':'◇'} ${name}</p>`).join('')}</div></details>`
 }
-let fastMode=false,autoTarget=null
+// Preferences belong to this browser, not to a fight or a cloud progress snapshot.
+const fightPrefsKey38='callingLab.fightPrefs.v1'
+function readFightPrefs38(){
+ try{
+  const value=JSON.parse(localStorage.getItem(fightPrefsKey38)||'null')
+  return {auto:value?.auto===true,fast:value?.fast===true}
+ }catch{return {auto:false,fast:false}}
+}
+const fightPrefs38=readFightPrefs38()
+let fastMode=fightPrefs38.fast,autoEnabled38=fightPrefs38.auto,autoTarget=null
+let manualAim38=null
+function saveFightPrefs38(){
+ try{localStorage.setItem(fightPrefsKey38,JSON.stringify({auto:autoEnabled38,fast:fastMode}))}catch{}
+}
 function isBoss(f){return f?.army&&f.mode==='story'||tower27(f)&&f.floor%10===0||dungeon26(f)||f?.mode==='boss'||f?.mode==='raid'}
 function secondPhase(f){return isBoss(f)&&f.enemy>0&&f.enemy<=f.max/2}
 function sceneTone(f){
  return f.mode==='story'?['#20564a','#414d75','#796032','#854f38','#13597d','#71403d','#64652f','#75613a','#573b75','#1b5670','#9c5d32','#633648'][f.chapter??progression().chapter]||'#343855':rival(f)[3]+'44'
 }
 function fightTools(f){
- return `<div class="fightTools"><b>${isBoss(f)?secondPhase(f)?'Ⅱ 폭주 · 적 피해 +2':'Ⅰ 체력 절반부터 폭주':'턴제 전투'}</b><button aria-pressed="${autoTarget===f}" onclick="toggleAuto(this)">${autoTarget===f?'자동 중지':'자동 전투'}</button><button aria-pressed="${fastMode}" onclick="togglePace(this)">${fastMode?'2×':'1×'}</button></div>`
+ return `<div class="fightTools"><b>${isBoss(f)?secondPhase(f)?'Ⅱ 폭주 · 적 피해 +2':'Ⅰ 체력 절반부터 폭주':'턴제 전투'}</b><button aria-pressed="${autoEnabled38}" onclick="toggleAuto(this)">${autoEnabled38?'자동 중지':'자동 전투'}</button><button aria-pressed="${fastMode}" onclick="togglePace(this)">${fastMode?'2×':'1×'}</button></div>`
 }
 function toggleAuto(button){
  const f=journey().fight
- autoTarget=autoTarget===f?null:f
- button.textContent=autoTarget?'자동 중지':'자동 전투';button.setAttribute('aria-pressed',!!autoTarget)
+ if(!f?.hp||!f.enemy||lockedTab)return
+ autoEnabled38=!autoEnabled38;autoTarget=autoEnabled38?f:null
+ nextTurn=Date.now()+(fastMode?500:1000)
+ saveFightPrefs38()
+ button.textContent=autoEnabled38?'자동 중지':'자동 전투';button.setAttribute('aria-pressed',autoEnabled38)
 }
 function togglePace(button){
  fastMode=!fastMode;button.textContent=fastMode?'2×':'1×';button.setAttribute('aria-pressed',fastMode)
- button.closest('.arena').classList.toggle('accelerate',fastMode)
+ button.closest('.arena')?.classList.toggle('accelerate',fastMode)
+ saveFightPrefs38()
 }
 let nextTurn=0
 function advanceAuto(){
- const f=autoTarget
- if(!f)return
- if(tab!==8||journey().fight!==f||!f.enemy||!f.hp){autoTarget=null;return}
- if(document.hidden||lockedTab||Date.now()<nextTurn||document.querySelector('dialog[open],.arena[aria-busy="true"]'))return
+ const f=journey().fight
+ if(!autoEnabled38||tab!==8||!f?.enemy||!f.hp){autoTarget=null;return}
+ if(document.hidden||lockedTab||document.querySelector('dialog[open],.arena[aria-busy="true"]'))return
+ if(autoTarget!==f){
+  autoTarget=f
+  nextTurn=Date.now()+(fastMode?500:1000)
+  if(manualAim38?.fight!==f)manualAim38=null
+  return
+ }
+ if(Date.now()<nextTurn)return
  nextTurn=Date.now()+(fastMode?500:1000)
- if(f.field)f.field.mark=autoMark(f)
+ if(f.field){
+  if(manualAim38?.fight===f&&canAim32(f,manualAim38.k))f.field.mark=manualAim38.k
+  else{manualAim38=null;f.field.mark=autoMark(f)}
+ }
  const move=chooseMove(f);if(move)act(move.i,move.skill,move.pair)
 }
 setInterval(advanceAuto,180)

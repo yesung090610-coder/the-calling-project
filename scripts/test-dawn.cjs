@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -122,8 +122,8 @@ assert(byId('moment').innerHTML.includes('기록 저장 완료'))
 assert(!byId('focusRoom').open)
 rememberVerse(0,'오늘의 묵상');assert(routeHistory().includes('오늘의 묵상'))
 validatePack(snapshot())
-go(8);autoTarget=j.fight;const turns=j.fight.turn;advanceAuto();assert.equal(j.fight.turn,turns+1)
-go(0);assert(!autoTarget)
+go(8);autoEnabled38=true;autoTarget=j.fight;const turns=j.fight.turn;advanceAuto();assert.equal(j.fight.turn,turns+1)
+go(0);assert(!autoTarget);assert(autoEnabled38);autoEnabled38=false
 console.log('PASS: edit time, focus, reflection, automation and navigation stop')
 `,ctx)
 // Exercise both phases of the visual timeline without touching any real saves.
@@ -866,5 +866,41 @@ vm.runInContext(`
  if(starsBefore)p.chapterStars37=starsBefore
  j.party=partyBefore;j.line=lineBefore
  console.log('PASS: chapter stars, cumulative conditions, replay rewards capped, locked stages and legacy clear stars')
+})()
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const oldSave=localStorage.setItem,oldRead=localStorage.getItem
+ const store={}
+ localStorage.setItem=(key,val)=>{store[key]=val}
+ localStorage.getItem=key=>store[key]??null
+ store[fightPrefsKey38]='invalid json';assert.equal(readFightPrefs38().auto,false)
+ store[fightPrefsKey38]=JSON.stringify({auto:'true',fast:1});assert.equal(readFightPrefs38().fast,false)
+ const j=journey(),p=progression(),team=j.party
+ j.fight=null;j.party=[13,1,4,5,6];j.party.forEach(i=>{if(!j.met.includes(i))j.met.push(i)})
+ const button={setAttribute(k,v){this[k]=v},closest(){return {classList:{toggle(k,v){button.pace=v}}}}}
+ autoEnabled38=false;fastMode=false
+ mission('story',0)
+ toggleAuto(button);togglePace(button)
+ assert.equal(button.pace,true);assert.equal(readFightPrefs38().auto,true);assert.equal(readFightPrefs38().fast,true)
+ assert(fightTools(j.fight).includes('aria-pressed="true" onclick="toggleAuto'))
+ assert(fightTools(j.fight).includes('>2×'))
+ go(0);nextTurn=0;const first=j.fight;advanceAuto();assert.equal(first.turn,0)
+ go(8);advanceAuto();nextTurn=0;advanceAuto();assert.equal(first.turn,1)
+ leaveTrial();assert(autoEnabled38&&fastMode)
+ enter26(1);const second=j.fight
+ assert(fightTools(second).includes('자동 중지'));assert(arena().includes('accelerate'))
+ advanceAuto();nextTurn=0;advanceAuto();assert.equal(second.turn,1)
+ document.hidden=true;nextTurn=0;advanceAuto();assert.equal(second.turn,1);document.hidden=false
+ toggleAuto(button);togglePace(button)
+ assert.equal(readFightPrefs38().auto,false);assert.equal(readFightPrefs38().fast,false)
+ j.fight=null
+ p.energy=5;mission('trip');const third=j.fight
+ advanceAuto();nextTurn=0;advanceAuto();assert.equal(third.turn,0)
+ assert(!arena().includes('accelerate'))
+ assert(fightTools(third).includes('>1×'))
+ j.fight=null;j.party=team
+ localStorage.setItem=oldSave;localStorage.getItem=oldRead
+ console.log('PASS: auto and 2× persist through second fight and storage reload, pause offscreen, and stay off after disabling')
 })()
 `,ctx)
