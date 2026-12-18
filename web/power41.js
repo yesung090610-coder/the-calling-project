@@ -7,7 +7,7 @@ function recommended41(mode,stage,partySize=size30()){
   hp=stage===5?[1,2,3].reduce((sum,w)=>sum+depthHP36(5,w),0):depthHP36(stage)
   guard=[5,0,0,12,19,0][stage]
   level=depthStage36(stage)
-  extra=[12,21,29,41,51,74][stage]
+  extra=[12,21,29,41,51,125][stage]
  }else if(mode==='tower'){
   hp=climbHP27(stage)
   guard=6+Math.floor(stage*.38)
@@ -20,6 +20,12 @@ function recommended41(mode,stage,partySize=size30()){
   level=routeStage36(mode,c)
   guard=mode==='boss'?Math.max(6,Math.floor(guardHP30(level)*(.53+count*.086))):guardHP30(level)
   extra=mode==='raid'?65:mode==='boss'?37+Math.ceil(hp*.26)+Math.ceil(guard*.9)+25:mode==='trip'?14:0
+ }
+ if(mode==='story'||mode==='depth'){
+  const rows=[1,2,3].map(w=>lineSpec44(mode,stage,w,count))
+  const totalHP=rows.reduce((n,a)=>n+a.max,0)
+  const totalGuard=rows.reduce((n,a)=>n+Array.from({length:a.count},(_,k)=>guardMax36({army:a},k+1)).reduce((sum,h)=>sum+h,0),0)
+  return Math.ceil((.72*totalHP+.69*totalGuard+10*(4+1.4*level)+26*count+extra+20)/5)*5
  }
  const army={hp:guard,elite36:eliteTier36(level)}
  const guards=guard?Array.from({length:mode==='boss'?4:count-1},(_,k)=>guardMax36({army},k+1)).reduce((a,b)=>a+b,0):0

@@ -6,7 +6,7 @@ const guardNames36=[
  ['', '충격 창병','중갑 방패병','연사 궁병','돌격 검병'],
  ['', '친위 창기병','철벽 근위병','명사수','근위 검사']
 ]
-const rank36=(f,k)=>guardNames36[f.army?.elite36||0][k]
+const rank36=(f,k)=>fronts44(f)?frontGuard44(f,k):guardNames36[f.army?.elite36||0][k]
 const guardMax36=(f,k)=>Math.min(60,(f.army?.hp||9)+(f.army?.elite36||0)*[0,2,5,0,3][k])
 const guardArmor36=(f,k)=>k===2?(f.army?.elite36||0):0
 function guardPower36(f,k){
@@ -29,9 +29,9 @@ const depthCurve36=(f,raw)=>{
  const [low,high]=[2,5]
  const pattern=rival(f)[4],mean=pattern.reduce((sum,v)=>sum+v,0)/pattern.length
  const delta=Math.max(-low,Math.min(high,Math.round((raw-mean)*.65)))
- return 4+f.depth+(f.wave-1)+delta
+ return 4+f.depth+(fronts44(f)?(f.depth===5?1:0):f.wave-1)+delta
 }
 function depthAttack36(f){
  const curse=f.depth===2&&journey().party.includes(14)&&standing(14)?3:0
- return Math.max(0,depthCurve36(f,previewDamage(f))+troopsPower36(f)+(secondPhase(f)?2:0)-curse)
+ return Math.max(0,depthCurve36(f,previewDamage(f))+ (fronts44(f)?Math.ceil(troopsPower36(f)*.6):troopsPower36(f))+(secondPhase(f)?2:0)-curse)
 }

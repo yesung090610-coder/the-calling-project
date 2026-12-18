@@ -3,18 +3,18 @@
 const front32=k=>k===1||k===2
 const shield32=f=>!!f.field?.escorts.slice(0,2).some(Boolean)
 function canAim32(f,k){
- return Number.isInteger(k)&&k>=0&&(k===0?f.enemy>0&&(!siege43(f)||!escortPower(f)):f.field?.escorts[k-1]>0)&&(!shield32(f)||front32(k))
+ return Number.isInteger(k)&&k>=0&&(k===0?f.enemy>0&&(!fullLine44(f)||!escortPower(f)):f.field?.escorts[k-1]>0)&&(!shield32(f)||front32(k))
 }
 function targetIndex(f){
  const k=f.field?.mark
  if(canAim32(f,k))return k
- return shield32(f)?(f.field.escorts[0]?1:2):siege43(f)&&escortPower(f)?f.field.escorts.findIndex(Boolean)+1:0
+ return shield32(f)?(f.field.escorts[0]?1:2):fullLine44(f)&&escortPower(f)?f.field.escorts.findIndex(Boolean)+1:0
 }
 function aimBar32(f){
  if(!escortPower(f))return ''
  const mark=targetIndex(f),line=shield32(f)
  const cells=keys=>keys.filter(k=>!k||f.field.escorts[k-1]).map(k=>`<button aria-pressed="${k===mark}" ${canAim32(f,k)?'onclick="pickTarget('+k+')"':'disabled'}>${k===mark?'◎ ':''}${k?rank36(f,k):fightName(f)}<small>${k?f.field.escorts[k-1]:f.enemy} HP</small></button>`).join('')
- return `<div class="aim32"><span>${line?'전열': '전열 격파'}</span>${cells([1,2])}<span>${line?'후열 잠김':siege43(f)&&escortPower(f)?'호위병 먼저':'후열'}</span>${cells([3,4,0])}</div>`
+ return `<div class="aim32"><span>${line?'전열': '전열 격파'}</span>${cells([1,2])}<span>${line?'후열 잠김':fullLine44(f)&&escortPower(f)?'호위병 먼저':'후열'}</span>${cells([3,4,0])}</div>`
 }
 // Class is narrative. The existing individual dungeon traits keep their effects.
 const classes32=[

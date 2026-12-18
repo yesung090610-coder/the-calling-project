@@ -14,11 +14,12 @@ const arts31=[
 ]
 function intent31(f,muted=false){
  if(preBoss43(f))return siegeIntent43(f,muted)
+ if(beforeFinal44(f))return intent44(f,muted)
  if(!muted&&!threatened35(f,'silence')&&phaseSpecial35(f)){
   const [,name,art,hits,tip]=phase35(f)
   return {special:true,art,projectile:art,name,tip,hits}
  }
- const special=!muted&&!threatened35(f,'silence')&&(dungeon26(f)?f.turn%3===2:previewDamage(f)>=10)
+ const special=!muted&&!threatened35(f,'silence')&&(dungeon26(f)?waveTurn44(f)%3===2:previewDamage(f)>=10)
  const alt=dungeon26(f)&&({1:['화살','arrow','화살비',3],2:['물어뜯기','claw','세 갈래 발톱',3],5:['모래바람','sand','회오리',3]})[f.depth]
  const [basic,art,tip,hits]=alt||arts31[f.i]
  return {special,art:special?art:'cut',projectile:special?art:alt?['arrow','claw','sand'][[1,2,5].indexOf(f.depth)]:['spear','cut','cut','arrow','fire','cut','spear','arrow','cut','cut'][f.i],name:special?rival(f)[1]:basic,tip:special?tip:'평타',hits:special?hits:1}

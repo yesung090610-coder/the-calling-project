@@ -8,6 +8,7 @@ function enemyArmor(f){
  return escortPower(f)*(f.army?guardDEF30(f.army.stage):2)
 }
 function autoMark(f){
+ if(fullLine44(f))return targetIndex(f)
  if(shield32(f))return f.field.escorts[0]?1:2
  if(!f.tactics||f.opening||f.enemy<20||f.depth===0&&dungeon26(f))return 0
  return f.field.escorts.findIndex(n=>n>0)+1

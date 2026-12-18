@@ -143,7 +143,7 @@ function act(i,skill=false,pair=-1){
  if(d)d+=friend+(skill?spell:basic)+(!f.turn?first:0)
  if(!f.turn)b+=guard
  if(equippedIds().includes(13))h++
- if(!dungeon26(f)&&!preBoss43(f)&&!skill&&(f.i===1||f.i===0&&f.turn%3===2))d=Math.max(1,d-2)
+ if(!dungeon26(f)&&!preBoss43(f)&&!beforeFinal44(f)&&!skill&&(f.i===1||f.i===0&&f.turn%3===2))d=Math.max(1,d-2)
  if(!skill&&Math.random()<.12+gearStat('crit')*.06+(linked(1)?.2:0)){
   d*=2;name+=" · CRIT";if(linked(1))procs[1]='CRIT'
  }
@@ -180,14 +180,14 @@ function act(i,skill=false,pair=-1){
  const heal=heals.reduce((sum,v)=>sum+v.amount,0)
  b+=gearStat('guard')+forwardGuard()
  let nextWave=false
- if(!f.enemy&&dungeon26(f)&&f.depth===5&&f.wave<3){f.wave++;if(f.depthCurve36)f.max=depthHP36(f.depth,f.wave);f.enemy=f.max;delete f.phaseTurn35;delete f.fx35;nextWave=true;tags.push('시험 '+f.wave+' 진입')}
+ if(!f.enemy&&dungeon26(f)&&f.depth===5&&f.wave<3&&!fronts44(f)){f.wave++;if(f.depthCurve36)f.max=depthHP36(f.depth,f.wave);f.enemy=f.max;delete f.phaseTurn35;delete f.fx35;nextWave=true;tags.push('시험 '+f.wave+' 진입')}
  const entering=!nextWave&&!phaseBefore&&secondPhase(f)
  const move=threatened35(f,'silence')?intent31(f,true):planned
  if(entering){f.phaseTurn35=f.turn+1;tags.push('Ⅱ '+phase35(f)[0])}
  else if(phaseBefore&&f.phaseTurn35==null)f.phaseTurn35=f.turn
  const reply=Math.max(0,attack-(f.army?Math.max(0,escortBefore35-(newArmy36?troopsPower36(f):escortPower(f))):0))
  move.breach=guarded&&!shield32(f);move.ready=!wasFull&&full25(f,i);move.stopped=!!f.stun||threatened35(f,'stun')||entering
- const result=preBoss43(f)&&!f.enemy?{counter:0,blocked:0}:counterFx35(f,entering?0:reply,b)
+ const result=(preBoss43(f)||beforeFinal44(f))&&!f.enemy?{counter:0,blocked:0}:counterFx35(f,entering?0:reply,b)
  if(entering&&dungeon26(f))f.stun=false
  const counter=entering?0:f.enemy&&dungeon26(f)?retaliate26(f,i,result.counter,b,tags):result.counter
  const hit=f.enemy?Math.min(f.field.hp[target],Math.max(0,counter-b)):0
@@ -197,7 +197,7 @@ function act(i,skill=false,pair=-1){
  if(f.tactics)f.opening=previewDamage(f)>=10
  if(f.i===3)f.roll=foes[3][2][Math.floor(Math.random()*5)]
  f.turn++
- if(dungeon26(f)&&f.depth===0&&f.turn>=12&&f.enemy){for(const n of j.party)f.field.hp[n]=0;f.hp=0;name+=' · 시간 초과'}
+ if(dungeon26(f)&&f.depth===0&&!beforeFinal44(f)&&waveTurn44(f)>=12&&f.enemy){for(const n of j.party)f.field.hp[n]=0;f.hp=0;name+=' · 시간 초과'}
  f.log=name+' · 피해 '+damage+(heal?' · '+(heals.length>1?'아군 '+heals.length+'명':allies[heals[0].n][0])+' HP +'+heal:'')+(hit?' · '+allies[target][0]+' HP −'+hit:'')
  const answer=f.enemy?fightName(f)+" · "+(move.stopped?(entering?"2페이즈 전환":"기절"):(move.special?"✦ ":"평타 ")+move.name)+" → "+allies[target][0]:""
  if(answer)f.log+=" · "+answer
@@ -211,6 +211,11 @@ function act(i,skill=false,pair=-1){
   siegeSetup43(f,wave,f.siege43.stage)
   f.summary.wave43=wave
   f.log+=' · '+(wave===3?enemies[f.i][0]+' 등장':waveLabels43[wave]+' 진입')
+ }
+ if(beforeFinal44(f)&&!f.enemy&&!escortPower(f)){
+  setupFront44(f,f.front44.wave+1)
+  f.summary.wave43=f.front44.wave
+  f.log+=' · '+fightName(f)+' 등장'
  }
  if(!f.enemy){
   f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!f.replay37&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':'')
@@ -290,7 +295,7 @@ function turnEffects(f,move){
   if(skill&&!damage&&!heal)markHit(aim)
   for(const {k,damage,down} of v.hits??[]){
    const unit=stage.querySelector('[data-enemy="'+k+'"]')
-   if(!unit)continue
+   if(!unit||switched&&fronts44(f))continue
    markHit(unit);shake(unit);number(unit,'−'+damage,'#ffdc94')
    if(!reduced&&down&&!switched)scatter19(unit,pace,!k)
   }
@@ -301,7 +306,7 @@ function turnEffects(f,move){
   }
   if(s.fx&&!skill)noteHz(196,.24)
   if(switched&&!reduced){
-   flash(waveCard43(f,pace),'.waveCard43',930)
+   flash(fronts44(f)?frontCard44(f,pace):waveCard43(f,pace),'.waveCard43',930)
    later(360,()=>stage.classList.remove('arriving43'))
    if(s.fx)chord24(f.i,true)
   }

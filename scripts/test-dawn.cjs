@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -523,14 +523,14 @@ console.log('PASS: six dungeons, formations, turn order, daily lock, waves, pity
 `,ctx)
 vm.runInContext(`
 byId('moment').close()
-enter26(0)
+enter26(0,false)
 const red26=j.fight
 red26.enemy=red26.max=9999
 red26.turn=11
 act(order26(red26)[0])
 assert.equal(red26.hp,0);assert(red26.log.includes('시간 초과'));validatePack(snapshot())
 leaveTrial()
-enter26(3)
+enter26(3,false)
 const heat26=j.fight
 heat26.turn=1
 lead26(0)
@@ -643,7 +643,7 @@ console.log('PASS: duplicate fusion 1 to 6, stale inputs, combat lock, surplus e
 `,ctx)
 vm.runInContext(`
 for(let n=1;n<=5;n++)for(let c=0;c<12;c++){
- p14.chapter=c;j.party=[13,28,5,29,18].slice(0,n);j.line=null;mission('story')
+ p14.chapter=c;j.party=[13,28,5,29,18].slice(0,n);j.line=null;mission('story',null,false)
  const f=j.fight
  assert.equal(escortPower(f),n-1)
  assert.equal(f.max,leaderHP30(storyHP30(c),n))
@@ -867,7 +867,7 @@ vm.runInContext(`
   act(j.party[0]);assert.equal(f.enemy,0);assert.equal(f.turn,turn)
   validatePack(snapshot());return f
  }
- mission('story');assert.equal(j.fight.chapter,0)
+ mission('story',null,false);assert.equal(j.fight.chapter,0)
  const starting=wallet()
  let f=finish37(12,false)
  assert.equal(p.chapter,1);assert.equal(f.runStars37,3);assert.equal(chapterStars37(0),3)
@@ -875,13 +875,13 @@ vm.runInContext(`
  assert(arena().includes('새 별 +2'))
  j.fight=null
  const after=wallet()
- mission('story',0);assert(j.fight.replay37);assert.equal(j.fight.chapter,0)
+ mission('story',0,false);assert(j.fight.replay37);assert.equal(j.fight.chapter,0)
  f=finish37(8,true)
  assert.equal(f.runStars37,5);assert.equal(f.newStars37,4);assert.equal(chapterStars37(0),7)
  assert.deepEqual(wallet(),after);assert.equal(p.chapter,1)
  assert(arena().includes('새 별 +1'))
  j.fight=null
- mission('story',0);f=finish37(8,false)
+ mission('story',0,false);f=finish37(8,false)
  assert.equal(f.newStars37,0);assert.equal(chapterStars37(0),7);assert.deepEqual(wallet(),after)
  j.fight=null
  delete p.chapterStars37;p.chapter=3
@@ -941,7 +941,7 @@ vm.runInContext(`
  previewOutcome39(false);assert(modal.open&&modal.className==='lost39');assert(modal.innerHTML.includes('전투 패배')&&modal.innerHTML.includes('보상 없음'));handlers(modal.innerHTML);modal.close()
  s.fx=sound;assert.equal(previous,JSON.stringify(JSON.parse(snapshot()).game))
  j.fight=null
- mission('story',0)
+ mission('story',0,false)
  const f=j.fight
  f.field.escorts.fill(0);f.field.mark=0;f.enemy=1
  act(j.party[0])
@@ -1068,4 +1068,68 @@ vm.runInContext(`
  handlers(layout())
  console.log('PASS: active-companion control strip switches attacks and falls back from KO')
 })()
+`,ctx)
+vm.runInContext(`
+;(()=>{
+ const j=journey(),p=progression(),book=ledger25()
+ const party=[13,4,5,14,0]
+ j.fight=null;j.met=Array.from({length:32},(_,i)=>i);j.party=party;j.line=null
+ const labels=[]
+ const wallet=()=>[s.g,s.xp,s.box,p.tickets,p.ore,p.shards||0,book.words,book.wild||0]
+ const all=[...storyFronts44.map((_,n)=>['story',n]),...depthFronts44.map((_,n)=>['depth',n])]
+ for(const [mode,index] of all){
+  j.fight=null
+  p.chapter=mode==='story'?index:12
+  for(const i of party)book.levels[i]=mode==='story'?1+2*index:depthLevel36(index)
+  if(mode==='depth')delete book.cleared?.[index]
+  if(mode==='story')mission('story');else enter26(index)
+  const f=j.fight,start=wallet()
+  assert(fronts44(f)); assert.equal(f.front44.wave,1)
+  assert(arena().includes('적 웨이브 1 / 3'))
+  assert(!isBoss(f))
+  labels.push(profile44(f)[0])
+  assert(!frontPreview44(mode,index).includes('undefined'))
+  for(let wave=1;wave<=3;wave++){
+   const spec=lineSpec44(mode,index,wave,5)
+   assert.equal(f.field.escorts.length,spec.count)
+   assert.equal(f.max,spec.max)
+   assert.equal(isBoss(f),wave===3)
+   assert.equal(f.front44.wave,wave);validatePack(snapshot());handlers(arena())
+   if(spec.count){assert(!canAim32(f,0));f.field.escorts.fill(0)}
+   assert(canAim32(f,0))
+   f.field.mark=0;f.enemy=1
+   const actor=mode==='depth'?order26(f)[0]:13
+   const ally=party.find(i=>i!==actor),meters=meter25(f,ally)
+   const health=JSON.stringify(f.field.hp)
+   act(actor)
+   if(wave<3){
+    assert.equal(f.front44.wave,wave+1)
+    assert.equal(f.front44.start,f.turn);assert.equal(waveTurn44(f),0)
+    assert.equal(f.summary.wave43,wave+1)
+    assert(frontCard44(f,2).includes(fightName(f)))
+    assert.equal(f.summary.hit,0)
+    assert.equal(meter25(f,ally),meters)
+    assert.equal(JSON.stringify(f.field.hp),health)
+    assert.deepEqual(wallet(),start)
+    assert(!f.prize)
+    const tamper=JSON.parse(snapshot());tamper.game.journey.fight.front44.start=f.turn+1
+    assert.throws(()=>validatePack(JSON.stringify(tamper)))
+   }else{
+    assert.equal(f.enemy,0);assert(f.prize);assert.notDeepEqual(wallet(),start)
+    if(mode==='story')assert.equal(f.runStars37,7)
+    else assert(cleared26(index))
+   }
+   validatePack(snapshot())
+  }
+ }
+ assert.equal(new Set(labels).size,18)
+ j.fight=null
+ for(let n=1;n<=5;n++)for(const [mode,k] of all){
+  const waves=[1,2,3].map(w=>lineSpec44(mode,k,w,n))
+  assert(waves.every(a=>a.count<n&&a.count>=0&&a.max>0))
+  assert(waves[2].max>waves[1].max&&waves[1].max>waves[0].max)
+  for(const a of waves)assert(a.hp<=60)
+ }
+})()
+console.log('PASS: 18 authored encounters, 3 waves each, exact force size and HP, no transition hit, carryover, restore guards, final-only loot, story stars')
 `,ctx)

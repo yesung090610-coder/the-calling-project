@@ -37,13 +37,13 @@ function mission(mode,chapter=null,siege=true){
  j.fight={training24:study24().skills,field:deployLine(false),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  army30(j.fight,stage)
  if(mode==='boss'&&siege){j.fight.siege43={wave:1,base:max,stage};siegeSetup43(j.fight,1,stage);j.fight.log='적 선발대 5명 등장'}
- if(mode==='story'){j.fight.chapter=stageChapter;if(stageChapter<p.chapter)j.fight.replay37=true}
+ if(mode==='story'){j.fight.chapter=stageChapter;if(stageChapter<p.chapter)j.fight.replay37=true;if(siege)startFront44(j.fight)}
  openPage(8)
  if(mode==='story'){chapterIntro(stageChapter);sound22(stageChapter)}
  else if(isBoss(j.fight))arrival19(j.fight)
 }
 function fightName(f){
- return preBoss43(f)?waveCaptain43[f.siege43.wave]:rival(f)[0]
+ return beforeFinal44(f)?profile44(f)[f.front44.wave]:preBoss43(f)?waveCaptain43[f.siege43.wave]:rival(f)[0]
 }
 function region(f){
  return tower27(f)?'시련의 탑 '+f.floor+'층':dungeon26(f)?depths26[f.depth][0]:f.practice?'연습장':f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
@@ -78,4 +78,4 @@ function victoryPrize(f){
  if(f.mode==='boss'){p.boss++;p.chests[1]++;return '희귀 이상 상자 +1'}
  p.raid[f.week]=true;p.chests[2]++;return '전설 이상 상자 +1'
 }
-function sealed(f){return !preBoss43(f)&&!active19(3)&&!linked(3)&&f.i===2&&f.turn%2===1}
+function sealed(f){return !preBoss43(f)&&!beforeFinal44(f)&&!active19(3)&&!linked(3)&&f.i===2&&f.turn%2===1}

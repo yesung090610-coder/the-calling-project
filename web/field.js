@@ -2,9 +2,9 @@ function unitMax(i){return max25(i,level25(i))}
 function deployLine(guarded){
  return {hp:Object.fromEntries(journey().party.map(i=>[i,unitMax(i)])),escorts:guarded?[9,9]:[],mark:0,stats:{}}
 }
-function validField(field,party,levels={},army,siege=false){
+function validField(field,party,levels={},army,expected=null){
  const valid=n=>Number.isSafeInteger(n)&&n>=0
- return field.hp&&party.every(i=>valid(field.hp[i])&&field.hp[i]<=max25(i,levels[i]||1))&&Array.isArray(field.escorts)&&(army?field.escorts.length===(siege?4:party.length-1)&&valid(army.hp)&&army.hp>0&&army.hp<=60&&(army.elite36==null||valid(army.elite36)&&army.elite36===eliteTier36(army.stage))&&valid(army.stage)&&army.stage<=11:[0,2].includes(field.escorts.length))&&field.escorts.every((n,k)=>valid(n)&&n<=guardMax36({army},k+1))&&valid(field.mark)&&field.mark<=field.escorts.length&&field.stats&&typeof field.stats==='object'&&Object.entries(field.stats).every(([k,v])=>(k==='-1'||party.includes(+k))&&Array.isArray(v)&&v.length===3&&v.every(valid))
+ return field.hp&&party.every(i=>valid(field.hp[i])&&field.hp[i]<=max25(i,levels[i]||1))&&Array.isArray(field.escorts)&&(army?field.escorts.length===(expected??party.length-1)&&valid(army.hp)&&army.hp>0&&army.hp<=60&&(army.elite36==null||valid(army.elite36)&&army.elite36===eliteTier36(army.stage))&&valid(army.stage)&&army.stage<=11:[0,2].includes(field.escorts.length))&&field.escorts.every((n,k)=>valid(n)&&n<=guardMax36({army},k+1))&&valid(field.mark)&&field.mark<=field.escorts.length&&field.stats&&typeof field.stats==='object'&&Object.entries(field.stats).every(([k,v])=>(k==='-1'||party.includes(+k))&&Array.isArray(v)&&v.length===3&&v.every(valid))
 }
 function standing(i){return journey().fight?.field?.hp[i]!==0}
 
@@ -78,17 +78,17 @@ function arena(){
  return `<section style="--land:${sceneTone(f)}" class="arena stage17 bronze43 ${dungeon26(f)&&!f.turn?'entry26':''} ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
  <header class="head17"><div><small>${region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${title}</h2></div>
  ${end?'':fightTools(f)}</header>
- ${end?outcomeBanner39(f):''}${siegeBanner43(f)}
+ ${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}
  ${isBoss(f)?bossBar27(f)+(end?'':telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="duel crew25 ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
- ${bronzeSky43(f)}${partyField(f,end)}
+ ${bronzeSky43(f)}${frontVfx44(f)}${partyField(f,end)}
 
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
  <strong>${end?'✦':metric('danger',forecast35(f))}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
  ${end?'':`<div class="turnOrder"><span>${dungeon26(f)?allies[order26(f)[0]][0]:'YOUR TURN'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
  ${end?'':arenaPower43(f)+aimBar32(f)+badges35(f,'team')}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end&&!preBoss43(f)?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
- ${!end&&f.mode==='story'&&chapters[f.chapter]?'<details><summary>별 조건 · '+chapterTurns37[f.chapter]+'턴 이내</summary>'+objectives37(f.chapter)+'</details>':''}
+ ${!end&&f.mode==='story'&&chapters[f.chapter]?'<details><summary>별 조건 · '+turnGoal37(f.chapter,f)+'턴 이내</summary>'+objectives37(f.chapter)+'</details>':''}
  ${end?recap(f)+storyEnding(f):companyMoves25(f)}${end?'':'<details class="battleExtra43"><summary>전투 보조 효과</summary>'+terrain22(f)+bonus24(f)+eliteWarn36(f)+'</details>'}
  ${linkStrip(f)}
  ${tower27(f)&&!f.enemy&&f.floor<100?`<button class="gold" onclick="nextFloor27()">다음 층　·　${f.floor+1}층 →</button>`:''}

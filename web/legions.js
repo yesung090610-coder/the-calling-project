@@ -20,8 +20,8 @@ function army30(f,c,guard=guardHP30(c)){
  return f
 }
 function chapterHint30(c){
- const n=size30(),i=storyFoes30[c]
- return `<div class="intel30"><strong>${c+1}장　·　${enemies[i][0]}　♥ ${leaderHP30(storyHP30(c))}</strong><span>✦ ${enemies[i][1]} · ${arts31[i][2]}</span><span>${journey().party.length?n+' 대 '+n:'덱 편성 전 · 1인 기준'}　·　${n===1?'단독 대결':routeGuardHint36('story',c)+' · 기본 HP '+guardHP30(c)}</span><small>권장 동료 레벨 ${1+2*c}　·　약점 ${allies[enemyLinks19[i][3]][0]}의 ${enemyLinks19[i][2]}</small></div>${comparePower41('story',c)}`
+ const n=size30(),i=storyFoes30[c],last=lineSpec44('story',c,3,n)
+ return `<div class="intel30"><strong>${c+1}장　·　${enemies[i][0]}　♥ ${last.max}</strong><span>✦ ${enemies[i][1]} · ${arts31[i][2]}</span><span>${journey().party.length?n+' 대 '+n:'덱 편성 전 · 1인 기준'}　·　${n===1?'단독 대결':routeGuardHint36('story',c)+' · 기본 HP '+guardHP30(c)}</span><small>권장 동료 레벨 ${1+2*c}　·　약점 ${allies[enemyLinks19[i][3]][0]}의 ${enemyLinks19[i][2]}</small></div>${frontPreview44('story',c)}${comparePower41('story',c)}`
 }
 function power30(f,raw){
  const c=f.army.stage
@@ -38,11 +38,15 @@ function counter30(f){
 }
 function tactics30(f){
  const live=escortPower(f),def=live*guardDEF30(f.army.stage)
- const note=siege43(f)&&live?(shield32(f)?'전열 격파 후 후열 조준 가능':'남은 호위병 '+live+'명 · 모두 격파하면 대장 조준 가능'):shield32(f)?'전열을 모두 쓰러뜨리면 후열과 대장 조준 가능':f.opening?'대장 노출 · 이번 턴 DEF 0':live?'대장 DEF '+def+(cover30(f)?' · 피해 −'+cover30(f)+'%':'')+' · 병사 처치 시 반격 약화':'부대 격파 · 대장 노출'
+ const note=fullLine44(f)&&live?(shield32(f)?'전열 격파 후 후열 조준 가능':'남은 호위병 '+live+'명 · 모두 격파하면 대장 조준 가능'):shield32(f)?'전열을 모두 쓰러뜨리면 후열과 대장 조준 가능':f.opening?'대장 노출 · 이번 턴 DEF 0':live?'대장 DEF '+def+(cover30(f)?' · 피해 −'+cover30(f)+'%':'')+' · 병사 처치 시 반격 약화':'부대 격파 · 대장 노출'
  return `<div class="warning18">${note}${live&&!shield32(f)&&previewDamage(f)>=10?'　·　강공격 후 1턴 노출':''}</div>`
 }
 function guardArt30(f,k){
- const tier=f.army?.elite36||0,hue=tier===2?'#e7ac58':tier===1?'#a3c1e7':rival(f)[3],weapon=[
+ if(fronts44(f)&&dungeon26(f)&&f.depth===2){
+  const hue=['#af7856','#db975a','#ebb165'][f.army.elite36]
+  return `<svg role="img" aria-label="${rank36(f,k)}" viewBox="0 0 60 68"><ellipse cx="30" cy="61" rx="27" ry="4" fill="#100b18"/><path fill="#513047" d="M7 36l4-17 9 1 10-9 12 8 10-3 2 21-10 17-15 5-16-7Z"/><path fill="${hue}" d="M15 23l10 3 5-6 7 6 9-3-3 18-13 12-13-13Z"/><path stroke="#fff2aa" stroke-width="2" d="M21 33l6 2m6 0 6-2"/><path fill="#272037" d="M25 40h10l-5 6Z"/></svg>`
+ }
+ const tier=f.army?.elite36||0,hue=fronts44(f)?profile44(f)[7]:tier===2?'#e7ac58':tier===1?'#a3c1e7':rival(f)[3],weapon=[
  '',
  '<path d="M7 57V12" stroke="#ca8b51" stroke-width="3"/><path fill="#ffefc5" d="M7 0L2 13l5 4 5-4Z"/>',
  '<path d="M8 20v34" stroke="#dac9a1" stroke-width="4"/><path fill="#fdce6f" d="M1 17h15v10H1z"/>',

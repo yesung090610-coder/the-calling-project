@@ -1,9 +1,9 @@
 // Dungeon rules are game adaptations. The passage is kept separate from the mechanics.
 const depths26=[
- ['홍해의 추격','출애굽기 14장',4,1,62,'바로','전차 돌격',[4,5,10],'12턴 안에 추격대를 따돌려. 모세의 공격은 피해 +6.','말씀 25','#80eaff'],
- ['여리고 성','여호수아 6장',5,6,65,'성벽','성벽 위 화살',[4,4,7],'일곱 번째 행진에 성벽이 무너져. 여호수아가 있으면 두 턴 단축.','강화석 5','#ffc581'],
+ ['홍해의 추격','출애굽기 14장',4,1,62,'바로','전차 돌격',[4,5,10],'3웨이브에서 12턴 안에 추격대를 따돌려. 모세의 공격은 피해 +6.','말씀 25','#80eaff'],
+ ['여리고 성','여호수아 6장',5,6,65,'성벽','성벽 위 화살',[4,4,7],'마지막 웨이브에서 일곱 번째 행진에 성벽이 무너져. 여호수아가 있으면 두 턴 단축.','강화석 5','#ffc581'],
  ['사자굴','다니엘 6장',8,7,79,'굶주린 사자','발톱 습격',[6,8,12],'세 턴마다 맹공이 와. 다니엘과 함께하면 매 턴 피해 −3.','공용 돌파 조각 2','#c7b1ff'],
- ['풀무불','다니엘 3장',3,4,74,'느부갓네살','불꽃 채찍',[4,5,9],'짝수 턴마다 모두 HP −1. 불길 억제 특기를 가진 동료가 행동하면 그 턴 불길이 꺼져.','각성석 2','#ff9873'],
+ ['풀무불','다니엘 3장',3,4,74,'느부갓네살','불꽃 채찍',[4,5,9],'마지막 웨이브에서 짝수 턴마다 모두 HP −1. 치유 특기 동료가 그 턴 불길을 꺼.','각성석 2','#ff9873'],
  ['골리앗의 전장','사무엘상 17장',6,0,108,'골리앗','거인의 창',[4,6,14],'세 번째 턴마다 약점 노출. 그때 피해 2배, 다윗은 항상 2배.','다윗의 물매','#ffd47a'],
  ['광야 40일','마태복음 4장',10,9,36,'광야의 시험','모래 폭풍',[4,6,8],'체력과 게이지를 이어서 세 번의 시험을 넘어. 식수는 한 번만 쓸 수 있어.','공용 뽑기권 2','#ffe2a6']
 ]
@@ -12,19 +12,20 @@ const dungeon26=f=>f?.mode==='depth'
 const cleared26=k=>ledger25().cleared?.[k]===localKey(new Date())
 function gatePage26(){
  const k=gate26,a=depths26[k],f=journey().fight
- return `<section class="gates26" style="--glow:${a[10]}"><div class="land26" style="${vista22(a[2])}"><div><small>THE CALLING　/　0${k+1}　·　${a[1]}</small><h2>${a[0]}</h2><p>${a[8]}</p><b>난이도 ${k+1} / 6 · 권장 동료 Lv.${depthLevel36(k)} · ${k===5?'3연전 · HP '+[1,2,3].map(w=>depthHP36(5,w)).join(' / '):'보스 HP '+depthHP36(k)}</b>
- ${comparePower41('depth',k)}<div class="entrySet36">${entryRule36('depth')}${depthReward36(k)}</div>
+ return `<section class="gates26" style="--glow:${a[10]}"><div class="land26" style="${vista22(a[2])}"><div><small>THE CALLING　/　0${k+1}　·　${a[1]}</small><h2>${a[0]}</h2><p>${a[8]}</p><b>난이도 ${k+1} / 6 · 권장 동료 Lv.${depthLevel36(k)} · ${k===5?'3연전 · HP '+[1,2,3].map(w=>depthHP36(5,w)).join(' / '):'3웨이브 · 최종 HP '+lineSpec44('depth',k,3,size30()).max}</b>
+ ${frontPreview44('depth',k)}${comparePower41('depth',k)}<div class="entrySet36">${entryRule36('depth')}${depthReward36(k)}</div>
  <div><button class="gold" onclick="${f?'openPage(8)':'enter26('+k+')'}">${f?'전투로 복귀':cleared26(k)?'연습 입장':'던전 입장'}　→</button> <button onclick="openPage(12)">덱 편성</button></div></div></div>
  <button class="jump27" onclick="byId('tower27').scrollIntoView({block:'center'})">시련의 탑　·　${ascent27().floor} / 100층　↓</button><div class="paths26">${depths26.map((v,n)=>`<button aria-pressed="${n===k}" onclick="gate26=${n};go(3)" style="--glow:${v[10]}"><i style="${vista22(v[2])}"></i><span>${cleared26(n)?'✓ ':'0'+(n+1)+' '}${v[0]}</span>${depthReward36(n)}</button>`).join('')}</div>
  <details><summary>전투 안내 · 속도와 역할</summary><p>속도가 빠른 동료부터 한 번씩 행동해. 같은 속도면 배치 순서가 먼저야. 전열 두 명이 적의 공격을 주로 받아. 각자 평타 두 번으로 스킬을 열고, 스킬을 쓰면 동료별 특기가 발동해.</p><p>출혈 · 이후 2턴 출혈 피해 +3<br>보호막 · 피해 10을 막는 보호막<br>기절 · 이번 반격 기절로 취소<br>침묵 · 2턴 침묵으로 적 위력 최대 5<br>불길 억제 · 풀무불의 광역 화염 차단</p></details><small>지역마다 하루 첫 승리에 보상 지급 · 입장 무료 · 성경 사건을 바탕으로 재구성한 전투</small></section>${towerPanel27()}<details ${day.hit?"open":""}><summary>지식의 수호자 · 복습 퀴즈</summary>${battle()}</details>`
 }
-function enter26(k){
+function enter26(k,front=true){
  const j=journey(),a=depths26[k]
  if(lockedTab||!a||j.fight||!prepare25())return
  gate26=k
  const hp=depthHP36(k)
  const f=j.fight={depthCurve36:true,mode:'depth',depth:k,i:a[3],week:localKey(new Date()),max:hp,enemy:hp,hp:teamMax25(),turn:0,used:[],charge:0,field:deployLine(false),meters:Object.fromEntries(j.party.map(i=>[i,0])),casts:{},training24:study24().skills,log:a[8],wave:1,queue:[]}
- if([0,3,4].includes(k))army30(f,depthStage36(k),[5,0,0,12,19][k])
+ if(front)startFront44(f)
+ else if([0,3,4].includes(k))army30(f,depthStage36(k),[5,0,0,12,19][k])
  openPage(8)
  if(s.fx)sound22(a[2])
 }
@@ -59,11 +60,11 @@ function drink26(){
  f.hp=teamHP25(f);go(8)
  cue34(document.querySelector('.crew25'),'#88f4da',[392,523,659],true)
 }
-const wall26=f=>Math.max(0,(standing(4)&&journey().party.includes(4)?4:6)-f.turn)
+const wall26=f=>Math.max(0,(standing(4)&&journey().party.includes(4)?4:6)-waveTurn44(f))
 function status26(f){
- const t=f.turn+1,k=f.depth
+ const t=waveTurn44(f)+1,k=f.depth
  const tip=['탈출까지 '+(13-t)+'턴 · 모세 +6',wall26(f)?'성벽 유지 · '+wall26(f)+'턴 후 붕괴':'성벽 붕괴 · 피해 +5',t%3?'맹공까지 '+(3-t%3)+'턴':'맹공 경고',t%2?'다음 턴 불길':'🔥 전원 −1 · 치유형으로 해제',t%3?'약점까지 '+(3-t%3)+'턴':'✦ 약점 노출 ×2','시험 '+f.wave+' / 3'][k]
- return `<div class="flow26"><b>${tip}</b>${k===5?`<button onclick="drink26()" ${f.water||injured(f)==null?'disabled':''}>${f.water?'식수 소진':'식수 · 전원 HP +10'}</button>`:''}<span>행동 순서　${order26(f).map((i,n)=>n&&!f.changed?`<button onclick="lead26(${i})" title="이번 차례로 당기기">${allies[i][0]} ${speed26(i)} ↑</button>`:allies[i][0]+' '+speed26(i)).join(' › ')}</span>
+ return `<div class="flow26"><b>${beforeFinal44(f)&&k!==5?'다음 기술 · '+intent31(f).name:tip}</b>${k===5?`<button onclick="drink26()" ${f.water||injured(f)==null?'disabled':''}>${f.water?'식수 소진':'식수 · 전원 HP +10'}</button>`:''}<span>행동 순서　${order26(f).map((i,n)=>n&&!f.changed?`<button onclick="lead26(${i})" title="이번 차례로 당기기">${allies[i][0]} ${speed26(i)} ↑</button>`:allies[i][0]+' '+speed26(i)).join(' › ')}</span>
  <small>${f.changed?'이번 라운드 순서 변경 완료':'라운드당 한 번 ↑로 순서 변경'}　${f.bleed?'출혈 '+f.bleed+'턴 ':''}${f.silence?'침묵 '+f.silence+'턴 ':''}${f.shield?'보호막 '+f.shield:''}</small></div>`
 }
 function rules26(f,i,skill,d){
@@ -76,8 +77,8 @@ function rules26(f,i,skill,d){
   if(role==='수호'){f.shield=10;tags.push('보호막 +10')}
  }
  if(k===0&&i===13){d+=6;tags.push('바다의 길 +6')}
- if(k===1){if(wall26(f))d=Math.min(d,2);else if(d){d+=5;tags.push('성벽 붕괴 +5')}}
- if(k===4&&(i===5||f.turn%3===2)){d*=2;tags.push('약점 ×2')}
+ if(k===1&&!beforeFinal44(f)&&targetIndex(f)===0){if(wall26(f))d=Math.min(d,2);else if(d){d+=5;tags.push('성벽 붕괴 +5')}}
+ if(k===4&&!beforeFinal44(f)&&(i===5||waveTurn44(f)%3===2)){d*=2;tags.push('약점 ×2')}
  f.queue=order26(f).slice(1)
  if(!f.queue.length)f.changed=false
  return [d,tags]
@@ -89,14 +90,14 @@ function retaliate26(f,i,attack,b,tags){
   const used=Math.min(f.shield,Math.max(0,attack-b))
   f.shield-=used;attack-=used
  }
- if(f.depth===3&&f.turn%2&&trait26(i)!=='치유'){
+ if(f.depth===3&&!beforeFinal44(f)&&waveTurn44(f)%2&&trait26(i)!=='치유'){
   for(const n of journey().party.filter(standing))f.field.hp[n]--
   tags.push('화염 −1')
  }
  return attack
 }
 function foeArt26(f){
- if(preBoss43(f))return guardArt30(f,4)
+ if(preBoss43(f)||beforeFinal44(f)&&(!dungeon26(f)||![2,5].includes(f.depth)))return guardArt30(f,4)
  if(!dungeon26(f)||![1,2,5].includes(f.depth))return warrior(f.i)
  if(f.depth===1&&!wall26(f))return '<svg viewBox="0 0 100 100"><path fill="#aa6343" stroke="#ffc880" d="M3 96V45H18V60L30 70 38 65 53 78 73 64V52H96V96Z"/><path fill="#f7bb69" d="M12 86l8-12 7 9 15 4 8 8H14ZM57 94l9-13 17-7 12 20Z"/></svg>'
  const shape=f.depth===2?`<path fill="#743623" d="M50 3 69 15 94 12 89 36 99 60 74 91 50 99 23 89 1 59 11 35 6 12 31 15Z"/><path fill="#da883d" d="M13 22 40 26 50 14 60 26 87 22 71 48 66 78 50 89 34 78 29 48Z"/><path fill="#ffea91" d="M25 38 45 46 36 48ZM75 38 55 46 64 48Z"/><path fill="#fce4aa" d="M30 65 50 53 70 65 60 80 50 75 40 80Z"/><path fill="#301725" d="M39 57H61L50 68Z"/>`:f.depth===1?`<path fill="#bd7e56" d="M4 93V16h10v9h9v-9h10v24h34V16h10v9h9v-9h10v77Z"/><path fill="#392639" d="M34 93V68Q50 41 66 68V93M16 38h6v13h-6zm62 0h6v13h-6z"/><path fill="none" stroke="#ffda91" d="M5 56h90M5 73h28M68 73h27"/>`:`<path stroke="#ffdf96" stroke-width="6" fill="none" d="M6 16Q57 1 96 23L15 35 81 45 30 60 65 67 45 91"/>`

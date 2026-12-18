@@ -42,7 +42,7 @@ function adventurePanel(){
  ${card('redRoute',3,'보스전',foes[bossId()][0],'3웨이브 · 선발 5명 → 정예 5명 → 보스와 친위대 4명 · 아군 5인 권장','boss','보스전 입장',wait||(!p.tickets?'일일 퀘스트를 모두 완료하면 도전권과 기본 상자를 받아.':''))}
  ${card('violetRoute',11,'주간 레이드','느부갓네살','HP '+routeHP30('raid')+' · '+routeGuardHint36('raid'),'raid','레이드 시작',raidDone?'완료':wait,raidDone)}
  ${card('greenRoute',8,'원정','장비 탐색','HP '+routeHP30('trip')+' · '+routeGuardHint36('trip'),'trip','원정 출발',wait||(p.energy<5?'30분 공부한 뒤 홈에서 행동력 5를 받아.':''))}
- </div><section class="prep"><h3>전투 준비</h3><p>보스전과 레이드는 5인 편성을 추천해. 창병과 방패병을 모두 쓰러뜨리면 대장과 후열을 조준할 수 있어. 적을 고른 뒤 동료의 평타나 스킬을 눌러 줘. 전투를 포기하면 사용한 행동력과 도전권은 돌아오지 않아.</p><div class="actions"><button onclick="openPage(12)">덱 편성 →</button><button onclick="openPage(4)">무기고 →</button></div></section>${routeHistory()}${codexFoes()}`
+ </div><section class="prep"><h3>전투 준비</h3><p>보스전과 레이드는 5인 편성을 추천해. 전열을 쓰러뜨리면 후열을 조준할 수 있어. 스토리·던전·일일 보스전은 모든 호위병을 쓰러뜨려야 대장을 조준할 수 있어. 적을 고른 뒤 동료의 평타나 스킬을 눌러 줘. 전투를 포기하면 사용한 행동력과 도전권은 돌아오지 않아.</p><div class="actions"><button onclick="openPage(12)">덱 편성 →</button><button onclick="openPage(4)">무기고 →</button></div></section>${routeHistory()}${codexFoes()}`
 }
 function nextQuest(){
  for(const group of schedule(date)){
