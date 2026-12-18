@@ -106,7 +106,7 @@ function adventures24(){
 
 function cardArt24(i){
  const y=i<16?[0,339,689,1024,1448]:[0,362,724,1086,1448],r=(i>>2)%4,h=y[r+1]-y[r]-6
- return `<span class="hero24 ${stars26(i)===6?'crown26':''}" role="img" aria-label="${allies[i][0]} 전신화" style="background-image:url(heroes${i<16?'A':'B'}.webp?v=24);background-size:406% ${144800/h}%;background-position:${(2+i%4*271.5)*100/819}% ${(y[r]+3)*100/(1448-h)}%;--t:${allies[i][7]}"></span>`
+ return `<span class="hero24 ${stars26(i)===6?'crown26':''}" role="img" aria-label="${allies[i][0]} 전신화" style="background-image:url(heroes${i<16?'A':'B'}.webp?v=24);background-size:406% ${144800/h}%;background-position:${(2+i%4*271.5)*100/819}% ${(y[r]+3)*100/(1448-h)}%;--t:${allies[i][7]}">${stars26(i)===6?royal27(i):""}</span>`
 }
 function codex24(){
  const met=journey().met

@@ -73,11 +73,11 @@ const meter25=(f,i)=>f.meters?.[i]||0
 const full25=(f,i)=>meter25(f,i)>=2
 const charged25=(f,i)=>bondLevel(i)===4||((f.casts?.[i]||0)+1)%2===0
 function basic25(i){
- return 3+stars26(i)+Math.ceil(allies[i][4]/4)+level25(i)+Math.floor((s.bag[s.equip]?.l||0)/5)+gearStat('attack')+synergy()
+ return 3+collection27()+stars26(i)+Math.ceil(allies[i][4]/4)+level25(i)+Math.floor((s.bag[s.equip]?.l||0)/5)+gearStat('attack')+synergy()
 }
 function companyMoves25(f){
  const active=journey().party
- return `<div class="order25">${active.map(i=>{
+ return comboPanel27(f)+`<div class="order25">${active.map(i=>{
  const wait=dungeon26(f)&&order26(f)[0]!==i,hp=f.field.hp[i],m=meter25(f,i),max=unitMax(i),ready=full25(f,i),charged=charged25(f,i)
  const title=charged?finals24[i]||allies[i][1]:allies[i][1]
  return `<div class="unit25 ${wait?'wait26':''} ${hp?'':'ko25'} ${ready&&hp?'ready25':''}" style="--c:${allies[i][7]}">
@@ -89,11 +89,15 @@ function companyMoves25(f){
  ${active.map(i=>'<p>'+allies[i][0]+' · '+allies[i][1]+' '+statLine(battleStats(i))+'</p>').join('')}</details>`
 }
 function chooseMove(f){
+ for(let k=0;k<duos27.length;k++){
+  const i=duoActor27(f,k)
+  if(i!=null)return {i,skill:true,pair:k}
+ }
  const moves=[]
  for(const i of journey().party.filter(standing)){
   if(dungeon26(f)&&order26(f)[0]!==i)continue
   const a=basic25(i),[d,h,b]=battleStats(i),patient=injured(f)
-  moves.push({i,skill:false,score:a+(full25(f,i)?0:2)})
+  moves.push({i,skill:false,score:a+(full25(f,i)?0:journey().party.some(n=>n!==i&&standing(n)&&full25(f,n)&&duos27.some(([x,y])=>x===i&&y===n||x===n&&y===i))?100:2)})
   if(full25(f,i)&&!sealed(f)){
    const restored=patient==null?0:Math.min(h,unitMax(patient)-f.field.hp[patient])
    moves.push({i,skill:true,score:d+restored*1.5+Math.min(incoming(f),b)+2})
@@ -101,17 +105,30 @@ function chooseMove(f){
  }
  return moves.sort((a,b)=>b.score-a.score)[0]
 }
-function act(i,skill=false){
+function act(i,skill=false,pair=-1){
  const j=journey(),f=j.fight
  if(lockedTab||!f||!f.hp||!f.enemy||!j.party.includes(i)||!standing(i)||document.querySelector('.arena[aria-busy="true"]'))return
  if(dungeon26(f)&&order26(f)[0]!==i)return
- if(skill&&(!full25(f,i)||sealed(f)))return
+ const duo=duos27[pair]
+ if(pair!==-1&&(!skill||!duo||duoActor27(f,pair)!==i))return
+ if(skill&&(!full25(f,i)||sealed(f)&&!duo))return
  const mark=targetIndex(f),enemyHP=mark?f.field.escorts[mark-1]:f.enemy,attack=incoming(f)
- const target=frontTarget(f),patient=injured(f),procs={},burst=skill&&charged25(f,i)
+ const target=frontTarget(f),patient=injured(f),procs={},burst=skill&&(!!duo||charged25(f,i))
  let [d,h,b]=skill?battleStats(i):[basic25(i),0,0]
  let name=allies[i][0]+' · '+(skill?(burst?finals24[i]||allies[i][1]:allies[i][1]):'평타')
  if(skill){f.meters[i]=equippedIds().includes(16)?1:0;f.casts[i]=(f.casts[i]||0)+1}
  else f.meters[i]=Math.min(2,meter25(f,i)+1+(!f.turn&&equippedIds().includes(15)?1:0))
+ if(duo){
+  const partner=duo[0]===i?duo[1]:duo[0],v=battleStats(partner)
+  f.meters[partner]=f.meters[i]=0;f.casts[partner]=(f.casts[partner]||0)+1
+  d+=v[0]+duo[4];h+=v[1]+duo[5];b+=v[2]+duo[6];name=duo[2]
+ }
+ if(tower27(f)){
+  const law=law27(f.floor)
+  if(law===0&&!skill)d+=3
+  if(law===2)h+=3
+  if(law===4&&!f.turn&&!skill)f.meters[i]=2
+ }
  if(burst){const mult=stars26(i)===6?2:1;d+=d?5*mult:0;h+=h?4*mult:0;b+=b?3*mult:0}
  if(stars26(i)>=3)b+=2
  if(skill&&d)d+=Math.floor((s.bag[s.equip]?.l||0)/5)
@@ -150,13 +167,13 @@ function act(i,skill=false){
  f.turn++
  if(dungeon26(f)&&f.depth===0&&f.turn>=12&&f.enemy){for(const n of j.party)f.field.hp[n]=0;f.hp=0;name+=' · 시간 초과'}
  f.log=name+' · 피해 '+damage+(heal?' · '+allies[patient][0]+' HP +'+heal:'')+(hit?' · '+allies[target][0]+' HP −'+hit:'')
- f.summary={name,weakness:weak,damage,heal,hit,resisted,absorbed:f.enemy?Math.min(attack,b):0,procs,patient,exposed:target,mark,burst,skill,i,land:!!land}
+ f.summary={name,pair,weakness:weak,damage,heal,hit,resisted,absorbed:f.enemy?Math.min(attack,b):0,procs,patient,exposed:target,mark,burst,skill,i,land:!!land}
  const row=f.field.stats[i]??=[0,0,0]
  row[0]+=damage;row[1]+=heal;row[2]+=f.summary.absorbed
  f.events=[...(f.events||[]).slice(-3),f.turn+'T · '+f.log]
  if(!f.enemy){
-  f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!dungeon26(f)?' · +50 XP · +25 G':'')
-  if(f.mode&&!dungeon26(f))growPet()
+  f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':'')
+  if(f.mode&&!tower27(f)&&!dungeon26(f))growPet()
  }
  go(8);turnEffects(f)
 }
@@ -169,7 +186,8 @@ function turnEffects(f){
  const foe=stage.querySelector('[data-enemy="'+mark+'"]'),major=stage.querySelector('[data-enemy="0"]')
  if(!actor||!foe||!target||!major)return
  const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- const lead=burst?1080:skill?300:0,impact=lead+(skill?330:175),win=!f.enemy
+ const duo=duos27[v.pair]
+ const lead=duo?1230:burst?1080:skill?300:0,impact=lead+(skill?330:175),win=!f.enemy
  const later=(ms,fn)=>setTimeout(()=>{if(board.isConnected)fn()},reduced?0:ms/pace)
  const flash=(html,selector,duration)=>{
   if(reduced)return
@@ -185,15 +203,19 @@ function turnEffects(f){
  const shake=unit=>{if(!reduced)unit.animate([{filter:'brightness(2.6)',translate:'-46% -50%'},{translate:'-54% -50%'},{translate:'-50% -50%'}],{duration:310/pace})}
  board.setAttribute('aria-busy','true')
  if(mark)foe.hidden=false
- if(!reduced&&burst){flash(movie24(i,pace),'.film24',1470);if(s.fx)chord24(i,false)}
+ if(!reduced&&duo){flash(duet27(v.pair,pace),'.duet27',1360);if(s.fx)chord24(i,false)}
+ else if(!reduced&&burst){flash(movie24(i,pace),'.film24',1470);if(s.fx)chord24(i,false)}
  else if(!reduced&&skill)flash(`<aside class="cutIn" aria-hidden="true" style="--a:${allies[i][7]};animation-duration:${360/pace}ms">${cardArt24(i)}<b>${v.name}</b></aside>`,'.cutIn',370)
  later(lead,()=>{
-  if(skill)castMiracle(stage,i,pace,burst,reduced,foe,actor)
+  if(duo&&!reduced)strike27(stage,v.pair,pace)
+  if(skill)castMiracle(stage,duo?duo[0]:i,pace,burst,reduced,foe,actor)
+  if(!reduced)swing27(actor,foe,i,pace,skill)
   if(!reduced)impact19(stage,actor,foe,pace,win,!skill)
   if(v.land)flash(landFlash22(f),'.flash22',960)
  })
  later(impact,()=>{
   for(const k of Object.keys(v.procs))flash(linkFlash(+k,v.procs[k],pace),'[data-flash="'+k+'"]',850)
+  if(!reduced&&v.name?.includes('CRIT')){punch27(stage,foe,pace);number(foe,'CRITICAL','#fff6b7')}
   if(damage){shake(foe);number(foe,'−'+damage,'#ffdc94')}
   if(heal)number(stage.querySelector('[data-unit="'+v.patient+'"]'),'+'+heal,'#8effbc')
   if(!reduced&&(win||mark&&!f.field.escorts[mark-1]))scatter19(foe,pace,win)
@@ -205,6 +227,7 @@ function turnEffects(f){
   }
   if(!reduced)major.animate([{transform:'none'},{transform:'translateX(-22%)'},{transform:'none'}],{duration:310/pace})
   if(hit)shake(target)
+  if(!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})
   number(target,hit?'−'+hit:'◆',hit?'#ff8e95':'#8feaff')
  })
  later(impact+(win?980:1270),()=>{

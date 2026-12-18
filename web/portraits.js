@@ -36,7 +36,7 @@ const signatures=[
 signatures.forEach(([n],i)=>tokens[i]=n)
 function signatureRank(i){return progression().relicRanks?.[i]||0}
 function signatureBuff(i){
- const rank=signatureRank(i)+1,stat=signatures[i][6]===2&&allies[i][6]===99?(allies[i][5]?1:0):signatures[i][6]
+ const rank=signatureRank(i)+1+exalt27(i)*2,stat=signatures[i][6]===2&&allies[i][6]===99?(allies[i][5]?1:0):signatures[i][6]
  return [0,1,2].map(k=>stat===k?rank:0)
 }
 const sigCache=[]
@@ -112,7 +112,8 @@ function figure(i,mini=false,awake=bondLevel(i)===4){
  ][i]
 
  const width=[4,7,26,28].includes(i)?1.1:[1,2,5,8,17,30].includes(i) ? .88 : 1
- const graphic=`<g transform="translate(32 0) scale(${width} 1) translate(-32 0)">
+ const star=stars26(i)
+ const graphic=`${star===6?halo27(i):''}<g transform="translate(32 0) scale(${width} 1) translate(-32 0)">
  ${awake?mantle19(i,c):''}
  <path class="cape19" d="M21 30L8 53l6-2-3 9 17-6 17 4 11-3-9-6 4 1-9-21Z" fill="${cloth}" stroke="${c}" stroke-width="1"/>
  <ellipse cx="32" cy="66" rx="23" ry="3" fill="#101025" opacity=".6"/>
@@ -126,6 +127,8 @@ function figure(i,mini=false,awake=bondLevel(i)===4){
  ${shape('M42 34l5 1 5 10-5 1zm-24 0 3 1-4 10h-4Z',c)}
  ${shape('M46 46h6v6h-6zm-34-2h5v6h-5Z',skin,true)}
  ${detail}
+ ${star>=3?shape('M14 32l7-5 9 8-9-2-6 6zm36 0-7-5-9 8 9-2 6 6Z',trim,true):''}
+ ${star>=5?shape('M22 52l8 8-13-2zm20 0-8 8 13-2Z',trim):''}
  ${shape(ornament,i===20?'#ff405e':trim)}
  ${shape('M20 45h24v4H20Z','#723d32',true)}
  ${shape('M29 44h7v6h-7Z',trim,true)}
@@ -142,7 +145,7 @@ function figure(i,mini=false,awake=bondLevel(i)===4){
  ${hat}
  ${!hat?shape('M19 17l3-9h19l5 9-7-3-4 3-6-4-3 3Z',hair):''}
  ${awake?shape('M19 35l12 7 14-8-6 9-7 2-8-2Z',trim,true)+regalia19(i,c):''}
- </g><g class="held ${awake?'awakened24':''}" transform="translate(4 17) scale(1.12)">${sigArt(i)}</g>
+ </g><g style="--glint:${c}" class="held grade27-${star} ${exalt27(i)?'ascended27':''} ${awake?'awakened24':''}" transform="translate(4 17) scale(1.12)">${sigArt(i)}</g>
  ${shape('M10 44h7v5h-7Z',skin,true)}
  ${shape('M10 45h6v1h-6Z','#ffe1bd')}
  ${signatureRank(i)>0?shape('M6 10l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z',trim):''}`
@@ -150,7 +153,7 @@ function figure(i,mini=false,awake=bondLevel(i)===4){
 }
 function signatureDetail(i){
  const [w,m,r]=signatures[i],a=allies[i],rank=signatureRank(i),p=progression()
- return `${growth25(i)}<div class="full24">${cardArt24(i)}<button onclick="previewFilm24(${i})">✦ ${finals24[i]||a[1]} · 각성 연출</button></div><small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
+ return `${growth25(i)}${growth27(i)}<div class="full24">${cardArt24(i)}<button onclick="previewFilm24(${i})">✦ ${finals24[i]||a[1]} · 각성 연출</button></div><small>동료 전용 무기 · 자동 장착</small><div class="relicView">${figure(i)}<div><h2 id="momentTitle">${a[0]}</h2><strong>${w} +${rank}</strong><p>${statLine(signatureBuff(i))} 추가</p></div></div>
  <button onclick="preview19(this,${i})">각성 전후 비교</button>
  <blockquote class="line19">“${linesComp19[i]}”<small>창작 대사 · ${a[3]}</small></blockquote>
  <p>${m}<br><strong>${r}</strong></p>
@@ -176,7 +179,7 @@ function forgeSignature(i){
 }
 function lobbyGroup(){
  const group=journey().party
- const button=i=>`<button class="allyStand" onclick="viewSignature(${i})" style="--a:${allies[i][7]}">${figure(i)}<span>${allies[i][0]}</span></button>`
+ const button=i=>`<button class="allyStand" onclick="greet27(${i},this)" style="--a:${allies[i][7]}">${figure(i)}<span>${allies[i][0]}</span></button>`
  const mid=Math.ceil(group.length/2)
  return `<div class="heroLine">${group.slice(0,mid).map(button).join('')}<button class="playerStand" onclick="openPage(7)">${avatar()}<span>${esc(s.role||'순례자')}</span></button>${group.slice(mid).map(button).join('')}</div>
  <button class="partyEdit" onclick="openPage(12)">${group.length?'덱 편성':'동료 편성'} →</button>`

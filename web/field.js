@@ -76,6 +76,7 @@ function arena(){
  return `<section style="--land:${sceneTone(f)}" class="arena stage17 ${dungeon26(f)&&!f.turn?'entry26':''} ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
  <header class="head17"><div><small>${region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${title}</h2></div>
  ${end?'':fightTools(f)}</header>
+ ${isBoss(f)?bossBar27(f):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="duel crew25 size${journey().party.length}">
  ${s.simple?horizon(f):sky22(f)}${partyField(f,end)}
 
@@ -86,5 +87,6 @@ function arena(){
  ${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
  ${end?'':terrain22(f)+bonus24(f)}${end?recap(f)+storyEnding(f):companyMoves25(f)}
  ${linkStrip(f)}
- <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${dungeon26(f)?(end?'던전으로 돌아가기':'전투 포기'):f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
+ ${tower27(f)&&!f.enemy&&f.floor<100?`<button class="gold" onclick="nextFloor27()">다음 층　·　${f.floor+1}층 →</button>`:''}
+ <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${tower27(f)?'시련의 탑으로 돌아가기':dungeon26(f)?(end?'던전으로 돌아가기':'전투 포기'):f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
 }

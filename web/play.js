@@ -28,5 +28,5 @@ function wonShow(f){
  if(document.querySelector('dialog[open]'))return
  if(s.fx)noteHz(784,.65)
  const star=Object.entries(f.field.stats).filter(([k])=>k!=='-1').sort((a,b)=>b[1][0]-a[1][0])[0]
- showcase('#ffd578','시련 극복',region(f),cardArt24(star?+star[0]:journey().party[0]),`<strong>${fightName(f)} · ${f.turn}턴</strong><p>${esc(f.prize)}　${dungeon26(f)?'':f.mode?'+50 XP · +25 G':f.practice?'':journey().wins.length+'/10 완료'}</p>`,'결과 보기')
+ showcase('#ffd578','시련 극복',region(f),cardArt24(star?+star[0]:journey().party[0]),`<strong>${fightName(f)} · ${f.turn}턴</strong><p>${esc(f.prize)}　${tower27(f)||dungeon26(f)?'':f.mode?'+50 XP · +25 G':f.practice?'':journey().wins.length+'/10 완료'}</p>`,'결과 보기')
 }

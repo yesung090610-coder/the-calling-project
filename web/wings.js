@@ -3,6 +3,7 @@ function pressure(f){
  return 1+Math.min(2,Math.floor(f.turn/5))+(previewDamage(f)>=10?2:0)
 }
 function enemyArmor(f){
+ if(tower27(f)&&law27(f.floor)===1&&!targetIndex(f))return 3
  if(!f.tactics||targetIndex(f)||f.opening)return 0
  return escortPower(f)*2
 }

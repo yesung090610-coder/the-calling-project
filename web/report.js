@@ -21,7 +21,7 @@ function weekly19(clock=accrue(readTimer(),Date.now()),now=new Date()){
  <div class="legend19">민트 · 이번 주　회색 · 지난주</div>
  ${studyNames.map((name,i)=>`<div class="bars19"><b>${name}</b><div><i style="width:${a.values[i]*100/max}%"></i><i style="width:${b.values[i]*100/max}%"></i></div><span>${duration(a.values[i])}</span></div>`).join('')}
  <h3>누적 ${Math.floor(hours)}시간 · 칭호 선택</h3>
- ${honors19.map(([n,title])=>`<button ${hours<n?'disabled':''} aria-pressed="${s.title===title}" onclick="wearTitle19('${title}',this)">${hours>=n?'✦':'◇'} ${title} · ${n}h</button>`).join('')}</section>`
+ ${ascent27().floor===100?`<button onclick="wearTitle19('시련의 정복자',this)">시련의 정복자</button>`:''}${honors19.map(([n,title])=>`<button ${hours<n?'disabled':''} aria-pressed="${s.title===title}" onclick="wearTitle19('${title}',this)">${hours>=n?'✦':'◇'} ${title} · ${n}h</button>`).join('')}</section>`
 }
 function wearTitle19(t,btn){
  s.title=t;save()

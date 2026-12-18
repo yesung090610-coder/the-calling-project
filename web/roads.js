@@ -35,7 +35,7 @@ function face22(i){
  return `<span class="face22" aria-hidden="true" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*50}%"></span>`
 }
 function sky22(f){
- const i=dungeon26(f)?depths26[f.depth][2]:landIndex22(f)
+ const i=tower27(f)?Math.floor((f.floor-1)/10):dungeon26(f)?depths26[f.depth][2]:landIndex22(f)
  return i<0?'<span class="warSky20" aria-hidden="true"></span>':`<span class="warSky20 vista22" style="${vista22(i)}" aria-hidden="true"></span>`
 }
 function caption22(i){

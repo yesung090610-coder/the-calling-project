@@ -91,5 +91,6 @@ function allyStage(i){return (i===5?['양치기','용사','왕','시편의 다�
 function skillStats(i){
  const level=bondLevel(i),boost=level-1+(level>=2?1:0)+(level===4?2:0)
  const bonus=signatureBuff(i)
+ bonus[signatures[i][6]===2&&allies[i][6]===99?allies[i][5]?1:0:signatures[i][6]]+=mastery27(i)
  return allies[i].slice(4,7).map((v,k)=>v===99?99:(v?v+boost+Math.floor((level25(i)-1)/2):0)+bonus[k])
 }

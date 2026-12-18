@@ -41,10 +41,15 @@ function fightName(f){
  return rival(f)[0]
 }
 function region(f){
- return dungeon26(f)?depths26[f.depth][0]:f.practice?'연습장':f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
+ return tower27(f)?'시련의 탑 '+f.floor+'층':dungeon26(f)?depths26[f.depth][0]:f.practice?'연습장':f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
 }
 function victoryPrize(f){
  const p=progression(),j=journey()
+ if(!f.practice&&(!dungeon26(f)||!cleared26(f.depth))&&(!tower27(f)||f.floor===ascent27().floor+1)&&(f.mode||!j.wins.includes(f.i))){
+  const wins=ascent27().wins
+  for(const i of j.party)wins[i]=Math.min(50,(wins[i]||0)+1)
+ }
+ if(tower27(f))return summit27(f.floor)
  if(dungeon26(f))return spoils26(f)
  if(f.practice)return '연습 완료 · 보상 없음'
  j.party.forEach(i=>bondUp(i))

@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[0123456]"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=2[01234567]"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -95,7 +95,7 @@ for(let n=0;n<12;n++){
  p14.chapter=n;mission('story');const f=j.fight
  handlers(arena())
  for(let u=0;u<55&&f.enemy&&f.hp;u++){
-  const next25=chooseMove(f);act(next25.i,next25.skill)
+  const next25=chooseMove(f);act(next25.i,next25.skill,next25.pair)
  }
  assert(!f.enemy||!f.hp);assert(Number.isFinite(f.hp))
  assert.equal(f.enemy,0)
@@ -469,7 +469,7 @@ for(let k=0;k<6;k++){
  for(let step=0;step<50&&f.hp&&f.enemy;step++){
   if(k===5&&step===5){drink26();assert(f.water)}
   const move=chooseMove(f)
-  act(move.i,move.skill)
+  act(move.i,move.skill,move.pair)
   assert.equal(f.turn,step+1)
   validatePack(snapshot())
  }
@@ -515,4 +515,50 @@ assert(heat26.log.includes('기절'));assert(heat26.log.includes('화염'))
 assert.equal(heat26.summary.hit,0)
 leaveTrial()
 console.log('PASS: timeout, flame, control, time rewards')
+`,ctx)
+vm.runInContext(`
+const a27=ascent27()
+assert.equal(a27.floor,0)
+for(let k=0;k<5;k++){
+ const [a,b,title]=duos27[k]
+ j.party=[a,b];j.line=null;practiceBattle()
+ const f=j.fight
+ f.enemy=f.max=500;f.roll=0
+ f.meters[a]=2
+ act(a,true,k);assert.equal(f.turn,0)
+ f.meters[b]=2
+ assert.equal(chooseMove(f).pair,k);handlers(comboPanel27(f))
+ act(a,true,k);assert.equal(f.turn,1)
+ assert.equal(f.meters[a]+f.meters[b],0)
+ assert(f.log.includes(title));assert(duet27(k,1).includes(title))
+ assert(f.summary.damage>20)
+ validatePack(snapshot());leaveTrial()
+}
+j.party=[13,28,5,29,18];j.line=null
+const b27=ledger25()
+for(const i of j.party)b27.levels[i]=50
+p14.relicRanks??={};p14.relicRanks[13]=5;p14.shards=6
+for(let x=1;x<=3;x++){transcend27(13);assert.equal(exalt27(13),x)}
+assert.equal(p14.shards,0);byId('moment').close()
+for(let n=1;n<=100;n++){
+ climb27()
+ const f=j.fight
+ assert.equal(f.floor,n)
+ if(n%10===0){assert(isBoss(f));byId('moment').close()}
+ validatePack(snapshot())
+ for(let r=0;r<100&&f.hp&&f.enemy;r++){
+  f.field.mark=autoMark(f)
+  const move=chooseMove(f);act(move.i,move.skill,move.pair)
+  assert.equal(f.turn,r+1)
+ }
+ assert.equal(f.enemy,0)
+ assert.equal(a27.floor,n)
+ assert.equal(summit27(n),'연습 종료')
+ validatePack(snapshot());leaveTrial()
+}
+assert.equal(s.title,'시련의 정복자')
+assert.equal(s.bag[0].l,15);assert.equal(s.bag[0].k,6)
+assert.equal(mastery27(5),10)
+assert(power27()>0);handlers(towerPanel27());handlers(duoBook27())
+console.log('PASS: all five joint attacks, gauge checks, 100 tower floors, mastery, transcendence, first clear persistence')
 `,ctx)

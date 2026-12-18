@@ -30,6 +30,7 @@ function setCount(){return equippedIds().filter(i=>setIds.includes(i)).length}
 function gearStat(key){
  const p=progression()
  let total=equippedIds().reduce((n,i)=>n+(sacred[i][2]===key?p.pieces[i]:0),0)
+ if(set27()&&['attack','guard','skill'].includes(key))total+=key==='skill'?5:2
  if(key==='guard')total+=Math.floor((s.bag[s.armor]?.l||0)/5)
  if(key==='attack'&&setCount()>=3)total+=2
  if(key==='skill'&&setCount()>=5)total+=4

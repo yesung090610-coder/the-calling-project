@@ -129,7 +129,7 @@ function routeHistory(){
  return `<details class="path14"><summary>걸어온 길 · ${k}/12장　${chapters[k]?.[0]||'완주'}</summary><div>${chapters.map(([name],i)=>i<k?`<details><summary>✓ ${i+1}장 · ${name}</summary>${reflection14(i)}</details>`:`<p>${i===k?'◆ 다음':'◇'} ${name}</p>`).join('')}</div></details>`
 }
 let fastMode=false,autoTarget=null
-function isBoss(f){return dungeon26(f)||f?.mode==='boss'||f?.mode==='raid'}
+function isBoss(f){return tower27(f)&&f.floor%10===0||dungeon26(f)||f?.mode==='boss'||f?.mode==='raid'}
 function secondPhase(f){return isBoss(f)&&f.enemy>0&&f.enemy<=f.max/2}
 function sceneTone(f){
  return f.mode==='story'?['#20564a','#414d75','#796032','#854f38','#13597d','#71403d','#64652f','#75613a','#573b75','#1b5670','#9c5d32','#633648'][f.chapter??progression().chapter]||'#343855':rival(f)[3]+'44'
@@ -154,7 +154,7 @@ function advanceAuto(){
  if(document.hidden||lockedTab||Date.now()<nextTurn||document.querySelector('dialog[open],.arena[aria-busy="true"]'))return
  nextTurn=Date.now()+(fastMode?500:1000)
  if(f.field)f.field.mark=autoMark(f)
- const move=chooseMove(f);if(move)act(move.i,move.skill)
+ const move=chooseMove(f);if(move)act(move.i,move.skill,move.pair)
 }
 setInterval(advanceAuto,180)
 function awakenedArt(id,f){

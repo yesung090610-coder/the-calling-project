@@ -40,7 +40,7 @@ function relic(name,l=0){
 }
 let selectedGear,gearFilter=0,gearOrder=0,book=false,bookRank=0,previewStep=0
 const wearing=a=>a===s.bag[s.equip]||a===s.bag[s.armor]
-const gearName=a=>a.n.split(' · ')[1]
+const gearName=a=>a.summit27?"정복자의 새벽검":a.n.split(' · ')[1]
 function repaintGear(){
  const y=scrollY
  go(4);scrollTo(0,y)
@@ -77,10 +77,10 @@ function bag(){
  return `<section class="arsenal">
  <div class="bar"><div><small>THE CALLING　/　ARMORY</small><h2>${book?'장비 도감':'내 무기고'} <span>${book?found.size+' / 49종':s.bag.length+'개'}</span></h2></div>
  <div><button class="${book?'':'on'}" onclick="switchBook(false)">무기고</button> <button class="${book?'on':''}" onclick="switchBook(true)">장비 도감</button></div></div>
- <div class="rack">
+ <p>최고 등급 무기 + 갑옷　·　${set27()?'✦ 발동':'미완성'}　평타 +2 · 스킬 피해 +5 · DEF +2</p><div class="rack">
  ${a?`<div class="focusGear" style="--tone:${colors[a.k]}">
  <small>${ranks[a.k]}　·　${book?(found.has(a.n)?'수집 완료 · 최고 +'+found.get(a.n).l:'미수집'):(wearing(a)?'장착 중':'보관 중')}</small>
- <div class="anvil">${relic(a.n,l)}</div>
+ <div class="anvil ${a.summit27?'summit27':''}">${relic(a.n,l)}</div>
  <h2>${gearName(a)} <em>+${l}</em></h2>
  ${book?`<div>외형 미리보기 · ${stages[phase(l)]}</div><div class="steps">${[0,5,10,15].map(v=>`<button class="${l===v?'on':''}" onclick="previewStep=${v};repaintGear()">+${v}</button>`).join('')}</div>`:
  `${compareGear(a)}<div class="ticks">${Array.from({length:15},(_,j)=>'<i class="'+(j<l?'lit':'')+'"></i>').join('')}</div>

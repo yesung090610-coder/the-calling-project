@@ -14,8 +14,8 @@ function gatePage26(){
  const k=gate26,a=depths26[k],f=journey().fight
  return `<section class="gates26" style="--glow:${a[10]}"><div class="land26" style="${vista22(a[2])}"><div><small>THE CALLING　/　0${k+1}　·　${a[1]}</small><h2>${a[0]}</h2><p>${a[8]}</p><b>${cleared26(k)?'오늘 보상 완료 · 연습 가능':'오늘의 보상　✦ '+a[9]}</b>
  <div><button class="gold" onclick="${f?'openPage(8)':'enter26('+k+')'}">${f?'전투로 복귀':cleared26(k)?'연습 입장':'던전 입장'}　→</button> <button onclick="openPage(12)">덱 편성</button></div></div></div>
- <div class="paths26">${depths26.map((v,n)=>`<button aria-pressed="${n===k}" onclick="gate26=${n};go(3)" style="--glow:${v[10]}"><i style="${vista22(v[2])}"></i><span>${cleared26(n)?'✓ ':'0'+(n+1)+' '}${v[0]}</span><small>${v[9]}</small></button>`).join('')}</div>
- <details><summary>전투 안내 · 속도와 역할</summary><p>속도가 빠른 동료부터 한 번씩 행동해. 같은 속도면 배치 순서가 먼저야. 전열 두 명이 적의 공격을 주로 받아. 각자 평타 두 번으로 스킬을 열고, 스킬을 쓰면 역할 효과가 발동해.</p><p>공격 · 이후 2턴 출혈 피해 +3<br>수호 · 피해 10을 막는 보호막<br>제어 · 이번 반격 기절로 취소<br>지원 · 2턴 침묵으로 적 위력 최대 5<br>치유 · 부상자 회복과 풀무불 억제</p></details><small>지역마다 하루 첫 승리에 보상 지급 · 입장 무료 · 성경 사건을 바탕으로 재구성한 전투</small></section><details ${day.hit?"open":""}><summary>지식의 수호자 · 복습 퀴즈</summary>${battle()}</details>`
+ <button class="jump27" onclick="byId('tower27').scrollIntoView({block:'center'})">시련의 탑　·　${ascent27().floor} / 100층　↓</button><div class="paths26">${depths26.map((v,n)=>`<button aria-pressed="${n===k}" onclick="gate26=${n};go(3)" style="--glow:${v[10]}"><i style="${vista22(v[2])}"></i><span>${cleared26(n)?'✓ ':'0'+(n+1)+' '}${v[0]}</span><small>${v[9]}</small></button>`).join('')}</div>
+ <details><summary>전투 안내 · 속도와 역할</summary><p>속도가 빠른 동료부터 한 번씩 행동해. 같은 속도면 배치 순서가 먼저야. 전열 두 명이 적의 공격을 주로 받아. 각자 평타 두 번으로 스킬을 열고, 스킬을 쓰면 역할 효과가 발동해.</p><p>공격 · 이후 2턴 출혈 피해 +3<br>수호 · 피해 10을 막는 보호막<br>제어 · 이번 반격 기절로 취소<br>지원 · 2턴 침묵으로 적 위력 최대 5<br>치유 · 부상자 회복과 풀무불 억제</p></details><small>지역마다 하루 첫 승리에 보상 지급 · 입장 무료 · 성경 사건을 바탕으로 재구성한 전투</small></section>${towerPanel27()}<details ${day.hit?"open":""}><summary>지식의 수호자 · 복습 퀴즈</summary>${battle()}</details>`
 }
 function enter26(k){
  const j=journey(),a=depths26[k]
