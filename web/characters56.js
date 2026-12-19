@@ -234,7 +234,7 @@ const companionArt56=(() => {
   const halo=star===6&&!mini?halo27(i):''
   const glow=awake&&!mini?'<g class="regal40" aria-hidden="true">'+line('M5 48L11 32M51 17L57 27M5 57L13 60M53 57L57 50','#fff29c',1)+path('M11 9L12 13L16 14L12 15L11 19L10 15L6 14L10 13Z',shine)+'</g>':''
   const art=i===13&&!mini?prophet71(awake):draw(i,awake,star,ascended,forged,mini)
-  const html='<svg class="'+(mini?'friend':'traveler')+' champion56" viewBox="'+(mini?'14 1 33 34':'0 0 61 70')+'" role="img" aria-label="'+allies[i][0]+' · '+sig+'" stroke-linejoin="round" stroke-linecap="round" style="--phase56:-'+((i*17)%37)/10+'s">'+halo+mantle+move('scale(.5)',art)+glow+'</svg>'
+  const html='<svg class="'+(mini?'friend':'traveler')+' champion56" viewBox="'+(mini?'14 1 33 34':'0 0 61 70')+'" role="img" aria-label="'+allies[i][0]+' · '+sig+'" stroke-linejoin="round" stroke-linecap="round" style="--breath79:'+(2.25+(i*13%31)*.037)+'s;--ready79:'+(3+(i*7%23)*.055)+'s;--phase56:-'+((i*17)%37)/10+'s">'+halo+mantle+move('scale(.5)',art)+glow+'</svg>'
   memo[slot]={key,html}
   return html
  }
@@ -242,31 +242,62 @@ const companionArt56=(() => {
 
 // Keep the attack pivot inside the existing sprite. Parent travel and skill
 // particle timing remain under the battle controller's single impact clock.
-function poseHero56(actor,i,impact,pace,{skill,burst}){
+// Joint tracks use the same unscaled impact time as damage and the camera.
+// Additive transforms preserve the current breath pose on entry and exit.
+function poseHero56(actor,i,impact,pace,{skill,burst,assist}){
  const sprite=actor.querySelector?.('svg.champion56')
  if(!sprite||!impact)return
- const archery=i===9||i===29,smite=[0,4,7,10,11,21,24,26].includes(i)
- const support=skill&&!smite&&signatures[i][6]===1
- const lead=skill?Math.min(impact,burst?720:540):impact
- const recovery=skill?395:195
- const cue=lead/(lead+recovery)
- const timing={duration:(lead+recovery)/pace,delay:(impact-lead)/pace}
- const act=(name,prepare,reach)=>{
+ const bow=i===9||i===29,heavy=[0,4,7,10,11,21,24,26].includes(i)
+ const support=skill&&assist,guard=skill&&trait26(i)==='수호'
+ const lead=skill?Math.min(impact,burst?940:710):impact
+ const recovery=skill?(burst?455:380):265
+ const duration=lead+recovery
+ const timing={duration:duration/pace,delay:(impact-lead)/pace,composite:'add'}
+ function act(name,load,release,follow,phase=.62){
   const part=sprite.querySelector?.('.'+name)
   if(!part?.animate)return
-  const ease='cubic-bezier(.16,.75,.45,1)'
-  part.animate([
-   {transform:'none',easing:'ease-in-out'},
-   {transform:prepare,offset:cue*.65,easing:ease},
-   {transform:reach,offset:cue,easing:'ease-in'},
-   {transform:reach,offset:cue+.13*(1-cue),easing:ease},
-   {transform:'none'}
-  ],timing)
+  const ready=lead*phase/duration,contact=lead/duration
+  const frames=[{transform:'none',offset:0,easing:'ease-in-out'},
+   {transform:load,offset:ready,easing:'ease-in'},
+   {transform:release,offset:contact},
+   {transform:release,offset:(lead+(burst?62:32))/duration,easing:'ease-out'},
+   {transform:follow,offset:(lead+recovery*.52)/duration,easing:'ease-in-out'},
+   {transform:'none',offset:1}]
+  if(skill)frames.splice(2,0,{transform:load,offset:lead*.81/duration,easing:'cubic-bezier(.38,0,.2,1)'})
+  part.animate(frames,timing)
  }
- act('body56',support?'translateY(2px)':'translate(-2px,2px) rotate(-6deg)',support?'translateY(-4px) rotate(-3deg)':'translateX(3px) rotate(7deg)')
- act('head56','rotate(-6deg)','rotate(4deg)')
- act('leadArm56',archery?'rotate(-8deg)':smite?'rotate(-53deg)':support?'rotate(11deg)':'rotate(-37deg)',archery?'rotate(-21deg)':smite?'rotate(17deg)':support?'rotate(-58deg)':'rotate(-17deg)')
- act('backArm56',archery?'rotate(-35deg)':'rotate(-19deg)',archery?'rotate(40deg)':support?'rotate(57deg)':'rotate(28deg)')
- act('trailLeg56','rotate(-4deg)','rotate(7deg)')
- act('plantLeg56','rotate(-7deg)','rotate(1deg)')
+ const lift=support||guard
+ act('body56',lift?'translateY(4px) rotate(3deg)':'translate(-3px,3px) rotate(-7deg)',
+  lift?'translateY(-4px) rotate(-4deg)':bow?'translateX(2px) rotate(2deg)':'translateX(4px) rotate(8deg)',
+  lift?'translateY(1px)':'translate(2px,2px) rotate(4deg)',.46)
+ act('head56','rotate(5deg)',lift?'rotate(-9deg)':'rotate(-5deg)','rotate(2deg)',.52)
+ act('leadArm56',lift?'rotate(12deg)':bow?'rotate(-10deg)':heavy?'rotate(-54deg)':'rotate(-34deg)',
+  lift?'rotate(-62deg)':bow?'rotate(-22deg)':heavy?'rotate(16deg)':'rotate(-12deg)',
+  lift?'rotate(-34deg)':bow?'rotate(-16deg)':heavy?'rotate(23deg)':'rotate(5deg)',.68)
+ act('backArm56',bow?'rotate(-39deg)':'rotate(-18deg)',lift?'rotate(54deg)':bow?'rotate(36deg)':'rotate(27deg)','rotate(10deg)')
+ act('trailLeg56','rotate(-4deg)',lift?'rotate(2deg)':'rotate(8deg)','rotate(4deg)',.39)
+ act('plantLeg56','rotate(-6deg)','rotate(1deg)','rotate(-2deg)',.43)
+}
+
+// Keep health bars, target markers and battlefield coordinates stationary.
+const reactions79=new WeakMap()
+function recoil79(unit,pace,strong,blocked=false){
+ const ally=unit.hasAttribute?.('data-unit')
+ const side=ally?-1:1,weight=blocked?.28:strong?1.35:1
+ const duration=(strong?355:275)/pace
+ const bend=(selector,deg,dx,lag)=>{
+  const joint=unit.querySelector?.(selector)
+  if(!joint?.animate)return
+  const pose=k=>'translate('+dx*side*weight*k+'px,'+Math.abs(k)*weight*2+'px) rotate('+deg*side*weight*k+'deg)'
+  reactions79.get(joint)?.cancel()
+  const motion=joint.animate([{transform:'none'},{transform:pose(1),offset:.23,easing:'ease-out'},
+   {transform:pose(-.18),offset:.68,easing:'ease-in-out'},{transform:'none'}],
+   {delay:lag/pace,duration,composite:'add'})
+  reactions79.set(joint,motion)
+ }
+ bend('.body56,.chest56,.lionHead56,.band56',9,4,0)
+ bend('.head56,.helm56',6,1,19)
+ bend('.leadArm56,.swing56,.giantSpear56',-17,0,27)
+ unit.querySelector?.('svg.traveler,svg.commander56,svg.escort56,svg.rivalComic52,svg.lion56,svg.storm56,svg.gate56')?.animate?.(
+  [{filter:'brightness('+(blocked?1.25:strong?2.25:1.8)+')'},{filter:'brightness(1)'}],{duration:150/pace})
 }

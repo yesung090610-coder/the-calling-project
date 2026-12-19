@@ -13,8 +13,8 @@
 #app .duel .unit17 .champion56 .cape19,.champion56 .cape19{transform-origin:53px 48px}
 .champion56 .gaze56{transform-origin:68px 32px}
 @media(prefers-reduced-motion:no-preference){
- .unit17:not(.down17) .champion56 .body56{animation:breathe56 2.65s ease-in-out var(--phase56) infinite}
- .unit17:not(.down17) .champion56 .leadArm56{animation:ready56 3.3s ease-in-out var(--phase56) infinite}
+ .unit17:not(.down17) .champion56 .body56{animation:breathe56 var(--breath79,2.65s) ease-in-out var(--phase56) infinite}
+ .unit17:not(.down17) .champion56 .leadArm56{animation:ready56 var(--ready79,3.3s) ease-in-out var(--phase56) infinite}
  .unit17:not(.down17) .champion56 .gaze56{animation:blink56 4.2s ease-in-out var(--phase56) infinite}
 }
 @keyframes breathe56{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.7px) rotate(-1deg)}}

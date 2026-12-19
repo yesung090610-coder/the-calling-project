@@ -129,18 +129,18 @@ function halo27(i){
 function royal27(i){
  return `<svg aria-hidden="true" viewBox="0 0 120 160" class="royal27"><g fill="none" stroke="#ffe3a0"><path d="M3 51V21L21 4H99L117 21V51M3 106V139L21 156H99L117 139V106"/><path d="M7 43V25L25 7H95L113 25V43"/><g transform="translate(60 26) scale(.86)">${halo27(i).replace('translate(32 31)','translate(0 0)')}</g></g><g transform="translate(4 98) scale(1.3)">${sigArt(i)}</g><path fill="#ffdd88" d="M60 137l5 9 16 4-16 3-5 7-5-7-16-3 16-4Z"/></svg>`
 }
-function swing27(actor,foe,i,pace,skill){
+function swing27(actor,foe,i,pace,skill,hit=175){
  const hand=actor.querySelector('.held')
  if(!hand?.animate)return
- const arc=skill?68:34+i%6*5
- hand.animate([{rotate:'0deg'},{rotate:-arc+'deg',offset:.25},{rotate:arc+'deg',offset:.55},{rotate:'0deg'}],{duration:(skill?660:365)/pace})
+ const arc=skill?68:[9,29].includes(i)?6:17+i%6*3
+ hand.animate([{rotate:'0deg'},{rotate:-arc+'deg',offset:.25},{rotate:arc+'deg',offset:skill?.55:hit/(hit+190)},{rotate:'0deg'}],{duration:(skill?660:hit+190)/pace})
  if(skill)return
  const trail=document.createElement('aside')
  trail.className='arc27'
  trail.style.color=allies[i][7]
  trail.style.left=foe.offsetLeft+'px';trail.style.top=foe.offsetTop+'px'
  actor.parentElement?.append(trail)
- trail.animate([{opacity:0,scale:'.1',rotate:'-85deg'},{opacity:1,scale:'1',rotate:'-20deg',offset:.52},{opacity:0,scale:'1.25',rotate:'42deg'}],{duration:380/pace})
+ trail.animate([{opacity:0,scale:'.1',rotate:'-85deg'},{opacity:1,scale:'1',rotate:'-20deg',offset:hit/(hit+205)},{opacity:0,scale:'1.25',rotate:'42deg'}],{duration:(hit+205)/pace})
  setTimeout(()=>trail.remove(),410/pace)
 }
 function nextFloor27(){

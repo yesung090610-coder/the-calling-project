@@ -355,7 +355,7 @@ function turnEffects(f,move){
   const tag=document.createElement('em');tag.className='num25';tag.style.color=color;tag.style.marginLeft=offset+'px';tag.textContent=text;unit.append(tag)
   later(790,()=>tag.remove())
  }
- const shake=unit=>{if(!reduced)unit.animate([{filter:'brightness(2.6)',translate:'-46% -50%'},{translate:'-54% -50%'},{translate:'-50% -50%'}],{duration:310/pace})}
+ const shake=(unit,blocked=false)=>{if(!reduced)recoil79(unit,pace,unit===target?move.special:burst||v.name?.includes("CRIT"),blocked)}
  board.setAttribute('aria-busy','true')
  if(switched&&!reduced)stage.classList.add('arriving43')
  const spellId=duo?duo[0]:i
@@ -396,8 +396,9 @@ function turnEffects(f,move){
   }
   later(lead-windup,()=>pose40(actor,i,burst,pace))
  }
- if(!reduced&&mKind==null&&typeof poseHero56==='function')poseHero56(actor,i,impact,pace,{skill,burst})
+ if(!reduced&&mKind==null&&typeof poseHero56==='function')poseHero56(actor,i,impact,pace,{skill,burst,assist:!damage})
  if(!reduced&&!artKey&&mKind==null&&typeof launchImpact56==='function')launchImpact56(stage,actor,aim,{i,hit:impact,pace,skill,awake:burst,support:!damage,win})
+ if(!skill&&!reduced&&!artKey){swing27(actor,foe,i,pace,false,impact);impact19(stage,actor,foe,pace,win,true,impact)}
  later(lead,()=>{
   if(duo&&!reduced)strike27(stage,v.pair,pace)
   if(skill&&mKind==null&&!artKey){
@@ -405,7 +406,6 @@ function turnEffects(f,move){
    else if(!reduced)flash(spellNodes40(stage,actor,aim,i,burst,pace),'.spell40',1050)
    sound40(i,'release',burst)
   }
-  if(!skill&&!reduced&&!artKey){swing27(actor,foe,i,pace,false);impact19(stage,actor,foe,pace,win,true)}
   if(v.land)flash(landFlash22(f),'.flash22',960)
  })
  later(impact,()=>{
@@ -464,7 +464,6 @@ function turnEffects(f,move){
     later(timing47[enemyKey][0],()=>{
      stageAudio47(enemyKey)
      if(move.special)stage.animate([{translate:'0px 0px'},{translate:'0px 4px',offset:.18},{translate:'0px -2px',offset:.46},{translate:'0px 0px'}],{duration:260/pace})
-     if(hit&&!reduced)target.querySelector('.prophet71 .body56')?.animate?.([{transform:'none'},{transform:'translate(-6px,4px) rotate(-14deg)',offset:.24},{transform:'none'}],{duration:385/pace})
      if(hit){number(target,'−'+hit,'#ffa88a');shake(target)}
     })
    }else{

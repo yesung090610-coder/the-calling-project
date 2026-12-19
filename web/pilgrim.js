@@ -80,14 +80,22 @@ function enemyBar19(f){
  const [force,skill,weak,i]=enemyLinks19[f.i]
  return `<div class="enemy19 ${surge19(f)?'blaze19':''}"><b>${force} ×${escortPower(f)}</b>　${escortPower(f)?skill+' · '+(surge19(f)?'이번 턴 +'+surge19(f):(3-f.turn%4)+'턴 뒤'):'연계 해제'}　<small>약점 · ${allies[i][0]} +4</small></div>`
 }
-function impact19(stage,actor,foe,pace,final,melee){
+function impact19(stage,actor,foe,pace,final,melee,hit=175){
  if(!actor?.animate||!foe)return
  const duration=(final?870:460)/pace
  if(melee){
   const x=Math.max(0,foe.offsetLeft-actor.offsetLeft-stage.clientWidth*.14)
   const y=foe.offsetTop-actor.offsetTop
   const at='translate('+x+'px,'+y+'px) rotate(7deg)'
-  actor.animate([{transform:'none'},{transform:at,offset:final?.18:.32},{transform:at,offset:final?.44:.53},{transform:'none'}],{duration,easing:'linear'})
+  const contact=hit/(duration*pace)
+  actor.animate([
+   {transform:'none',easing:'ease-out'},
+   {transform:'translate(-3px,2px) rotate(-2deg)',offset:contact*.32,easing:'cubic-bezier(.45,0,.36,1)'},
+   {transform:at,offset:contact},
+   {transform:at,offset:final?.44:.51,easing:'ease-in-out'},
+   {transform:'translate('+x*.17+'px,'+(y*.17-5)+'px)',offset:.84,easing:'ease-out'},
+   {transform:'none'}
+  ],{duration})
  }
  if(final)stage.animate([{scale:'1'},{scale:'1.045',offset:.25},{scale:'1.045',offset:.7},{scale:'1'}],{duration})
 }

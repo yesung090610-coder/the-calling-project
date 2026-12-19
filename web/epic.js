@@ -123,7 +123,7 @@ function counterFX31(stage,target,f,move,pace,later,number,shake){
     field.innerHTML='<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="'+trace+'"/></svg>'
     anim(field,[{opacity:.9,transform:'scale(.3)'},{opacity:0,transform:'translateY('+(art==='fire'?'-55%':'0')+') scale(1.55) rotate('+(['rose','iron'].includes(art)?115:0)+'deg)'}],355)
    }
-   if(!k){shake(target);if(s.fx)noteHz(big?73+idx*22:147,.21,.05)}
+   if(!k){shake(target,!loss);if(s.fx)noteHz(big?73+idx*22:147,.21,.05)}
    if(loss||!k)number(target,loss?'−'+loss:'◆',loss?k?'#ffc889':'#ff8e95':'#8feaff',k?18*k-40:idx*21)
    for(let n=0;n<(big?18:k?4:8);n++){
     const spark=put();spark.className='spark31';spark.style.left=x+'px';spark.style.top=y+'px'
