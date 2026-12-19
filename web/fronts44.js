@@ -27,7 +27,8 @@ const beforeFinal44=f=>fronts44(f)&&f.front44.wave<3
 const fullLine44=f=>siege43(f)||fronts44(f)
 const waveTurn44=f=>fronts44(f)?f.turn-f.front44.start:f.turn
 const wavesLabel44=f=>[...profile44(f).slice(1,3),rival(f)[0]]
-function lineSpec44(mode,k,w,n){
+function lineSpec44(mode,k,w,n,eden=0){
+ if(mode==='story'&&k===0&&eden===2&&w<3)return {count:6,max:1,stage:0,hp:(n===1?1:n<4?2:3)+(w-1),elite36:0}
  const desert=mode==='depth'&&k===5
  const base=mode==='story'?leaderHP30(storyHP30(k),n):desert?depthHP36(k,w):depthHP36(k)
  const tier=mode==='story'?k:depthStage36(k)
@@ -40,13 +41,13 @@ function lineSpec44(mode,k,w,n){
  return {count,max,stage,hp,elite36:eliteTier36(stage)}
 }
 function startFront44(f){
- if(f.mode==='story'&&f.chapter===0)f.eden82=1
+ if(f.mode==='story'&&f.chapter===0)f.eden82=2
  f.front44={wave:1,start:f.turn}
  setupFront44(f,1)
  f.log=profile44(f)[0]+' · '+fightName(f)+' 등장'
 }
 function setupFront44(f,w){
- const {count,max,stage,hp,elite36}=lineSpec44(f.mode,f.chapter??f.depth,w,size30())
+ const {count,max,stage,hp,elite36}=lineSpec44(f.mode,f.chapter??f.depth,w,size30(),f.eden82)
  f.front44={wave:w,start:f.turn}
  manualAim38=null
  if(dungeon26(f))f.wave=w
@@ -76,7 +77,7 @@ function frontPower44(f){
  return Math.max(1,1+w+bonus+troops+(intent31(f).special?1+w:0))
 }
 function frontGuard44(f,k){
- if(eden82(f))return edenWaveNames82[f.front44.wave][k-1]
+ if(eden82(f))return edenFoe82(f,k)
  const a=profile44(f),kind=a[8]
  if(dungeon26(f)&&f.depth===2)return ['','바위굴 사자','갈기 사자','그늘 사자','굴의 맹수'][k]
  const prefix={leaf:'숲길',rain:'물길',sand:'황야',rampart:'성채',ember:'화로'}[kind]
@@ -85,15 +86,15 @@ function frontGuard44(f,k){
 function waveTrack44(f){
  if(!fronts44(f))return ''
  const {wave}=f.front44,a=profile44(f)
- return '<div class="front44" style="--front44:'+a[7]+'"><div><b>'+a[0]+'</b><span>적 웨이브 '+wave+' / 3 · '+(f.field.escorts.length+1)+'명</span></div><ol aria-label="적 웨이브">'+wavesLabel44(f).map((label,k)=>'<li '+(k===wave-1?'aria-current="step"':'')+'><i>'+(k+1<wave?'✓':k+1)+'</i><span>'+label+'</span></li>').join('')+'</ol></div>'
+ return '<div class="front44" style="--front44:'+a[7]+'"><div><b>'+a[0]+'</b><span>적 웨이브 '+wave+' / 3 · '+(f.field.escorts.length+(edenSwarm83(f)?0:1))+'명</span></div><ol aria-label="적 웨이브">'+wavesLabel44(f).map((label,k)=>'<li '+(k===wave-1?'aria-current="step"':'')+'><i>'+(k+1<wave?'✓':k+1)+'</i><span>'+label+'</span></li>').join('')+'</ol></div>'
 }
 function frontCard44(f,pace){
  const {wave}=f.front44,a=profile44(f)
- return '<aside class="waveCard43 frontCard44" aria-hidden="true" style="--wavePace43:'+1/pace+';--front44:'+a[7]+'"><small>WAVE 0'+wave+' / 03</small><b>'+fightName(f)+' 등장</b><span>'+ (f.field.escorts.length+1)+'명 · 아군 체력과 게이지 유지</span></aside>'
+ return '<aside class="waveCard43 frontCard44" aria-hidden="true" style="--wavePace43:'+1/pace+';--front44:'+a[7]+'"><small>WAVE 0'+wave+' / 03</small><b>'+fightName(f)+' 등장</b><span>'+ (f.field.escorts.length+(edenSwarm83(f)?0:1))+'명 · 아군 체력과 게이지 유지</span></aside>'
 }
 function frontPreview44(mode,k){
  const f=mode==='story'?{mode,chapter:k,i:storyFoes30[k],eden82:k===0?1:0}:{mode,depth:k,i:depths26[k][3]},a=profile44(f)
- return '<div class="route44" style="--front44:'+a[7]+'">'+wavesLabel44(f).map((label,i)=>'<span><b>'+String(i+1).padStart(2,'0')+'</b> '+label+'</span>').join('')+'</div>'
+ return '<div class="route44" style="--front44:'+a[7]+'">'+wavesLabel44(f).map((label,i)=>'<span><b>'+String(i+1).padStart(2,'0')+'</b> '+label+(mode==='story'&&k===0&&i<2?' · 전열 3 / 후열 3':'')+'</span>').join('')+'</div>'
 }
 function frontVfx44(f){
  if(eden82(f)&&fronts44(f))return edenScene82(f)

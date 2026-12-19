@@ -82,12 +82,12 @@ function arena(){
  ${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}${eden82(f)?edenGuide82(f):''}
  ${isBoss(f)?bossBar27(f)+(end||eden82(f)?'':giant47(f)?giantCue47(f):telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="stage56" data-place="${theatres56[scene][0]}">
- <div class="duel crew25  ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
+ <div class="duel crew25 ${edenSwarm83(f)?'edenSwarm83':''} ${eden82(f)&&f.front44.wave===3?'edenFinal83':''} ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
  ${stageDepth?stageScenery52(f):bronzeSky43(f)}${frontVfx44(f)}${s.simple?"":weather56(scene)}${partyField(f,end)}
 
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
  <strong>${end?'✦':`<span>지금 ${allies[chosenActor43(f)][0]} · 반격</span> ${metric('danger',forecast35(f))} <span>${threat==null?'':allies[threat][0]}</span>`}</strong>
- ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${fieldEnemy(f,0,end)}</div>
+ ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${edenSwarm83(f)?'':fieldEnemy(f,0,end)}</div>
  ${end?'':companyMoves25(f,'controls')}</div>
  ${end&&exhibition56?'<button class="gold" onclick="rehearsal56()">다시 대결</button>':''}
  ${end?'':`<div class="turnOrder"><span>${allies[chosenActor43(f)][0]+' 차례'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}

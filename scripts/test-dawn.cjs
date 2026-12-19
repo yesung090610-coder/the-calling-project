@@ -1126,14 +1126,22 @@ vm.runInContext(`
   labels.push(profile44(f)[0])
   assert(!frontPreview44(mode,index).includes('undefined'))
   for(let wave=1;wave<=3;wave++){
-   const spec=lineSpec44(mode,index,wave,5)
+   const spec=lineSpec44(mode,index,wave,5,f.eden82)
    assert.equal(f.field.escorts.length,spec.count)
    assert.equal(f.max,spec.max)
    assert.equal(isBoss(f),wave===3)
    assert.equal(f.front44.wave,wave);validatePack(snapshot());handlers(arena())
-   if(spec.count){assert(!canAim32(f,0));f.field.escorts.fill(0)}
-   assert(canAim32(f,0))
-   f.field.mark=0;f.enemy=1
+   if(edenSwarm83(f)){
+    assert.deepEqual([1,2,3,4,5,6].filter(k=>canAim32(f,k)),[1,2,3]);assert(!canAim32(f,0));assert(f.field.escorts.length===6)
+    f.field.escorts.splice(0,6,0,0,1,1,1,1)
+    assert(shield32(f)&&!canAim32(f,4));assert.equal(targetIndex(f),3)
+    f.field.escorts[2]=0;assert.deepEqual([1,2,3,4,5,6].filter(k=>canAim32(f,k)),[4,5,6]);assert(!canAim32(f,0))
+    assert(addAil46(f,6,'soak'));assert(addFx35(f,6,'bleed'));validatePack(snapshot());delete f.ail46;delete f.fx35
+    f.field.escorts[3]=0;f.field.escorts[4]=0;f.field.mark=6
+   }else{
+    if(spec.count){assert(!canAim32(f,0));f.field.escorts.fill(0)}
+    assert(canAim32(f,0));f.field.mark=0;f.enemy=1
+   }
    const actor=order26(f)[0]
    const ally=party.find(i=>i!==actor),meters=meter25(f,ally)
    const health=JSON.stringify(f.field.hp)
@@ -1514,3 +1522,21 @@ vm.runInContext(`
 })()
 console.log('PASS: 27 additional kits / 54 unique skills in real story and dungeon combat, new FX on both forms, valid saves, reachability, and effect ownership')
 `,ctx)
+
+vm.runInContext(`
+;(()=>{
+ const j=journey(),p=progression(),roll=Math.random
+ Math.random=()=>.83
+ j.fight=null;p.chapter=0;j.party=[10];j.line=null;if(!j.met.includes(10))j.met.push(10);ledger25().levels[10]=1;formation();mission('story',0)
+ const f=j.fight,base=f.eden82
+ for(const wave of [1,2,3]){
+  f.eden82=1;setupFront44(f,wave);validatePack(snapshot());assert(!edenSwarm83(f));assert.equal(f.field.escorts.length,0)
+ }
+ f.eden82=base;setupFront44(f,1);assert(f.field.escorts.length===6)
+ for(let k=0;k<65&&f.enemy&&f.hp;k++){
+  f.field.mark=targetIndex(f);const m=chooseMove(f);act(m.i,m.skill,m.pair,m.moses??m.kit47);validatePack(snapshot());
+ }
+ assert.equal(f.enemy,0);assert(f.hp>0);assert(f.turn<=24);assert.equal(p.chapter,1);j.fight=null;Math.random=roll
+})()
+`,ctx)
+console.log('PASS: six target slots, three-front lock, rear effects and save, legacy v82 files, Adam solo win')

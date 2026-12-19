@@ -155,6 +155,7 @@ function act(i,skill=false,pair=-1,moses=null){
  if(ultimate)f.exodus45=0
  else if(i===moses45||duo&&duo.slice(0,2).includes(moses45))addExodus45(f,skill?2:1)
  const wasFull=full25(f,i),guarded=shield32(f),newArmy36=f.army&&Object.hasOwn(f.army,'elite36'),escortBefore35=newArmy36?troopsPower36(f):escortPower(f)
+ const edenGroup=edenSwarm83(f)
  const mark=targetIndex(f),phaseBefore=secondPhase(f),planned=intent31(f),attack=incoming(f)
  const [scope,fx]=mKind!=null?[mosesScope45(mKind,plague),mKind===1?'stun':'']:kit!=null?[(i===0||i===4)&&kit===0?'allies':i===4&&kit===1?'enemies':'single','']:rosterKit?[rosterKit[1],'']:skill&&!duo?spellBook35[i]:['single','']
  const target=frontTarget(f),patient=injured(f),procs={},burst=skill&&!ultimate&&(!!duo||charged25(f,i))
@@ -241,6 +242,7 @@ function act(i,skill=false,pair=-1,moses=null){
  if(authoredFx==='cleanse')tags.push('정화 · 반격 피해 −25%')
 
  const hits=[...ailHits,...bleedHits,...strikes].filter(v=>v.damage)
+ if(edenGroup&&!escortPower(f))f.enemy=0
  const damage=hits.reduce((sum,v)=>sum+v.damage,0),resisted=strikes.reduce((sum,v)=>sum+v.resisted,0)
  if(skill&&!duo&&!dungeon26(f)){
   if(fx==='ward'){ward35(f,b);tags.push('아군 보호막')}
@@ -327,7 +329,8 @@ function turnEffects(f,move){
  if(!stage){announceOutcome39(f);return}
  const v=f.summary,{i,skill,burst,damage,hit,heal,exposed,mark}=v
  const actor=stage.querySelector('[data-unit="'+i+'"]'),target=stage.querySelector('[data-unit="'+exposed+'"]')
- const foe=stage.querySelector('[data-enemy="'+mark+'"]'),major=stage.querySelector('[data-enemy="0"]')
+ const major=stage.querySelector('[data-enemy="0"]')||stage.querySelector('[data-enemy="'+move.edenAnchor+'"]')||stage.querySelector('[data-enemy]:not([hidden])')
+ const foe=stage.querySelector('[data-enemy="'+mark+'"]')||major
  if(!actor||!foe||!target||!major){announceOutcome39(f);return}
  // A skill can be fired from below the battlefield. Frame it before measuring actors.
  if(skill&&stage.getBoundingClientRect&&stage.scrollIntoView){
@@ -424,10 +427,11 @@ function turnEffects(f,move){
    later(810,()=>unit.querySelector('.hitSeal40')?.remove())
   }
   if(skill&&!damage&&!heal)markHit(aim)
+  if(!reduced&&eden82(f)&&!switched&&move.edenCut){const pin=stage.querySelector('[data-enemy="'+move.edenAnchor+'"]')||foe;edenSpark83(stage,pin,pace,'break');edenRecoil83(major,pace,true);callout34(stage,'예고 차단','#ffe7a5',pace)}
   for(const {k,damage,down,ail46} of v.hits??[]){
    const unit=stage.querySelector('[data-enemy="'+k+'"]')
    if(!unit||switched&&fronts44(f))continue
-   if(!ail46){markHit(unit);shake(unit)}
+   if(!ail46){markHit(unit);shake(unit);if(!reduced&&eden82(f)){edenRecoil83(unit,pace,!k&&move.edenCut);if(k!==move.edenAnchor||!move.edenCut)edenSpark83(stage,unit,pace,!k?'rust':'leaf')}}
    number(unit,(ail46?ailDefs46[ail46][0]+' ':'')+'−'+damage,ail46?ailDefs46[ail46][6]:'#ffdc94',ail46?13:0)
    if(!reduced&&down&&!switched)scatter19(unit,pace,!k)
   }
@@ -464,7 +468,8 @@ function turnEffects(f,move){
      if(move.special)stage.animate([{translate:'0px 0px'},{translate:'0px 4px',offset:.18},{translate:'0px -2px',offset:.46},{translate:'0px 0px'}],{duration:260/pace})
      if(hit){number(target,'−'+hit,'#ffa88a');shake(target)}
     })
-   }else{
+   }else if(eden82(f)){edenRetort83(stage,major,target,f,move,pace,later,hit,number,shake)}
+   else{
     if(move.special&&!move.stopped&&typeof launchImpact56==='function')launchImpact56(stage,major,target,{enemy:true,hit:630,pace,skill:true,color:'#ff855c',motif:move.projectile})
     counterFX31(stage,target,f,move,pace,later,number,shake)
    }

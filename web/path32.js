@@ -1,19 +1,21 @@
 
 // Formation slots 1 and 2 hold the line. Zero denotes the enemy commander.
-const front32=k=>k===1||k===2
-const shield32=f=>!!f.field?.escorts.slice(0,2).some(Boolean)
+const front32=(k,f=null)=>k===1||k===2||k===3&&edenSwarm83(f)
+const shield32=f=>!!f.field?.escorts.slice(0,edenSwarm83(f)?3:2).some(Boolean)
 function canAim32(f,k){
- return Number.isInteger(k)&&k>=0&&(k===0?f.enemy>0&&(!fullLine44(f)||!escortPower(f)):f.field?.escorts[k-1]>0)&&(!shield32(f)||front32(k))
+ return Number.isInteger(k)&&k>=0&&(k===0?!edenSwarm83(f)&&f.enemy>0&&(!fullLine44(f)||!escortPower(f)):f.field?.escorts[k-1]>0)&&(!shield32(f)||front32(k,f))
 }
 function targetIndex(f){
  const k=f.field?.mark
  if(canAim32(f,k))return k
+ if(edenSwarm83(f))return [...edenFrontSlots83,...edenRearSlots83].find(n=>canAim32(f,n))??0
  return shield32(f)?(f.field.escorts[0]?1:2):fullLine44(f)&&escortPower(f)?f.field.escorts.findIndex(Boolean)+1:0
 }
 function aimBar32(f){
  if(!escortPower(f))return ''
  const mark=targetIndex(f),line=shield32(f)
  const cells=keys=>keys.filter(k=>!k||f.field.escorts[k-1]).map(k=>`<button aria-pressed="${k===mark}" ${canAim32(f,k)?'onclick="pickTarget('+k+')"':'disabled'}>${k===mark?'◎ ':''}${k?rank36(f,k):fightName(f)}<small>${k?f.field.escorts[k-1]:f.enemy} HP</small></button>`).join('')
+ if(edenSwarm83(f))return `<div class="aim32 edenAim83"><span>전열</span>${edenFrontSlots83.map(k=>f.field.escorts[k-1]?cells([k]):'<i aria-hidden="true"></i>').join('')}<span>${line?'후열 잠김':'후열'}</span>${edenRearSlots83.map(k=>f.field.escorts[k-1]?cells([k]):'<i aria-hidden="true"></i>').join('')}</div>`
  return `<div class="aim32"><span>${line?'전열': '전열 격파'}</span>${cells([1,2])}<span>${line?'후열 잠김':fullLine44(f)&&escortPower(f)?'호위병 먼저':'후열'}</span>${cells([3,4,0])}</div>`
 }
 // Class is narrative. The existing individual dungeon traits keep their effects.

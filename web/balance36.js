@@ -7,7 +7,7 @@ const guardNames36=[
  ['', '친위 창기병','철벽 근위병','명사수','근위 검사']
 ]
 const rank36=(f,k)=>fronts44(f)?frontGuard44(f,k):guardNames36[f.army?.elite36||0][k]
-const guardMax36=(f,k)=>Math.min(60,(f.army?.hp||9)+(f.army?.elite36||0)*[0,2,5,0,3][k])
+const guardMax36=(f,k)=>Math.min(60,(f.army?.hp||9)+(f.army?.elite36||0)*([0,2,5,0,3][k]||0))
 const guardArmor36=(f,k)=>k===2?(f.army?.elite36||0):0
 function guardPower36(f,k){
  const tier=f.army?.elite36||0

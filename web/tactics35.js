@@ -45,7 +45,7 @@ function skillInfo35(i){
 function enemyTargets35(f,main,scope){
  const possible=[main,0,...f.field.escorts.map((_,k)=>k+1)].filter((k,n,a)=>a.indexOf(k)===n&&canAim32(f,k))
  if(scope==='enemies')return possible
- if(scope==='row')return possible.filter(k=>front32(k)===front32(main))
+ if(scope==='row')return possible.filter(k=>front32(k,f)===front32(main,f))
  return possible.slice(0,1)
 }
 const hitArmor35=(f,k)=>k?guardArmor36(f,k):(tower27(f)&&law27(f.floor)===1?3:0)+(f.tactics&&!f.opening?escortPower(f)*(f.army?guardDEF30(f.army.stage):2):0)

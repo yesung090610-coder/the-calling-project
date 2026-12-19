@@ -7,3 +7,25 @@
 #app .edenGuide82 b{color:#b8e2c0;white-space:nowrap}#app .edenGuide82 span{flex:1 1 14rem;min-width:0}
 #app .edenGuide82.alert82{background:#302817;border-color:#b18b48}#app .edenGuide82.alert82 b{color:#ffe096}
 @media(max-width:420px){#app .edenGuide82{display:block;font-size:.88rem}#app .edenGuide82 b{margin-right:.42rem}}
+/* Eden v83 only: six silhouettes remain inside the battlefield at phone widths. */
+#app .stage56 .duel.crew25.edenSwarm83 .enemy17{width:15%;left:var(--edenX83);top:var(--edenY83);--sprite52:min(15cqh,12.5cqw);--depth52:1;--z52:var(--edenZ83)}
+#app .stage56 .duel.crew25.edenSwarm83 .enemy17>svg{height:var(--sprite52);max-height:none;filter:drop-shadow(0 3px 3px #101d16ab)}
+#app .stage56 .duel.crew25.edenSwarm83 .foe1{--edenX83:64%;--edenY83:30%;--edenZ83:4}
+#app .stage56 .duel.crew25.edenSwarm83 .foe2{--edenX83:62%;--edenY83:55%;--edenZ83:5}
+#app .stage56 .duel.crew25.edenSwarm83 .foe3{--edenX83:60%;--edenY83:79%;--edenZ83:6}
+#app .stage56 .duel.crew25.edenSwarm83 .foe4{--edenX83:86%;--edenY83:21%;--edenZ83:3}
+#app .stage56 .duel.crew25.edenSwarm83 .foe5{--edenX83:83.5%;--edenY83:46%;--edenZ83:4}
+#app .stage56 .duel.crew25.edenSwarm83 .foe6{--edenX83:81%;--edenY83:71%;--edenZ83:5}
+#app .stage56 .duel.crew25.edenSwarm83 .enemy17>b{max-width:125%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(9px,1.25cqw,14px);border-radius:5px;padding:1px 3px}
+#app .stage56 .duel.crew25.edenSwarm83 .enemy17.sealed32>svg{opacity:.57;filter:saturate(.44) drop-shadow(0 2px 3px #0b1925)}
+#app .stage56 .duel.crew25.edenSwarm83 .sealed32:after{content:'잠김';top:4%;padding:0 4px;background:#101908e6;border-color:#7b8b62;font-size:9px}
+#app .aim32.edenAim83{display:grid;grid-template-columns:4.3rem repeat(3,minmax(0,1fr));justify-content:stretch;max-width:38rem;width:100%;gap:4px}
+#app .aim32.edenAim83>span{display:block}
+#app .aim32.edenAim83 button{min-width:0;min-height:44px;padding:4px;word-break:keep-all;overflow-wrap:anywhere}
+#app .stage56 .duel.crew25.edenFinal83 .foe0>svg{height:min(34cqh,25cqw);max-height:none;filter:drop-shadow(0 6px 4px #1a211acc)}
+#app .stage56 .duel.crew25.edenFinal83 .foe0>svg .edenHead83{transform-box:view-box;transform-origin:48% 76%}
+#app .stage56 .duel.crew25 :is(.edenVine83,.edenSeed83){transform-box:view-box;transform-origin:50% 80%}
+#app .duel .edenBurst83{position:absolute;pointer-events:none;inset:0;z-index:8;overflow:hidden}
+#app .duel .edenBurst83>*{position:absolute;display:block;pointer-events:none}
+@media(max-width:420px){#app .aim32.edenAim83{grid-template-columns:3.6rem repeat(3,minmax(0,1fr))}#app .aim32.edenAim83>span{font-size:.69rem}#app .stage56 .duel.crew25.edenSwarm83 .enemy17>b{max-width:135%}}
+@media(prefers-reduced-motion:no-preference){#app .edenHead83.raised83{animation:edenReady83 .68s ease-out both}} @keyframes edenReady83{to{transform:translate(3px,-3px) rotate(15deg) scaleY(1.07)}}

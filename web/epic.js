@@ -95,7 +95,7 @@ function counterFX31(stage,target,f,move,pace,later,number,shake){
  for(const {k,loss} of move.blows){
   const src=stage.querySelector('[data-enemy="'+k+'"]')
   if(!src)continue
-  const art=k?['','spear','iron','arrow','cut'][k]:move.projectile
+  const art=k?(['','spear','iron','arrow','cut','arrow','cut'][k]||'cut'):move.projectile
   const big=!k&&move.special,idx=k?0:chain++,delay=k?(k-1)*52:big?235+idx*148:195
   const fly=big?395:195
   later(delay,()=>{
