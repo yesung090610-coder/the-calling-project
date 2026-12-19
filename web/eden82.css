@@ -90,7 +90,7 @@
 #app .edenUnitHud86>small.edenLevel89{display:block;box-sizing:border-box;width:max-content;max-width:min(92px,19cqw);min-width:0;margin:0;padding:2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:3px;background:#141b24f5;color:#fff8e8;box-shadow:0 1px 2px #0008;font:800 13px/1.03 system-ui;letter-spacing:0}
 #app .edenUnitHud86>.edenLevelSpace89{display:block;height:calc(1em * 1.03 + 4px);font-size:13px}
 #app .edenUnitHud86>.edenHpTrack87{height:15px}
-#app .edenHpTrack87>strong.edenHpValue86{font-size:12px;text-shadow:0 1px 1px #12151a;-webkit-text-stroke:1.8px #12151a;paint-order:stroke fill}
+#app .edenHpTrack87>strong.edenHpValue86{font-size:12px;color:#fff;text-shadow:none}
 @media(max-width:520px){
  #app .edenUnitHud86>.edenHpTrack87{height:13px}
  #app .edenHpTrack87>strong.edenHpValue86{font-size:10.5px}
