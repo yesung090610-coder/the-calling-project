@@ -2,10 +2,12 @@
 const bgmTracks101={
  theme:{title:'THE CALLING 테마곡',src:'the-calling-theme102.mp3',id:'lobbyTrack100'},
  grace:{title:'Grace in the Ruins',src:'grace-in-the-ruins100.mp3',id:'lobbyTrack100'},
+ valley:{title:'The Valley and the Way',src:'the-valley-and-the-way104.mp3',id:'lobbyTrack100'},
  eden:{title:'Where the Giants Fall',src:'where-the-giants-fall101.mp3',id:'edenTrack101'}
 };
 const bgmPref101='callingLobbyMusic100',bgmVolumeKey102='callingBgmVolume102',bgmListKey102='callingLobbyList102';
-const bgmModes102={alternate:'두 곡 번갈아 재생',grace:'Grace in the Ruins만',theme:'THE CALLING 테마곡만'};
+const bgmLobbyOrder104=['theme','grace','valley'];
+const bgmModes102={alternate:'세 곡 번갈아 재생',grace:'Grace in the Ruins만',theme:'THE CALLING 테마곡만',valley:'The Valley and the Way만'};
 let bgmFight101=null,bgmScene101=null,bgmAudio101=null,bgmGesture101=false,bgmPromise101=null;
 let lobbyMusic100=false,bgmVolume102=34,bgmMode102='alternate',bgmLobbyTrack102='theme',bgmGainBus102=null;
 const bgmGainByAudio102=new WeakMap();
@@ -105,7 +107,8 @@ function lobbyMusicUpdate100(explicit=false){
 }
 function bgmLobbyEnded102(audio){
  if(bgmMode102!=='alternate'||!audio.ended||audio.getAttribute('src')!==bgmTracks101[bgmLobbyTrack102].src)return;
- bgmLobbyTrack102=bgmLobbyTrack102==='theme'?'grace':'theme';
+ const idx=bgmLobbyOrder104.indexOf(bgmLobbyTrack102);
+ bgmLobbyTrack102=bgmLobbyOrder104[(idx+1)%bgmLobbyOrder104.length];
  lobbyMusicControls100();
  if(bgmScene101==='lobby')lobbyMusicUpdate100();
 }

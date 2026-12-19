@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 import worker from '../dist/server/index.js'
-const theme='the-calling-theme102.mp3',lobby='grace-in-the-ruins100.mp3',eden='where-the-giants-fall101.mp3'
-for(const asset of [lobby,eden,theme]){
+const valley='the-valley-and-the-way104.mp3',theme='the-calling-theme102.mp3',lobby='grace-in-the-ruins100.mp3',eden='where-the-giants-fall101.mp3'
+for(const asset of [lobby,eden,theme,valley]){
 const recording=readFileSync('web/'+asset)
 const audio=(method='GET',range)=>worker.fetch(new Request('https://dev.test/'+asset,{method,headers:range?{range}:{}}),{})
 const head=await audio('HEAD')
@@ -22,7 +22,7 @@ for(const [range,start,end] of [['bytes=0-1',0,1],['bytes=1-9',1,9],['bytes=8093
 assert.equal((await audio('GET','bytes=9999999999-')).status,416)
 assert.equal((await audio('POST')).status,405)
 }
-console.log('PASS three exact original recordings, MIME, HEAD and byte ranges')
+console.log('PASS four exact original recordings, MIME, HEAD and byte ranges')
 const source=readFileSync('web/lobby100.js','utf8')
 function page(pref='off',stored=[]){
  const state=new Map([['callingLobbyMusic100',pref],...stored])
@@ -96,7 +96,7 @@ assert(returning.media.paused)
 assert(!returning.battle.paused)
 console.log('PASS Eden only, continuous across all three waves, battle result, no overlap, fresh replay and resumed lobby')
 
-assert(first.run('bgmSettings102()').includes('두 곡 번갈아 재생'))
+assert(first.run('bgmSettings102()').includes('세 곡 번갈아 재생'))
 const playlist=page('on')
 playlist.run("lobbyMusicContext100('lobby')")
 playlist.fire('click',{isTrusted:true})
@@ -108,7 +108,17 @@ assert.equal(playlist.media.src,lobby)
 assert(!playlist.media.paused)
 playlist.media.ended=true;playlist.media.paused=true
 playlist.run("bgmLobbyEnded102(document.getElementById('lobbyTrack100'))")
+assert.equal(playlist.media.src,valley)
+assert(!playlist.media.paused)
+playlist.media.ended=true;playlist.media.paused=true
+playlist.run("bgmLobbyEnded102(document.getElementById('lobbyTrack100'))")
 assert.equal(playlist.media.src,theme)
+playlist.run("bgmSetList102('valley')")
+assert.equal(playlist.media.src,valley);assert(playlist.media.loop)
+playlist.media.ended=true
+playlist.run("bgmLobbyEnded102(document.getElementById('lobbyTrack100'))")
+assert.equal(playlist.media.src,valley)
+assert.equal(playlist.state.get('callingLobbyList102'),'valley')
 playlist.run("bgmSetList102('grace')")
 assert.equal(playlist.media.src,lobby);assert(playlist.media.loop)
 playlist.media.ended=true
@@ -128,4 +138,10 @@ assert(!restored.media.src)
 restored.run("soundSwitch()")
 assert.equal(restored.media.src,theme);assert.equal(restored.media.volume,.57)
 assert(restored.media.loop)
-console.log('PASS alternating on end in both directions, both single-track choices, music toggle/mute and volume persistence')
+for(const [savedMode,src,loop] of [['alternate',theme,false],['grace',lobby,true],['theme',theme,true],['valley',valley,true]]){
+ const upgraded=page('on',[['callingLobbyList102',savedMode],['callingBgmVolume102','57']]);
+ upgraded.run("lobbyMusicContext100('lobby')");
+ upgraded.fire('click',{isTrusted:true});
+ assert.equal(upgraded.media.src,src);assert.equal(upgraded.media.volume,.57);assert.equal(upgraded.media.loop,loop)
+}
+console.log('PASS rotation through all three tracks, single-track choices, old preferences, music toggle/mute and volume persistence')

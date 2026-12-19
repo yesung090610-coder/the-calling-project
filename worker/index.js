@@ -31,7 +31,7 @@ export default {
   if(url.pathname!=='/api/save'){
    const key=url.pathname==='/'?'/index.html':url.pathname
    if(!Object.hasOwn(assets,key))return new Response('Not found',{status:404})
-   if(key==='/grace-in-the-ruins100.mp3'||key==='/where-the-giants-fall101.mp3'||key==='/the-calling-theme102.mp3')return bgmMedia(request,assets[key])
+   if(key==='/grace-in-the-ruins100.mp3'||key==='/where-the-giants-fall101.mp3'||key==='/the-calling-theme102.mp3'||key==='/the-valley-and-the-way104.mp3')return bgmMedia(request,assets[key])
    if(key.endsWith('.webp'))return new Response(Uint8Array.from(atob(assets[key]),c=>c.charCodeAt(0)),{headers:{'content-type':'image/webp','cache-control':'private,max-age=604800','x-content-type-options':'nosniff'}})
    const type=key.endsWith('.js')?'text/javascript':key.endsWith('.css')?'text/css':'text/html'
    return new Response(assets[key],{headers:{'content-type':type+'; charset=utf-8','cache-control':key==='/index.html'?'private,no-store':'private,no-cache','x-content-type-options':'nosniff'}})
