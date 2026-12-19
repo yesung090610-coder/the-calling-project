@@ -97,10 +97,13 @@ function impact19(stage,actor,foe,pace,final,melee,hit=175){
    {transform:'none'}
   ],{duration})
  }
- if(final)stage.animate([{scale:'1'},{scale:'1.045',offset:.25},{scale:'1.045',offset:.7},{scale:'1'}],{duration})
+
 }
 function scatter19(foe,pace,final){
  const duration=(final?900:470)/pace
+ const art=foe.querySelector?.('svg')
+ art?.animate?.([{opacity:1,filter:'none'},{opacity:1,filter:'brightness(2.6) saturate(.4)',offset:.23},
+  {opacity:0,filter:'brightness(1.6)',clipPath:'inset(0 0 100% 0)'}],{duration,fill:'forwards'})
  foe.insertAdjacentHTML('beforeend',`<aside class="scatter19" aria-hidden="true">${Array.from({length:final?32:15},(_,n)=>`<i style="--x:${Math.sin(n*2.4)*(45+n*2)}px;--y:${-20-n*3+Math.cos(n)*48}px;animation-duration:${duration}ms"></i>`).join('')}</aside>`)
 }
 function regalia19(i,c){

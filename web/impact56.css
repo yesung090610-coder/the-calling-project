@@ -76,3 +76,14 @@
  :is(#app .duel,.skillRoom40 .sample40)>:is(.trioStamp47,.mosesStamp45){animation:none!important}
  :is(.duel,.sample40)>:is(.light56,.strike56,.score56){display:none}
 }
+#app .duel>.ring80{position:absolute;aspect-ratio:1;translate:-50% -50%;border:2px solid;border-radius:50%;pointer-events:none;z-index:26;box-shadow:0 0 9px currentColor,inset 0 0 12px currentColor}
+#app .duel>.crit80{font-family:Guild65,system-ui,sans-serif;color:#ffea8e!important;-webkit-text-stroke:.13em #691c14;text-shadow:0 .08em #ca4318,0 .15em #56172a,0 0 .38em #ff922b;animation-name:slam80}
+#app .duel>.critical56{font:italic 900 14px/1 Guild65,sans-serif;background:linear-gradient(105deg,#8b2314,#db4d21);border:1px solid #ffce66}
+@keyframes slam80{
+ 0%{opacity:0;transform:scale(.55) rotate(-9deg)}
+ 12%{opacity:1;transform:scale(1.28) rotate(-4deg)}
+ 24%{transform:scale(.96) translateY(-.14em)}
+ 43%{transform:scale(1.06) translateY(-.27em)}
+ 75%{opacity:1;transform:translateY(-.55em)}
+ 100%{opacity:0;transform:translateY(-1.15em)}
+}

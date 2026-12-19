@@ -56,19 +56,73 @@ const stageFloor52=()=>`<svg class="ground52" viewBox="0 0 1000 400" preserveAsp
  <g fill="#c3a080">${floorDust52}</g><path d="M0 243q77 12 90 41t-90 28zm1000 19q-72 9-85 40l21 31 64 10z" fill="#17131d" opacity=".63"/></svg>
  <aside class="mist52" aria-hidden="true"></aside><aside class="foreground52" aria-hidden="true"></aside>`
 function cameraStage52(stage,focus,impact,pace,reduced,opt={}){
- if(!perspective52||reduced||!stage||!focus||!stage.getBoundingClientRect)return
- const box=stage.getBoundingClientRect(),actor=focus.getBoundingClientRect()
+ if(!perspective52||reduced||!stage?.getBoundingClientRect||!focus||!impact)return
+ const box=stage.getBoundingClientRect()
  if(!box.width)return
- const pan=Math.max(-1,Math.min(1,((actor.left+actor.width*.5-box.left)/box.width-.5)*2))
- const high=opt.boss?1.7:opt.skill?1.2:.61,inMs=Math.max(120,Math.min(1100,impact)),tail=opt.boss?640:430
- const peak=inMs/(inMs+tail)
- const frames=(a,b)=>[
-  {transform:'scale(1.025) translateX(0%)',offset:0},
-  {transform:`scale(${1.025+.019*a*high}) translateX(${-pan*b*high}%) translateY(${opt.boss?-.9*a:0}%)`,offset:peak},
-  {transform:`scale(${1.025+.011*a*high}) translateX(${-pan*b*high*.67}%)`,offset:Math.min(.94,peak+.13)},
-  {transform:'scale(1.025) translateX(0%)',offset:1}
- ]
- stage.querySelector('.stagePlate52')?.animate?.(frames(.65,1.09),{duration:(inMs+tail)/pace,easing:'ease-in-out'})
- stage.querySelector('.ground52')?.animate?.(frames(1.15,1.75),{duration:(inMs+tail)/pace,easing:'ease-in-out'})
- stage.querySelector('.foreground52')?.animate?.(frames(1.27,2.7),{duration:(inMs+tail)/pace,easing:'ease-in-out'})
+ const pan=el=>{
+  const r=el.getBoundingClientRect()
+  return Math.max(-1,Math.min(1,2*(r.left+r.width/2-box.left)/box.width-1))
+ }
+ const from=pan(opt.actor||focus),to=pan(focus)
+ const high=opt.boss||opt.final?1.5:opt.skill?1:.42
+ const peak=impact/(impact+(opt.final?850:opt.skill?520:365))
+ const duration=impact/peak/pace
+ // Pan within overscan. Keep the HUD, spell stamps and target hitboxes in place.
+ for(const [selector,depth] of [['.stagePlate52',1],['.ground52',1.16],['.foreground52',1.32]]){
+  const frame=(offset,zoom,x)=>({
+   offset,transform:'scale('+(1.025+zoom*depth)+') translateX('+(-x*zoom*depth*38)+'%)',
+   easing:'ease-in-out'
+  })
+  stage.querySelector(selector)?.animate?.([
+   frame(0,0,0),frame(peak*(opt.skill?.32:.23),.092*high,from),
+   frame(peak*.76,opt.sea?.003:.033*high,(from+to)*.5),
+   frame(peak,.056*high,to),frame(peak+(1-peak)*.27,.041*high,to),frame(1,0,0)
+  ],{duration})
+ }
+ if(opt.skill&&opt.actor){
+  const art=opt.actor.querySelector?.('svg.traveler')
+  art?.animate?.([{scale:'1'},{scale:box.width<480?'1.06':'1.13',offset:.45},{scale:'1'}],
+   {duration:impact*.79/pace,easing:'ease-in-out'})
+  if(opt.sea)stage.querySelector('.stagePlate52')?.animate?.([
+   {filter:'none'},{filter:'brightness(.54) saturate(1.3)',offset:.36},{filter:'none'}
+  ],{duration:impact*.8/pace})
+ }
+}
+const waves80=new WeakMap()
+function contact80(stage,actor,target,pace,{final,burst,critical,skill,sea}){
+ if(!target||!stage.isConnected)return
+ const power=final?1:sea||burst?.88:critical?.73:skill?.52:.2
+ const stop=final?90:sea||burst?75:critical?55:0
+ // Only pause live combatant tracks. Simulation, RAF spells and input keep their clocks.
+ if(stop){
+  const live=[]
+  for(const unit of new Set([actor,target])){
+   for(const a of unit?.getAnimations?.({subtree:true})||[]){
+    if(a.playState!=='running'||a.playbackRate<=0||!Number.isFinite(a.effect?.getComputedTiming().endTime))continue
+    if(a.effect.target!==unit&&!a.effect.target?.closest?.('svg'))continue
+    live.push([a,a.playbackRate]);a.pause()
+   }
+  }
+  setTimeout(()=>{
+   for(const [a,rate] of live)if(a.playState==='paused'){
+    if(final)a.playbackRate=rate*.52
+    a.play()
+   }
+   if(final)setTimeout(()=>{for(const [a,rate] of live)if(a.playState!=='idle')a.playbackRate=rate},300/pace)
+  },stop/pace)
+ }
+ const plate=stage.querySelector('.stagePlate52'),r=target.getBoundingClientRect()
+ const x=r.left+r.width*.5,y=r.top+r.height*.5
+ if(plate&&perspective52)waves80.set(plate,{x,y,start:performance.now(),pace,power,sea})
+ const force=power*4
+ stage.animate?.([0,1,-.68,.35,-.14,0].map((n,i)=>({translate:(n*force)+'px '+(i%2?-.52:.52)*n*force+'px'})),{duration:(135+125*power)/pace})
+ const box=stage.getBoundingClientRect()
+ if(!box.width||!box.height)return
+ const ring=document.createElement('i')
+ ring.className='ring80'
+ ring.setAttribute('aria-hidden','true')
+ ring.style.cssText='left:'+(x-box.left)*100/box.width+'%;top:'+(y-box.top)*100/box.height+'%;width:'+Math.min(box.width*.55,box.height*(.26+.62*power))+'px;color:'+(sea?'#97eeff':critical?'#ff9949':'#ffe8a1')
+ stage.append(ring)
+ ring.animate([{scale:'.08',opacity:0},{scale:'.34',opacity:power,offset:.12},{scale:'1',opacity:0}],{duration:410/pace,easing:'ease-out',fill:'forwards'})
+ setTimeout(()=>ring.remove(),425/pace)
 }

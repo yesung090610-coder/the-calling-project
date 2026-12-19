@@ -472,9 +472,15 @@ function battlefield59(){
  const p=gl.createProgram()
  for(const [type,code] of [[gl.VERTEX_SHADER,'attribute vec2 point;varying vec2 uv;void main(){uv=point*vec2(.5,-.5)+.5;gl_Position=vec4(point,0.,1.); }'],
  [gl.FRAGMENT_SHADER,`precision highp float;
- varying vec2 uv;uniform float clock,sea,flash;uniform sampler2D scene;
+ varying vec2 uv;uniform float clock,sea,flash,ratio80,cold80;uniform vec4 wave80;uniform sampler2D scene;
  void main(){
  vec2 v=uv;
+ vec2 delta=(uv-wave80.xy)*vec2(ratio80,1.);
+ float radius=length(delta);
+ float age=wave80.z;
+ float rim=radius-(.025+.53*age);
+ float pulse=wave80.w*(1.-age)*(1.-smoothstep(.0,.055,abs(rim)));
+ v-=delta/max(.001,radius)*pulse*.031/vec2(ratio80,1.);
  float tide=sea*smoothstep(.39,.92,v.y);
  v.x+=sin(v.y*100.+clock*2.)*.0016*tide;
  vec3 rgb=texture2D(scene,v).rgb;
@@ -482,6 +488,7 @@ function battlefield59(){
  rgb+=vec3(.085,.065,.028)*ray*(1.-v.y);
  float spec=pow(max(0.,sin(v.y*255.+sin(v.x*44.+clock)*2.+clock)),19.);
  rgb+=vec3(.15,.24,.29)*spec*tide;
+ rgb+=mix(vec3(.51,.33,.14),vec3(.18,.43,.6),cold80)*pulse;
  rgb*=1.05-.46*dot(uv-.5,uv-.5);
  gl_FragColor=vec4(rgb+vec3(.13,.09,.03)*flash,1.);
  }`]]){
@@ -496,6 +503,7 @@ function battlefield59(){
  for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE)
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
  const clock=gl.getUniformLocation(p,'clock'),sea=gl.getUniformLocation(p,'sea'),flash=gl.getUniformLocation(p,'flash')
+ const wave=gl.getUniformLocation(p,'wave80'),aspect=gl.getUniformLocation(p,'ratio80'),cold=gl.getUniformLocation(p,'cold80')
  const images={},reduce=matchMedia('(prefers-reduced-motion:reduce)')
  let place='',last=0
  function tick(){
@@ -512,6 +520,16 @@ function battlefield59(){
    gl.uniform1f(sea,key==='sea'?1:0)
   }
   if(canvas.parentNode!==plate){plate.append(canvas);canvas.style.visibility='visible';last=performance.now()}
+  const strike=waves80.get(plate)
+  const age=strike?(performance.now()-strike.start)*strike.pace/480:1
+  if(age<1&&!reduce.matches){
+   const box=canvas.getBoundingClientRect()
+   gl.uniform1f(aspect,box.width/Math.max(1,box.height))
+   gl.uniform1f(cold,strike.sea?1:0)
+   gl.uniform4f(wave,(strike.x-box.left)/Math.max(1,box.width),(strike.y-box.top)/Math.max(1,box.height),age,strike.power)
+  }else{
+   gl.uniform1f(aspect,1);gl.uniform4f(wave,0,0,1,0)
+  }
   gl.uniform1f(clock,reduce.matches?0:performance.now()/1000)
   gl.uniform1f(flash,reduce.matches||!plate.closest('[aria-busy=true]')?0:Math.max(0,1-(performance.now()-last)/230))
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4)

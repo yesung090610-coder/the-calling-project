@@ -32,13 +32,13 @@ function launchImpact56(stage,actor,target,opts){
 
 // Status ticks, damage and counter hits are often simultaneous. Anchor numbers
 // in stage coordinates so a fallen sprite, flash or shake can't hide the score.
-function combatNumber56(stage,unit,text,color,offset,pace,skill,burst){
+function combatNumber56(stage,unit,text,color,offset,pace,skill,burst,crit=false){
  if(!stage.matches?.('.duel'))return false
  const box=stage.getBoundingClientRect(),{width:w,height:h}=box
  if(!w||!h)return false
  const pt=aimXY47(box,unit)
  const incoming=unit.hasAttribute('data-unit'),plain=/^[−+]\d+$/.test(text)
- const critical=text==='CRITICAL',heavy=!incoming&&plain&&(skill||burst)
+ const critical=text==='CRITICAL',strike=crit&&!incoming&&plain&&text.startsWith('−'),heavy=!incoming&&plain&&(skill||burst||strike)
  const size=Math.max(17,Math.min(h*.092,w*.051,41))*(heavy?1.14:1)
  const font=plain?size:Math.max(12,size*.53)
  const name=incoming?'ally'+unit.dataset.unit:'foe'+unit.dataset.enemy
@@ -50,9 +50,9 @@ function combatNumber56(stage,unit,text,color,offset,pace,skill,burst){
  const room=stage.querySelector('.trioStamp47,.mosesStamp45,.chant31')?h*.16:0
  const top=Math.max(1.7*size,room+font),base=Math.max(top,pt.head)
  const slots=[0,-1,1,-2,2,-3,3,-4,4].map(lane=>base+lane*size*1.06)
- const y=slots.find(y=>y>=top&&y<=h-size&&previous.every(el=>Math.abs(+el.dataset.y56-y)>.88*size))??base
+ const y=slots.find(y=>y>=top&&y<=h-size&&previous.every(el=>Math.abs(+el.dataset.y56-y)>.88*size))??Math.min(h-size,base)
  const tag=document.createElement('em')
- tag.className='score56'+(plain?'':' note56')+(heavy?' heavy56':'')+(critical?' critical56':'')
+ tag.className='score56'+(plain?'':' note56')+(heavy?' heavy56':'')+(critical?' critical56':'')+(strike?' crit80':'')
  tag.dataset.score56=name
  tag.dataset.y56=y
  tag.setAttribute('aria-hidden','true')

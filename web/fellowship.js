@@ -351,7 +351,7 @@ function turnEffects(f,move){
  }
  const number=(unit,text,color,offset=0)=>{
   if(!unit||reduced)return
-  if(typeof combatNumber56==='function'&&combatNumber56(stage,unit,text,color,offset,pace,skill,burst))return
+  if(typeof combatNumber56==='function'&&combatNumber56(stage,unit,text,color,offset,pace,skill,burst,!!v.name?.includes("CRIT")))return
   const tag=document.createElement('em');tag.className='num25';tag.style.color=color;tag.style.marginLeft=offset+'px';tag.textContent=text;unit.append(tag)
   later(790,()=>tag.remove())
  }
@@ -361,7 +361,7 @@ function turnEffects(f,move){
  const spellId=duo?duo[0]:i
  const receiver=heal?(stage.querySelector('[data-unit="'+(v.heals?.[0]?.n??v.patient)+'"]')||actor):actor
  const aim=damage?foe:receiver
- if(typeof cameraStage52==='function')cameraStage52(stage,aim,impact,pace,reduced,{skill})
+ if(typeof cameraStage52==='function')cameraStage52(stage,aim,impact,pace,reduced,{skill,actor,final:win,sea:mKind===1})
  if(!reduced)flourish57(stage,actor,aim,v,impact,pace)
  const sky=stage.querySelector('.warSky20')
  if(skill&&!reduced&&mKind==null&&!artKey){
@@ -410,8 +410,9 @@ function turnEffects(f,move){
  })
  later(impact,()=>{
   for(const k of Object.keys(v.procs))flash(linkFlash(+k,v.procs[k],pace),'[data-flash="'+k+'"]',850)
-  if(!reduced&&v.name?.includes('CRIT')){punch27(stage,foe,pace);number(foe,'CRITICAL','#fff6b7')}
-  if(skill&&!reduced&&damage&&(burst||duo)&&!artKey)hit28(stage,burst,pace)
+  const critical=!!v.name?.includes('CRIT')
+  if(!reduced&&damage&&!switched)contact80(stage,actor,foe,pace,{final:win,burst,critical,skill,sea:mKind===1})
+  if(!reduced&&critical)number(foe,'CRITICAL','#fff6b7')
   if(mKind!=null)mosesSound45(mKind,v.plague45)
   else if(artKey)stageAudio47(artKey,burst)
   else if(skill)sound40(i,'hit',burst)
@@ -422,10 +423,6 @@ function turnEffects(f,move){
    later(810,()=>unit.querySelector('.hitSeal40')?.remove())
   }
   if(skill&&!damage&&!heal)markHit(aim)
-  if(rosterCues51[artKey]?.kit[2]&&damage&&!reduced&&!switched){
-   const force=burst?3:rosterCues51[artKey].kit[1]==='single'?2:1
-   stage.animate?.([{translate:'0 0'},{translate:'0 '+force+'px',offset:.14},{translate:'0 -'+(force*.48)+'px',offset:.38},{translate:'0 0'}],{duration:250/pace})
-  }
   for(const {k,damage,down,ail46} of v.hits??[]){
    const unit=stage.querySelector('[data-enemy="'+k+'"]')
    if(!unit||switched&&fronts44(f))continue
