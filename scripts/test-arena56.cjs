@@ -31,22 +31,48 @@ if(process.argv[2]==='74'){
  assert.equal(f.front44.wave,3);assert.equal(fightName(f),'에덴의 뱀')
  assert(app.innerHTML.includes('edenSerpentRig92'));assert.equal(intent31(f).edenPattern84,'bite');
  assert.equal(progression().chapter,0);assert(exhibition56);assert(!readyCloud)
+ assert(app.innerHTML.includes('깊어지는 유혹 재생'))
+ assert(!edenDusk96(f))
  assert(app.innerHTML.includes('Lv. 15')&&app.innerHTML.includes('뱀 궁극기'));assert.equal(f.edenGauge93,0)
  assert.equal([1,2,3,4,5,6].map(i=>edenLevel93({front44:{wave:2}},i)).join(','),'5,6,7,7,8,9')
  const team=journey().party,unit=team[0],other=team[1],tags=[];
  f.field.hp[unit]-=6
  const bite={edenPattern84:'bite'};
- assert.equal(edenResolve93(f,bite,unit,6,8,0,0,tags).length,1);assert.equal(f.edenBleed93[unit],2);assert.equal(f.edenGauge93,1);
+ assert.equal(edenResolve93(f,bite,unit,6,8,0,0,tags).length,1);assert.equal(f.edenVenom96[unit],3);assert.equal(f.edenGauge93,1);
  const before=f.field.hp[unit];
  const coil={edenPattern84:'coil'};const aoe=edenResolve93(f,coil,other,5,11,0,0,tags)
- assert.equal(aoe.length,5);assert.equal(f.field.hp[unit],before-5);assert.equal(f.edenBleed93[unit],1);assert.equal(f.edenGauge93,2);
+ assert.equal(aoe.length,5);assert.equal(f.field.hp[unit],before-5);assert.equal(f.edenVenom96[unit],2);assert.equal(f.edenGauge93,2);
  const copy=JSON.stringify(f);edenResolve93(f,{edenPattern84:'bite',stopped:true},unit,0,0,0,0,[]);assert.equal(JSON.stringify(f),copy);
  f.edenGauge93=5;assert.equal(intent31(f).edenPattern84,'fruit');assert.equal(intent31(f,true).edenPattern84,'bite');
  f.meters[other]=2;const fruit={edenPattern84:'fruit'};edenResolve93(f,fruit,other,1,7,0,0,tags);
- assert.equal(f.meters[other],1);assert.equal(edenGaze84(f,other)[0],other);assert(!f.edenBleed93);assert.equal(f.edenGauge93,0)
+ assert.equal(f.meters[other],1);assert.equal(edenGaze84(f,other)[0],other);assert.equal(f.edenVenom96[unit],1);assert.equal(f.edenGauge93,0)
  f.edenGauge93=5;delete f.edenGaze84;const turn=intent31(f);assert.equal(edenCut84(f,turn,[{k:turn.edenAnchor,damage:3}],true,10,[]),0);
  edenResolve93(f,turn,other,0,0,0,0,[]);assert.equal(f.edenGauge93,0);assert(!f.edenGaze84)
- console.log('PASS level bands, two bleed ticks, real five-target attack, ultimate gate/drain, and interruption')
+ // Keep venom state immutable across an interrupted turn and tick exactly three times.
+ const v=f.field.hp[unit],sustain={edenPattern84:'coil',edenCut:false};
+ f.edenVenom96={[unit]:3};
+ const read=()=>f.field.hp[unit];
+ for(let left=2;left>=0;left--){
+  const before=read();
+  const paused={edenPattern84:'bite',stopped:true};
+  edenResolve93(f,paused,other,0,0,0,0,[]);assert.equal(read(),before);
+  assert.equal(edenVenomTurns96(f,unit),left+1);
+  const once={...sustain};
+  edenResolve93(f,once,other,0,0,0,0,[]);assert.equal(read(),before-2);
+  assert.equal(once.edenVenomTicks96[unit],2);assert.equal(edenVenomTurns96(f,unit),left);
+  assert(!once.edenImpactIds94.includes(unit));
+ }
+ assert.equal(read(),v-6);assert(!f.edenVenom96);
+ const oldVenom={...f,field:{...f.field,hp:{...f.field.hp}},edenBleed93:{[unit]:2}};
+ assert.equal(edenVenomTurns96(oldVenom,unit),2);assert(edenMarks86(oldVenom,'a',unit,false)[0].icon==='venom');
+ edenResolve93(oldVenom,{edenPattern84:'coil'},other,0,0,0,0,[]);assert(!oldVenom.edenBleed93&&oldVenom.edenVenom96[unit]===1)
+ f.field.hp[unit]-=1;f.edenVenom96={[unit]:1};
+ edenResolve93(f,{edenPattern84:'bite'},unit,1,1,0,0,[]);assert.equal(f.edenVenom96[unit],3);
+ let tag=edenHeadHud86(f,'a',unit,{name:'시험',hp:f.field.hp[unit],max:unitMax(unit),lv:'Lv. 1'});
+ assert(tag.includes('독 3턴 남음')&&tag.indexOf('edenVenom96')<tag.indexOf('edenHpTrack87'));
+ f.enemy=Math.floor(f.max/2);assert(edenDusk96(f));assert(arena().includes('edenFinal83 edenDusk96'))
+ console.log('PASS three poison ticks, no tick on stopped turn, refresh without stacking, legacy conversion and icons above HP')
+ console.log('PASS level bands, venom damage and duration, real five-target attack, ultimate gate/drain, and interruption')
 
  console.log('PASS Eden boss-only rehearsal, isolated from story saves')
  `,ctx)

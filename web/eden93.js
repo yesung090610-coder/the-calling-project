@@ -2,7 +2,7 @@
 const edenGaugeMax93=5;
 const edenKit93=f=>edenV85(f)&&f.front44?.wave===3&&Number.isInteger(f.edenGauge93);
 const edenSkills93={
- bite:{name:'발꿈치 물기',verse:'창 3:15',info:'한 명에게 피해를 주고 출혈을 남겨. 다음 두 번의 적 행동 때 2 피해씩 받아.'},
+ bite:{name:'발꿈치 물기',verse:'창 3:15',info:'한 명을 물어 독을 남겨. 다음 세 번의 뱀 행동에 2 피해씩 받아. 다시 물면 3턴으로 갱신돼.'},
  coil:{name:'흙먼지 휩쓸기',verse:'창 3:14',info:'땅을 스치며 아군 전체를 공격해. 주 표적 외에는 피해가 작아.'},
  fruit:{name:'선악과의 유혹',verse:'창 3:1–6',info:'게이지가 가득 차면 스킬 게이지가 가장 높은 아군을 노려. 게이지 1칸을 빼고 다음 공격을 유혹해.'}
 };
@@ -17,14 +17,16 @@ function edenPlan93(f,open,beat){
 }
 function edenResolve93(f,m,target,hit,counter,guard,blocked,tags){
  if(!edenKit93(f))return null;
- const rows=new Map(),wounds=f.edenBleed93??={};
+ const rows=new Map(),wounds=f.edenVenom96??={...f.edenBleed93};
+ delete f.edenBleed93;
+ m.edenVenomBefore96={...wounds};m.edenVenomTicks96={};
  const add=(id,n)=>{if(id==null||!n)return;rows.set(id,(rows.get(id)||0)+n)};
  const extra=(id,n)=>{const loss=Math.min(f.field.hp[id]||0,Math.max(0,n));if(loss){f.field.hp[id]-=loss;add(id,loss)}return loss};
  add(target,hit);
  m.edenImpactIds94=hit>0?[target]:[];
  if(f.enemy&&!m.stopped){
   for(const [id,left] of Object.entries(wounds)){
-   if(f.field.hp[id]>0){const n=extra(+id,2);if(n)tags.push(allies[id][0]+' 출혈 −'+n);}
+   if(f.field.hp[id]>0){const n=extra(+id,2);if(n){m.edenVenomTicks96[id]=n;tags.push(allies[id][0]+' 독 −'+n);}}
    if(left<=1||!f.field.hp[id])delete wounds[id];else wounds[id]=left-1;
   }
   const p=m.edenPattern84;
@@ -34,7 +36,7 @@ function edenResolve93(f,m,target,hit,counter,guard,blocked,tags){
    m.edenImpactIds94.push(...splashed);const n=splashed.length;
    if(n)tags.push('흙먼지 · 추가 '+n+'명');
   }
-  if(p==='bite'&&hit>0&&f.field.hp[target]>0){wounds[target]=2;tags.push(allies[target][0]+' · 출혈 2턴');}
+  if(p==='bite'&&hit>0&&f.field.hp[target]>0){wounds[target]=3;tags.push(allies[target][0]+' · 독 3턴');}
   if(p==='fruit'){
    f.edenGauge93=0;
    if(!m.edenCut&&f.field.hp[target]>0){
@@ -43,8 +45,8 @@ function edenResolve93(f,m,target,hit,counter,guard,blocked,tags){
    }
   }else if(!m.edenCut)f.edenGauge93=Math.min(edenGaugeMax93,f.edenGauge93+1);
  }
- if(!f.enemy||!teamHP25(f)||!Object.keys(wounds).length)delete f.edenBleed93;
  for(const id of Object.keys(wounds))if(!f.field.hp[id])delete wounds[id];
+ if(!f.enemy||!teamHP25(f)||!Object.keys(wounds).length)delete f.edenVenom96;
  if(!f.enemy||!teamHP25(f))f.edenGauge93=0;
  return Array.from(rows,([id,loss])=>({id,loss}));
 }
@@ -57,10 +59,13 @@ function edenSkillTargets93(stage,m,target){
  return m.edenPattern84==='coil'?(m.edenImpactIds94||[]).map(id=>stage.querySelector('[data-unit="'+id+'"]')).filter(Boolean):[target];
 }
 function edenSkillContact93(stage,f,m,pace,shake){
+ edenSyncVenom96(stage,f,m);
  for(const {id,loss} of m.edenHitRows93||[]){
   const unit=stage.querySelector('[data-unit="'+id+'"]');
   if(!unit)continue;
-  edenLanded85(stage,unit,f,m,loss,pace);shake(unit);
+  const venom=m.edenVenomTicks96?.[id]||0;
+  edenLanded85(stage,unit,f,m,loss,pace,venom);
+  if(loss>venom)shake(unit);
  }
 }
 function edenLife93(rig,life,pace=1){

@@ -98,6 +98,7 @@ function validatePack(raw){
   if(f.edenGaze84!=null){const v=f.edenGaze84;if(!edenV84(f)||f.front44?.wave!==3||!Array.isArray(v)||v.length!==2||!g.journey.party.includes(v[0])||!(f.field?.hp?.[v[0]]>0)||!f.enemy||!f.hp||!nat(v[1])||v[1]<f.turn||v[1]>f.turn+g.journey.party.length+1)throw Error()}
   if(f.edenGauge93!=null&&(!edenKit93(f)||!nat(f.edenGauge93)||f.edenGauge93>edenGaugeMax93||(!f.enemy||!f.hp)&&f.edenGauge93!==0))throw Error()
   if(f.edenBleed93!=null&&(!edenKit93(f)||!f.enemy||!f.hp||!dict(f.edenBleed93)||Object.entries(f.edenBleed93).some(([i,n])=>String(+i)!==i||!g.journey.party.includes(+i)||!f.field?.hp?.[i]||![1,2].includes(n))))throw Error()
+  if(f.edenVenom96!=null&&(!edenKit93(f)||!f.enemy||!f.hp||!dict(f.edenVenom96)||Object.entries(f.edenVenom96).some(([i,n])=>String(+i)!==i||!g.journey.party.includes(+i)||!f.field?.hp?.[i]||![1,2,3].includes(n))))throw Error()
   let expected=siege43(f)?4:null
   if(f.front44!=null){
    const z=f.front44

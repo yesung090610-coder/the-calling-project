@@ -1,0 +1,36 @@
+/* Status row keeps the same reserved space and position used by the existing HP HUD. */
+#app .edenUnitHud86 .edenMarks86 .edenVenom96{background:#182719;border:1px solid #9fcf78;border-radius:3px;box-shadow:0 1px 2px #020a01aa;padding:0 1px;gap:1px;color:#deffa4}
+#app .edenUnitHud86 .edenMarks86 .edenVenom96>svg{width:10px;height:10px;stroke-width:1.25}
+#app .edenUnitHud86 .edenMarks86 .edenVenom96>small{color:#f3ffe9;font-size:8px}
+#app .edenContact85.venomTick96{background:#1b3225;border-color:#a1da75;color:#dcffad;font-size:.80rem}
+#app .duel>.edenVenomPuff96{position:absolute;width:0;height:0;z-index:8;pointer-events:none}
+#app .edenVenomPuff96>b{position:absolute;left:-24px;top:-13px;width:48px;height:26px;opacity:0;background:radial-gradient(ellipse,#b0f96b8c 0%,#77c6403b 44%,transparent 72%);animation:edenVenomGlow96 calc(540ms * var(--pace96)) both}
+#app .edenVenomPuff96>i{position:absolute;width:var(--size);height:var(--size);background:radial-gradient(circle at 31% 29%,#ecffc5,#a3de62 43%,#365d24 78%);border-radius:50% 52% 45% 41%;opacity:0;animation:edenVenomBubble96 calc(420ms * var(--pace96)) calc(var(--n) * 12ms * var(--pace96)) both}
+@keyframes edenVenomGlow96{10%{opacity:.81;scale:.60}40%{opacity:.60;scale:1.04}to{opacity:0;scale:1.35}}
+@keyframes edenVenomBubble96{13%{opacity:1;scale:.65}49%{opacity:.88}to{opacity:0;translate:var(--x) -28px;scale:.36}}
+
+/* Backdrop only: no CSS filter on the duel, characters, HP, or level labels. */
+#app .duel>.edenAmbient96{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#1712226b 0%,#2920392e 46%,#24213238 89%),radial-gradient(ellipse at 73% 47%,transparent 11%,#2719362b 90%);opacity:0;transition:opacity .53s ease-out}
+#app .duel.edenDusk96>.edenAmbient96{opacity:1}
+#app .duel>.edenPhase96{pointer-events:none;position:absolute;inset:0;overflow:hidden;z-index:11;color:#ffe8b8;text-align:center;margin:0;padding:0;border:none;background:none}
+#app .edenPhase96>.edenPhaseHalo96{position:absolute;inset:-5%;background:radial-gradient(ellipse at 75% 53%,#d498ed20 0%,#50345a35 29%,#211b3b66 63%,#0e10229c 100%);mix-blend-mode:multiply;animation:edenPhaseWave96 calc(1490ms * var(--pace96)) both}
+#app .edenPhase96>.edenPhaseIris96{position:absolute;left:75%;top:54%;width:28%;height:21%;translate:-50% -50%;border:1px solid #e0af9755;border-radius:50%;background:radial-gradient(ellipse,#f4b88282 6%,#c974eb2a 34%,transparent 72%);box-shadow:inset 0 0 30px #c478d546;animation:edenIrisBloom96 calc(1480ms * var(--pace96)) both}
+#app .edenPhase96>.edenPhaseIris96>i{position:absolute;left:50%;top:50%;width:3px;height:1px;border-radius:100%;rotate:var(--a);background:#e8be91;box-shadow:0 0 4px #e7b6ff;translate:calc((var(--n) - 12) * .10px) 0;animation:edenPhaseAsh96 calc(1050ms * var(--pace96)) calc((var(--n) * 13ms) * var(--pace96)) both}
+#app .edenPhase96>.edenPhaseName96{position:absolute;top:36%;left:50%;translate:-50% -50%;min-width:min(82%,430px);padding:1.15rem 1rem 1.05rem;display:flex;flex-direction:column;gap:.45rem;justify-content:center;background:linear-gradient(90deg,transparent,#18111ce8 13%,#241929f2 50%,#18111ce8 87%,transparent);filter:drop-shadow(0 5px 20px #270e36);animation:edenPhaseTitle96 calc(1490ms * var(--pace96)) both}
+#app .edenPhase96>.edenPhaseName96{isolation:isolate;min-width:min(88%,540px);padding-inline-start:clamp(1.8rem,9cqw,6.25rem)}
+#app .edenPhasePortrait96{position:absolute;z-index:-1;inset:1px auto 1px 2%;width:55%;opacity:.88;background:radial-gradient(ellipse at 41% 47%,#85536a58,transparent 70%),url("./eden-serpent92.webp") 45% 46%/cover no-repeat;mask-image:linear-gradient(90deg,transparent 1%,#000 20%,#000 45%,transparent 99%);filter:saturate(.83) contrast(1.13)}
+@container (max-width:480px){#app .edenPhase96>.edenPhaseName96{padding-inline-start:1.9rem;min-width:89%}#app .edenPhasePortrait96{opacity:.58;width:48%}}
+#app .edenPhaseName96:before,#app .edenPhaseName96:after{content:'';position:absolute;left:7%;right:7%;height:1px;background:linear-gradient(90deg,transparent,#ddb47d,#f3dbab,#ddb47d,transparent)}
+#app .edenPhaseName96:before{top:0}
+#app .edenPhaseName96:after{bottom:0}
+#app .edenPhaseName96>small{font:700 .66rem/1.25 system-ui;letter-spacing:.25em;color:#e5c9a3;white-space:nowrap;margin:0}
+#app .edenPhaseName96>strong{font:800 clamp(1.40rem,5cqw,2.3rem)/1.15 Georgia,"Noto Serif KR",serif;color:#ffe9c4;text-shadow:0 2px #3d2534,0 0 16px #a953ba75;letter-spacing:.075em;white-space:nowrap}
+@keyframes edenPhaseWave96{0%,100%{opacity:0}29%{opacity:.92;scale:1.08}61%{opacity:.70}to{scale:1.13}}
+@keyframes edenIrisBloom96{0%{opacity:0;scale:.16 .4}32%{opacity:.88;scale:1.48 1.14}61%{opacity:.63;scale:1.83 1.48}100%{opacity:0;scale:2.25 1.7}}
+@keyframes edenPhaseAsh96{0%{opacity:0;transform:translateX(1px)}30%{opacity:.95}100%{opacity:0;transform:translateX(calc(52px * var(--r))) translateY(-3px) scale(.2)}}
+@keyframes edenPhaseTitle96{0%{opacity:0;scale:1.035;clip-path:inset(47% 12%)}21%,69%{opacity:1;clip-path:inset(0 0);scale:1}100%{opacity:0;clip-path:inset(14% 0);scale:.98}}
+@media(prefers-reduced-motion:reduce){
+ #app .duel>.edenAmbient96{transition:none}
+ #app .edenPhase96>.edenPhaseHalo96,#app .edenPhase96>.edenPhaseIris96,#app .edenVenomPuff96{display:none}
+ #app .edenPhase96>.edenPhaseName96{animation:none}
+}

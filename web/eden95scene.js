@@ -220,17 +220,17 @@ function edenSound95(p,phase,pace){
 function edenReplayControls95(f){
  if(exhibition56?.[0]!=='82'||!edenKit93(f)||!f.enemy||!f.hp)return '';
  return '<aside class="edenReplay95" aria-label="보스 공격 연출 재생"><small>공격 바로 보기 · 저장 안 됨</small>'+
-  Object.entries(edenSkills93).map(([key,skill])=>'<button type="button" onclick="edenReplay95(\''+key+'\')">'+skill.name+' 재생</button>').join('')+'</aside>';
+  Object.entries({...edenSkills93,phase:{name:'깊어지는 유혹'}}).map(([key,skill])=>'<button type="button" onclick="edenReplay95(\''+key+'\')">'+skill.name+' 재생</button>').join('')+'</aside>';
 }
 function edenReplay95(key){
- if(exhibition56?.[0]!=='82'||!Object.hasOwn(edenFilm95,key)||document.querySelector('.arena[aria-busy="true"]'))return;
+ if(exhibition56?.[0]!=='82'||(key!=='phase'&&!Object.hasOwn(edenFilm95,key))||document.querySelector('.arena[aria-busy="true"]'))return;
  const j=journey(),f=j.fight;if(!f||!edenKit93(f)||!f.hp||!f.enemy)return;
  autoTarget=null;autoEnabled38=false;selected43=null;manualAim38=null;
- f.turn=key==='coil'?2:0;f.front44.start=0;f.enemy=f.max;f.field.mark=0;
+ f.turn=key==='coil'?2:0;f.front44.start=0;f.enemy=key==='phase'?Math.floor(f.max/2)+1:f.max;f.field.mark=0;
  f.field.escorts.fill(0);f.queue=[];f.used=[];f.meters={};f.casts={};f.edenGauge93=key==='fruit'?5:0;
  for(const i of j.party)f.field.hp[i]=unitMax(i);
  f.hp=teamHP25(f);
- delete f.summary;delete f.edenGaze84;delete f.edenBleed93;delete f.fx35;delete f.ail46;delete f.phaseTurn35;
+ delete f.summary;delete f.edenGaze84;delete f.edenBleed93;delete f.edenVenom96;delete f.fx35;delete f.ail46;delete f.phaseTurn35;
  delete f.stun;delete f.silence;delete f.bleed;
  const actor=order26(f)[0];if(actor!=null)act(actor);
 }

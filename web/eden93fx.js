@@ -111,7 +111,16 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
      const claw=[[x+shift+side*size*.17,y-drop],[x+shift-side*size*.11,y-drop*.44],[x+shift,y+drop],[x+shift+side*size*.08,y+drop*.20]];
      g.globalAlpha=a;path(claw,color(.72),1.4,white);g.globalAlpha=1;
     }
-    ellipse(x,y,size*(.19+v*.76),size*(.14+v*.38),a*.72,1.8);
+    // Fresh venom travels away from the paired punctures before falling into droplets.
+    if(cinematic){
+     for(let k=0;k<14;k++){
+      const dir=k%2?1:-1, side=(k%7)/6, fly=ease(t)*size, px=x+dir*(size*.12+fly*(.27+.67*side)),py=y-fly*(.61+side*.27)+t*t*size*1.05+(k%4)*2;
+      const tail=dir*size*(.16+.17*side)*(1-t),r=(1.25+(k%5)*.46)*(1-.48*t);
+      g.beginPath();g.moveTo(px-tail,py-t*size*.25);g.quadraticCurveTo(px-tail*.26,py-t*size*.12,px+r*dir,py);g.quadraticCurveTo(px,py+r*1.9,px-r*dir,py+r*.18);g.closePath();
+      g.fillStyle='rgba(174,228,89,'+a*.88+')';g.fill();
+      g.globalAlpha=a*.94;path([[px-r*.36,py],[px+r*.47,py+r*.28]],'#f2ffd3',.85);g.globalAlpha=1;
+     }
+    }else ellipse(x,y,size*(.19+v*.76),size*(.14+v*.38),a*.72,1.8);
    }
    const count=coil?14:fruit?29:23;
    for(let i=0;i<count;i++)dust(x,y,i,clamp(t*(1+(i%4)*.12)));

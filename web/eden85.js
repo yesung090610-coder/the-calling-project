@@ -11,16 +11,17 @@ function edenPower85(f,m){
  return (w===1?(n===1?3:4)+Math.floor(tier*.8):w===2?(n===1?3:5)+Math.round(tier*1.25)+(m.edenPattern84==='dart'?1:0):(n===1?6:8)+Math.round(tier*1.8)+(secondPhase(f)?2:0)+Math.min(2,escortPower(f)))+extra+(m.edenPattern84==='coil'?1:0);
 }
 const edenIcon86={
+ venom:'M4 1h4M5 1v3L2 9q-.5 2 2 2h4q2.5 0 2-2L7 4V1M3.8 7h4.4m-2 .9v1.2',
  eye:'M1 6Q6 .7 11 6Q6 11.3 1 6ZM6 4v4',shield:'M6 1L10 3v3q0 3-4 5Q2 9 2 6V3Z',drop:'M6 1C4 4 2 6 2 8a4 3 0 0 0 8 0c0-2-2-4-4-7Z',
  stun:'M7 1 2 7h3l-1 4 6-7H7Z',mute:'M2 4h2l3-2v8L4 8H2ZM9 4l2 4m0-4L9 8',down:'M6 1v9m-4-4 4 4 4-4',
  star:'M6 1l1.6 3 3.4.5-2.5 2.3.5 3.5-3-1.6-3 1.6.5-3.5L1 4.5 4.4 4Z',lock:'M3 5V4a3 3 0 0 1 6 0v1M2 5h8v6H2Zm4 2v2',wave:'M1 4q2-3 5 0t5 0M1 8q2-3 5 0t5 0'
 };
-function edenMarks86(f,key,id,locked){
+function edenMarks86(f,key,id,locked,venom=edenVenomTurns96(f,id)){
  const rows=[],add=(name,turns,icon,tone)=>rows.push({name,turns,icon,tone});
  if(key==='a'){
   const gaze=edenGaze84(f,id);
+  if(venom)add('독',venom,'venom','#d9ff9e');
   if(gaze)add('유혹',gaze[1]-f.turn+1,'eye','#ecc0ff');
-  if(f.edenBleed93?.[id])add('출혈',f.edenBleed93[id],'drop','#ffaaaa');
   if(f.fx35?.wardTurns&&f.fx35.ward>0&&frontTarget(f)===id)add('아군 공용 보호막',f.fx35.wardTurns,'shield','#9ae8ff');
  }else{
   const kinds={bleed:['drop','#ff9292'],stun:['stun','#f8dc83'],silence:['mute','#cfb9ff'],weaken:['down','#cde89c']};
@@ -33,10 +34,15 @@ function edenMarks86(f,key,id,locked){
  }
  return rows;
 }
+function edenDesc96(rows){
+ return rows.map(x=>x.name+(x.turns==null?'':' '+x.turns+'턴 남음')).join(', ');
+}
+function edenMarksHtml96(rows){
+ return rows.length?`<div class="edenMarks86" aria-label="${edenDesc96(rows)}" role="img">${rows.slice(0,2).map(x=>`<i class="${x.icon==='venom'?'edenVenom96':''}" style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:'';
+}
 function edenHeadHud86(f,k,id,{name,hp,max,lv,locked=false,end=false}){
- const rows=!end&&hp?edenMarks86(f,k,id,locked):[];
- const desc=rows.map(x=>x.name+(x.turns==null?'':' '+x.turns+'턴 남음')).join(', ');
- return `<div class="edenUnitHud86" data-health85="${k}${id}" data-down85="${!hp}" title="${name} · ${lv}${desc?' · '+desc:''}">${rows.length?`<div class="edenMarks86" aria-label="${desc}" role="img">${rows.slice(0,2).map(x=>`<i style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:''}<progress class="edenHpSemantic87" aria-label="${name} 체력" max="${max}" value="${hp}"></progress><span class="edenHpTrack87" aria-hidden="true" style="--hp87:${Math.round(100*hp/max)}%"><i></i><strong class="edenHpValue86">${hp}/${max}</strong></span>${/^Lv[.] /.test(lv)?'<small class="edenLevel89">'+lv+'</small>':'<span class="edenLevelSpace89" aria-hidden="true"></span>'}</div>`;
+ const rows=!end&&hp?edenMarks86(f,k,id,locked):[],base=name+' · '+lv,desc=edenDesc96(rows);
+ return `<div class="edenUnitHud86" data-health85="${k}${id}" data-title96="${base}" data-down85="${!hp}" title="${base}${desc?' · '+desc:''}">${edenMarksHtml96(rows)}<progress class="edenHpSemantic87" aria-label="${name} 체력" max="${max}" value="${hp}"></progress><span class="edenHpTrack87" aria-hidden="true" style="--hp87:${Math.round(100*hp/max)}%"><i></i><strong class="edenHpValue86">${hp}/${max}</strong></span>${/^Lv[.] /.test(lv)?'<small class="edenLevel89">'+lv+'</small>':'<span class="edenLevelSpace89" aria-hidden="true"></span>'}</div>`;
 }
 function edenShowHp85(card,value){
  const p=card?.querySelector('progress'),label=card?.querySelector('strong');if(!p||!label)return;
@@ -52,12 +58,18 @@ function edenTimeline85(board,v,f){
  for(const i of new Set([...heals.keys(),v.exposed,...losses.keys()]))edenShowHp85(at('a'+i),f.field.hp[i]+lost(i)-(heals.get(i)||0));
  return ()=>{for(const k of todo.keys())edenShowHp85(at('e'+k),k?f.field.escorts[k-1]:f.enemy);for(const i of heals.keys())edenShowHp85(at('a'+i),f.field.hp[i]+lost(i));};
 }
-function edenLanded85(stage,target,f,m,hit,pace){
+function edenLanded85(stage,target,f,m,hit,pace,venom=0){
  if(!hit)return;
  const board=stage.closest('.arena');if(!board)return;
  const id=target.dataset.unit,card=board.querySelector(`[data-health85="a${id}"]`);edenShowHp85(card,f.field.hp[id]);
  card?.querySelector('.edenHpTrack87')?.animate?.([{filter:'brightness(1.62)'},{filter:'brightness(1)'}],{duration:410/pace});
- const stamp=document.createElement('span');stamp.className='edenContact85';stamp.setAttribute('aria-hidden','true');stamp.textContent='−'+hit+' HP';stage.append(stamp);
- const a=stage.getBoundingClientRect(),b=target.getBoundingClientRect();stamp.style.left=Math.max(36,Math.min(a.width-36,b.left+b.width/2-a.left))+'px';stamp.style.top=Math.max(28,b.top+b.height*.38-a.top)+'px';
- stamp.animate?.([{transform:'translate(-50%,0) scale(.93)',opacity:.95},{transform:'translate(-50%,-9px) scale(1.05)',opacity:1,offset:.28},{transform:'translate(-50%,-14px)',opacity:0}],{duration:660/pace,fill:'both'});setTimeout(()=>stamp.remove(),665/pace);
+ const a=stage.getBoundingClientRect(),b=target.getBoundingClientRect();
+ const text=(n,poison,dy)=>{
+  if(!n)return;
+  const stamp=document.createElement('span');stamp.className='edenContact85'+(poison?' venomTick96':'');stamp.setAttribute('aria-hidden','true');stamp.textContent=(poison?'독 ':'')+'−'+n+' HP';stage.append(stamp);
+  stamp.style.left=Math.max(36,Math.min(a.width-36,b.left+b.width/2-a.left))+'px';stamp.style.top=Math.max(12,b.top+b.height*.38-a.top+dy)+'px';
+  stamp.animate?.([{transform:'translate(-50%,0) scale(.93)',opacity:.95},{transform:'translate(-50%,-9px) scale(1.05)',opacity:1,offset:.28},{transform:'translate(-50%,-14px)',opacity:0}],{duration:660/pace,fill:'both'});setTimeout(()=>stamp.remove(),665/pace);
+ };
+ text(hit-venom,false,0);text(venom,true,hit===venom?0:-24);
+ if(venom)edenVenomPulse96(stage,target,pace);
 }

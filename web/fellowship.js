@@ -351,6 +351,10 @@ function turnEffects(f,move){
  const switched=!!v.wave43
  const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const timelines85=edenV84(f)&&!reduced?edenTimeline85(board,v,f):null
+ if(!reduced&&edenKit93(f)){
+  edenSyncVenom96(stage,f,move,true);
+  if(v.entering)stage.classList.remove('edenDusk96');
+ }
  const duo=duos27[v.pair]
  const [windup,travel]=spellTime40[signatures40[i][1]],mKind=v.moses45,artKey=v.trio47
  const lead=duo?1320:skill?windup+(burst?500:0):0,impact=artKey?timing47[artKey][0]:mKind==null?lead+(skill?(duo?497:travel):175):mosesTiming45[mKind][1],win=!f.enemy
@@ -470,7 +474,8 @@ function turnEffects(f,move){
  const edenDuration=edenKit93(f)&&!move.edenCut&&!move.stopped&&edenFilm95[move.edenPattern84]?edenFilm95[move.edenPattern84].reduce((a,b)=>a+b)+120:0;
  if(!win&&!switched)later(response,()=>{
   if(v.entering){
-   flash(phase24(f),'.phase24',850);if(!eden82(f)&&(!dungeon26(f)||![1,2,5].includes(f.depth)))flash(villainAura40(f.i,pace,true),'.rivalAura40',1050);if(s.fx)chord24(f.i,true)
+   if(edenKit93(f))edenPhaseReveal96(stage,major,pace,reduced);
+   else{flash(phase24(f),'.phase24',850);if(!eden82(f)&&(!dungeon26(f)||![1,2,5].includes(f.depth)))flash(villainAura40(f.i,pace,true),'.rivalAura40',1050);if(s.fx)chord24(f.i,true)}
   }
   if(!reduced&&!v.entering){
    if(enemyKey){
@@ -496,7 +501,7 @@ function turnEffects(f,move){
   if(!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})
   })
  })
- later(Math.max(impact+(win?980:move.special?1970:1430),!win&&!switched?response+(enemyKey?timing47[enemyKey][1]+80:Math.max(900,edenDuration)):0,artKey?timing47[artKey][1]:0),()=>{
+ later(Math.max(impact+(win?980:move.special?1970:1430),!win&&!switched?response+(enemyKey?timing47[enemyKey][1]+80:Math.max(900,edenDuration,v.entering&&edenKit93(f)?1620:0)):0,artKey?timing47[artKey][1]:0),()=>{
   for(const el of stage.querySelectorAll('[data-enemy]'))if(+el.dataset.enemy&&!f.field.escorts[+el.dataset.enemy-1])el.hidden=true
   if(skill&&!reduced){
    actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')
@@ -511,6 +516,7 @@ function turnEffects(f,move){
     number(actor,'스킬 준비','#fff29c')
    }
   }
+  if(edenKit93(f))edenSyncVenom96(stage,f,move);
   board.removeAttribute('aria-busy')
   if(win||!f.hp)announceOutcome39(f)
  })
