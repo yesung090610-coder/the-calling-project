@@ -339,6 +339,15 @@ function turnEffects(f,move){
  const actor=stage.querySelector('[data-unit="'+i+'"]'),target=stage.querySelector('[data-unit="'+exposed+'"]')
  const foe=stage.querySelector('[data-enemy="'+mark+'"]'),major=stage.querySelector('[data-enemy="0"]')
  if(!actor||!foe||!target||!major){announceOutcome39(f);return}
+ // A skill can be fired from below the battlefield. Frame it before measuring actors.
+ if(skill&&stage.getBoundingClientRect&&stage.scrollIntoView){
+  const rect=stage.getBoundingClientRect()
+  if(rect.top<0||rect.bottom>window.innerHeight){
+   const top=board.getBoundingClientRect().top
+   if(rect.bottom-top<=window.innerHeight)board.scrollIntoView({block:'start',behavior:'instant'})
+   else stage.scrollIntoView({block:'center',behavior:'instant'})
+  }
+ }
  const switched=!!v.wave43
  const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const duo=duos27[v.pair]
