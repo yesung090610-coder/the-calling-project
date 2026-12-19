@@ -22,8 +22,8 @@ function outcomeStats39(f){
  return '<p class="outcomeLoot39"><b>'+(timeout?'턴 제한 초과':'아군 전원 전투 불능')+'</b><span>적 남은 HP '+f.enemy+' / '+f.max+' · 이번 전투 보상 없음</span></p>'+stageOutcome112(f)
 }
 function outcomeBanner39(f){
- const win=victory39(f)
- return `<section class="resultStrip39 ${win?'won39':'lost39'}"><span aria-hidden="true">${outcomeMark39(win)}</span><div><small>전투 결과 · ${f.turn}턴</small><strong>${win?'승리':'패배'}</strong></div><button onclick="openOutcome39(journey().fight)">결과 연출 다시 보기</button></section>`
+ const win=victory39(f),retry=storyRetryButtons113(f)
+ return `<section class="resultStrip39 ${win?'won39':'lost39'}"><span aria-hidden="true">${outcomeMark39(win)}</span><div><small>전투 결과 · ${f.turn}턴</small><strong>${win?'승리':'패배'}</strong></div><button onclick="openOutcome39(journey().fight)">결과 연출 다시 보기</button>${retry?'<div class="storyRetryActions113">'+retry+'</div>':''}</section>`
 }
 function openOutcome39(f,demo=false){
  if(!f||!demo&&(tab!==8||journey().fight!==f||f.enemy&&f.hp))return
@@ -34,14 +34,15 @@ function openOutcome39(f,demo=false){
  el.className=win?'won39':'lost39'
  el.style.setProperty('--pace39',fastMode ? .54 : 1)
  const edenNext=!demo&&win?(regionNextButton110(f,true)||nextEdenButton109(f,true)):'';
+ const storyRetry=!demo?storyRetryButtons113(f,true):'';
  const next=!demo&&win&&tower27(f)&&f.floor<100&&ascent27().floor===f.floor
  el.innerHTML=`<div class="shutter39" aria-hidden="true"></div><section class="outcomeBody39">
  <small>${demo?'연출 미리보기 · 기록과 재화 변경 없음':esc(region(f))+' · '+esc(fightName(f))+' · '+f.turn+'턴'}</small>
  <div class="medal39" aria-hidden="true"><i></i>${outcomeMark39(win)}${outcomeParticles39(win)}</div>
  ${win&&!demo?medal57(f):""}<h2 id="outcomeTitle39">${win?'전투 승리':'전투 패배'}</h2>
  ${demo?`<p class="outcomeLoot39"><b>${win?'획득 보상':'아군 전원 전투 불능'}</b><span>${win?'말씀 +20 · +50 XP · +25 G':'적 남은 HP 34 / 100 · 보상 없음'}</span></p>`:outcomeStats39(f)}
- <div class="outcomeActions39">${edenNext}<button${edenNext?'':' class="gold" autofocus'} onclick="this.closest('dialog').close()">${demo?'닫기':'결과 자세히 보기'}</button>
- ${demo?'':exhibition56?'<button onclick="this.closest(\'dialog\').close();rehearsal56()">다시 대결</button><button onclick="arenaExit56()">로비</button>':regionRun110(f)&&win?'<button onclick="returnRegion110()">스테이지 목록</button>':edenMinor106(f)&&win?'<button onclick="returnEdenStages106()">스테이지 목록</button>':next?'<button onclick="outcomeAction39(1)">다음 층</button>':!win?'<button onclick="outcomeAction39(2)">덱 편성</button><button onclick="outcomeAction39(0)">나가기</button>':'<button onclick="outcomeAction39(0)">나가기</button>'}</div>
+ <div class="outcomeActions39">${edenNext}${storyRetry}<button${edenNext||storyRetry?'':' class="gold" autofocus'} onclick="this.closest('dialog').close()">${demo?'닫기':'결과 자세히 보기'}</button>
+ ${demo?'':exhibition56?'<button onclick="this.closest(\'dialog\').close();rehearsal56()">다시 대결</button><button onclick="arenaExit56()">로비</button>':regionRun110(f)&&win?'<button onclick="returnRegion110()">스테이지 목록</button>':edenMinor106(f)&&win?'<button onclick="returnEdenStages106()">스테이지 목록</button>':next?'<button onclick="outcomeAction39(1)">다음 층</button>':!win?(storyRetry?'':'<button onclick="outcomeAction39(2)">덱 편성</button>')+'<button onclick="outcomeAction39(0)">나가기</button>':'<button onclick="outcomeAction39(0)">나가기</button>'}</div>
  </section>`
  el.showModal()
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches

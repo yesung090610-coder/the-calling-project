@@ -87,11 +87,12 @@ function battleStats(i){
  return tierStats47(i,v)
 }
 function deckPage(){
- const j=journey(),line=formation(),pair=equippedArts()
+ const j=journey(),line=formation(),pair=equippedArts(),retry=storyRetryDeckTarget113()
  const slot=(i,n)=>`<button data-slot34="${n}" aria-pressed="${slotPick===n}" onclick="slotPick=${n};updateDeck()">${i===null?'<span>＋</span>':face(i)}${i===null?'빈 자리':allies[i][0]+' Lv.'+level25(i)+badge32(i)}</button>`
  return `<section class="setupDeck">
  <div class="bar"><div><small>THE CALLING　/　FORMATION</small><h2>출전 덱　${j.party.length}/5</h2></div>
- ${j.fight?'<button class="gold" onclick="openPage(8)">전투로 복귀</button>':'<button onclick="summon25()">뽑기</button><button class="gold" onclick="practiceBattle()">연습 전투 →</button>'}</div>
+ ${j.fight?'<button class="gold" onclick="openPage(8)">전투로 복귀</button>':'<button onclick="summon25()">뽑기</button>'+(retry?'':'<button class="gold" onclick="practiceBattle()">연습 전투 →</button>')}</div>
+ ${retry?storyRetryDeckCard113(retry):''}
  ${j.fight?'<p>전투를 마치면 편성을 변경할 수 있어.</p>':''}
  ${linkStrip()}<fieldset ${j.fight?'disabled':''}>
  <div class="lineup"><div><b>전열 · GUARD</b> · 한 명당 받는 피해 −1</div><div class="unitRow">${line.slice(0,2).map(slot).join('')}</div>

@@ -43,3 +43,18 @@
  #outcome39 .outcomeActions39>.edenNext109{flex:1 0 100%}
  .edenAdvance109>.edenNext109{width:100%}
 }
+
+/* Story defeat: keep retry and deck changes reachable on narrow screens. */
+.resultStrip39 .storyRetryActions113{display:flex;flex:1 0 100%;flex-wrap:wrap;gap:.48rem}
+.resultStrip39 .storyRetryActions113 button{margin:0;min-height:44px}
+.storyRetryDeck113{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.65rem;padding:1rem;margin:.7rem 0;background:#221d2a;border:1px solid #ad7b57;border-radius:.7rem;color:#ffe9d1}
+.storyRetryDeck113 h3{margin:.2rem 0;color:#ffe4ab}
+.storyRetryDeck113 p{margin:.25rem 0}
+.storyRetryDeck113 div+div{display:flex;flex-wrap:wrap;gap:.45rem}
+.storyRetryDeck113 button{min-height:44px}
+@media(max-width:480px){
+ #outcome39 .storyRetryMain113{flex:1 0 100%}
+ .resultStrip39 .storyRetryMain113{flex:1 0 100%}
+ .storyRetryDeck113 div+div{width:100%}
+ .storyRetryDeck113 div+div button{flex:1 1 auto}
+}

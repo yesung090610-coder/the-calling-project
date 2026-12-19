@@ -5,7 +5,7 @@ const menus=[
  ['캐릭터',[7,4,11],'M12 2l9 4v6q-2 7-9 10-7-3-9-10V6zM12 7v9m-4-6h8']
 ]
 function canvasPage63(t){
- return t===12&&!s.simple&&!exhibition56
+ return t===12&&!s.simple&&!exhibition56&&!storyRetryDeckTarget113()
 }
 function openPage(t){
  if(canvasPage63(t)&&typeof document.createElement==='function'&&typeof window.requestAnimationFrame==='function'&&!document.querySelector('dialog[open]')){
