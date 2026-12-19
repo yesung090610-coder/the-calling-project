@@ -32,10 +32,10 @@ function edenMarks86(f,key,id,locked){
  }
  return rows;
 }
-function edenHeadHud86(f,k,id,{name,displayName=name,hp,max,lv,locked=false,end=false}){
+function edenHeadHud86(f,k,id,{name,hp,max,lv,locked=false,end=false}){
  const rows=!end&&hp?edenMarks86(f,k,id,locked):[];
  const desc=rows.map(x=>x.name+(x.turns==null?'':' '+x.turns+'턴 남음')).join(', ');
- return `<div class="edenUnitHud86" data-health85="${k}${id}" data-down85="${!hp}" title="${name} · ${lv}${desc?' · '+desc:''}">${rows.length?`<div class="edenMarks86" aria-label="${desc}" role="img">${rows.slice(0,2).map(x=>`<i style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:''}<progress class="edenHpSemantic87" aria-label="${name} 체력" max="${max}" value="${hp}"></progress><span class="edenHpTrack87" aria-hidden="true" style="--hp87:${Math.round(100*hp/max)}%"><i></i><strong class="edenHpValue86">${hp}/${max}</strong></span><small class="edenName88">${displayName}</small></div>`;
+ return `<div class="edenUnitHud86" data-health85="${k}${id}" data-down85="${!hp}" title="${name} · ${lv}${desc?' · '+desc:''}">${rows.length?`<div class="edenMarks86" aria-label="${desc}" role="img">${rows.slice(0,2).map(x=>`<i style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:''}<progress class="edenHpSemantic87" aria-label="${name} 체력" max="${max}" value="${hp}"></progress><span class="edenHpTrack87" aria-hidden="true" style="--hp87:${Math.round(100*hp/max)}%"><i></i><strong class="edenHpValue86">${hp}/${max}</strong></span>${k==='a'?'<small class="edenLevel89">'+lv+'</small>':'<span class="edenLevelSpace89" aria-hidden="true"></span>'}</div>`;
 }
 function edenShowHp85(card,value){
  const p=card?.querySelector('progress'),label=card?.querySelector('strong');if(!p||!label)return;
