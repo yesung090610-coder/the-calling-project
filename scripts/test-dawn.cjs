@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81|85)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -1126,7 +1126,7 @@ vm.runInContext(`
   labels.push(profile44(f)[0])
   assert(!frontPreview44(mode,index).includes('undefined'))
   for(let wave=1;wave<=3;wave++){
-   const spec=lineSpec44(mode,index,wave,5,f.eden82)
+   const spec=lineSpec44(mode,index,wave,5,f.eden82,f.edenTier85)
    assert.equal(f.field.escorts.length,spec.count)
    assert.equal(f.max,spec.max)
    assert.equal(isBoss(f),wave===3)
@@ -1525,27 +1525,28 @@ console.log('PASS: 27 additional kits / 54 unique skills in real story and dunge
 
 vm.runInContext(`
 ;(()=>{
+ s={start:true,free:true,xp:0,g:10000,days:{},bag:[],n:1,items:[],notes:{},fav:[],pity:0,rare:0};go(9)
  const j=journey(),p=progression(),roll=Math.random
  Math.random=()=>.83
  j.fight=null;p.chapter=0;j.party=[10];j.line=null;if(!j.met.includes(10))j.met.push(10);ledger25().levels[10]=1;formation();mission('story',0)
- const f=j.fight,base=f.eden82
- for(const ver of [1,2])for(const wave of [1,2,3]){
-  f.eden82=ver;setupFront44(f,wave);validatePack(snapshot());assert.equal(edenSwarm83(f),ver===2&&wave<3);assert.equal(f.field.escorts.length,ver===2&&wave<3?6:0)
+ const f=j.fight,base=f.eden82,band=f.edenTier85;delete f.edenTier85
+ for(const ver of [1,2,3])for(const wave of [1,2,3]){
+  f.eden82=ver;setupFront44(f,wave);validatePack(snapshot());assert.equal(edenSwarm83(f),ver>=2&&wave<3);assert.equal(f.field.escorts.length,ver>=2&&wave<3?6:0)
  }
- f.eden82=base;setupFront44(f,1);assert(f.field.escorts.length===6)
+ f.eden82=base;f.edenTier85=band;setupFront44(f,1);assert(f.field.escorts.length===6);const tamper=JSON.parse(snapshot());tamper.game.journey.fight.edenTier85=5;assert.throws(()=>validatePack(JSON.stringify(tamper)))
  const wallet=()=>[s.g,s.xp,ledger25().words].join('/'),start=wallet();
  const play=run=>{
   for(let k=0;k<65&&run.enemy&&run.hp;k++){
    const m=intent31(run),p=m.edenPattern84
-   run.field.mark=p==='rain'||p==='gaze'?m.edenAnchor:targetIndex(run)
-   if(p==='rain')act(10)
-   else if(p==='gaze'&&full25(run,10))act(10,true,-1,1)
-   else if(p==='coil'&&full25(run,10))act(10,true,-1,0)
-   else if(full25(run,10)&&(run.front44.wave<3||run.field.hp[10]<9))act(10,true,-1,run.field.hp[10]<10?0:1)
-   else act(10)
+   const base=targetIndex(run),foes=enemyTargets35(run,base,'enemies').sort((a,b)=>foeHP46(run,a)-foeHP46(run,b))
+   run.field.mark=p==='rain'||p==='gaze'?m.edenAnchor:(foes.find(k=>foeHP46(run,k)<=basic25(10))??base)
+   const v=chooseMove(run)
+   if(p==='gaze'&&full25(run,10))act(10,true,-1,1)
+   else if(p==='coil'&&full25(run,10)&&run.field.hp[10]<unitMax(10)*.65)act(10,true,-1,0)
+   else act(v.i,v.skill,v.pair,v.moses??v.kit47)
    validatePack(snapshot())
   }
-  assert(!run.enemy&&run.hp>0&&run.turn<=26);assert.equal(run.runStars37,7)
+  assert(!run.enemy&&run.hp>0&&run.turn<=32,JSON.stringify({turn:run.turn,hp:run.hp,enemy:run.enemy,band:run.edenTier85}));assert.equal(run.runStars37,1+2+(run.turn<=turnGoal37(0,run)?4:0))
  }
  play(f);assert.notEqual(wallet(),start);const firstReward=wallet();assert.equal(p.chapter,1);assert(storyEnding(f).includes('생명나무'))
  leaveTrial();assert(!j.fight);mission('story',0);assert(j.fight.replay37);play(j.fight)

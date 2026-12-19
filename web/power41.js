@@ -22,10 +22,10 @@ function recommended41(mode,stage,partySize=size30()){
   extra=mode==='raid'?65:mode==='boss'?37+Math.ceil(hp*.26)+Math.ceil(guard*.9)+25:mode==='trip'?14:0
  }
  if(mode==='story'||mode==='depth'){
-  const rows=[1,2,3].map(w=>lineSpec44(mode,stage,w,count))
-  const totalHP=rows.reduce((n,a)=>n+a.max,0)
-  const totalGuard=rows.reduce((n,a)=>n+Array.from({length:a.count},(_,k)=>guardMax36({army:a},k+1)).reduce((sum,h)=>sum+h,0),0)
-  return Math.ceil((.72*totalHP+.69*totalGuard+10*(4+1.4*level)+26*count+extra+20)/5)*5
+  const eden=mode==='story'&&stage===0,rows=[1,2,3].map(w=>lineSpec44(mode,stage,w,count,eden?4:0))
+  const totalHP=rows.reduce((n,a,i)=>n+(eden&&i<2?0:a.max),0)
+  const totalGuard=rows.reduce((n,a)=>n+Array.from({length:a.count},(_,k)=>guardMax36(eden?{army:a,mode,chapter:0,eden82:4,edenTier85:0,front44:{wave:rows.indexOf(a)+1}}:{army:a},k+1)).reduce((sum,h)=>sum+h,0),0)
+  return Math.ceil((.72*totalHP+(eden?.25:.69)*totalGuard+10*(4+1.4*level)+26*count+extra+20)/5)*5
  }
  const army={hp:guard,elite36:eliteTier36(level)}
  const guards=guard?Array.from({length:mode==='boss'?4:count-1},(_,k)=>guardMax36({army},k+1)).reduce((a,b)=>a+b,0):0

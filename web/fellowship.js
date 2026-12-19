@@ -267,7 +267,8 @@ function act(i,skill=false,pair=-1,moses=null){
  if(entering){f.phaseTurn35=f.turn+1;tags.push('Ⅱ '+phase35(f)[0])}
  else if(phaseBefore&&f.phaseTurn35==null)f.phaseTurn35=f.turn
  const heavy47=giant47(f)?move.special?(phaseBefore?4:3):gap47(f)?-2:0:0
- let reply=Math.max(0,attack+heavy47-(f.army?Math.max(0,escortBefore35-(newArmy36?troopsPower36(f):escortPower(f))):0))
+ const relief=f.army?Math.max(0,escortBefore35-(newArmy36?troopsPower36(f):escortPower(f))):0
+ let reply=Math.max(0,attack+heavy47-(edenV85(f)?Math.min(2,relief):relief))
  if(eden82(f)&&move.special)reply=edenCounter82(f,move,strikes,skill,reply,tags)
  if(authoredFx==='cleanse')reply=Math.floor(reply*.75)
  if(Number.isFinite(signature?.reply))reply=Math.max(0,Math.floor(reply*Math.max(0,Math.min(1,signature.reply))))
@@ -346,6 +347,7 @@ function turnEffects(f,move){
  }
  const switched=!!v.wave43
  const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const timelines85=edenV84(f)&&!reduced?edenTimeline85(board,v,f):null
  const duo=duos27[v.pair]
  const [windup,travel]=spellTime40[signatures40[i][1]],mKind=v.moses45,artKey=v.trio47
  const lead=duo?1320:skill?windup+(burst?500:0):0,impact=artKey?timing47[artKey][0]:mKind==null?lead+(skill?(duo?497:travel):175):mosesTiming45[mKind][1],win=!f.enemy
@@ -416,6 +418,7 @@ function turnEffects(f,move){
   if(v.land)flash(landFlash22(f),'.flash22',960)
  })
  later(impact,()=>{
+  timelines85?.()
   for(const k of Object.keys(v.procs))flash(linkFlash(+k,v.procs[k],pace),'[data-flash="'+k+'"]',850)
   const critical=!!v.name?.includes('CRIT')
   if(!reduced&&damage&&!switched)contact80(stage,actor,foe,pace,{final:win,burst,critical,skill,sea:mKind===1})

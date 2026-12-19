@@ -1,5 +1,5 @@
 // Genesis supplies the setting. These opponents are explicitly game metaphors.
-const eden82=f=>[1,2,3].includes(f?.eden82)&&f.mode==='story'&&f.chapter===0
+const eden82=f=>[1,2,3,4].includes(f?.eden82)&&f.mode==='story'&&f.chapter===0
 const edenSwarm83=f=>eden82(f)&&f.eden82>=2&&[1,2].includes(f.front44?.wave)
 const edenFrontSlots83=[1,2,3],edenRearSlots83=[4,5,6]
 const edenLabels83=[null,['곁뿌리','굽은 뿌리','돋은 뿌리','가는 뿌리','매듭뿌리','엉킨 덩굴'],['그늘 잎','메아리 씨앗','가시 잎','먼 속삭임','푸른 꽃눈','숨은 꽃눈']]

@@ -31,6 +31,7 @@ function rehearsal56(){
   if(Number(exhibition56[0])>=66)s.fx=true
   j.met=allies.map((_,i)=>i)
   j.party=exhibition56[0]==='82'?[10,5,13,0,24]:['71','81'].includes(exhibition56[0])?[13,4,5,16,14]:Number(exhibition56[0])>=69?[4,5,14,16,18]:exhibition56[0]==='68'?[0,4,5,13,14]:Number(exhibition56[0])>=66?[13,4,5,16,14]:[5,4,13,16,14]
+  if(exhibition56[0]==='82')j.met=j.party.slice()
   perspective52=true
  }
  formation()

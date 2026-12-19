@@ -1,4 +1,4 @@
-const edenV84=f=>eden82(f)&&f.eden82===3;
+const edenV84=f=>eden82(f)&&f.eden82>=3;
 const edenNames84=[null,['가시덤불 A','가시덤불 B','가시덤불 C','엉겅퀴 A','엉겅퀴 B','엉겅퀴 C'],['갈퀴덤불 A','갈퀴덤불 B','갈퀴덤불 C','보라엉겅퀴 A','보라엉겅퀴 B','보라엉겅퀴 C']];
 const edenRoute84=['에덴의 동쪽','가시덤불의 길','엉겅퀴의 가시비','덩굴 휘감기','cut','가시비','seal','#a6ddac','leaf'];
 const edenRear84=f=>edenRearSlots83.filter(k=>f.field?.escorts?.[k-1]>0);
@@ -20,6 +20,7 @@ function edenIntent84(f,muted){
 }
 const edenExtra84={rain:6,coil:6,gaze:3};
 function edenPower84(f){
+ if(edenV85(f))return edenPower85(f,intent31(f));
  const w=f.front44.wave,m=intent31(f),n=size30(),extra=edenExtra84[m.edenPattern84]||0;
  return (w===1?2+(n>1&&escortPower(f)>2?2:0):w===2?2+(n>1?2:0)+(m.edenPattern84==='dart'?1:0):6+(secondPhase(f)?2:0)+Math.min(2,escortPower(f)))+extra;
 }
@@ -98,5 +99,5 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
   }
   setTimeout(()=>wrap.remove(),(at+250)/pace);
  }
- later(at,()=>{if(m.edenGazed84)edenSpark83(stage,target,pace,'whisper');if(!hit)return;if(!m.edenGazed84)edenSpark83(stage,target,pace,rain||dart||gaze?'whisper':bush?'leaf':'rust');number(target,'−'+hit,'#ffa88a');shake(target);});
+ later(at,()=>{if(m.edenGazed84)edenSpark83(stage,target,pace,'whisper');if(!hit)return;if(!m.edenGazed84)edenSpark83(stage,target,pace,rain||dart||gaze?'whisper':bush?'leaf':'rust');if(edenV84(f))edenLanded85(stage,target,f,m,hit,pace);else number(target,'−'+hit,'#ffa88a');shake(target);});
 }

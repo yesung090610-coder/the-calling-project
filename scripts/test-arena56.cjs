@@ -48,8 +48,8 @@ if(process.argv[2]==='74'){
  for(const fast82 of [false,true]){
   rehearsal56();fastMode=fast82;const f=journey().fight;autoEnabled38=true;autoTarget=f;tab=8;const waves=new Set()
   for(let k=0;k<65&&f.enemy&&f.hp;k++){waves.add(f.front44.wave);nextTurn=0;advanceAuto()}
-  assert.equal([...waves].join(','),'1,2,3');assert.equal(f.enemy,0);assert(f.hp>0);assert.equal(f.runStars37,7);assert.equal(f.newStars37,0)
-  assert.equal(progression().chapter,0);assert(f.prize.includes('보상·저장 없음'));assert(app.innerHTML.includes('그룹들은 전투 상대가 아니야'));assert(app.innerHTML.includes('edenSword84'));assert(outcomeStats39(f).includes('별 3 / 3')&&outcomeStats39(f).includes('이번 체험 · 저장 안 됨'));assert(!app.innerHTML.includes('조준 그룹'))
+  assert.equal([...waves].join(','),'1,2,3');assert.equal(f.enemy,0);assert(f.hp>0);assert.equal(f.runStars37,1+(journey().party.every(i=>f.field.hp[i]>0)?2:0)+(f.turn<=turnGoal37(0,f)?4:0));assert(f.runStars37!==7);assert.equal(f.newStars37,0)
+  assert.equal(progression().chapter,0);assert(f.prize.includes('보상·저장 없음'));assert(app.innerHTML.includes('그룹들은 전투 상대가 아니야'));assert(app.innerHTML.includes('edenSword84'));assert(outcomeStats39(f).includes('별 '+countStars37(f.runStars37)+' / 3')&&outcomeStats39(f).includes('이번 체험 · 저장 안 됨'));assert(!app.innerHTML.includes('조준 그룹'))
  }
  console.log('PASS Eden entry, interrupt branches, target locking, all waves at both speeds, preview rewards and save isolation')
  `,ctx)
