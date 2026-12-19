@@ -3,7 +3,7 @@ const edenNames84=[null,['가시덤불 A','가시덤불 B','가시덤불 C','엉
 const edenRoute84=['에덴의 동쪽','가시덤불의 길','엉겅퀴의 가시비','덩굴 휘감기','cut','가시비','seal','#a6ddac','leaf'];
 const edenRear84=f=>edenRearSlots83.filter(k=>f.field?.escorts?.[k-1]>0);
 function edenIntent84(f,muted){
- const w=f.front44.wave,turn=waveTurn44(f),rear=edenSwarm83(f)?edenRear84(f):[],anchor=edenAnchor82(f);
+ const w=edenKitWave107(f),turn=waveTurn44(f),rear=edenSwarm83(f)?edenRear84(f):[],anchor=edenAnchor82(f);
  const open=!muted&&!f.silence&&!threatened35(f,'silence');
  let pattern=w===1?'vine':w===2?'thorn':'bite';
  if(w<3){
@@ -25,7 +25,7 @@ function edenIntent84(f,muted){
 const edenExtra84={rain:6,coil:6,gaze:3,fruit:4};
 function edenPower84(f){
  if(edenV85(f))return edenPower85(f,intent31(f));
- const w=f.front44.wave,m=intent31(f),n=size30(),extra=edenExtra84[m.edenPattern84]||0;
+ const w=edenKitWave107(f),m=intent31(f),n=size30(),extra=edenExtra84[m.edenPattern84]||0;
  return (w===1?2+(n>1&&escortPower(f)>2?2:0):w===2?2+(n>1?2:0)+(m.edenPattern84==='dart'?1:0):6+(secondPhase(f)?2:0)+Math.min(2,escortPower(f)))+extra;
 }
 function edenCut84(f,m,strikes,skill,reply,tags){
@@ -52,12 +52,12 @@ function edenAfter84(f,m,target,tags){
 }
 function edenGuide84(f){
  if(!f.hp||!f.enemy)return '';
- const w=f.front44.wave,m=intent31(f),p=m.edenPattern84,k=m.edenAnchor??0,label=edenFoe82(f,k),a=edenGaze84(f);
+ const w=edenKitWave107(f),m=intent31(f),p=m.edenPattern84,k=m.edenAnchor??0,label=edenFoe82(f,k),a=edenGaze84(f);
  const [head,tip]=p==='rain'?['가시비 예고','금빛 표적 '+label+'에 평타나 공격 스킬을 맞혀 가시비를 끊어.']:p==='gaze'?['유혹의 눈빛','금빛 표적 '+label+'에 공격 스킬을 맞혀 유혹을 끊어.']:p==='coil'?['똬리 돌진','전열을 향해 강하게 돌진해. 보호막이나 회복으로 대비해.']:w<3?shield32(f)?['전열 잠금','앞 덤불을 모두 걷어야 뒤 엉겅퀴를 조준할 수 있어.']:['후열 조준','엉겅퀴는 먼 거리에서 가시를 던져.']:['에덴의 뱀','유혹에는 공격 스킬을, 돌진에는 보호를 준비해.'];
  return (edenKit93(f)?edenGuide93(f,p,label):`<div class="edenGuide82${m.special?' alert82':''}"><b>${head}</b><span>${tip}</span></div>`)+(a?`<div class="edenGaze84"><b>${allies[a[0]][0]} · 유혹 표식</b><span>다음 공격은 다른 조준 가능 적에게 향해. 다른 적이 없으면 공격 피해가 25% 줄어.</span></div>`:'');
 }
 function edenPlant84(f,k,label){
- const rear=k>=4,mark=edenMarked82(f,k),w=f.front44.wave,id=`eden84-${w}-${k}`,tan=w===2?'#e2ae77':'#c9a36f',lime=mark?'#ffe5a0':'#a4bf76';
+ const rear=k>=4,mark=edenMarked82(f,k),w=edenKitWave107(f),id=`eden84-${w}-${k}`,tan=w===2?'#e2ae77':'#c9a36f',lime=mark?'#ffe5a0':'#a4bf76';
  const grad=(key,a,b,c)=>`<linearGradient id="${id}-${key}" x2=".8" y2="1"><stop stop-color="${a}"/><stop offset=".42" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
  const defs=grad('twig',lime,tan,'#40342f')+grad('bloom',mark?'#f8dbae':'#e8b7ed','#9456b9','#38264f')+grad('stem','#b5cc8b','#56715a','#243831');
  const leaf=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0l-8-7 2-4-5-5 4-4-2-8 8 4 3-2 3 6 5 2-2 5 1 4-5 5Z" fill="url(#${id}-stem)" stroke="#253c34" stroke-width="1.15"/><path d="M0 0Q4-13-8-27m8 15-5-5m5 2 5-4" fill="none" stroke="#d9df8b" stroke-width="1.1"/></g>`;

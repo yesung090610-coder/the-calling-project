@@ -183,7 +183,7 @@ function act(i,skill=false,pair=-1,moses=null){
  if(d)d+=friend+(skill?spell:basic)+(!f.turn?first:0)
  if(!f.turn)b+=guard
  if(equippedIds().includes(13))h++
- if(!dungeon26(f)&&!giant47(f)&&!preBoss43(f)&&!beforeFinal44(f)&&!skill&&(f.i===1||f.i===0&&f.turn%3===2))d=Math.max(1,d-2)
+ if(!dungeon26(f)&&!giant47(f)&&!preBoss43(f)&&!beforeFinal44(f)&&!edenMinor106(f)&&!skill&&(f.i===1||f.i===0&&f.turn%3===2))d=Math.max(1,d-2)
  if(!skill&&Math.random()<.12+gearStat('crit')*.06+(linked(1)?.2:0)){
   d*=2;name+=" · CRIT";if(linked(1))procs[1]='CRIT'
  }
@@ -318,7 +318,7 @@ function act(i,skill=false,pair=-1,moses=null){
   f.summary.wave43=wave
   f.log+=' · '+(wave===3?enemies[f.i][0]+' 등장':waveLabels43[wave]+' 진입')
  }
- if(beforeFinal44(f)&&!edenMinor106(f)&&!f.enemy&&!escortPower(f)){
+ if(beforeFinal44(f)&&(!edenMinor106(f)||f.edenWaves107)&&!f.enemy&&!escortPower(f)){
   setupFront44(f,f.front44.wave+1)
   f.summary.wave43=f.front44.wave
   f.log+=' · '+fightName(f)+' 등장'

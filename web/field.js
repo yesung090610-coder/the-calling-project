@@ -86,7 +86,7 @@ function arena(){
  ${edenReplayControls95(f)}
  ${isBoss(f)&&!edenV84(f)?bossBar27(f)+(end||eden82(f)?'':giant47(f)?giantCue47(f):telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="stage56" data-place="${theatres56[scene][0]}">
- <div class="duel crew25 ${edenV84(f)?'edenBoard85':''} ${edenSwarm83(f)?'edenSwarm83':''} ${eden82(f)&&f.front44.wave===3?'edenFinal83':''} ${edenDusk96(f)?'edenDusk96':''} ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
+ <div class="duel crew25 ${edenV84(f)?'edenBoard85':''} ${edenSwarm83(f)?'edenSwarm83':''} ${eden82(f)&&!edenSwarm83(f)&&f.front44.wave===3?'edenFinal83':''} ${edenDusk96(f)?'edenDusk96':''} ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
  ${stageDepth?stageScenery52(f):bronzeSky43(f)}${frontVfx44(f)}${edenKit93(f)?'<i class="edenAmbient96" aria-hidden="true">'+edenRoots103()+'</i>':''}${s.simple?"":weather56(scene)}${partyField(f,end)}
 
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}

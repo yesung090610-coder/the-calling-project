@@ -27,8 +27,8 @@ const beforeFinal44=f=>fronts44(f)&&f.front44.wave<3
 const fullLine44=f=>siege43(f)||fronts44(f)
 const waveTurn44=f=>fronts44(f)?f.turn-f.front44.start:f.turn
 const wavesLabel44=f=>[...profile44(f).slice(1,3),rival(f)[0]]
-function lineSpec44(mode,k,w,n,eden=0,edenTier=0,edenStage=0){
- if(mode==='story'&&k===0&&eden===4&&edenStage>=1&&edenStage<=9)return edenLine106(edenStage,n,edenTier)
+function lineSpec44(mode,k,w,n,eden=0,edenTier=0,edenStage=0,edenWaves){
+ if(mode==='story'&&k===0&&eden===4&&edenStage>=1&&edenStage<=9)return edenLine106(edenStage,n,edenTier,w,edenWaves)
  if(mode==='story'&&k===0&&eden===4)return edenLine85(n,w,edenTier)
  if(mode==='story'&&k===0&&eden===3&&w<3)return {count:6,max:1,stage:0,hp:(n===1?3:n<4?5:7)+(w-1),elite36:0}
  if(mode==='story'&&k===0&&eden===2&&w<3)return {count:6,max:1,stage:0,hp:(n===1?1:n<4?2:3)+(w-1),elite36:0}
@@ -45,24 +45,23 @@ function lineSpec44(mode,k,w,n,eden=0,edenTier=0,edenStage=0){
 }
 function startFront44(f){
  if(f.mode==='story'&&f.chapter===0){f.eden82=4;f.edenTier85=edenTier85()}
- const wave=edenMinor106(f)?edenPlan106(f.edenStage106).variant:1
- f.front44={wave,start:f.turn}
- setupFront44(f,wave)
+ if(edenMinor106(f))f.edenWaves107=1
+ setupFront44(f,1)
  f.log=profile44(f)[0]+' · '+fightName(f)+' 등장'
 }
 function setupFront44(f,w){
- const {count,max,stage,hp,elite36}=lineSpec44(f.mode,f.chapter??f.depth,w,size30(),f.eden82,f.edenTier85,f.edenStage106)
+ const {count,max,stage,hp,elite36}=lineSpec44(f.mode,f.chapter??f.depth,w,size30(),f.eden82,f.edenTier85,f.edenStage106,f.edenWaves107)
  f.front44={wave:w,start:f.turn}
  manualAim38=null
  if(dungeon26(f))f.wave=w
  f.army={stage,hp,elite36}
- const positions=edenMinor106(f)?edenPlan106(f.edenStage106).slots:null
+ const positions=edenMinor106(f)?edenWave107(f.edenStage106,w,f.edenWaves107).slots:null
  f.field.escorts=Array.from({length:count},(_,k)=>!positions||positions.includes(k+1)?guardMax36(f,k+1):0)
  f.field.mark=positions?.[0]??(count?1:0)
  f.legion=f.tactics=count>0
  f.max=f.enemy=max
  f.opening=false
- delete f.edenGaze84;delete f.edenBleed93;delete f.edenVenom96;delete f.edenGauge93;if(edenV85(f)&&w===3)f.edenGauge93=0;delete f.gap47;delete f.phaseTurn35;delete f.roll;delete f.ail46;delete f.stun;delete f.silence;delete f.bleed
+ delete f.edenGaze84;delete f.edenBleed93;delete f.edenVenom96;delete f.edenGauge93;if(edenV85(f)&&w===3&&!edenMinor106(f))f.edenGauge93=0;delete f.gap47;delete f.phaseTurn35;delete f.roll;delete f.ail46;delete f.stun;delete f.silence;delete f.bleed
  if(f.fx35){f.fx35.en={};delete f.fx35.stunReady}
 }
 function intent44(f,muted){
@@ -96,7 +95,7 @@ function waveTrack44(f){
 }
 function frontCard44(f,pace){
  const {wave}=f.front44,a=profile44(f)
- return '<aside class="waveCard43 frontCard44" aria-hidden="true" style="--wavePace43:'+1/pace+';--front44:'+a[7]+'"><small>WAVE 0'+wave+' / 03</small><b>'+fightName(f)+' 등장</b><span>'+ (f.field.escorts.length+(edenSwarm83(f)?0:1))+'명 · 아군 체력과 게이지 유지</span></aside>'
+ return '<aside class="waveCard43 frontCard44" aria-hidden="true" style="--wavePace43:'+1/pace+';--front44:'+a[7]+'"><small>WAVE 0'+wave+' / 03</small><b>'+fightName(f)+' 등장</b><span>'+ (edenMinor106(f)?escortPower(f):f.field.escorts.length+(edenSwarm83(f)?0:1))+'명 · 아군 체력과 게이지 유지</span></aside>'
 }
 function frontPreview44(mode,k){
  const f=mode==='story'?{mode,chapter:k,i:storyFoes30[k],eden82:k===0?3:0}:{mode,depth:k,i:depths26[k][3]},a=profile44(f)

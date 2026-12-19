@@ -116,7 +116,7 @@ const lines14=[
 ]
 function chapterIntro(i){
  const f=journey().fight
- if(edenMinor106(f)){const a=edenPlan106(f.edenStage106);return showcase(allies[10][7],'에덴동산 · 1-'+f.edenStage106,a.name,s.simple?figure(10):face22(0),'<p>전열의 덤불을 물리치고 길을 열어.</p>','전투 시작')}
+ if(edenMinor106(f)){const a=edenPlan106(f.edenStage106);return showcase(allies[10][7],'에덴동산 · 1-'+f.edenStage106,a.name,s.simple?figure(10):face22(0),'<p>덤불과 엉겅퀴 세 진형을 모두 돌파해 길을 열어.</p>','전투 시작')}
  const [place,a,theme,,ref]=chapters[i]
  showcase(allies[a][7],(i+1)+'장 · '+theme,place,s.simple?figure(a):face22(i),`<strong>${allies[a][0]}　“${lines14[i][0]}”</strong>${chapterHint30(i)}<p>${lands22[i][0]} · ${rule22(lands22[i])}</p><p>${ref} · 성경을 바탕으로 재구성한 대사와 가상 대결</p>`,'전투 시작')
 }
@@ -145,7 +145,7 @@ function saveFightPrefs38(){
  if(exhibition56)return
  try{localStorage.setItem(fightPrefsKey38,JSON.stringify({auto:autoEnabled38,fast:fastMode}))}catch{}
 }
-function isBoss(f){return !beforeFinal44(f)&&(f?.army&&f.mode==='story'||tower27(f)&&f.floor%10===0||dungeon26(f)||f?.mode==='boss'&&!preBoss43(f)||f?.mode==='raid')}
+function isBoss(f){return !beforeFinal44(f)&&!edenMinor106(f)&&(f?.army&&f.mode==='story'||tower27(f)&&f.floor%10===0||dungeon26(f)||f?.mode==='boss'&&!preBoss43(f)||f?.mode==='raid')}
 function secondPhase(f){return isBoss(f)&&f.enemy>0&&f.enemy<=f.max/2}
 function sceneTone(f){
  return f.mode==='story'?['#20564a','#414d75','#796032','#854f38','#13597d','#71403d','#64652f','#75613a','#573b75','#1b5670','#9c5d32','#633648'][f.chapter??progression().chapter]||'#343855':rival(f)[3]+'44'

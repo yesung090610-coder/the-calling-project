@@ -1,6 +1,6 @@
 // Eden chapter 1. Genesis sources inform the skills; damage and statuses are game adaptations.
 const edenGaugeMax93=5;
-const edenKit93=f=>edenV85(f)&&f.front44?.wave===3&&Number.isInteger(f.edenGauge93);
+const edenKit93=f=>edenV85(f)&&!edenMinor106(f)&&f.front44?.wave===3&&Number.isInteger(f.edenGauge93);
 const edenSkills93={
  bite:{name:'발꿈치 물기',verse:'창 3:15',info:'한 명을 물어 독을 남겨. 다음 세 번의 뱀 행동에 2 피해씩 받아. 다시 물면 3턴으로 갱신돼.'},
  coil:{name:'흙먼지 휩쓸기',verse:'창 3:14',info:'땅을 스치며 아군 전체를 공격해. 주 표적 외에는 피해가 작아.'},
@@ -8,7 +8,9 @@ const edenSkills93={
 };
 function edenLevel93(f,k){
  const w=f.front44.wave;
- return w===1?[0,0,1,2,2,3,4][k]:w===2?[5,5,6,7,7,8,9][k]:k===0?15:Math.min(14,9+k);
+ if(edenMinor106(f)&&f.edenWaves107&&!(f.edenWaves107===2&&w===1))return Math.min(14,f.edenStage106-1+2*(w-1)+(k>=4?2:k>=3?1:0));
+ const kit=edenKitWave107(f);
+ return kit===1?[0,0,1,2,2,3,4][k]:kit===2?[5,5,6,7,7,8,9][k]:k===0?15:Math.min(14,9+k);
 }
 function edenPlan93(f,open,beat){
  if(!open)return 'bite';

@@ -8,7 +8,7 @@ const guardNames36=[
 ]
 const rank36=(f,k)=>fronts44(f)?frontGuard44(f,k):guardNames36[f.army?.elite36||0][k]
 const guardMax36=(f,k)=>Math.min(60,(f.army?.hp||9)+(edenV84(f)&&edenSwarm83(f)&&k<=3?(edenV85(f)?3+Math.floor(f.edenTier85/2):2):0)+(f.army?.elite36||0)*([0,2,5,0,3][k]||0))
-const guardArmor36=(f,k)=>edenV84(f)&&edenSwarm83(f)&&k<=3?(edenV85(f)?1+(f.front44.wave===2?1:0)+Math.floor(f.edenTier85/2):1):k===2?(f.army?.elite36||0):0
+const guardArmor36=(f,k)=>edenV84(f)&&edenSwarm83(f)&&k<=3?(edenV85(f)?1+(edenKitWave107(f)===2?1:0)+Math.floor(f.edenTier85/2):1):k===2?(f.army?.elite36||0):0
 function guardPower36(f,k){
  const tier=f.army?.elite36||0
  const rush=(f.turn+1)%4===0

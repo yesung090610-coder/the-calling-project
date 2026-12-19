@@ -51,7 +51,7 @@ function mission(mode,chapter=null,siege=true,edenStage=null){
  if(isBoss(j.fight))arrival19(j.fight)
 }
 function fightName(f){
- return edenMinor106(f)?edenPlan106(f.edenStage106).name:beforeFinal44(f)?profile44(f)[f.front44.wave]:preBoss43(f)?waveCaptain43[f.siege43.wave]:rival(f)[0]
+ return edenMinor106(f)?edenPlan106(f.edenStage106).name+(f.edenWaves107?' · '+edenRanks107[f.front44.wave-1]:''):beforeFinal44(f)?profile44(f)[f.front44.wave]:preBoss43(f)?waveCaptain43[f.siege43.wave]:rival(f)[0]
 }
 function region(f){
  return edenMinor106(f)?'에덴동산 1-'+f.edenStage106:tower27(f)?'시련의 탑 '+f.floor+'층':dungeon26(f)?depths26[f.depth][0]:f.practice?'연습장':f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
