@@ -1,0 +1,21 @@
+#app .edenSerpentRig92[data-serpent-life] :is(.edenRigNeck92,.edenRigFace92,.edenRigTail92){animation-duration:var(--serpent-life-ms,640ms);animation-timing-function:ease-in-out;animation-fill-mode:both}
+#app .edenSerpentRig92[data-serpent-life="enter"] .edenRigNeck92{animation-name:edenLifeEnter93}
+#app .edenSerpentRig92[data-serpent-life="enter"] .edenRigFace92{animation-name:edenLifeLift93}
+#app .edenSerpentRig92[data-serpent-life="stagger"] .edenRigNeck92{animation-name:edenLifeStagger93}
+#app .edenSerpentRig92[data-serpent-life="stagger"] .edenRigFace92{animation-name:edenLifeFlinch93}
+#app .edenSerpentRig92[data-serpent-life="death"] .edenRigNeck92{animation-name:edenLifeDeath93}
+#app .edenSerpentRig92[data-serpent-life="death"] .edenRigFace92{animation-name:edenLifeSettle93}
+#app .edenSerpentRig92:is([data-serpent-life="enter"],[data-serpent-life="stagger"]) .edenRigTail92{animation-name:edenLifeTail93}
+#app .edenSerpentRig92[data-serpent-life="death"] .edenRigEye92{opacity:0}
+@keyframes edenLifeEnter93{from{rotate:-8deg}67%{rotate:2deg}to{rotate:0deg}}
+@keyframes edenLifeLift93{from{rotate:-8deg;translate:0 7px}75%{rotate:3deg}to{rotate:0deg;translate:0 0}}
+@keyframes edenLifeStagger93{0%,100%{rotate:0deg}33%,51%{rotate:-9deg}}
+@keyframes edenLifeFlinch93{0%,100%{rotate:0deg}40%{rotate:-12deg;translate:8px 10px}}
+@keyframes edenLifeDeath93{from{rotate:0deg}66%{rotate:-23deg}to{rotate:-20deg}}
+@keyframes edenLifeSettle93{from{rotate:0deg}73%{rotate:-20deg;translate:4px 14px}to{rotate:-15deg;translate:3px 12px}}
+@keyframes edenLifeTail93{from,to{rotate:0deg}48%{rotate:5deg}}
+@media(prefers-reduced-motion:reduce){
+ #app .edenSerpentRig92[data-serpent-life] :is(.edenRigNeck92,.edenRigFace92,.edenRigTail92){animation:none}
+ #app .edenSerpentRig92[data-serpent-life="death"] .edenRigNeck92{rotate:-20deg}
+ #app .edenSerpentRig92[data-serpent-life="death"] .edenRigFace92{rotate:-15deg;translate:3px 12px}
+}

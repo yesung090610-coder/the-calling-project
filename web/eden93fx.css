@@ -1,0 +1,11 @@
+#app .duel>.edenSkill93{position:absolute;inset:0;display:block;z-index:7;pointer-events:none;overflow:hidden;contain:layout paint;isolation:isolate;color:#dbb374}
+#app .duel>.edenSkill93>.edenMark93{position:absolute;display:block;opacity:0;transform-origin:50% 50%;pointer-events:none}
+#app .duel>.edenSkill93>.edenMark93>svg{display:block;width:100%;height:100%;overflow:visible}
+#app .edenSigil93{filter:drop-shadow(0 1px 3px #645238)}
+#app .edenFruit93{filter:drop-shadow(0 0 6px #e8a36c) drop-shadow(0 2px 2px #6b352e)}
+#app .edenSkill93[data-eden-pattern93="fruit"]{color:#e8b3ff}
+#app .edenSkill93[data-eden-pattern93="bite"]{color:#ccd987}
+#app .edenDust93{border-radius:64% 22% 63% 40%;box-shadow:0 0 3px currentColor;background:currentColor}
+@media(prefers-reduced-motion:reduce){#app .duel>.edenSkill93{display:none}}
+
+#app .edenHalo93{filter:drop-shadow(0 0 4px #9367ab)}

@@ -7,7 +7,7 @@ function edenLine85(n,w,tier){
  return {count:n-1,max:Math.ceil(leaderHP30(storyHP30(0),n)*1.02)+11*t,stage:0,hp:4+3*t,elite36:0};
 }
 function edenPower85(f,m){
- const w=f.front44.wave,n=size30(),tier=f.edenTier85,extra=edenExtra84[m.edenPattern84]||0;
+ const w=f.front44.wave,n=size30(),tier=f.edenTier85,extra=edenKit93(f)&&m.edenPattern84==='coil'?3:(edenExtra84[m.edenPattern84]||0);
  return (w===1?(n===1?3:4)+Math.floor(tier*.8):w===2?(n===1?3:5)+Math.round(tier*1.25)+(m.edenPattern84==='dart'?1:0):(n===1?6:8)+Math.round(tier*1.8)+(secondPhase(f)?2:0)+Math.min(2,escortPower(f)))+extra+(m.edenPattern84==='coil'?1:0);
 }
 const edenIcon86={
@@ -20,6 +20,7 @@ function edenMarks86(f,key,id,locked){
  if(key==='a'){
   const gaze=edenGaze84(f,id);
   if(gaze)add('유혹',gaze[1]-f.turn+1,'eye','#ecc0ff');
+  if(f.edenBleed93?.[id])add('출혈',f.edenBleed93[id],'drop','#ffaaaa');
   if(f.fx35?.wardTurns&&f.fx35.ward>0&&frontTarget(f)===id)add('아군 공용 보호막',f.fx35.wardTurns,'shield','#9ae8ff');
  }else{
   const kinds={bleed:['drop','#ff9292'],stun:['stun','#f8dc83'],silence:['mute','#cfb9ff'],weaken:['down','#cde89c']};
@@ -35,7 +36,7 @@ function edenMarks86(f,key,id,locked){
 function edenHeadHud86(f,k,id,{name,hp,max,lv,locked=false,end=false}){
  const rows=!end&&hp?edenMarks86(f,k,id,locked):[];
  const desc=rows.map(x=>x.name+(x.turns==null?'':' '+x.turns+'턴 남음')).join(', ');
- return `<div class="edenUnitHud86" data-health85="${k}${id}" data-down85="${!hp}" title="${name} · ${lv}${desc?' · '+desc:''}">${rows.length?`<div class="edenMarks86" aria-label="${desc}" role="img">${rows.slice(0,2).map(x=>`<i style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:''}<progress class="edenHpSemantic87" aria-label="${name} 체력" max="${max}" value="${hp}"></progress><span class="edenHpTrack87" aria-hidden="true" style="--hp87:${Math.round(100*hp/max)}%"><i></i><strong class="edenHpValue86">${hp}/${max}</strong></span>${k==='a'?'<small class="edenLevel89">'+lv+'</small>':'<span class="edenLevelSpace89" aria-hidden="true"></span>'}</div>`;
+ return `<div class="edenUnitHud86" data-health85="${k}${id}" data-down85="${!hp}" title="${name} · ${lv}${desc?' · '+desc:''}">${rows.length?`<div class="edenMarks86" aria-label="${desc}" role="img">${rows.slice(0,2).map(x=>`<i style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:''}<progress class="edenHpSemantic87" aria-label="${name} 체력" max="${max}" value="${hp}"></progress><span class="edenHpTrack87" aria-hidden="true" style="--hp87:${Math.round(100*hp/max)}%"><i></i><strong class="edenHpValue86">${hp}/${max}</strong></span>${/^Lv[.] /.test(lv)?'<small class="edenLevel89">'+lv+'</small>':'<span class="edenLevelSpace89" aria-hidden="true"></span>'}</div>`;
 }
 function edenShowHp85(card,value){
  const p=card?.querySelector('progress'),label=card?.querySelector('strong');if(!p||!label)return;
@@ -46,8 +47,10 @@ function edenTimeline85(board,v,f){
  if(!v.wave43)for(const x of v.hits||[])todo.set(x.k,(todo.get(x.k)||0)+x.damage);
  for(const h of v.heals||[])heals.set(h.n,(heals.get(h.n)||0)+h.amount);
  for(const [k,d] of todo){const fin=k?f.field.escorts[k-1]:f.enemy;edenShowHp85(at('e'+k),fin+d);}
- for(const i of new Set([...heals.keys(),v.exposed]))edenShowHp85(at('a'+i),f.field.hp[i]+(i===v.exposed?v.hit||0:0)-(heals.get(i)||0));
- return ()=>{for(const k of todo.keys())edenShowHp85(at('e'+k),k?f.field.escorts[k-1]:f.enemy);for(const i of heals.keys())edenShowHp85(at('a'+i),f.field.hp[i]+(i===v.exposed?v.hit||0:0));};
+ const losses=new Map((v.edenHitRows93||[]).map(({id,loss})=>[id,loss]));
+ const lost=i=>losses.get(i)??(i===v.exposed?v.hit||0:0);
+ for(const i of new Set([...heals.keys(),v.exposed,...losses.keys()]))edenShowHp85(at('a'+i),f.field.hp[i]+lost(i)-(heals.get(i)||0));
+ return ()=>{for(const k of todo.keys())edenShowHp85(at('e'+k),k?f.field.escorts[k-1]:f.enemy);for(const i of heals.keys())edenShowHp85(at('a'+i),f.field.hp[i]+lost(i));};
 }
 function edenLanded85(stage,target,f,m,hit,pace){
  if(!hit)return;

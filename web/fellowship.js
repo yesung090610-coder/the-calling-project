@@ -290,7 +290,9 @@ function act(i,skill=false,pair=-1,moses=null){
  const counter=entering?0:f.enemy&&dungeon26(f)?retaliate26(f,i,result.counter,b,tags):result.counter
  const hit=f.enemy?Math.min(f.field.hp[target],Math.max(0,counter-b-bonus59(target)[1])):0
  move.blows=blows31(f,move,hit)
- f.field.hp[target]-=hit;f.hp=teamHP25(f);if(dungeon26(f)&&!f.queue.some(standing))f.changed=false
+ f.field.hp[target]-=hit;
+ move.edenHitRows93=edenResolve93(f,move,target,hit,counter,b,result.blocked,tags);
+ f.hp=teamHP25(f);if(dungeon26(f)&&!f.queue.some(standing))f.changed=false
  edenAfter84(f,move,target,tags)
  if(tags.length)name+=' · '+tags.join(' · ')
  if(f.tactics)f.opening=previewDamage(f)>=10
@@ -302,6 +304,7 @@ function act(i,skill=false,pair=-1,moses=null){
  const answer=f.enemy?fightName(f)+" · "+(move.stopped?(entering?"2페이즈 전환":"기절"):(move.special?"✦ ":"평타 ")+move.name)+" → "+allies[target][0]:""
  if(answer)f.log+=" · "+answer
  f.summary={answer,name,pair,weakness:weak,damage,heal,hit,resisted,absorbed:f.enemy&&!move.stopped?Math.min(counter,b)+result.blocked:0,procs,patient,exposed:target,mark:target35??mark,hits,heals,entering,burst,skill,i,land:!!land}
+ if(move.edenHitRows93)f.summary.edenHitRows93=move.edenHitRows93;
  if(artKey){f.summary.trio47=artKey;f.summary.marked47=marked;f.summary.gapHit47=gapHit;f.summary.charge49=charge49??rosterCharge}
  if(mKind!=null){f.summary.moses45=mKind;if(ultimate)f.summary.plague45=plague}
  const row=f.field.stats[i]??=[0,0,0]
@@ -419,6 +422,10 @@ function turnEffects(f,move){
  })
  later(impact,()=>{
   timelines85?.()
+  const edenRig=major.querySelector('.edenSerpentRig92');
+  if(switched&&f.summary.wave43===3)edenLife93(edenRig,'enter',pace);
+  else if(win)edenLife93(edenRig,'death',pace);
+  else if(v.entering||move.edenCut||move.stopped)edenLife93(edenRig,'stagger',pace);
   for(const k of Object.keys(v.procs))flash(linkFlash(+k,v.procs[k],pace),'[data-flash="'+k+'"]',850)
   const critical=!!v.name?.includes('CRIT')
   if(!reduced&&damage&&!switched)contact80(stage,actor,foe,pace,{final:win,burst,critical,skill,sea:mKind===1})
@@ -437,9 +444,9 @@ function turnEffects(f,move){
   for(const {k,damage,down,ail46} of v.hits??[]){
    const unit=stage.querySelector('[data-enemy="'+k+'"]')
    if(!unit||switched&&fronts44(f))continue
-   if(!ail46){markHit(unit);shake(unit);if(!reduced&&eden82(f)){edenRecoil83(unit,pace,!k&&move.edenCut);if(k!==move.edenAnchor||!move.edenCut)edenSpark83(stage,unit,pace,!k?'rust':'leaf')}}
+   if(!ail46){markHit(unit);if(!(edenRig&&!k))shake(unit);if(!reduced&&eden82(f)){edenRecoil83(unit,pace,!k&&move.edenCut);if(k!==move.edenAnchor||!move.edenCut)edenSpark83(stage,unit,pace,!k?'rust':'leaf')}}
    number(unit,(ail46?ailDefs46[ail46][0]+' ':'')+'−'+damage,ail46?ailDefs46[ail46][6]:'#ffdc94',ail46?13:0)
-   if(!reduced&&down&&!switched)scatter19(unit,pace,!k)
+   if(!reduced&&down&&!switched&&!(edenRig&&!k))scatter19(unit,pace,!k)
   }
   for(const {n,amount} of v.heals??[]){
    const unit=stage.querySelector('[data-unit="'+n+'"]')

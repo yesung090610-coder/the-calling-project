@@ -9,16 +9,20 @@ function edenIntent84(f,muted){
  if(w<3){
   if(rear.length&&!shield32(f))pattern='dart';
   if(w===2&&rear.length&&turn%2===1&&open)pattern='rain';
+ }else if(edenKit93(f)){
+  const beat=secondPhase(f)?f.turn-phaseStart35(f):turn;
+  pattern=edenPlan93(f,open,beat);
  }else if(open){
   const beat=secondPhase(f)?f.turn-phaseStart35(f):turn;
   if(secondPhase(f)?beat%3===0:beat%4===3)pattern='coil';
   else if(secondPhase(f)?beat%3===1:beat%4===1)pattern='gaze';
  }
  const def={vine:['덩굴 휘감기','cut','전열 우선',1,0],thorn:['가시 후려치기','cut','전열 우선',1,0],dart:['엉겅퀴 가시탄','arrow','후열 우선',1,0],rain:['엉겅퀴 가시비','seal','게이지 최다 우선',3,1],bite:['뱀의 날쌘 물기','cut','전열 우선',1,0],coil:['똬리 돌진','spear','전열 우선',2,1],gaze:['유혹의 눈빛','rose','후열 우선',1,1]}[pattern];
- const [name,art,tip,hits,special]=def;
+ let [name,art,tip,hits,special]=def??['선악과의 유혹','seal','게이지 최다 우선',1,1];
+ if(edenKit93(f)){name=edenSkills93[pattern].name;if(pattern==='coil'){tip='아군 전체';hits=1;}}
  return {name,art,projectile:art,tip,hits,special:!!special,edenAnchor:anchor,edenPattern84:pattern,edenSource84:pattern==='rain'||pattern==='dart'?rear.at(-1):w===3?0:anchor};
 }
-const edenExtra84={rain:6,coil:6,gaze:3};
+const edenExtra84={rain:6,coil:6,gaze:3,fruit:4};
 function edenPower84(f){
  if(edenV85(f))return edenPower85(f,intent31(f));
  const w=f.front44.wave,m=intent31(f),n=size30(),extra=edenExtra84[m.edenPattern84]||0;
@@ -26,6 +30,7 @@ function edenPower84(f){
 }
 function edenCut84(f,m,strikes,skill,reply,tags){
  const p=m.edenPattern84;
+ if(p==='fruit'&&skill&&strikes.some(h=>h.k===m.edenAnchor&&h.damage>0)){m.edenCut=true;tags.push('선악과의 유혹 차단');return 0;}
  if((p!=='rain'&&(p!=='gaze'||!skill))||!strikes.some(h=>h.k===m.edenAnchor&&h.damage>0))return reply;
  m.edenCut=true;tags.push(p==='rain'?'가시비 차단 · 예고 차단':'유혹 차단 · 예고 차단');
  return Math.max(0,reply-(edenExtra84[p]||0));
@@ -49,7 +54,7 @@ function edenGuide84(f){
  if(!f.hp||!f.enemy)return '';
  const w=f.front44.wave,m=intent31(f),p=m.edenPattern84,k=m.edenAnchor??0,label=edenFoe82(f,k),a=edenGaze84(f);
  const [head,tip]=p==='rain'?['가시비 예고','금빛 표적 '+label+'에 평타나 공격 스킬을 맞혀 가시비를 끊어.']:p==='gaze'?['유혹의 눈빛','금빛 표적 '+label+'에 공격 스킬을 맞혀 유혹을 끊어.']:p==='coil'?['똬리 돌진','전열을 향해 강하게 돌진해. 보호막이나 회복으로 대비해.']:w<3?shield32(f)?['전열 잠금','앞 덤불을 모두 걷어야 뒤 엉겅퀴를 조준할 수 있어.']:['후열 조준','엉겅퀴는 먼 거리에서 가시를 던져.']:['에덴의 뱀','유혹에는 공격 스킬을, 돌진에는 보호를 준비해.'];
- return `<div class="edenGuide82${m.special?' alert82':''}"><b>${head}</b><span>${tip}</span></div>${a?`<div class="edenGaze84"><b>${allies[a[0]][0]} · 유혹 표식</b><span>다음 공격은 다른 조준 가능 적에게 향해. 다른 적이 없으면 공격 피해가 25% 줄어.</span></div>`:''}`;
+ return (edenKit93(f)?edenGuide93(f,p,label):`<div class="edenGuide82${m.special?' alert82':''}"><b>${head}</b><span>${tip}</span></div>`)+(a?`<div class="edenGaze84"><b>${allies[a[0]][0]} · 유혹 표식</b><span>다음 공격은 다른 조준 가능 적에게 향해. 다른 적이 없으면 공격 피해가 25% 줄어.</span></div>`:'');
 }
 function edenPlant84(f,k,label){
  const rear=k>=4,mark=edenMarked82(f,k),w=f.front44.wave,id=`eden84-${w}-${k}`,tan=w===2?'#e2ae77':'#c9a36f',lime=mark?'#ffe5a0':'#a4bf76';
@@ -72,7 +77,9 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
  if(m.stopped)return;
  const p=m.edenPattern84,swarm=edenSwarm83(f),source=swarm?(stage.querySelector(`[data-enemy="${p==='rain'&&m.edenCut?([1,2,3].find(k=>f.field.escorts[k-1]>0)??m.edenAnchor):m.edenSource84}"]:not([hidden])`)||(p==='rain'||p==='dart'?edenRear84(f).map(k=>stage.querySelector(`[data-enemy="${k}"]:not([hidden])`)).find(Boolean):null)||major):major;
  const rain=p==='rain'&&!m.edenCut,dart=p==='dart',gaze=p==='gaze'&&!m.edenCut,coil=p==='coil',bush=p==='vine'||p==='thorn'||m.edenCut&&swarm;
- const at=rain?620:dart?410:gaze?540:coil?510:bush?335:320;
+ const at=p==='fruit'?700:rain?620:dart?410:gaze?540:coil?510:bush?335:320;
+ const kit=edenKit93(f)&&!m.edenCut;
+ if(kit&&(p==='bite'?hit>0:p==='fruit'?hit>0||m.edenGazed84:m.edenHitRows93?.length))edenSkillFx93(stage,source,edenSkillTargets93(stage,m,target),p,pace,at);
  // The rig is a rendering-only child. Reuse the exact contact clock used by HP.
  const rig=edenV84(f)&&f.front44?.wave===3&&!swarm&&(p==='bite'||coil)&&hit>0&&!m.edenCut?source?.querySelector('.edenSerpentRig92'):null;
  const recover=300;
@@ -97,7 +104,7 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
     const dx=a-x+(i-(rain?2:0))*9,dy=b-y,arc=rain?Math.min(88,box.height*.22):22;
     shard.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:`translate(${dx*.55}px,${dy*.38-arc}px) rotate(-38deg)`,offset:.55},{opacity:1,transform:`translate(${dx}px,${dy}px) rotate(177deg)`,offset:.85},{opacity:0,transform:`translate(${dx}px,${dy+12}px) rotate(166deg)`}],{duration:(at-i*25)/pace,delay:(i*25)/pace,fill:'both',easing:'ease-in-out'});
    }
-  }else if(bush||coil){
+  }else if(bush||coil&&!kit){
    const dx=a-x,dy=b-y,arc=coil?32:14,sty=coil?'#ffe1a1':'#c4ab74';
    wrap.innerHTML=`<svg viewBox="0 0 ${box.width} ${box.height}" aria-hidden="true"><path pathLength="1" fill="none" stroke="#2d342e" stroke-width="${coil?12:8}" stroke-linecap="round" d="M${x} ${y}q${dx*.35} ${dy*.4-arc} ${dx*.55} ${dy*.5-arc*.3}T${a} ${b}"/><path pathLength="1" fill="none" stroke="${sty}" stroke-width="${coil?5:3.8}" stroke-linecap="round" d="M${x} ${y}q${dx*.35} ${dy*.4-arc} ${dx*.55} ${dy*.5-arc*.3}T${a} ${b}"/></svg>`;
    for(const path of wrap.querySelectorAll('path'))path.animate([{strokeDasharray:'1 1',strokeDashoffset:1,opacity:0},{strokeDashoffset:.25,opacity:.84,offset:.58},{strokeDashoffset:0,opacity:.9,offset:.8},{strokeDashoffset:0,opacity:0}],{duration:(at+125)/pace,fill:'both',easing:'ease-out'});
@@ -107,7 +114,7 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
   }
   setTimeout(()=>wrap.remove(),(at+250)/pace);
  }
- later(at,()=>{if(m.edenGazed84)edenSpark83(stage,target,pace,'whisper');if(!hit)return;rig?.setAttribute('data-serpent-motion','strike');if(!m.edenGazed84)edenSpark83(stage,target,pace,rain||dart||gaze?'whisper':bush?'leaf':'rust');if(edenV84(f))edenLanded85(stage,target,f,m,hit,pace);else number(target,'−'+hit,'#ffa88a');shake(target);});
+ later(at,()=>{if(m.edenHitRows93){if(rig)rig.setAttribute('data-serpent-motion','strike');edenSkillContact93(stage,f,m,pace,shake);return;}if(m.edenGazed84)edenSpark83(stage,target,pace,'whisper');if(!hit)return;rig?.setAttribute('data-serpent-motion','strike');if(!m.edenGazed84)edenSpark83(stage,target,pace,rain||dart||gaze?'whisper':bush?'leaf':'rust');if(edenV84(f))edenLanded85(stage,target,f,m,hit,pace);else number(target,'−'+hit,'#ffa88a');shake(target);});
  if(rig)later(at+recover,()=>{
   rig.removeAttribute('data-serpent-motion');
   rig.style.removeProperty('--serpent-warn-ms');

@@ -126,3 +126,10 @@
 @keyframes edenNeckStrike92{0%,16%{transform:rotate(-10deg)}100%{transform:none}}
 @keyframes edenFaceStrike92{0%,12%{transform:translate(-27px,5px) rotate(-5deg)}100%{transform:none}}
 @keyframes edenJawStrike92{0%,19%{transform:rotate(23deg)}100%{transform:none}}
+
+/* Compact boss skill preview, independent of the sprites' overhead labels. */
+#app .edenKit93{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:baseline;margin:.35rem 0 .55rem;padding:.45rem .58rem;border:1px solid #806578;border-radius:.55rem;background:#231b2a;color:#fff2e7;font:500 .87rem/1.4 system-ui}
+#app .edenKit93>b{color:#ffddac}#app .edenKit93 details,#app .edenGauge93{grid-column:1/-1}
+#app .edenGauge93{display:flex;gap:.48rem;align-items:center;color:#f4d7fa;font-weight:750}
+#app .edenPips93{display:inline-flex;gap:3px}#app .edenPips93 i{display:block;width:.63rem;height:.44rem;background:#4a3755;border:1px solid #97699a;border-radius:2px}#app .edenPips93 i.filled93{background:#f2aeef;box-shadow:0 0 4px #e883cd66}
+#app .edenKit93 summary{padding:.23rem 0;color:#edc4ee;cursor:pointer}#app .edenKit93 p{margin:.28rem 0}

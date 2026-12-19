@@ -37,7 +37,7 @@ function rehearsal56(){
  formation()
  const f=j.fight={field:deployLine(false),practice:true,i:0,max:126,enemy:126,hp:teamMax25(),turn:0,charge:0,used:[],
   meters:Object.fromEntries(j.party.map(i=>[i,2])),casts:{},exodus45:6,log:'전장 체험 · 편성 순서대로 스킬을 사용해 봐. 체험 기록은 저장되지 않아.'}
- if(exhibition56[0]==='82'){delete f.practice;Object.assign(f,{mode:'story',chapter:0,i:storyFoes30[0],week:weekKey(todayNum()),meters:{},exodus45:0});army30(f,0);startFront44(f);if(new URLSearchParams(location.search).get('boss')==='1')setupFront44(f,3);openPage(8);return}
+ if(exhibition56[0]==='82'){delete f.practice;Object.assign(f,{mode:'story',chapter:0,i:storyFoes30[0],week:weekKey(todayNum()),meters:{},exodus45:0});army30(f,0);startFront44(f);if(new URLSearchParams(location.search).get('boss')==='1')setupFront44(f,3);openPage(8);if(f.front44.wave===3)edenOpening93(f,fastMode?2:1);return}
  army30(f,2,14)
  openPage(8)
  if(['71','81'].includes(exhibition56[0]))return
