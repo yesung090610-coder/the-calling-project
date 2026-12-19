@@ -285,12 +285,13 @@ function launch59(start='shop'){
     const rows=[
      ['효과음   '+(s.fx?'켜짐':'꺼짐'),()=>{s.fx=!s.fx;save();if(s.fx)noteHz(660)}],
      [s.simple?'RPG 모드로 전환':'학습 모드로 전환',()=>leave(()=>{s.simple=!s.simple;go(tab)})],
+     ['배경 음악 · 재생곡 설정',()=>leave(optionsOpen)],
      ['계정 동기화 · 백업 및 복원',()=>leave(optionsOpen)],
      ['스킬 연출   '+(localStorage.getItem('sea66')==='low'?'경량':'고화질'),()=>localStorage.setItem('sea66',localStorage.getItem('sea66')==='low'?'high':'low')],
      ['개발자 도구',()=>leave(()=>openPage(6))]
     ]
-    rows.forEach(([name,fn],k)=>button(name,28,y+gap*(.49+k*.76),span,gap*.66,fn,k===0&&s.fx))
-    label(cloudMessage,mid,y+gap*4.37,14,gold,span)
+    rows.forEach(([name,fn],k)=>button(name,28,y+gap*(.49+k*.64),span,gap*.55,fn,k===0&&s.fx))
+    label(cloudMessage,mid,y+gap*4.43,14,gold,span)
    }
    button('전체 메뉴',18,H-61,mid-24,48,()=>change('menu'))
    button('닫기',mid+6,H-61,mid-24,48,()=>screen.remove(),true)

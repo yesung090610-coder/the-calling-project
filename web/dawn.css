@@ -46,3 +46,14 @@
 #app .duel svg.backdrop14{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #app .duel>div:first-child,#app .duel>div:nth-child(4){position:relative;z-index:1}
 #app .cutIn svg{margin:0}
+.bgmSettings102{display:grid;gap:10px;min-inline-size:0;padding:14px;margin:12px 0 16px;border:1px solid #687a98;border-radius:12px;background:#121f33}
+.bgmSettings102 legend{padding:0 7px;color:#f7d99b;font-weight:700}
+.bgmSettings102 label{font-size:1rem;color:#eef2f8}
+.bgmToggle102{display:flex;align-items:center;gap:9px;min-height:40px;cursor:pointer}
+.bgmSettings102 input[type=checkbox]{accent-color:#e5c78a;width:20px;height:20px;margin:0}
+.bgmSettings102 input[type=range]{accent-color:#ebca86;width:100%;margin:0;min-height:38px;padding:0;background:transparent}
+.bgmLevel102{display:flex;justify-content:space-between;align-items:center}
+.bgmLevel102 output{color:#f7d99b;font-variant-numeric:tabular-nums}
+.bgmSettings102 select{width:100%;min-height:44px}
+.bgmTrack102{color:#c4d2e9;margin:0;font-size:.875rem}
+.bgmSettings102 :is(input,select):focus-visible{outline:2px solid #f7d99b;outline-offset:3px}

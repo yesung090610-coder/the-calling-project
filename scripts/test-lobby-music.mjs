@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 import worker from '../dist/server/index.js'
-const lobby='grace-in-the-ruins100.mp3',eden='where-the-giants-fall101.mp3'
-for(const asset of [lobby,eden]){
+const theme='the-calling-theme102.mp3',lobby='grace-in-the-ruins100.mp3',eden='where-the-giants-fall101.mp3'
+for(const asset of [lobby,eden,theme]){
 const recording=readFileSync('web/'+asset)
 const audio=(method='GET',range)=>worker.fetch(new Request('https://dev.test/'+asset,{method,headers:range?{range}:{}}),{})
 const head=await audio('HEAD')
@@ -22,11 +22,13 @@ for(const [range,start,end] of [['bytes=0-1',0,1],['bytes=1-9',1,9],['bytes=8093
 assert.equal((await audio('GET','bytes=9999999999-')).status,416)
 assert.equal((await audio('POST')).status,405)
 }
-console.log('PASS both exact original recordings, MIME, HEAD and byte ranges')
+console.log('PASS three exact original recordings, MIME, HEAD and byte ranges')
 const source=readFileSync('web/lobby100.js','utf8')
-function page(pref='off'){
- const state=new Map([['callingLobbyMusic100',pref]])
- const makeAudio=()=>({paused:true,playCount:0,pauseCount:0,currentTime:0,getAttribute(k){return this[k]},play(){this.paused=false;this.playCount++;return Promise.resolve()},pause(){this.paused=true;this.pauseCount++}})
+function page(pref='off',stored=[]){
+ const state=new Map([['callingLobbyMusic100',pref],...stored])
+ const makeAudio=()=>({paused:true,ended:false,playCount:0,pauseCount:0,currentTime:0,
+ get src(){return this.currentSrc},set src(value){this.currentSrc=value;this.currentTime=0;this.ended=false},
+ getAttribute(k){return this[k]},play(){this.paused=false;this.playCount++;return Promise.resolve()},pause(){this.paused=true;this.pauseCount++}})
  const media=makeAudio(),battle=makeAudio()
  const events={},controls={}
  const doc={hidden:false,addEventListener:(e,fn)=>events[e]=fn,getElementById:id=>id==='lobbyTrack100'?media:id==='edenTrack101'?battle:id==='song20'?{setAttribute:(name,value)=>controls[name]=value}:null}
@@ -44,7 +46,7 @@ assert(first.media.paused)
 first.run('soundSwitch()')
 assert.equal(first.state.get('callingLobbyMusic100'),'on')
 assert.equal(first.controls['aria-pressed'],'true')
-assert.equal(first.media.src,lobby)
+assert.equal(first.media.src,theme)
 assert(!first.media.paused)
 first.run('lobbyMusicContext100(null)')
 assert(first.media.paused,'leave lobby')
@@ -93,3 +95,37 @@ assert.equal(returning.battle.currentTime,0)
 assert(returning.media.paused)
 assert(!returning.battle.paused)
 console.log('PASS Eden only, continuous across all three waves, battle result, no overlap, fresh replay and resumed lobby')
+
+assert(first.run('bgmSettings102()').includes('두 곡 번갈아 재생'))
+const playlist=page('on')
+playlist.run("lobbyMusicContext100('lobby')")
+playlist.fire('click',{isTrusted:true})
+assert.equal(playlist.media.src,theme)
+assert.equal(playlist.media.loop,false)
+playlist.media.ended=true;playlist.media.paused=true
+playlist.run("bgmLobbyEnded102(document.getElementById('lobbyTrack100'))")
+assert.equal(playlist.media.src,lobby)
+assert(!playlist.media.paused)
+playlist.media.ended=true;playlist.media.paused=true
+playlist.run("bgmLobbyEnded102(document.getElementById('lobbyTrack100'))")
+assert.equal(playlist.media.src,theme)
+playlist.run("bgmSetList102('grace')")
+assert.equal(playlist.media.src,lobby);assert(playlist.media.loop)
+playlist.media.ended=true
+playlist.run("bgmLobbyEnded102(document.getElementById('lobbyTrack100'))")
+assert.equal(playlist.media.src,lobby)
+playlist.run("bgmSetList102('theme');bgmSetVolume102('57')")
+assert.equal(playlist.media.src,theme);assert(playlist.media.loop);assert.equal(playlist.media.volume,.57)
+assert.equal(playlist.state.get('callingBgmVolume102'),'57')
+assert.equal(playlist.state.get('callingLobbyList102'),'theme')
+playlist.run("bgmSetVolume102('0')")
+assert(playlist.media.muted)
+playlist.run("bgmSetVolume102('57');bgmSetEnabled102(false)")
+assert(playlist.media.paused);assert.equal(playlist.controls['aria-pressed'],'false')
+const restored=page('off',[...playlist.state])
+restored.run("lobbyMusicContext100('lobby')")
+assert(!restored.media.src)
+restored.run("soundSwitch()")
+assert.equal(restored.media.src,theme);assert.equal(restored.media.volume,.57)
+assert(restored.media.loop)
+console.log('PASS alternating on end in both directions, both single-track choices, music toggle/mute and volume persistence')
