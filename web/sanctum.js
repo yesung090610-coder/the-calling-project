@@ -43,7 +43,7 @@ function gameFrame20(t){
 // Four columns, indexed in reading order. Shared by lobby and canvas menus.
 const pageArt75=[4,5,11,7,14,10,15,13,8,null,12,0,9]
 function emblem75(n){
- return `<b aria-hidden="true" class="art75" style="background-position:${n%4*100/3}% ${Math.floor(n/4)*100/3}%"></b>`
+ return `<b aria-hidden="true" class="art75" data-art75="${n}" style="background-position:${n%4*100/3}% ${Math.floor(n/4)*100/3}%"></b>`
 }
 function paintIcon75(c,img,n,x,y,size){
  if(n==null||!img.naturalWidth)return false

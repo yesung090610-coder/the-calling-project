@@ -20,3 +20,16 @@
 @media(max-height:500px){
  #app .worldNav20 button .art75{width:25px}
 }
+.tap76,.tap76:popover-open{
+ position:fixed;inset:auto;z-index:2147483647;width:0;height:0;margin:0;padding:0;
+ pointer-events:none;overflow:visible;background:none;border:none;filter:drop-shadow(0 0 4px currentColor)
+}
+.tap76::backdrop{pointer-events:none;background:none}
+.tap76 i,.tap76 b{position:absolute;display:block;pointer-events:none}
+.tap76 i{inset:-41px;width:82px;height:82px;border:2px solid currentColor;border-radius:50%;box-shadow:0 0 9px,inset 0 0 12px}
+.tap76 b{inset:-8px;width:16px;height:16px;background:radial-gradient(white 12%,currentColor 55%);clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%)}
+@media(prefers-reduced-motion:no-preference){
+ button .art75,#moment.companion42 .compNav42 button::before{transition:transform .22s cubic-bezier(.18,1.8,.4,1),filter .15s}
+ button:active .art75,#moment.companion42 .compNav42 button:active::before{transform:scale(.81);filter:brightness(1.55);transition-duration:45ms}
+ button:is(:hover,:focus-visible) .art75{filter:brightness(1.18) drop-shadow(0 0 5px #ffdb87)}
+}

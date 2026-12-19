@@ -316,7 +316,7 @@ function launch59(start='shop'){
     }
     label(id===11?'동료 성장 · 업적':id===8&&j.fight?'전투 복귀':sectionStyle[id][1],x+w/2,y+h*.78,16,white,w-10)
     c.restore()
-    buttons.push([x,y,w,h,()=>canvasPage63(id)?change(id):leave(()=>openRoute21(id))])
+    buttons.push([x,y,w,h,()=>canvasPage63(id)?change(id):leave(()=>openRoute21(id)),pageArt75[id]])
    })
    ;['닫기','타이머','설정','시장'].forEach((name,k)=>button(name,10+k*(W-12)/4,H-61,(W-12)/4-8,46,()=>{
     if(k===3){change('shop');return}
@@ -437,7 +437,7 @@ function launch59(start='shop'){
   if(lockedTab)return
   const b=screen.getBoundingClientRect(),scale=b.height/H,x=(e.clientX-b.left-b.width/2)/scale+W/2,y=(e.clientY-b.top)/scale
   const hit=buttons.find(([l,t,w,h])=>x>=l&&x<=l+w&&y>=t&&y<=t+h)
-  if(hit){hit[4]();paint()}
+  if(hit){if(hit[5]!=null)touch76(hit[5],e.clientX,e.clientY);hit[4]();paint()}
  }
  setInterval(()=>{if(screen.isConnected&&!document.hidden&&page==='timer')paint()},1000)
  if(document.fonts)Promise.allSettled(['Guild65','Ink31'].map(face=>document.fonts.load('700 16px '+face))).then(()=>{if(screen.isConnected)paint()})

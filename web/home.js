@@ -1,12 +1,12 @@
 let audioBus,musicLoop
-function noteHz(hz,len=.22,volume=.045){
+function noteHz(hz,len=.22,volume=.045,delay=0){
  if(!window.AudioContext)return
  audioBus??=new AudioContext()
  if(audioBus.state==='suspended')audioBus.resume()
- const o=audioBus.createOscillator(),amp=audioBus.createGain(),t=audioBus.currentTime
+ const o=audioBus.createOscillator(),amp=audioBus.createGain(),t=audioBus.currentTime+delay
  o.frequency.value=hz;o.type='triangle'
  amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(volume,t+.025);amp.gain.exponentialRampToValueAtTime(.0001,t+len)
- o.connect(amp);amp.connect(audioBus.destination);o.start();o.stop(t+len+.02)
+ o.connect(amp);amp.connect(audioBus.destination);o.start(t);o.stop(t+len+.02)
 }
 function soundSwitch(){
  const host=document.getElementById('praisePlayer')
@@ -21,7 +21,6 @@ function soundSwitch(){
  if(music)music.setAttribute('aria-pressed',String(musicLoop))
  if(musicLoop)host.scrollIntoView({block:'nearest'})
 }
-document.addEventListener('click',e=>{if(s.fx&&e.target.closest('button'))noteHz(e.target.closest('.gold')?740:440)})
 function village(){
  const hour=new Date().getHours(),skyColor=hour<6||hour>=20?['#181c4e','#785998','#fff6cb']:hour<9||hour>=17?['#6a528f','#ffaf77','#fff6be']:['#397ebe','#c1eef5','#ffe8a2']
  const homes=[25,73,112,172,375,423,474,520,561].map((x,i)=>`<g transform="translate(${x} ${150-i%3*12})"><path fill="#dbaf84" d="M0 0h40v40H0z"/><path fill="#714553" d="M-5 3l24-24L45 3z"/><path fill="#4c3854" d="M14 18h10v22H14zM27 8h9v12h-9Z"/><path fill="#ffe9a3" d="M28 9h6v9h-6z"/></g>`).join('')
