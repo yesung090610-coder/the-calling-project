@@ -1,6 +1,6 @@
 // Eden's three set-pieces share the same contact clock as the battle, not three copies of an impact ring.
 const edenFilm95={bite:[680,560],coil:[1070,920],fruit:[1470,1030]};
-function edenStage95(g,w,h,from,marks,p,shot,age){
+function edenStage95(g,w,h,from,marks,p,shot,age,dusk=false){
  const c=x=>Math.max(0,Math.min(1,x)), mix=(a,b,t)=>a+(b-a)*t,e=x=>1-(1-c(x))**3;
  const rnd=(i,k)=>{const n=Math.sin(i*79.83+k*41.73)*43758.5453;return n-Math.floor(n);};
  const cx=marks.reduce((a,m)=>a+m[0]/marks.length,0),cy=marks.reduce((a,m)=>a+m[1]/marks.length,0);
@@ -16,6 +16,26 @@ function edenStage95(g,w,h,from,marks,p,shot,age){
  const arc=(x,y,rx,ry,s0,s1,col,px)=>{
   g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,s0,s1);g.strokeStyle=col;g.lineWidth=px;g.stroke();
  };
+ // In the second phase the same thorn roots answer the sweep and temptation.
+ if(dusk&&!b){
+  for(const [n,[x,y]] of marks.entries()){
+   const growth=on?1-e((t-.22)/.78):e((t-.61-n*.025)/.36);
+   if(!growth)continue;
+   const floor=y+s*(f?.62:.16);
+   fog(x,floor,s*.83*growth,s*.17,[[0,rgba('239,132,63',a*.77)],[1,rgba('118,21,39',0)]]);
+   for(const side of [-1,1]){
+    let prev=[x+side*s*.64,floor];
+    for(let i=1;i<=18;i++){
+     const u=i/18*growth,r=s*(.082-.068*u);
+     const pt=[x+side*s*(.64-.38*u+.13*Math.sin(7*u+t*2)),floor-s*u*(f?1.32:.82)];
+     ray([prev,pt],rgba('43,17,36',a),r*2);
+     ray([prev,pt],rgba('211,95,54',a),r*.58);
+     if(i%4===0)ray([prev,[pt[0]-side*r*3,pt[1]-r*2],pt],null,0,rgba('255,177,96',a));
+     prev=pt;
+    }
+   }
+  }
+ }
  if(b){
   // Long ink wash like the wake of a whip, anchored to where the head was, not a projectile from UI center.
   const prog=on?1:c((t-.77)/.23)**1.34, spread=on?a:e(c((t-.77)/.21));
@@ -161,20 +181,25 @@ function edenStage95(g,w,h,from,marks,p,shot,age){
 
 function edenImpactMotion95(stage,source,live,p,pace){
  const dir=source.getBoundingClientRect().left>=live[0].getBoundingClientRect().left?-1:1;
- // Bite buckles the knees, sweep lifts the formation, temptation pulls toward the serpent.
- const sweep=p==='coil',charm=p==='fruit';
+ const sweep=p==='coil',charm=p==='fruit',dark=stage.classList?.contains('edenDusk96');
+ const width=stage.clientWidth||600,unitScale=Math.min(1,width/530);
  for(const [index,unit] of live.entries()){
   const art=unit.querySelector('svg.traveler,svg.commander56,svg.escort56,.artFX');
-  const push=dir*(sweep?19:charm?-14:9),lift=sweep?-15-index%3*3:charm?-5:6;
-  const pose=(offset,x,y,angle,light)=>({offset,translate:x+'px '+y+'px',rotate:angle*dir+'deg',filter:'brightness('+light+')'});
-  art?.animate?.([pose(0,0,0,0,1),pose(.09,push*.35,lift*.45,charm?-2:5,1.8),
-   pose(charm?.56:.28,push,lift,charm?-9:sweep?15:10,1.12),
-   pose(.71,push*.39,sweep?5:2,-3,1),pose(1,0,0,0,1)],
-   {duration:(sweep?590:charm?740:360)/pace,composite:'add'});
+  const pose=(offset,x,y,angle,sy,light)=>({offset,translate:dir*x*unitScale+'px '+y*unitScale+'px',rotate:angle*dir+'deg',scale:(2-sy)+' '+sy,filter:'brightness('+light+')'});
+  const rest=t=>pose(t,0,0,0,1,1);
+  const keys=sweep?[rest(0),pose(.07,4,4,7,.87,1.7),pose(.15,4,4,7,.87,1.55),
+   pose(.38,21,-20-index%3*4,19,1.05,1.1),pose(.52,26,-17,16,1,1),pose(.71,19,5,-6,.83,1),pose(.83,8,-3,-4,1.04,1),rest(1)]:
+   charm?[rest(0),pose(.16,-5,-4,-5,1.03,1.22),pose(.48,-22,-11,-12,1.08,1.33),pose(.61,-23,-10,-11,1.06,1.18),
+   pose(.78,-9,4,4,.91,1),rest(1)]:
+   [rest(0),pose(.07,9,4,11,.89,1.8),pose(.22,9,4,11,.89,1.6),pose(.38,15,7,14,.82,1.09),pose(.7,-2,-2,-5,1.04,1),rest(1)];
+  art?.animate?.(keys,{duration:(sweep?680:charm?865:445)/pace,delay:(sweep?Math.min(index*27,108):0)/pace});
  }
- if(p==='coil')stage.animate?.([
-  {translate:'0 0'},{translate:dir*7+'px 5px',offset:.14},{translate:-dir*3+'px -3px',offset:.32},
-  {translate:dir*2+'px 1px',offset:.54},{translate:'0 0'}],{duration:335/pace,easing:'ease-out',composite:'add'});
+ // Hold the contact pose without suspending the combat clock or the HUD.
+ const zoom=(dark?1.09:1.065)-(sweep?.025:0);
+ const cam=(offset,k,x,y)=>({offset,scale:k,translate:dir*x+'% '+y+'%'});
+ stage.animate?.([cam(0,1,0,0),cam(charm?.36:.08,zoom,-1,-.45),cam(charm?.52:.21,zoom,-1,-.45),
+  cam(charm?.71:.29,zoom-.012,charm?-.65:.65,sweep?1:.3),cam(charm?.84:.43,1.03,-.47,-.25),cam(1,1,0,0)],
+  {duration:(charm?900:sweep?590:460)/pace});
 }
 
 let edenNoise95;
@@ -203,7 +228,12 @@ function edenSound95(p,phase,pace){
   filter.connect(amp);amp.connect(out);src.start(at);src.stop(at+duration+.008);
   last=Math.max(last,delay+duration);
  }
- if(typeof plants101!=='undefined'&&plants101[p]){
+ if(p==='rupture'){
+  voice(false,106,39,.13,.94,0,.31);
+  voice(true,270,1740,.16,.99,.19,.48);
+  voice(false,73,31,.17,.78,.74);
+  for(let i=0;i<4;i++)voice(true,1300+i*350,120,.14,.28,.65+i*.106);
+ }else if(typeof plants101!=='undefined'&&plants101[p]){
   const flower=p==='rain'||p==='dart',snap=p==='thorn';
   if(cast){
    voice(true,flower?540:170,flower?3900:1450,.11,flower?.31:.22,0,.69);

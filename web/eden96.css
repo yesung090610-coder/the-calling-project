@@ -38,3 +38,18 @@
  #app .edenPhase96>.edenPhaseHalo96,#app .edenPhase96>.edenPhaseIris96,#app .edenVenomPuff96{display:none}
  #app .edenPhase96>.edenPhaseName96{animation:none}
 }
+
+#app .duel.edenDusk96>.edenAmbient96{
+ background:radial-gradient(ellipse at 72% 13%,#ffac4f55,transparent 36%),linear-gradient(#550f32a8,#c635293d 32%,transparent 62%,#2b0e29a6);
+ overflow:hidden
+}
+#app .edenAmbient96>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.77}
+#app .edenDusk96 .edenRigEye92{opacity:1;fill:#ffda76;filter:drop-shadow(0 0 11px #ff3100)}
+#app .edenDusk96 .edenScene82{filter:sepia(.42) hue-rotate(-34deg) saturate(1.32) brightness(.81)}
+#app .edenDusk96 .edenAmbient96:after{content:'';position:absolute;inset:62% 0 0;background:radial-gradient(ellipse at 77% 65%,#d0dc5840,transparent 30%),radial-gradient(ellipse at 20% 85%,#8ea93047,transparent 38%)}
+@media(prefers-reduced-motion:no-preference){
+ #app .edenDusk96 .edenAmbient96:after{animation:edenMist103 4s ease-in-out infinite alternate}
+ #app .edenDusk96 .edenRigEye92{animation:edenCoal103 1.4s ease-in-out infinite alternate}
+}
+@keyframes edenMist103{from{translate:7% 5%;opacity:.42}to{translate:-6% -7%;opacity:1}}
+@keyframes edenCoal103{to{filter:drop-shadow(0 0 22px #ff6431);fill:#fffbd0}}

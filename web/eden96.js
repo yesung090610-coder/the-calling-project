@@ -19,6 +19,10 @@ function edenVenomPulse96(stage,target,pace){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const b=stage.getBoundingClientRect(),a=target.getBoundingClientRect();
  if(!a.width||!b.width)return;
+ target.querySelector('svg.traveler,svg.commander56,svg.escort56,.artFX')?.animate?.([
+  {translate:'0 0'},{translate:'-2px 3px',filter:'sepia(.8) hue-rotate(42deg) saturate(2)',offset:.2},
+  {translate:'2px 1px',offset:.38},{translate:'-1px 2px',offset:.53},{translate:'0 0',filter:'none'}
+ ],{duration:420/pace});
  const puff=document.createElement('span');puff.className='edenVenomPuff96';
  puff.setAttribute('aria-hidden','true');puff.style.cssText='--pace96:'+1/pace+';left:'+(a.left+a.width*.5-b.left)+'px;top:'+(a.top+a.height*.69-b.top)+'px';
  puff.innerHTML='<b></b>'+Array.from({length:7},(_,i)=>'<i style="--n:'+i+';--x:'+((i%2?1:-1)*(4+i*3))+'px;--size:'+(3+i%4)+'px"></i>').join('');
@@ -34,9 +38,24 @@ function edenPhaseReveal96(stage,boss,pace,reduced){
  layer.querySelector('.edenPhaseName96')?.remove();
  stage.append(layer);edenSlate99(stage,'phase',pace,reduced);
  if(!reduced){
-  const head=boss?.querySelector('.edenRigFace92');
-  head?.animate?.([{filter:'none'},{filter:'brightness(1.3) saturate(1.33)',offset:.4},{filter:'none'}],{duration:1290/pace});
-  if(s.fx){try{noteHz(65,.64/pace,.06);noteHz(196,.98/pace,.023,.12/pace);noteHz(233,.65/pace,.025,.45/pace);}catch{}}
+  const ambient=stage.querySelector('.edenAmbient96');
+  ambient?.animate?.([{opacity:0},{opacity:1,offset:.34},{opacity:.62,offset:.43},{opacity:1}],{duration:1300/pace});
+  for(const [i,path] of Array.from(ambient?.querySelectorAll('path')||[]).entries()){
+   const len=path.getTotalLength();
+   path.animate([{strokeDasharray:len+' '+len,strokeDashoffset:len},{strokeDasharray:len+' '+len,strokeDashoffset:0}],
+    {delay:(460+[0,250,110,330,0][Math.floor(i/2)%5])/pace,duration:710/pace,easing:'cubic-bezier(.23,.6,.21,1)',fill:'backwards'});
+  }
+  stage.animate?.([{scale:1},{scale:1.06,translate:'-1.5% 0',offset:.35},{scale:1.06,translate:'-1.5% 0',offset:.42},
+   {scale:1.085,translate:'-2% 1%',offset:.46},{scale:1.065,translate:'-1.4% -.6%',offset:.51},{scale:1,translate:'0 0'}],{duration:1760/pace});
+  boss?.querySelector('.edenRigJaw92')?.animate?.([{rotate:'0deg'},{rotate:'-29deg',offset:.42},{rotate:'-23deg',offset:.65},{rotate:'0deg'}],{duration:1570/pace});
+  try{edenSound95('rupture','cast',pace)}catch{}
  }
  setTimeout(()=>layer.remove(),(reduced?960:1500)/pace);
+}
+
+// Grow each fork from the same fissure, then leave the silhouette at the field edges.
+function edenRoots103(){
+ const branch=(d,width)=>'<path d="'+d+'" stroke="#200f22" stroke-width="'+width+'"/><path d="'+d+'" stroke="#ae5347" stroke-width="'+width*.22+'" transform="translate(0 -2)"/>';
+ const roots=branch('M-10 405 Q85 360 61 304 T93 188',17)+branch('M62 305 Q45 282 19 276 T-8 225',8)+branch('M65 347 Q139 329 139 279 T173 235',10)+branch('M133 303 Q170 292 192 310',5)+branch('M0 412 Q113 378 187 384 T350 372',14);
+ return '<svg viewBox="0 0 1000 400" preserveAspectRatio="none" fill="none" stroke-linecap="round" aria-hidden="true"><g>'+roots+'</g><g transform="translate(1000 28) scale(-1 .93)">'+roots+'</g></svg>';
 }
