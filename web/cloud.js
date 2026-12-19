@@ -116,6 +116,12 @@ async function syncNow(){
 async function bootGame(){
  if(exhibition56){
   migrateXP();initHero();progression();ledger25();setup()
+  if(tour74){
+   s.fx=true
+   summon25();finishIntro50()
+   byId('hall25').onclose=()=>{location.href='/'}
+   return
+  }
   rehearsal56();finishIntro50()
   return
  }

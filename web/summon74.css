@@ -1,0 +1,90 @@
+#hall25,#moment.film74{width:100vw;height:100dvh;max-width:none;max-height:none;inset:0;margin:0;padding:0;border:0;border-radius:0;outline:none;background:#060f21;color:#fff1cf;font:700 15px Guild65,sans-serif;overflow:auto}
+#hall25::backdrop,#moment.film74::backdrop{background:#060f21}
+.sanctuary74,.scene74{position:relative;isolation:isolate;overflow:hidden;background:url(temple74.webp) center/cover;min-height:100%;display:flex;flex-direction:column;text-align:center}
+.sanctuary74:before,.scene74:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#061028aa,transparent 31%,transparent 55%,#071128ed 83%,#060d20)}
+#hall25 .sanctuary74 header{padding:max(10px,env(safe-area-inset-top)) 3vw 12px;background:linear-gradient(180deg,#071127fa,#111d38cb);border-bottom:1px solid #d9ad5e;justify-content:flex-start;text-align:left;flex-wrap:nowrap;gap:14px}
+#hall25 .sanctuary74 h2{font:700 clamp(18px,2.1vw,30px) Ink31,serif;letter-spacing:.08em}
+#hall25 .sanctuary74 header small{font:700 10px Georgia,serif;color:#e6bd79;letter-spacing:.25em}
+.wallet74{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px}
+#hall25 .sanctuary74 button,#moment.film74 button{font:700 14px Guild65,sans-serif;border-radius:6px;border:1px solid #a88351;color:#fff1ce;background:linear-gradient(#253d60,#0b1931);padding:9px 15px;box-shadow:inset 0 1px #fff2,0 3px 8px #03091b66;cursor:pointer}
+#hall25 .sanctuary74 header button{font:32px/1 Georgia;padding:2px 14px 6px}
+.tabs74,.summons74,.links74{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.tabs74{margin-top:clamp(8px,2vh,20px)}
+#hall25 .tabs74 button{min-width:min(35vw,158px);letter-spacing:.07em}
+#hall25 .tabs74 button[aria-pressed=true],#hall25 .summons74 .draw74:last-child{background:linear-gradient(#fff1ad,#e7b760 55%,#c98735);color:#311e1c;border-color:#fff0b3;box-shadow:inset 0 0 0 2px #b27d37,0 2px 13px #0008}
+.altar74{min-height:180px;flex:1;position:relative;display:grid;place-items:center}
+.chest74{width:min(28vw,24vh);filter:drop-shadow(0 0 16px #ffdd78)}
+.stand74{position:absolute;left:50%;top:50%;width:min(31vw,23dvh,198px);aspect-ratio:120/156;perspective:1000px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 16px #ffc75499)}
+.tome74{width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(21deg) rotateY(-20deg) rotateZ(-8deg)}
+.leather74,.page74{position:absolute;inset:0;transform-origin:left center;border-radius:3px 9px 9px 3px}
+.leather74{background:radial-gradient(ellipse,#1e4e75,#11284a 54%,#100e29);border:3px solid #f1c061;box-shadow:inset 5px 0 #9f672f,inset 8px 0 #fcd982}
+.cover74{transform:translateZ(13px);backface-visibility:hidden}
+.cover74 svg{width:100%;height:100%;filter:drop-shadow(0 1px 3px #d79032)}
+.page74{inset:3% 1% 3% 2%;background:linear-gradient(90deg,#90603e,transparent 20%),repeating-linear-gradient(#fff3c9 0 5%,#c9924e 5% 6%);border:2px solid #e5ad5c;transform:translateZ(calc(2px + var(--n)*1.25px));box-shadow:inset 0 0 0 6px #ffebb1}
+.altar74:after,.scene74:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#ffe698 1px,transparent 2px) 0 0/137px 169px,radial-gradient(circle,#ffdf9799 1px,transparent 3px) 11px 59px/179px 117px;mask-image:linear-gradient(transparent,#000 40%,#000 70%,transparent)}
+.base74{padding:12px 10px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#070e21c9 30%);text-shadow:0 2px 4px #000}
+.pity74{margin:auto;width:min(380px,85%);font-size:15px}
+.pity74 b{color:#ffe09a}
+.pity74 progress{display:block;width:100%;max-width:none;height:7px;margin:8px auto;accent-color:#ffca67}
+.fees74{font-size:12px;margin-bottom:9px}
+#hall25 .summons74 .draw74{width:min(44vw,245px);font:700 21px Ink31,serif;min-height:66px;padding:6px}
+#hall25 .draw74 small{display:block;font:700 12px Guild65,sans-serif;color:inherit}
+#hall25 .draw74:disabled{opacity:.65;cursor:default}
+.links74{margin-top:12px;gap:6px}
+#hall25 .links74 button{font-size:13px;padding:9px 12px}
+#hall25 .sanctuary74 button:enabled:hover{filter:brightness(1.24)}
+.sheet74:not([hidden]){position:absolute;inset:0;z-index:5;background:#03081bd9;display:grid;place-items:center;padding:18px;overflow:auto}
+.sheet74>div{width:min(100%,510px);border:1px solid #d1a564;background:linear-gradient(#172947,#0b132d);padding:20px;border-radius:10px}
+.sheet74 h3{font:700 23px Ink31,serif;margin:0}
+#hall25 .sheet74 p{line-height:1.6;word-break:keep-all}
+.sheet74>div>button{margin-top:18px}
+#moment.film74{overflow:hidden}
+.scene74{height:100%}
+.scene74:before{background:radial-gradient(transparent 15%,#040920aa)}
+.scene74>canvas,.vision74,.flash74,.focus74{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scene74>canvas{z-index:1}
+.focus74,.vision74{z-index:2}
+.vision74{opacity:0;background-size:cover;background-position:center center}
+.vision74.water74{background-position:24% center}
+.vision74.king74{background-position:50% 30%}
+.legend74,.face74{height:auto;top:50%;bottom:auto;transform:translateY(-50%);box-shadow:0 0 0 100vmax #070e23d9}
+.legend74{aspect-ratio:2.75;background:var(--portrait) center var(--strip)/100% 400%}
+.face74{width:min(94vw,72dvh);aspect-ratio:1;margin:auto;background:var(--face) var(--col) var(--row)/300% 400%}
+#moment.film74 .legendText74{z-index:3;position:absolute;inset:auto 0 0;padding:14vh 0 7vh;background:linear-gradient(transparent,#05091ee8 60%);text-shadow:0 2px 7px #000;color:var(--tone74);opacity:0}
+#moment.film74 .legendText74 h2{font:700 clamp(30px,6vmin,70px) Ink31,serif;color:#fff0c3;letter-spacing:.15em;margin:4px auto}
+#moment.film74 .legendText74 small{font:700 clamp(15px,2.5vmin,25px) Guild65,sans-serif;color:inherit}
+#moment.film74 .scene74 button,.scene74 label{position:absolute;z-index:6;top:max(14px,env(safe-area-inset-top));right:3vw}
+.scene74 label{left:3vw;right:auto;text-shadow:0 2px 5px #000;line-height:38px}
+.flash74{z-index:4;background:#fff4c9;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .altar74 .tome74,.chest74{animation:hover74 3.2s ease-in-out infinite alternate}
+ .altar74:after,.scene74:after{animation:dust74 7s linear infinite}
+ .scene74 .tome74{animation:open74 calc(var(--duration)*.28) both}
+ .scene74 .cover74,.scene74 .page74{animation:leaf74 calc(var(--duration)*.12) ease-in-out both}
+ .scene74 .page74{animation-delay:calc(var(--duration)*(.04 + (8 - var(--n))*.017))}
+}
+@keyframes hover74{to{translate:0 -10%;rotate:0 1 0 18deg}}
+@keyframes dust74{to{background-position:0 -169px,11px -58px}}
+@keyframes open74{to{transform:translateX(48%) rotateX(41deg) scale(1.25)}}
+@keyframes leaf74{to{transform:rotateY(-163deg)}}
+@media(max-width:600px){
+ #hall25 .links74 button{font-size:12px;padding:8px}
+ .wallet74{gap:3px;font-size:11px;flex-direction:column}
+ #hall25 .sanctuary74 header{gap:8px}
+ .stand74{width:min(36vw,23dvh)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .altar74{min-height:96px}
+ #hall25 .sanctuary74 header{padding:4px 2vw}
+ #hall25 .sanctuary74 header small{display:none}
+ .base74{padding:4px 5px}
+ .links74{margin-top:5px}
+ #hall25 .summons74 .draw74{min-height:44px;font-size:16px;padding:2px}
+ #hall25 .sanctuary74 button{padding:5px 11px}
+ .fees74{margin-bottom:4px}
+ .pity74 progress{margin:4px 0}
+}
+#moment.film74[open],#moment.film74 h2{animation:none}
+#moment.film74 .herald74{position:absolute;inset:0;margin:auto;z-index:2;width:min(38vw,43dvh);height:auto;opacity:0;filter:drop-shadow(0 0 22px #ffc555)}
+#moment.film74 .herald74:has(.prophet71){filter:brightness(.16) drop-shadow(0 0 12px #ffdb86)}
+#moment.film74 .wings74{width:min(85vw,98dvh)}

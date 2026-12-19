@@ -24,17 +24,6 @@ function growth25(i){
  return `${starPanel26(i)}<div class="train25"><b>Lv. ${l} · HP ${unitMax(i)} · 평타 ${basic25(i)}</b><span>${icon32('words')}말씀 ${w}</span>
  <button onclick="levelUp25(${i})" ${l>=50||stop||w<cost?'disabled':''}>${l>=50?'최고 레벨':stop?'전투 종료 후 성장':w<cost?'말씀 '+(cost-w)+' 부족':'레벨업 · 말씀 '+cost}</button></div>`
 }
-function hall25(){
- const book=ledger25(),j=journey()
- return `<header><div><small>THE CALLING　/　SUMMON</small><h2 id="hallTitle25">소환의 전당</h2></div><button onclick="byId('hall25').close()" aria-label="닫기">×</button></header>
- <div class="bank25">${stash32('box')} ${stash32('g')} ${stash32('words')}</div>
- <div class="portals25">
- ${portal26(0,1)}${portal26(1,1)}${portal26(0,10)}${portal26(1,10)}</div>
- <p>${j.fight?'전투를 마치면 다시 뽑을 수 있어.':'동료 '+j.met.length+' / 32 · '+icon32('friend')+'동료권 '+(book.friend||0)+' · '+icon32('rare')+'SR+권 '+(book.rare||0)+' · 동료 5명까지 중복 없이 자동 편성'}</p>
- <div class="demo28">무료 연출 미리보기 <button onclick="previewDraw28()">동료 10연속</button> <button onclick="previewDraw28(true)">장비 10연속</button></div><details><summary>확률과 비용 · 중복 보상</summary>대상 인물마다 같은 확률로 뽑아. 기본 32명 중 R 10명, SR 12명, SSR 8명, UR 2명. SSR 이상 없이 29회가 지나면 다음은 SSR 이상 확정이야. 중복 시 말씀 15개와 같은 동료 카드 1장을 받아. 도감에서 1장마다 별 하나를 올릴 수 있어. 6성 이후엔 카드 대신 공용 조각 1개를 받아. SR+권 → 동료권 → 공용 뽑기권 → 100 G 순으로 사용해. 장비는 공용권과 골드만 사용해.</details>
-  <small>퀘스트 완료 시 뽑기권 1장과 말씀 5개 · 공부 30분 보상 수령 시 말씀 10개</small>
- <div class="actions">${[[11,'동료 성장'],[12,'덱 편성'],[4,'무기고']].map(([n,label])=>`<button onclick="byId('hall25').close();openPage(${n})">${label}</button>`).join('')}</div>`
-}
 function summon25(){
  const el=byId('hall25')
  el.innerHTML=hall25()

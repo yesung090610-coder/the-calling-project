@@ -17,9 +17,10 @@ function previewDraw28(gear=false){
  })
  vision28(byId('moment'),list,gear,true)
 }
-function vision28(el,list,gear,demo=false){
+function vision28(el,list,gear,demo=false,settled=false){
  const best=list.reduce((a,b)=>a.rank>b.rank?a:b),many=list.length>1,peak=best.rank===(gear?6:3),high=best.rank>=(gear?4:2)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(!gear&&!reduced&&!settled)return invoke74(el,list,demo,best)
  const reveal=peak?2220:high?1860:1490
  const title=gear?'성전의 무기고':'부르심의 문'
  const cards=list.map((r,j)=>`<div class="leaf28 ${r===best?'prime28':''}" style="--tint:${r.tone};--flip:${reveal+135*j}ms"><div class="back28">✦</div><div class="front28">${r.art}<b>${r.title}</b><small>${r.note}</small></div></div>`).join('')
@@ -49,7 +50,7 @@ function vision28(el,list,gear,demo=false){
  if(hall&&hall!==btn)hall.onclick=()=>{el.close();summon25()}
  el.onclose=()=>{clear();if(!el.open&&btn===el.querySelector('button')){el.replaceChildren();el.className=''}el.onclose=null}
  if(!el.open)el.showModal()
- if(reduced){finish(true);return}
+ if(reduced||settled){finish(true);return}
  at(delay,()=>finish(false))
  if(!s.fx)return
  noteHz(98,.6,.055)
