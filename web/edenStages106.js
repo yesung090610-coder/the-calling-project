@@ -191,9 +191,29 @@ function edenStageTrack106(f){
  return '<div class="front44" style="--front44:#a6ddac"><div><b>에덴동산 · 1-'+n+'</b><span>적 웨이브 '+w+' / 3 · '+escortPower(f)+' / '+(edenSix108(f)?6:edenWave107(n,w,f.edenWaves107).slots.length)+'명 남음</span></div>'+
   '<ol aria-label="적 웨이브">'+edenRanks107.map((a,k)=>'<li '+(k===w-1?'aria-current="step"':'')+'><i>'+(k+1<w?'✓':k+1)+'</i><span>'+a+'</span></li>').join('')+'</ol></div>';
 }
+// Read the settled victory; the shortcut cannot unlock a stage or pay rewards.
+function nextEdenStage109(f){
+ if(exhibition56||!edenMinor106(f)||f.practice||f.enemy!==0||!f.prize||f.edenWaves107&&f.front44?.wave!==3)return null;
+ const next=f.edenStage106+1;
+ return edenStageAllowed106(next)?next:null;
+}
+function nextEdenButton109(f,focus=false){
+ const n=nextEdenStage109(f);
+ return n?'<button type="button" class="gold edenNext109"'+(focus?' autofocus':'')+' onclick="advanceEdenStage109('+n+')">다음 스테이지 · 1-'+n+'</button>':'';
+}
+function advanceEdenStage109(n){
+ const j=journey(),f=j.fight;
+ if(lockedTab||crossing21||battleExitPending105||tab!==8||!j.party.length||n!==nextEdenStage109(f)||!n||document.querySelector('.arena[aria-busy=true]'))return;
+ // Only the finished encounter is discarded. Progress and the loadout
+ // are already saved. The new encounter is opened by the standard gate.
+ document.getElementById('outcome39')?.close();
+ stopBattle105(f);
+ j.fight=null;
+ enterEdenStage106(n);
+}
 function edenStageEnding106(f){
  const n=f.edenStage106;
- return '<section class="starCard37"><strong>에덴동산 1-'+n+' 클리어</strong><p>'+esc(f.prize||'스테이지 완료')+'</p><button type="button" onclick="returnEdenStages106()">스테이지 목록</button></section>';
+ return '<section class="starCard37"><strong>에덴동산 1-'+n+' 클리어</strong><p>'+esc(f.prize||'스테이지 완료')+'</p><div class="edenAdvance109">'+nextEdenButton109(f)+'<button type="button" onclick="returnEdenStages106()">스테이지 목록</button></div></section>';
 }
 function returnEdenStages106(){
  const f=journey().fight;

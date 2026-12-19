@@ -9,7 +9,7 @@ const nodePanel={contains:()=>false},outLabel={},steps=[{},{}];
 const mapPan={clientWidth:430,getBoundingClientRect:()=>({left:0})};
 const mapNav={querySelector:x=>x==='output'?outLabel:steps[x.includes('-1')?0:1]};
 const mapDialog={...el(),querySelectorAll:()=>mapNodes,querySelector:x=>x==='.edenMapNav107'?mapNav:x==='#edenStagePanel107'?nodePanel:mapPan};
-const dom={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),battleExit105:prompt,edenStages106:mapDialog,bgmNow102:null}
+const dom={app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),outcome39:el(),battleExit105:prompt,edenStages106:mapDialog,bgmNow102:null}
 const memory=new Map(),timers=new Map(),animated={cancelled:0,cancel(){this.cancelled++}},board={busy:false,getAnimations:()=>[animated]}
 let serial=0
 const ctx=vm.createContext({
@@ -56,6 +56,7 @@ vm.runInContext(`(()=>{
   assert.equal(f.edenStage106,n);assert.equal(f.edenWaves107,1);assert.equal(f.front44.wave,1);assert(edenSix108(f));
   const layout=()=>JSON.stringify(f.field.escorts.flatMap((hp,k)=>hp?[k+1]:[]));
   for(let w=1;w<=3;w++){
+   assert.equal(nextEdenStage109(f),null);
    const plan=edenLine108(n,w,j.party.length,f.edenTier85); assert(!isBoss(f)&&!secondPhase(f)&&!edenKit93(f));
    assert.equal(layout(),'[1,2,3,4,5,6]');
    assert.equal(f.army.hp,plan.hp);
@@ -90,6 +91,29 @@ vm.runInContext(`(()=>{
   assert.equal(edenCleared106(p),n);assert(!j.fight.runStars37);
   assert.equal(balance(),wallet);assert(j.fight.prize.includes('1-'+(n+1)+' 열림'));
   assert(!outcomeStats39(j.fight).includes('outcomeStars39'));assert(!storyEnding(j.fight).includes('닫힌 동산'));
+  const next=n+1;
+  assert.equal(nextEdenStage109(f),next);
+  assert(storyEnding(f).includes('다음 스테이지 · 1-'+next));
+  assert.equal(nextEdenButton109({...f,enemy:1,hp:0}),'');
+  assert.equal(nextEdenButton109({...f,mode:'depth'}),'');
+  assert.equal(nextEdenButton109({...f,practice:true}),'');
+  assert.equal(nextEdenButton109({...f,front44:{wave:2}}),'');
+  if(n===1||n===9){
+   const out=document.getElementById('outcome39');
+   openOutcome39(f);assert(out.open&&out.innerHTML.includes('다음 스테이지 · 1-'+next));
+   const deck=j.party.slice(),oldAuto=autoEnabled38,oldPace=fastMode;
+   autoEnabled38=true;fastMode=true;
+   advanceEdenStage109(next+1);assert.equal(j.fight,f);
+   advanceEdenStage109(next);
+   const dest=j.fight;assert(dest&&dest!==f&&dest.edenStage106===next&&dest.front44.wave===1&&dest.turn===0);
+   assert.equal(bgmScene101,'eden');assert(!out.open);assert(autoEnabled38&&fastMode);
+   assert.equal(JSON.stringify(j.party),JSON.stringify(deck));
+   assert.equal(balance(),wallet);
+   advanceEdenStage109(next);assert.equal(j.fight,dest);assert.equal(balance(),wallet);
+   advanceEdenStage109(next+1);assert.equal(j.fight,dest);
+   autoEnabled38=oldAuto;fastMode=oldPace;
+  }
+
   validatePack(snapshot());leaveTrial();
  }
  assert(edenStageAllowed106(10));assert.equal(chapterStars37(0),0);
@@ -128,7 +152,7 @@ vm.runInContext(`(()=>{
  leaveTrial();enterEdenStage106(10);
  const before=[s.xp,s.g,ledger25().words];finish();
  assert.equal(p.chapter,1);assert.equal(s.xp,before[0]+50);assert.equal(s.g,before[1]+25);assert.equal(ledger25().words,before[2]+20);
- assert(j.fight.runStars37&1);assert(storyEnding(j.fight).includes('닫힌 동산'));validatePack(snapshot());leaveTrial();
+ assert(j.fight.runStars37&1);assert.equal(nextEdenStage109(j.fight),null);assert(!arena().includes('edenNext109'));assert(storyEnding(j.fight).includes('닫힌 동산'));validatePack(snapshot());leaveTrial();
  const paid=balance();enterEdenStage106(10);setupFront44(j.fight,3);finish();assert(j.fight.replay37);assert.equal(balance(),paid);validatePack(snapshot());leaveTrial();
  assert(edenStageAllowed106(10,{chapter:2,chapterStars37:{0:7}}));
  const pre={chapter:0};edenMigrate106(pre,{mode:'story',chapter:0,eden82:4});assert(edenStageAllowed106(10,pre));assert(!edenStageAllowed106(2,pre));assert.equal(edenCleared106(pre),0);
@@ -158,5 +182,5 @@ vm.runInContext(`(()=>{
  const saveTeam=j.party.slice();j.party=[10];ledger25().levels[10]=1;formation();
  enterEdenStage106(1);finish();assert.equal(j.fight.front44.wave,3);assert(j.fight.hp>0);
  leaveTrial();j.party=saveTeam;
- console.log('PASS Eden menu, 30 six-enemy formations, all 10 stage level bands, 27 actual plant waves across 9 sequential stages, v105 exit/re-entry, late save/import, no duplicate rewards, exact original 3-wave finale and legacy migration');
+ console.log('PASS Eden menu, 30 six-enemy formations, all 10 stage level bands, 27 actual plant waves across 9 sequential stages, v105 exit/re-entry, late save/import, no duplicate rewards, exact original 3-wave finale, next-stage flow, double-click protection and legacy migration');
 })()`,ctx)

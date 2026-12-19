@@ -36,3 +36,10 @@
 @keyframes resultIn39{0%,24%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
 @keyframes chips39{0%{opacity:0;transform:rotate(var(--angle)) translateX(14px) rotate(45deg)}29%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateX(var(--reach)) rotate(110deg)}}
 @media(max-width:350px){.resultStrip39 button{margin-inline-start:0}.outcomeActions39 button{font-size:.8rem;padding-inline:.6rem}}
+
+.edenAdvance109{display:flex;flex-wrap:wrap;gap:.5rem}
+.edenNext109{white-space:normal;min-height:44px}
+@media(max-width:480px){
+ #outcome39 .outcomeActions39>.edenNext109{flex:1 0 100%}
+ .edenAdvance109>.edenNext109{width:100%}
+}
