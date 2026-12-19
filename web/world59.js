@@ -62,6 +62,7 @@ function launch59(start='shop'){
  screen.addEventListener('webglcontextlost',()=>screen.remove())
  let page=start,index=0,offset=0,focus=-1,notice='',buttons=[],filter=-1,W,H,confirm=-1
  const icons=new Map(),cache=new Map(),gold='#ffdf94',white='#fff8e8',dark='#11182a'
+ const atlas75=new Image();atlas75.onload=()=>{if(screen.isConnected)paint()};atlas75.src="icons75.webp"
  function art(src,x,y,w,h,alpha=1){
   if(!cache.has(src)){
    const im=new Image();cache.set(src,im);im.onload=()=>{if(screen.isConnected)paint()};im.src=src
@@ -307,11 +308,13 @@ function launch59(start='shop'){
     shade.addColorStop(0,color+'64');shade.addColorStop(.7,color+'ed');shade.addColorStop(1,'#0a1124')
     rect(x,y,w,h,shade,'#c6a477',13)
     const r=Math.min(23,h*.22),cy=y+h*.36
+    if(!paintIcon75(c,atlas75,pageArt75[id],x+w/2,cy,Math.min(82,h*.68,w*.88))){
     rect(x+w/2-r,cy-r,r*2,r*2,'#08172ec9','#ffd38b',r)
     c.save();c.translate(x+w/2-r*.64,cy-r*.64);c.scale(r/19,r/19)
     c.strokeStyle=gold;c.lineWidth=2;c.lineJoin='round';c.lineCap='round'
     c.stroke(new Path2D(sectionStyle[id][2]));c.restore()
-    label(id===8&&j.fight?'전투 복귀':sectionStyle[id][1],x+w/2,y+h*.78,16,white,w-10)
+    }
+    label(id===11?'동료 성장 · 업적':id===8&&j.fight?'전투 복귀':sectionStyle[id][1],x+w/2,y+h*.78,16,white,w-10)
     c.restore()
     buttons.push([x,y,w,h,()=>canvasPage63(id)?change(id):leave(()=>openRoute21(id))])
    })

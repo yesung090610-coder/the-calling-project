@@ -37,6 +37,7 @@ function navLayer62(){
  const uniform=(key,n)=>gl.uniform1f(gl.getUniformLocation(program,key),n)
  canvas.setAttribute('aria-hidden','true')
  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:fill;image-rendering:auto'
+ const icons75=new Image();icons75.onload=()=>render();icons75.src="icons75.webp"
  let nav
  function draw(over=-1){
   uniform('hovered',over)
@@ -53,7 +54,8 @@ function navLayer62(){
    const path=b.querySelector('path')?.getAttribute('d'),center=(i+.5)*cell
    const tall=cell<130
    c.fillStyle=c.strokeStyle=i===active?'#ffda8b':'#d8e6fa'
-   if(path){
+   const icon=b.dataset.art75
+   if(path&&!(icon&&paintIcon75(c,icons75,+icon,center-(tall?0:44),tall?18:h/2,tall?34:42))){
     c.save();c.translate(center-(tall?10:53),tall?6:h/2-10);c.scale(.84,.84)
     c.lineWidth=1.9;c.lineJoin='round';c.lineCap='round';c.stroke(new Path2D(path));c.restore()
    }

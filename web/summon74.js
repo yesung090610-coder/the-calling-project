@@ -23,14 +23,14 @@ function hall25(){
  return `<div class="sanctuary74">
  <header><button aria-label="닫기" onclick="${tour74?"location.href='/'":"byId('hall25').close()"}">‹</button><div><small>THE CALLING</small><h2 id="hallTitle25">부르심의 성전</h2></div>
  <div class="wallet74">${tour74?'무료 체험':stash32('box')+stash32('g')}</div></header>
- <div class="tabs74">${['동료 소환','장비 소환'].map((name,k)=>`<button aria-pressed="${type===k}" onclick="gear74=${k};summon25()">${name}</button>`).join('')}</div>
+ <div class="tabs74">${['동료 소환','장비 소환'].map((name,k)=>`<button aria-pressed="${type===k}" onclick="gear74=${k};summon25()">${emblem75(k?14:1)}${name}</button>`).join('')}</div>
  <div class="altar74">${type?'<div class="chest74">'+chestArt()+'</div>':book74()}</div>
  <div class="base74">
  ${tour74?'<b>연출 미리보기 · 소모 및 지급 없음</b>':`<div class="pity74">${type?'전설':'SSR'} 이상 보장까지 <b>${type?50-s.pity:30-(l.pity||0)}회</b><progress value="${type?s.pity:l.pity||0}" max="${type?50:30}"></progress></div>
  <div class="fees74">${j.fight?'전투를 마치면 소환할 수 있어요':type?'공용 뽑기권 · 골드 사용':'동료 '+j.met.length+' / 32　 SR+권 '+(l.rare||0)+'　 동료권 '+(l.friend||0)}</div>
  <div class="summons74">${draw(1)}${draw(10)}</div>`}
  <div class="links74">${tour74?'':'<button onclick="panel74(1)">무료 미리보기</button><button onclick="panel74(2)">확률과 비용</button>'}
- ${tour74?choices74():[11,12,4].map((id,k)=>`<button onclick="byId('hall25').close();openPage(${id})">${['동료 성장','덱 편성','무기고'][k]}</button>`).join('')}</div></div>
+ ${tour74?choices74():[11,12,4].map((id,k)=>`<button onclick="byId('hall25').close();openPage(${id})">${emblem75([0,9,14][k])}${['동료 성장','덱 편성','무기고'][k]}</button>`).join('')}</div></div>
  <div class="sheet74" hidden></div></div>`
 }
 function choices74(){

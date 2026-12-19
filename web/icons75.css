@@ -1,0 +1,22 @@
+.art75,#moment.companion42 .compNav42 button::before {
+ display:inline-block;vertical-align:middle;flex:none;width:1.6em;height:1.6em;
+ background:url("icons75.webp") no-repeat;background-size:400% 400%;
+ pointer-events:none;filter:drop-shadow(0 2px 1px #06081ab0)
+}
+#app .rail20 .charm20 i .art75{position:absolute;width:112%;height:112%;z-index:1}
+#app .rail20 .charm20 span{z-index:2}
+#app .worldNav20 button .art75{width:clamp(31px,min(6vw,6dvh),52px);height:auto;aspect-ratio:1}
+#app .hudRight20 button:has(.art75){gap:2px;padding-block:2px}
+#hall25 .art75{margin:-.25em .24em -.22em 0}
+#moment.companion42 .compNav42 button::before{content:"";margin-right:3px;background-position:0 0}
+#moment.companion42 #compTab42-1::before{background-position:33.333% 0}
+#moment.companion42 #compTab42-2::before{background-position:100% 33.333%}
+@media(max-width:500px){
+ #app .hudRight20 button:has(.art75){font-size:0;width:32px;justify-content:center}
+ #app .hudRight20 .art75{width:30px;height:30px}
+ #moment.companion42 .compNav42 button::before{display:block;margin:auto}
+ #hall25 .tabs74 button{padding-inline:5px}
+}
+@media(max-height:500px){
+ #app .worldNav20 button .art75{width:25px}
+}
