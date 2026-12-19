@@ -48,10 +48,11 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
   const load=clamp(t/.55);
   glow(from[0],from[1],size*.63,.37*load*(1-clamp((t-.6)*2.5)));
   if(t<.37)return;
-  const p=clamp((t-.37)/.63)**1.68;
+  const p=clamp((t-(cinematic?.79:.37))/(cinematic?.21:.63))**1.12;
+  if(cinematic&&p<=0)return;
   for(const k of [1,-1]){
    const pts=Array.from({length:14},(_,i)=>{const u=clamp(p-i*.0175),a=route(u);return [a[0],a[1]+k*size*(.30*(1-u)+.03)];});
-   for(let i=1;i<pts.length;i++)path([pts[i-1],pts[i]],color((1-i/15)*.47),Math.max(1,(1-i/15)*size*.18));
+   for(let i=1;i<pts.length;i++)path([pts[i-1],pts[i]],color((1-i/15)*(cinematic?.33:.47)),Math.max(1,(1-i/15)*size*.18));
    const [x,y]=pts[0],d=from[0]>=to[0]?1:-1;
    path([[x+d*size*.22,y+k*size*.12],[x+d*size*.14,y-k*size*.075],[x-d*size*.15,y-k*size*.08],[x+d*size*.045,y+k*size*.045]],color(.83),1,white);
   }

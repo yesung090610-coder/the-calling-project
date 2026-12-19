@@ -82,7 +82,7 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
  const contactFx=kit&&(p==='bite'?hit>0:p==='fruit'?hit>0||m.edenGazed84:m.edenImpactIds94?.length)?edenSkillFx93(stage,source,edenSkillTargets93(stage,m,target),p,pace,at):null;
  // The rig is a rendering-only child. Reuse the exact contact clock used by HP.
  const rig=edenV84(f)&&f.front44?.wave===3&&!swarm&&(p==='bite'||coil||kit&&p==='fruit')&&(hit>0||m.edenImpactIds94?.length||m.edenGazed84)&&!m.edenCut?source?.querySelector('.edenSerpentRig92'):null;
- const recover=300;
+ const recover=kit?(coil?575:p==='bite'?420:350):300;
  if(rig){
   rig.style.setProperty('--serpent-warn-ms',at/pace+'ms');
   rig.style.setProperty('--serpent-strike-ms',recover/pace+'ms');

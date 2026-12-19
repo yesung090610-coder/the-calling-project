@@ -18,7 +18,7 @@ function edenStage95(g,w,h,from,marks,p,shot,age){
  };
  if(b){
   // Long ink wash like the wake of a whip, anchored to where the head was, not a projectile from UI center.
-  const prog=on?1:c((t-.28)/.72)**1.72, spread=on?a:e(c((t-.18)/.41));
+  const prog=on?1:c((t-.77)/.23)**1.34, spread=on?a:e(c((t-.77)/.21));
   const pts=[];
   for(let i=0;i<=26;i++){
    const u=i/26*prog,x=mix(from[0],w0,u),y=mix(from[1],h0,u)-Math.sin(u*Math.PI)*s*.88+Math.sin(u*13.2)*s*.07;
@@ -42,8 +42,20 @@ function edenStage95(g,w,h,from,marks,p,shot,age){
  }
  if(!f){
   // An actual moving earthen cross-section: fault, exposed stone faces, airborne turf and layered dust.
-  const tele=on?1:e(c((t-.16)/.42));
-  const travel=on?1+c(t*2.45)*.49:c((t-.40)/.60)**1.42;
+  const tele=on?1:e(c((t-.61)/.35));
+  // Start with ground buckling under the actual tail, then push that mass across the field.
+  const lift=on?1:c((t-.72)/.28), blow=on?e(c(t*2.2)):lift*.34, dust=on?a:lift*.34;
+  if(lift>0){
+   const [ox,oy]=from, reach=s*(.38+blow*1.25);
+   fog(ox,oy+3,reach*1.33,s*(.13+blow*.35),[[0,rgba('226,157,91',dust*.82)],[.38,rgba('172,104,66',dust*.53)],[1,rgba('100,57,31',0)]]);
+   for(let k=0;k<15;k++){
+    const x=ox+dir*reach*(.12+rnd(k,20))+(rnd(k,17)-.6)*s*.27;
+    const y=oy+(rnd(k,14)-.5)*s*.20-s*(.15+rnd(k,12)*.42)*Math.sin(blow*2.7);
+    const q=(2+rnd(k,23)*6)*(1-blow*.55);
+    ray([[x-q,y],[x-q*.38,y-q*.7],[x+q*.54,y-q*.34],[x+q*.84,y+q*.28],[x-q*.13,y+q*.49]],rgba('244,180,112',dust*.69),.66,rgba('105,61,37',dust*.91));
+   }
+  }
+  const travel=on?1+c(t*2.45)*.49:c((t-.74)/.26)**1.34;
   const hem=h*.44,base=h*.91, wallX=y=>mix(from[0],cx,travel)+dir*((base-y)*.32+s*.11*Math.sin(y/h*11));
   const row=y=>from[0]+dir*(Math.abs(cx-from[0])+w*.13)+(base-y)*dir*.32;
   const shadow=g.createLinearGradient(0,hem,0,h);
