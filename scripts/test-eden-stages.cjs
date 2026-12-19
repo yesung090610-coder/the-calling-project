@@ -57,10 +57,10 @@ vm.runInContext(`(()=>{
   const layout=()=>JSON.stringify(f.field.escorts.flatMap((hp,k)=>hp?[k+1]:[]));
   for(let w=1;w<=3;w++){
    assert.equal(nextEdenStage109(f),null);
-   const plan=edenLine108(n,w,j.party.length,f.edenTier85); assert(!isBoss(f)&&!secondPhase(f)&&!edenKit93(f));
+   const plan=edenLine108(n,w,j.party.length,f.edenTier85,edenTempo111(f)); assert(!isBoss(f)&&!secondPhase(f)&&!edenKit93(f));
    assert.equal(layout(),'[1,2,3,4,5,6]');
    assert.equal(f.army.hp,plan.hp);
-   if(n>1)assert(plan.hp>edenLine108(n-1,w,j.party.length,f.edenTier85).hp);
+   if(n>1)assert(plan.hp>edenLine108(n-1,w,j.party.length,f.edenTier85,edenTempoStage111(n-1)).hp);
    assert.equal(JSON.stringify(f.field.escorts.map((v,k)=>edenLevel93(f,k+1))),JSON.stringify(Array(6).fill(edenLevels108[n-1])));
    assert.equal(JSON.stringify(f.field.escorts.map((v,k)=>canAim32(f,k+1))),'[true,true,true,false,false,false]');
    assert.equal(JSON.stringify(enemyTargets35(f,1,'enemies')),'[1,2,3]');
@@ -160,7 +160,7 @@ vm.runInContext(`(()=>{
  // Old v106 stage 8 uses the saved enemies as the new first group.
  p.chapter=0;p.edenCleared106=7;
  enterEdenStage106(8);const legacyRun=j.fight;
- delete legacyRun.edenWaves107;delete legacyRun.edenSix108;setupFront44(legacyRun,2);
+ delete legacyRun.edenTempo111;delete legacyRun.edenWaves107;delete legacyRun.edenSix108;setupFront44(legacyRun,2);
  legacyRun.field.escorts[0]-=1;
  legacyRun.field.hp[0]-=1;legacyRun.hp=teamHP25(legacyRun);
  legacyRun.turn=4;legacyRun.meters[0]=2;
@@ -173,11 +173,32 @@ vm.runInContext(`(()=>{
  leaveTrial();
  // A v107 three-wave save continues using the old formations without
  // modifying any recorded progress, meters, or already-taken damage.
- enterEdenStage106(8);const prior=j.fight;delete prior.edenSix108;
+ enterEdenStage106(8);const prior=j.fight;delete prior.edenTempo111;delete prior.edenSix108;
  prior.turn=7;setupFront44(prior,2);prior.field.escorts[1]-=1;
  const frozen=JSON.stringify(prior);validatePack(snapshot());edenMigrate106(p,prior);
  assert.equal(JSON.stringify(prior),frozen);assert.equal(escortPower(prior),5);
  finish();assert.equal(p.edenCleared106,8);assert(!j.fight.runStars37);
+ leaveTrial();
+ // A v109 six-enemy fight resumes with its old later-wave HP and power.
+ enterEdenStage106(8);const older108=j.fight;delete older108.edenTempo111;
+ older108.turn=7;setupFront44(older108,2);validatePack(snapshot());
+ older108.turn++;setupFront44(older108,3);assert.equal(older108.army.hp,11);
+ assert.equal(edenRainBonus111(older108),0);validatePack(snapshot());leaveTrial();
+ // A newly started late stage keeps the original gold target and gains a
+ // stronger telegraph that a hit to the gold target can cancel.
+ enterEdenStage106(9);const tempo=j.fight;assert(edenTempo111(tempo));
+ tempo.turn=5;setupFront44(tempo,3);tempo.turn++;
+ const rain=intent31(tempo);assert.equal(rain.edenPattern84,'rain');
+ assert.equal(tempo.army.hp,14);assert.equal(edenRainBonus111(tempo),21);
+ assert(edenGuide84(tempo).includes('강한 가시비 예고'));
+ const fullReply=incoming(tempo),miss=edenCut84(tempo,{...rain},[],false,fullReply,[]);
+ const blocked=edenCut84(tempo,{...rain},[{k:rain.edenAnchor,damage:1}],false,fullReply,[]);
+ assert.equal(miss,fullReply);assert.equal(blocked,fullReply-27);
+ const savedTempo=validatePack(snapshot());assert.equal(savedTempo.game.journey.fight.edenTempo111,true);
+ for(const invalid of [false,1,"yes"]){
+  const copy=JSON.parse(snapshot());copy.game.journey.fight.edenTempo111=invalid;
+  assert.throws(()=>validatePack(JSON.stringify(copy)));
+ }
  leaveTrial();
  const saveTeam=j.party.slice();j.party=[10];ledger25().levels[10]=1;formation();
  enterEdenStage106(1);finish();assert.equal(j.fight.front44.wave,3);assert(j.fight.hp>0);

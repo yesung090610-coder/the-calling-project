@@ -42,7 +42,17 @@ const edenSix108=f=>edenV85(f)&&f.edenSix108===true&&Number.isInteger(f.edenStag
 const edenFinalSix108=f=>edenSix108(f)&&f.edenStage106===10&&f.front44?.wave===3;
 const edenTargetKey108=(f,k)=>edenSwarm83(f)?/^[1-6]$/.test(k):(edenFinalSix108(f)?/^[0-5]$/:/^[0-4]$/).test(k);
 const edenReserve108=[1,2,3,4,5,6];
-function edenLine108(n,w,party,tier){
+// Freeze the tuned middle/late Eden stages at entry. Pre-patch fights
+// retain their stats through the entire run, not just the current wave.
+const edenTempoStage111=n=>n>=3&&n<=9;
+const edenTempo111=f=>edenSix108(f)&&f.edenTempo111===true&&edenTempoStage111(f.edenStage106);
+function edenRainBonus111(f){
+ const n=f.edenStage106;
+ if(!edenTempo111(f)||f.front44.wave!==3||n<7)return 0;
+ const party=size30();
+ return Math.floor((9+4*(n-6))*(party===1?0:party===2?.50:1));
+}
+function edenLine108(n,w,party,tier,tempo=false){
  if(n===10&&w===3){
   // Add one familiar escort to the full five-companion encounter. The
   // serpent keeps its original HP scaling and its complete boss kit.
@@ -50,13 +60,15 @@ function edenLine108(n,w,party,tier){
  }
  // Keep the introductory three full waves beatable even for a solo
  // beginner. Equal level does not preclude a tougher wave or unit role.
- return {count:6,max:1,stage:0,hp:n+1+w-1,elite36:0};
+ const boost=!tempo||party===1?0:party===2?Number(n>=7&&w===3):n<=4?Number(w===3):n<=6?Number(w>=2):1+Number(w===3);
+ return {count:6,max:1,stage:0,hp:n+w+boost,elite36:0};
 }
 function edenAttack108(f,m){
  const w=f.front44.wave,lv=edenLevelAt108(f.edenStage106),team=size30();
  const base=1+Math.floor((lv-1)*.36)+Number(w===3)+Number(lv>=9&&team>=4);
  const special=m.edenPattern84==='rain'?1+Math.floor(lv/6):m.edenPattern84==='dart'&&lv>=6?1:0;
- return base+special;
+ const tempo=edenTempo111(f)&&team>=3?(f.edenStage106<=4?Number(w===3):f.edenStage106<=6?Number(w>=2):1+Number(w===3)):0;
+ return base+special+tempo+(m.edenPattern84==='rain'?edenRainBonus111(f):0);
 }
 function edenStory106(f){return f?.mode==='story'&&f.chapter===0;}
 function edenMinor106(f){return edenStory106(f)&&Number.isInteger(f.edenStage106)&&f.edenStage106>=1&&f.edenStage106<=9;}

@@ -33,7 +33,7 @@ function edenCut84(f,m,strikes,skill,reply,tags){
  if(p==='fruit'&&skill&&strikes.some(h=>h.k===m.edenAnchor&&h.damage>0)){m.edenCut=true;tags.push('선악과의 유혹 차단');return 0;}
  if((p!=='rain'&&(p!=='gaze'||!skill))||!strikes.some(h=>h.k===m.edenAnchor&&h.damage>0))return reply;
  m.edenCut=true;tags.push(p==='rain'?'가시비 차단 · 예고 차단':'유혹 차단 · 예고 차단');
- return Math.max(0,reply-(edenExtra84[p]||0));
+ return Math.max(0,reply-(edenExtra84[p]||0)-(p==='rain'?edenRainBonus111(f):0));
 }
 function edenGaze84(f,i=null){const a=f?.edenGaze84;return edenV84(f)&&f.front44?.wave===3&&Array.isArray(a)&&a[1]>=f.turn&&(i==null||a[0]===i)?a:null;}
 function edenRedirect84(f,i,mark,damage,tags){
@@ -53,7 +53,7 @@ function edenAfter84(f,m,target,tags){
 function edenGuide84(f){
  if(!f.hp||!f.enemy)return '';
  const w=edenKitWave107(f),m=intent31(f),p=m.edenPattern84,k=m.edenAnchor??0,label=edenFoe82(f,k),a=edenGaze84(f);
- const [head,tip]=p==='rain'?['가시비 예고','금빛 표적 '+label+'에 평타나 공격 스킬을 맞혀 가시비를 끊어.']:p==='gaze'?['유혹의 눈빛','금빛 표적 '+label+'에 공격 스킬을 맞혀 유혹을 끊어.']:p==='coil'?['똬리 돌진','전열을 향해 강하게 돌진해. 보호막이나 회복으로 대비해.']:w<3?shield32(f)?['전열 잠금','앞 덤불을 모두 걷어야 뒤 엉겅퀴를 조준할 수 있어.']:['후열 조준','엉겅퀴는 먼 거리에서 가시를 던져.']:['에덴의 뱀','유혹에는 공격 스킬을, 돌진에는 보호를 준비해.'];
+ const [head,tip]=p==='rain'?[edenRainBonus111(f)?'강한 가시비 예고':'가시비 예고','금빛 표적 '+label+'에 평타나 공격 스킬을 맞혀 가시비를 끊어.']:p==='gaze'?['유혹의 눈빛','금빛 표적 '+label+'에 공격 스킬을 맞혀 유혹을 끊어.']:p==='coil'?['똬리 돌진','전열을 향해 강하게 돌진해. 보호막이나 회복으로 대비해.']:w<3?shield32(f)?['전열 잠금','앞 덤불을 모두 걷어야 뒤 엉겅퀴를 조준할 수 있어.']:['후열 조준','엉겅퀴는 먼 거리에서 가시를 던져.']:['에덴의 뱀','유혹에는 공격 스킬을, 돌진에는 보호를 준비해.'];
  return (edenKit93(f)?edenGuide93(f,p,label):`<div class="edenGuide82${m.special?' alert82':''}"><b>${head}</b><span>${tip}</span></div>`)+(a?`<div class="edenGaze84"><b>${allies[a[0]][0]} · 유혹 표식</b><span>다음 공격은 다른 조준 가능 적에게 향해. 다른 적이 없으면 공격 피해가 25% 줄어.</span></div>`:'');
 }
 function edenPlant84(f,k,label){

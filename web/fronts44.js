@@ -27,8 +27,8 @@ const beforeFinal44=f=>fronts44(f)&&(f.front44.wave<3||regionMinor110(f))
 const fullLine44=f=>siege43(f)||fronts44(f)
 const waveTurn44=f=>fronts44(f)?f.turn-f.front44.start:f.turn
 const wavesLabel44=f=>regionMinor110(f)?regionLabels110(f.chapter,f.regionStage110):[...profile44(f).slice(1,3),rival(f)[0]]
-function lineSpec44(mode,k,w,n,eden=0,edenTier=0,edenStage=0,edenWaves,edenSix=false){
- if(mode==='story'&&k===0&&eden===4&&edenSix&&edenStage>=1&&edenStage<=10)return edenLine108(edenStage,w,n,edenTier)
+function lineSpec44(mode,k,w,n,eden=0,edenTier=0,edenStage=0,edenWaves,edenSix=false,edenTempo=false){
+ if(mode==='story'&&k===0&&eden===4&&edenSix&&edenStage>=1&&edenStage<=10)return edenLine108(edenStage,w,n,edenTier,edenTempo)
  if(mode==='story'&&k===0&&eden===4&&edenStage>=1&&edenStage<=9)return edenLine106(edenStage,n,edenTier,w,edenWaves)
  if(mode==='story'&&k===0&&eden===4)return edenLine85(n,w,edenTier)
  if(mode==='story'&&k===0&&eden===3&&w<3)return {count:6,max:1,stage:0,hp:(n===1?3:n<4?5:7)+(w-1),elite36:0}
@@ -47,11 +47,12 @@ function lineSpec44(mode,k,w,n,eden=0,edenTier=0,edenStage=0,edenWaves,edenSix=f
 function startFront44(f){
  if(f.mode==='story'&&f.chapter===0){f.eden82=4;f.edenTier85=edenTier85()}
  if(edenMinor106(f))f.edenWaves107=1
+ if(edenSix108(f)&&edenTempoStage111(f.edenStage106))f.edenTempo111=true
  setupFront44(f,1)
  f.log=profile44(f)[0]+' · '+fightName(f)+' 등장'
 }
 function setupFront44(f,w){
- const {count,max,stage,hp,elite36}=lineSpec44(f.mode,f.chapter??f.depth,frontKit110(f,w),size30(),f.eden82,f.edenTier85,f.edenStage106,f.edenWaves107,edenSix108(f))
+ const {count,max,stage,hp,elite36}=lineSpec44(f.mode,f.chapter??f.depth,frontKit110(f,w),size30(),f.eden82,f.edenTier85,f.edenStage106,f.edenWaves107,edenSix108(f),edenTempo111(f))
  f.front44={wave:w,start:f.turn}
  manualAim38=null
  if(dungeon26(f))f.wave=w

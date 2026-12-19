@@ -99,6 +99,7 @@ function validatePack(raw){
   if(f.regionStage110!=null&&(!regionRun110(f)||!f.front44||!regionAllowed110(f.chapter,f.regionStage110,p)||regionMinor110(f)&&(f.runStars37!=null||f.newStars37!=null||f.replay37!=null)))throw Error()
   if(f.edenStage106!=null&&(!nat(f.edenStage106)||f.edenStage106<1||f.edenStage106>10||!edenV85(f)||!f.front44||!edenStageAllowed106(f.edenStage106,p)))throw Error()
   if(f.edenSix108!=null&&(!edenSix108(f)||edenMinor106(f)&&f.edenWaves107!==1))throw Error()
+  if(f.edenTempo111!=null&&!edenTempo111(f))throw Error()
   if(f.edenWaves107!=null&&(!edenMinor106(f)||![1,2].includes(f.edenWaves107)))throw Error()
   if(edenMinor106(f)&&(f.runStars37!=null||f.newStars37!=null||f.replay37!=null))throw Error()
   if(f.eden82!=null&&(!eden82(f)||!f.front44))throw Error()
@@ -111,7 +112,7 @@ function validatePack(raw){
   if(f.front44!=null){
    const z=f.front44
    if(!dict(z)||!fronts44(f)||!nat(z.start)||z.start>f.turn||f.mode==='depth'&&f.wave!==z.wave)throw Error()
-   const a=lineSpec44(f.mode,f.chapter??f.depth,frontKit110(f,z.wave),g.journey.party.length||1,f.eden82,f.edenTier85,f.edenStage106,f.edenWaves107,edenSix108(f))
+   const a=lineSpec44(f.mode,f.chapter??f.depth,frontKit110(f,z.wave),g.journey.party.length||1,f.eden82,f.edenTier85,f.edenStage106,f.edenWaves107,edenSix108(f),edenTempo111(f))
    if(!f.army||f.army.stage!==a.stage||f.army.hp!==a.hp||f.army.elite36!==a.elite36||f.max!==a.max||f.enemy>f.max||!f.enemy&&(((!edenMinor106(f)||f.edenWaves107)&&z.wave!==3)||f.field?.escorts?.some(Boolean)))throw Error()
    if(edenMinor106(f)){
     const route=edenWave107(f.edenStage106,z.wave,f.edenWaves107),slots=f.field?.escorts,positions=edenSix108(f)?edenReserve108:route.slots
