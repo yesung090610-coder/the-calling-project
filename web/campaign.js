@@ -59,6 +59,7 @@ function region(f){
  return regionRun110(f)?chapters[f.chapter][0]+' · 스테이지 '+regionNum110(f.regionStage110):edenMinor106(f)?'에덴동산 1-'+f.edenStage106:tower27(f)?'시련의 탑 '+f.floor+'층':dungeon26(f)?depths26[f.depth][0]:f.practice?'연습장':f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
 }
 function victoryPrize(f){
+ stageEarn112(f);
  if(regionMinor110(f))return regionPrize110(f,progression());
  if(edenMinor106(f))return edenStagePrize106(f,progression());
  if(eden82(f)&&exhibition56){f.replay37=true;f.runStars37=1+(journey().party.every(i=>f.field.hp[i]>0)?2:0)+(f.turn<=turnGoal37(0,f)?4:0);f.newStars37=0;return '에덴 체험 완료 · 별 '+countStars37(f.runStars37)+'/3 · 보상·저장 없음'}

@@ -58,6 +58,7 @@ function validatePack(raw){
  if(p?.edenCleared106!=null&&(!nat(p.edenCleared106)||p.edenCleared106>9)||p?.edenLegacy106!=null&&p.edenLegacy106!==true)throw Error()
  if(p?.regionClears110!=null&&(!dict(p.regionClears110)||!Object.entries(p.regionClears110).every(([i,n])=>String(+i)===i&&regionId110(+i)&&+i<=p.chapter&&nat(n)&&n<=9)))throw Error()
  if(p?.regionLegacy110!=null&&(!regionId110(p.regionLegacy110)||p.regionLegacy110>p.chapter))throw Error()
+ if(p?.stageStars112!=null&&(!dict(p.stageStars112)||!Object.entries(p.stageStars112).every(([key,mask])=>{const m=/^(0|[1-9]|1[01]):([1-9]|10)$/.exec(key);if(!m||![1,3,5,7].includes(mask))return false;const i=+m[1],n=+m[2];return i<p.chapter||i===p.chapter&&n<10&&n<=(i===0?p.edenCleared106||0:p.regionClears110?.[i]||0)})))throw Error()
  if(p?.chapterStars37!=null&&(!dict(p.chapterStars37)||!Object.entries(p.chapterStars37).every(([k,v])=>String(+k)===k&&indexes([+k],12)&&[1,3,5,7].includes(v))))throw Error()
  if(!indexes([c.subject??0],6)||c.subjects&&Object.values(c.subjects).some(v=>v.length!==6))throw Error()
  if(g.weather19!=null&&!indexes([g.weather19],6)||g.weekSeen!=null&&!validDay(g.weekSeen))throw Error()
@@ -80,6 +81,7 @@ function validatePack(raw){
    if(!en||typeof en!=='object'||Array.isArray(en)||!Object.entries(en).every(([k,e])=>edenTargetKey108(f,k)&&+k<=f.field.escorts.length&&e&&typeof e==='object'&&!Array.isArray(e)&&Object.entries(e).every(([n,v])=>['bleed','stun','silence','weaken'].includes(n)&&nat(v)&&v>=1&&v<=2))||![ward??0,wardTurns??0,stunReady??0].every(nat)||(ward??0)>10||(wardTurns??0)>2)throw Error()
   }
   if(f.replay37!=null&&(f.mode!=='story'||f.replay37!==true||!nat(f.chapter)||f.chapter>=p.chapter))throw Error()
+  if(f.stageRun112!=null&&(f.mode!=='story'||f.practice||f.enemy!==0||!f.hp||![1,3,5,7].includes(f.stageRun112)||!p.stageStars112?.[stageKey112(f.chapter,storySlot112(f))]))throw Error()
   if(f.runStars37!=null&&(f.mode!=='story'||f.enemy!==0||![1,3,5,7].includes(f.runStars37)||!nat(f.newStars37)||(f.newStars37&f.runStars37)!==f.newStars37))throw Error()
   if(f.depthCurve36!=null&&(f.mode!=='depth'||f.depthCurve36!==true))throw Error()
   if(f.mode==='depth'&&(!indexes([f.depth],6)||!Array.isArray(f.queue)||!f.queue.every(i=>g.journey.party.includes(i))||!nat(f.wave)||f.wave<1||f.wave>3||![f.bleed??0,f.silence??0,f.shield??0].every(nat)))throw Error()

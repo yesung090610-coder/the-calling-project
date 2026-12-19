@@ -16,3 +16,17 @@
 .retry37{min-height:2.55rem}
 .pin22 .pinStars37{display:block;font-size:.75rem;color:#ffdc89}
 @media(max-width:460px){.pin22 .pinStars37{font-size:.66rem}.starCard37{padding:.5rem .55rem}}
+
+/* Stage route records: readable, fixed-contrast score directly below its node. */
+.stageBadge112{display:inline-flex;align-items:center;justify-content:center;gap:.23em;white-space:nowrap;line-height:1.25;font:700 .88rem/1.25 system-ui,sans-serif;color:#ffedbb;font-variant-numeric:tabular-nums}
+.stageBadge112 .stageGlyph112{color:#ffdb78;letter-spacing:0}
+.edenRouteNode107 .stageBadge112{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);background:#192c25f7;padding:2px 5px;border-radius:5px;text-shadow:none;font-size:.8rem;pointer-events:none}
+.regionRoute110 .stageBadge112{color:#fff0c7}
+.stagePrep112,.stageResult112{box-sizing:border-box;text-align:left;grid-column:1/-1;background:#192529;color:#f3eddd;border:1px solid #56645d;border-radius:9px;padding:8px 11px;line-height:1.4}
+.stagePrep112 ul{display:flex;flex-wrap:wrap;list-style:none;gap:3px 16px;margin:5px 0;padding:0}
+.stagePrep112 li,.stagePrep112 small,.stageResult112 small{font-size:.875rem;color:#e6e2d3}
+.stagePrep112 li span{color:#ffe099}
+.stageResult112{margin:.45rem 0}
+.stageResult112>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stageResult112>div>span:last-child{margin-left:auto;font-size:.875rem;color:#d8dbda}
+@media(max-width:570px){.regionRoute110 ol{grid-template-columns:repeat(3,minmax(0,1fr))}.regionRoute110 button span,.regionRoute110 button .stageBadge112{font-size:.875rem}.regionRoute110 li button{min-height:64px}.stagePrep112,.stageResult112{padding:7px 9px}}

@@ -126,7 +126,7 @@ function reflection14(i){
  return `<section class="reflection14"><small>${place} · ${ref} · 창작 대사</small><p>본문 요약　${chapters[i][3]}</p><h3>${allies[a][0]}　“${lines14[i][1]}”</h3><p>${lands22[i][5]}</p><textarea aria-label="이 장의 묵상" maxlength="1000" placeholder="묵상 한 줄 · 자동 저장" oninput="rememberVerse(${i},this.value)">${esc(s.reflections?.[i]||'')}</textarea></section>`
 }
 function rememberVerse(i,value){s.reflections??={};s.reflections[i]=value;save()}
-function storyEnding(f){if(regionMinor110(f))return f.enemy?'':regionEnding110(f);if(edenMinor106(f))return f.enemy?'':edenStageEnding106(f);return f.mode==='story'&&!f.enemy&&chapters[f.chapter]?(edenV84(f)?edenEnding84(f):'')+objectives37(f.chapter,f)+reflection14(f.chapter):''}
+function storyEnding(f){if(regionMinor110(f))return f.enemy?'':regionEnding110(f);if(edenMinor106(f))return f.enemy?'':edenStageEnding106(f);return f.mode==='story'&&!f.enemy&&chapters[f.chapter]?(edenV84(f)?edenEnding84(f):'')+(realStory112(f)?stageOutcome112(f):objectives37(f.chapter,f))+reflection14(f.chapter):''}
 function routeHistory(){
  const k=progression().chapter
  return `<details class="path14"><summary>걸어온 길 · ${k}/12장　${chapters[k]?.[0]||'완주'}</summary><div>${chapters.map(([name],i)=>i<k?`<details><summary>✓ ${i+1}장 · ${name}</summary>${reflection14(i)}</details>`:`<p>${i===k?'◆ 다음':'◇'} ${name}</p>`).join('')}</div></details>`

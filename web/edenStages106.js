@@ -119,7 +119,7 @@ const edenPlaces107=[
 function edenNodeState107(n,p,f){
  const accessible=edenStageAllowed106(n,p),cleared=n===10?p.chapter>0:n<=edenCleared106(p);
  const resume=edenStory106(f)&&edenStageNumber106(f)===n;
- return {accessible,cleared,resume,enter:resume||accessible&&!f,label:resume?(f.hp&&f.enemy?'진행 중':'결과 보기'):!accessible?'잠김':cleared?'완료':'도전 가능'};
+ return {accessible,cleared,resume,enter:resume||accessible&&!f,label:resume?(f.hp&&f.enemy?'진행 중':'결과 보기'):!accessible?'잠김':cleared?(bestStage112(0,n,p)?'완료':'해금됨'):'도전 가능'};
 }
 function edenStageInfo107(n,p,f){
  const route=edenPlan106(n),status=edenNodeState107(n,p,f);
@@ -136,7 +136,7 @@ function edenStageInfo107(n,p,f){
  const message=!status.accessible&&!status.resume?'1-'+(n-1)+'을 먼저 완료하면 길이 열려.':status.resume?'저장되어 있는 전투로 돌아가.':edenPlaces107[n-1];
  return '<div class="edenBrief107"><p><span>1-'+n+'</span><span>'+(old?'기존 편성':'Lv. '+edenLevelAt108(n))+'</span><span>'+status.label+'</span>'+(n===10?'<span>보스</span>':'')+'</p><h3>'+route.name+'</h3><p>'+message+'</p></div>'+
   '<div class="edenApproach107"><span>3웨이브'+(old?'':' · 전열 3 / 후열 3')+'</span><ol aria-label="출현 순서">'+groups.map((name,i)=>'<li><b>'+String(i+1)+'</b>'+name+'</li>').join('')+'</ol></div>'+
-  '<div class="edenEnter107"><span>입장 무료</span><button id="edenGo107" type="button" onclick="enterEdenStage106('+n+')"'+(status.enter?'':' disabled')+'>'+action+'</button></div>';
+  '<div class="edenEnter107"><span>입장 무료</span><button id="edenGo107" type="button" onclick="enterEdenStage106('+n+')"'+(status.enter?'':' disabled')+'>'+action+'</button></div>'+stagePrep112(0,n,p,f);
 }
 function selectEdenNode107(n,focus=true){
  const map=document.getElementById('edenStages106');
@@ -180,10 +180,10 @@ function openEdenStages106(){
   '<ol aria-label="에덴동산 10개 스테이지">'+edenStagePlans106.map((route,k)=>{
    const n=k+1,{accessible,cleared,resume,label}=edenNodeState107(n,p,f),[x,y]=edenPoints107[k];
    const now=n===current&&(!p.chapter||resume),classes='edenRouteNode107'+(n===10?' edenBossNode107':'')+(now?' edenCurrent107':'')+(cleared?' edenCleared107':'')+(!accessible&&!resume?' edenLocked107':'');
-   return '<li style="--mapX107:'+x/11.8+'%;--mapY107:'+y/5.8+'%"><button type="button" class="'+classes+'" aria-label="1-'+n+' '+route.name+' · Lv. '+edenLevelAt108(n)+' · '+label+'" aria-controls="edenStagePanel107" aria-pressed="false"'+(now?' aria-current="step"':'')+' onclick="selectEdenNode107('+n+')" onkeydown="keyEdenNode107(event,'+n+')">'+
+   return '<li style="--mapX107:'+x/11.8+'%;--mapY107:'+y/5.8+'%"><button type="button" class="'+classes+'" aria-label="1-'+n+' '+route.name+' · Lv. '+edenLevelAt108(n)+' · '+label+' · 별 '+countStars37(bestStage112(0,n,p))+'/3" aria-controls="edenStagePanel107" aria-pressed="false"'+(now?' aria-current="step"':'')+' onclick="selectEdenNode107('+n+')" onkeydown="keyEdenNode107(event,'+n+')">'+
     (now?'<svg class="edenPilgrim107" viewBox="0 0 38 46" aria-hidden="true"><path fill="#132b24" opacity=".45" d="M9 43q9-5 22 0-1 4-11 3-10 0-11-3"/><path fill="#8b6340" stroke="#332c23" stroke-width="2.3" d="M25 10l6-2 3 33h-3z"/><path fill="#304d35" stroke="#1b332d" stroke-width="2.3" d="M11 22q6-6 15-2l2 15-4 7-14 1-1-9z"/><path fill="#d39455" stroke="#4d3f26" stroke-width="1.6" d="M10 23l15 13-1 4-15-10z"/><path fill="#f5dca0" stroke="#4a3b2c" stroke-width="2.2" d="M8 20Q8 5 16 4Q26 4 27 20L22 22H12Z"/><path fill="#5e4731" d="M12 18q1-10 5-10 5 0 7 10l-5 2z"/><path fill="#eabe8a" d="M13 19q4-6 10-1l-1 4q-5 4-9-3"/><path fill="none" stroke="#fff0ac" stroke-linecap="round" stroke-width="1.8" d="M12 12q3-7 8-6"/></svg>':'')+
     (n===10?'<svg class="edenBossSymbol107" viewBox="0 0 32 22" aria-hidden="true"><path d="M5 16c0 5 19 4 19 0s-17-1-17-6c0-4 8-4 11-2l3 1M19 7q6-8 11-3l-1 6-8 1zM26 7h1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+
-    '<span>1-'+n+'</span>'+(!accessible&&!resume?'<svg class="edenLock107" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2M2 7h12v8H2z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>':cleared?'<span class="edenCheck107" aria-hidden="true">✓</span>':'')+'</button></li>';
+    '<span>1-'+n+'</span>'+stageBadge112(bestStage112(0,n,p))+(!accessible&&!resume?'<svg class="edenLock107" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2M2 7h12v8H2z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>':cleared?'<span class="edenCheck107" aria-hidden="true">✓</span>':'')+'</button></li>';
   }).join('')+'</ol></div></div>'+
   '<div class="edenMapNav107"><button type="button" data-step107="-1" onclick="stepEdenNode107(-1)" aria-label="이전 스테이지">이전</button><output aria-label="선택한 스테이지"></output><button type="button" data-step107="1" onclick="stepEdenNode107(1)" aria-label="다음 스테이지">다음</button></div>'+
   '<section id="edenStagePanel107" aria-label="선택한 스테이지 정보" aria-live="polite"></section>';
@@ -225,7 +225,7 @@ function advanceEdenStage109(n){
 }
 function edenStageEnding106(f){
  const n=f.edenStage106;
- return '<section class="starCard37"><strong>에덴동산 1-'+n+' 클리어</strong><p>'+esc(f.prize||'스테이지 완료')+'</p><div class="edenAdvance109">'+nextEdenButton109(f)+'<button type="button" onclick="returnEdenStages106()">스테이지 목록</button></div></section>';
+ return '<section class="starCard37"><strong>에덴동산 1-'+n+' 클리어</strong>'+stageOutcome112(f)+'<p>'+esc(f.prize||'스테이지 완료')+'</p><div class="edenAdvance109">'+nextEdenButton109(f)+'<button type="button" onclick="returnEdenStages106()">스테이지 목록</button></div></section>';
 }
 function returnEdenStages106(){
  const f=journey().fight;

@@ -158,7 +158,7 @@ vm.runInContext(`(()=>{
  const pre={chapter:0};edenMigrate106(pre,{mode:'story',chapter:0,eden82:4});assert(edenStageAllowed106(10,pre));assert(!edenStageAllowed106(2,pre));assert.equal(edenCleared106(pre),0);
  const post={chapter:0};edenMigrate106(post,{mode:'story',chapter:0,eden82:4,edenStage106:1});assert(!edenStageAllowed106(10,post));
  // Old v106 stage 8 uses the saved enemies as the new first group.
- p.chapter=0;p.edenCleared106=7;
+ p.chapter=0;p.edenCleared106=7;delete p.stageStars112; // Construct a genuine pre-stars legacy fixture.
  enterEdenStage106(8);const legacyRun=j.fight;
  delete legacyRun.edenTempo111;delete legacyRun.edenWaves107;delete legacyRun.edenSix108;setupFront44(legacyRun,2);
  legacyRun.field.escorts[0]-=1;
