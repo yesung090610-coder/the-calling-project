@@ -57,3 +57,9 @@
 .bgmSettings102 select{width:100%;min-height:44px}
 .bgmTrack102{color:#c4d2e9;margin:0;font-size:.875rem}
 .bgmSettings102 :is(input,select):focus-visible{outline:2px solid #f7d99b;outline-offset:3px}
+#battleExit105{width:min(410px,92vw);padding:20px 24px;color:#edf2ff;background:#10192b;border:1px solid #79654e;border-radius:16px;box-shadow:0 18px 60px #0009}
+#battleExit105::backdrop{background:#070b16ba}
+#battleExit105 h2{margin:.15rem 0 .5rem;font-size:1.33rem}
+#battleExit105 p{margin:0 0 1rem;color:#cbd6eb}
+#battleExit105 .actions{justify-content:flex-end}
+#battleExit105 button{min-height:42px}

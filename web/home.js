@@ -6,7 +6,7 @@ function noteHz(hz,len=.22,volume=.045,delay=0){
  const o=audioBus.createOscillator(),amp=audioBus.createGain(),t=audioBus.currentTime+delay
  o.frequency.value=hz;o.type='triangle'
  amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(volume,t+.025);amp.gain.exponentialRampToValueAtTime(.0001,t+len)
- o.connect(amp);amp.connect(audioBus.destination);o.start(t);o.stop(t+len+.02)
+ o.connect(amp);amp.connect(typeof battleSoundOut105==='function'?battleSoundOut105(audioBus):audioBus.destination);o.start(t);o.stop(t+len+.02)
 }
 function village(){
  const hour=new Date().getHours(),skyColor=hour<6||hour>=20?['#181c4e','#785998','#fff6cb']:hour<9||hour>=17?['#6a528f','#ffaf77','#fff6be']:['#397ebe','#c1eef5','#ffe8a2']

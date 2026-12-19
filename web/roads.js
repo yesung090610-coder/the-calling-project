@@ -86,7 +86,9 @@ function landFlash22(f){
 function sound22(i){
  if(!s.fx)return
  const root=[330,196,294,220,165,247,196,392,147,262,370,294][i]
- ;[1,1.5,2,2.5].forEach((r,k)=>setTimeout(()=>{if(s.fx&&tab===8&&landIndex22(journey().fight)===i)noteHz(root*r,.84,.036)},k*124))
+ const f=battleFight105()
+ if(!f)return
+ ;[1,1.5,2,2.5].forEach((r,k)=>battleLater105(f,k*124,()=>{if(s.fx)noteHz(root*r,.84,.036)}))
 }
 function streak22(days,today){
  const cursor=new Date(today)

@@ -2,9 +2,10 @@
 const quiet34=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 function score34(el,notes,step=105,volume=.034){
  if(!s.fx||!el||quiet34())return
- notes.forEach((hz,k)=>setTimeout(()=>{
+ const f=el.closest?.('.arena,#outcome39')?battleFight105():null
+ notes.forEach((hz,k)=>battleLater105(f,step*k,()=>{
   if(hz&&s.fx&&el.isConnected&&!el.closest?.('dialog:not([open]),.skip34'))noteHz(hz,.33,volume)
- },step*k))
+ }))
 }
 function demo34(){
  finish34([[13,4,2],[5,2,3],[28,5,1],[16,1,2],[18,3,2]].map(([i,star,gain])=>({i,star,gain,cards:gain})),true)
@@ -49,7 +50,7 @@ function burst34(el,tint='#ffdc85',power=1){
  fx.style.cssText=`--hue:${tint};left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--size:${Math.min(160,Math.max(38,r.width*.55))*power}px`
  fx.innerHTML=Array.from({length:12},(_,k)=>`<i style="--deg:${30*k}deg"></i>`).join('')
  host.append(fx)
- setTimeout(()=>fx.remove(),680)
+ battlePulse105(el,fx,680)
 }
 function cue34(el,tint='#ffd582',notes=[392,587],big=false){
  if(!el?.animate||quiet34())return

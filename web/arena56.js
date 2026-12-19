@@ -57,10 +57,7 @@ function renderRehearsal56(){
  app.dataset.zone='battle'
  app.innerHTML='<div class="workspace18"><div id="panel">'+arena()+'</div></div>'
 }
-function arenaExit56(){
- if(exhibition56)location.href='/'
- else openPage(9)
-}
+function arenaExit56(){requestBattleExit105('lobby');}
 function setScene56(n){
  if(!exhibition56||!theatres56[n]||document.querySelector('.arena[aria-busy="true"]'))return
  rehearsalScene56=n

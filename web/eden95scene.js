@@ -209,7 +209,7 @@ function edenSound95(p,phase,pace){
  if(bus.state==='suspended')bus.resume().catch(()=>{});
  const cast=phase==='cast',sweep=p==='coil',fruit=p==='fruit';
  const t=bus.currentTime, out=bus.createGain();
- out.gain.value=.58;out.connect(bus.destination);
+ out.gain.value=.58;out.connect(typeof battleSoundOut105==='function'?battleSoundOut105(bus):bus.destination);
  const base=sweep?46:fruit?106:132;
  if(!edenNoise95){
   edenNoise95=bus.createBuffer(1,Math.ceil(bus.sampleRate*1.5),bus.sampleRate);

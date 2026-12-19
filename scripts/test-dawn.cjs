@@ -189,9 +189,12 @@ stage.insertAdjacentHTML=(_,markup)=>overlays.push(markup)
 stage.querySelector=k=>({...node(),offsetLeft:50,offsetTop:60})
 for(const reduced of [true,false])for(const fast of [true,false]){
  ctx.matchMedia=()=>({matches:reduced});ctx.fast=fast
- vm.runInContext(`fastMode=fast;oldEffects({...j.fight,summary:{i:5,skill:true,damage:9,heal:0,hit:2,exposed:5,mark:0,procs:{}}},{...intent31(j.fight),blows:[{k:0,loss:2}]})`,ctx)
+ // A detached fixture is stale by design. Make the cloned run the current
+ // fight for this isolated visual test, then restore the actual test save.
+ vm.runInContext(`fastMode=fast;var visual105={fight:j.fight,tab};tab=8;j.fight={...j.fight,summary:{i:5,skill:true,damage:9,heal:0,hit:2,exposed:5,mark:0,procs:{}}};oldEffects(j.fight,{...intent31(j.fight),blows:[{k:0,loss:2}]})`,ctx)
  while(queue.length)queue.shift()()
  assert(!board.busy)
+ vm.runInContext(`j.fight=visual105.fight;tab=visual105.tab`,ctx)
 }
 assert(overlays.some(t=>t.includes('spell40 sling40')))
 ctx.document.querySelector=()=>null

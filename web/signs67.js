@@ -77,7 +77,7 @@ function score67(k,hit,pace){
  if(!s.fx||!window.AudioContext)return
  const bus=audioBus??=new AudioContext(),out=bus.createGain(),start=bus.currentTime
  if(bus.state==='suspended')bus.resume()
- out.connect(bus.destination)
+ out.connect(typeof battleSoundOut105==='function'?battleSoundOut105(bus):bus.destination)
  function sweep(offset,hz,to,len,amp,wave='sine'){
   const osc=bus.createOscillator(),gain=bus.createGain(),at=start+offset*hit/pace,end=at+len/pace
   osc.type=wave;osc.frequency.setValueAtTime(hz,at);osc.frequency.exponentialRampToValueAtTime(to,end)

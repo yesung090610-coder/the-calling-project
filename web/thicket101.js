@@ -158,7 +158,7 @@ function plantPreview101(key){
  const source=stage.querySelector('[data-enemy]:not([hidden]) '+(key==='rain'||key==='dart'?'.edenRearArt84':'.edenFrontArt84'))?.closest('[data-enemy]')||stage.querySelector('[data-enemy]:not([hidden]) .edenArt82')?.closest('[data-enemy]')
  const target=stage.querySelector('.unit17:not(.down17)')
  const pace=fastMode?2:1,contact=plantFx101(stage,source,target,key,pace)
- if(contact)setTimeout(()=>{if(stage.isConnected)contact()},plants101[key][1]/pace)
+ if(contact)battleLater105(battleFight105(),plants101[key][1]/pace,()=>{if(stage.isConnected)contact()})
 }
 function edenContact101(f,m){
  const p=m.edenPattern84

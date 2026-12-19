@@ -92,7 +92,7 @@ function surfSound66(pace){
  const bus=audioBus??=new AudioContext()
  if(bus.state==='suspended')bus.resume()
  const out=bus.createGain(),t=bus.currentTime
- out.connect(bus.destination)
+ out.connect(typeof battleSoundOut105==='function'?battleSoundOut105(bus):bus.destination)
  const buf=bus.createBuffer(1,bus.sampleRate*4,bus.sampleRate),data=buf.getChannelData(0)
  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
  function voice(start,len,hz,end,vol,noise=false,attack=.04){

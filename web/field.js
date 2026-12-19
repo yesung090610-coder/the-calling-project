@@ -100,5 +100,5 @@ function arena(){
  ${end?recap(f)+storyEnding(f):companyMoves25(f,"notes")}${end?'':'<details class="battleExtra43"><summary>전투 보조 효과</summary>'+terrain22(f)+bonus24(f)+eliteWarn36(f)+'</details>'}
  ${linkStrip(f)}
  ${tower27(f)&&!f.enemy&&f.floor<100?`<button class="gold" onclick="nextFloor27()">다음 층　·　${f.floor+1}층 →</button>`:''}
- <button class="${end?'gold':'caution'}" onclick="leaveTrial()">${tower27(f)?'시련의 탑으로 돌아가기':dungeon26(f)?(end?'던전으로 돌아가기':'전투 포기'):f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
+ <button class="${end?'gold':'caution'}" onclick="requestBattleExit105('origin')">${tower27(f)?'시련의 탑으로 돌아가기':dungeon26(f)?(end?'던전으로 돌아가기':'전투 포기'):f.practice?'연습 종료':f.mode?(end?'여정으로 돌아가기':'전투 포기'):(end?'지도로 돌아가기':'전투를 끝내고 지도로')}</button></section>`
 }

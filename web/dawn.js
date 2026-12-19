@@ -169,7 +169,7 @@ function advanceAuto(){
  if(typeof activeCanvas63!=='undefined'&&activeCanvas63?.isConnected){autoTarget=null;return}
  const f=journey().fight
  if(!autoEnabled38||tab!==8||!f?.enemy||!f.hp){autoTarget=null;return}
- if(document.hidden||lockedTab||document.querySelector('dialog[open],.arena[aria-busy="true"]'))return
+ if(document.hidden||lockedTab||battleExitPending105||document.querySelector('dialog[open],.arena[aria-busy="true"]'))return
  if(autoTarget!==f){
   autoTarget=f
   nextTurn=Date.now()+(fastMode?500:1000)

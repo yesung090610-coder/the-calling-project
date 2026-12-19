@@ -137,7 +137,7 @@ function chooseMove(f){
 }
 function act(i,skill=false,pair=-1,moses=null){
  const j=journey(),f=j.fight
- if(lockedTab||!f||!f.hp||!f.enemy||!j.party.includes(i)||!standing(i)||document.querySelector('.arena[aria-busy="true"]'))return
+ if(lockedTab||battleExitPending105||!f||!f.hp||!f.enemy||!j.party.includes(i)||!standing(i)||document.querySelector('.arena[aria-busy="true"]'))return
  if(order26(f)[0]!==i)return
  const duo=duos27[pair]
  if(pair!==-1&&(!skill||!duo||duoActor27(f,pair)!==i))return
@@ -358,7 +358,7 @@ function turnEffects(f,move){
  const duo=duos27[v.pair]
  const [windup,travel]=spellTime40[signatures40[i][1]],mKind=v.moses45,artKey=v.trio47
  const lead=duo?1320:skill?windup+(burst?500:0):0,impact=artKey?timing47[artKey][0]:mKind==null?lead+(skill?(duo?497:travel):175):mosesTiming45[mKind][1],win=!f.enemy
- const later=(ms,fn)=>setTimeout(()=>{if(board.isConnected)fn()},reduced?0:ms/pace)
+ const later=(ms,fn)=>battleLater105(f,reduced?0:ms/pace,()=>{if(board.isConnected)fn()})
  const flash=(html,selector,duration)=>{
   if(reduced)return
   stage.insertAdjacentHTML('beforeend',html)
