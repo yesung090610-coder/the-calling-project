@@ -1,0 +1,11 @@
+#app button[data-flags77]{position:relative;overflow:visible}
+#app .flags77{position:absolute;display:flex;gap:1px;top:-3px;right:-2px;pointer-events:none;z-index:4}
+#app .rail20 .flags77{right:8%}
+#app .flags77 strong{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:linear-gradient(#314468,#101224);border:1px solid currentColor;color:#73ff9b;font:900 16px/1 system-ui;box-shadow:0 2px 3px #0009;text-shadow:0 1px 2px #111}
+#app .flags77 :is(.gear,.star){color:#ffda51}
+#app .flags77 .ticket{background:#9233df;color:white;box-shadow:0 0 10px #d584ff}
+#app .flags77 .chest{background:#d92640;color:white}
+#app .flags77 .gift{background:#d42a4a url(icons75.webp) 100% 0/400% 400%;color:#ffec9c}
+#app [data-flags77=ticket] .art75{filter:drop-shadow(0 0 7px #c356ff) brightness(1.17)}
+#app .hudRight20 .flags77{top:0;right:-2px;transform:translateY(-20%) scale(.86);transform-origin:right}
+#app .cards24 .hint77{color:#89ffb4;font-weight:800}

@@ -16,6 +16,7 @@ function timeText20(){
  return (c.since===null?'':'▶ ')+duration(c.days[localKey(new Date())]||0)
 }
 function tickHud20(){
+ refresh77()
  const line=byId('time20')
  if(line)line.textContent=timeText20()
  const dot=byId('treasure20')

@@ -91,7 +91,7 @@ function launch59(start='shop'){
  }
  function leave(fn){screen.remove();fn()}
  function change(n){reward=null;page=n;notice='';offset=0;filter=-1;focus=confirm=-1}
- function tile(item,x,y,size,title,fn,on){
+ function tile(item,x,y,size,title,fn,on,better){
   const hue=item?colors[item.rank]:'#877a70'
   rect(x,y,size,size,'#17182a',on?gold:hue,9)
   if(item){
@@ -105,6 +105,7 @@ function launch59(start='shop'){
     const svg=icons.get(key)
     art('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),x+size*.17,y+3,size*.66,size*.66)
    }else label(symbol,x+size/2,y+size*.36,size*.45,gold)
+   if(better){rect(x+2,y+2,18,20,"#37230a",gold,6);label("↑",x+11,y+12,16,"#ffdd50")}
    if(item.lv)label('+'+item.lv,x+size-14,y+11,12,gold)
   }else label('＋',x+size/2,y+size*.35,23,'#c5b99b')
   label(title,x+size/2,y+size-12,13,white,size-6)
@@ -330,6 +331,7 @@ function launch59(start='shop'){
     button('소환의 전당',mid-95,H*.5,190,50,()=>leave(summon25),true)
    }else{
     const inv=inventory59(),load=s.load59?.[i]||{},[atk,def,skill]=bonus59(i)
+    const better77=upgrades77([i])
     const cycle=d=>{index=(index+d+ids.length)%ids.length;change('gear')}
     button('이전',12,66,62,37,()=>cycle(-1));button('다음',W-74,66,62,37,()=>cycle(1))
     label(allies[i][0]+'   Lv.'+level25(i),mid,84,22,gold,W-160)
@@ -363,7 +365,7 @@ function launch59(start='shop'){
     label('해제',rx+bw/2,end+52)
     buttons.push([rx,end+32,bw,39,()=>apply(true)])
     const list=inv.filter(a=>filter<0||a.slot===filter),cols=Math.min(8,Math.floor(W/69)),cell=(W-20)/cols,cap=cols*Math.max(1,Math.floor((base-end-139)/cell))
-    list.slice(offset,offset+cap).forEach((a,k)=>tile(a,12+k%cols*cell,end+81+Math.floor(k/cols)*cell,cell-5,owner59(a.id)!=null?allies[owner59(a.id)][0]:a.name,()=>{focus=inv.indexOf(a);notice=''},a===item))
+    list.slice(offset,offset+cap).forEach((a,k)=>tile(a,12+k%cols*cell,end+81+Math.floor(k/cols)*cell,cell-5,owner59(a.id)!=null?allies[owner59(a.id)][0]:a.name,()=>{focus=inv.indexOf(a);notice=''},a===item,better77.has(a.id)))
     if(!list.length)label('보관함이 비어 있어. 시장에서 구입할 수 있어.',mid,end+107,14)
     pager(list.length,cap)
    }
@@ -430,6 +432,7 @@ function launch59(start='shop'){
    if(!k){leave(()=>openPage(9));return}
    group=k-1;change(k===3?'gear':'shop')
   },page==='gear'?k===3:k===group+1))
+  if(upgrades77().size)label("↑",W-20,base+16,18,"#ffde4c")
   if(reward&&page==='shop')sparkle()
   draw(true)
  }
