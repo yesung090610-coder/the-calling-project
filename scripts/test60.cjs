@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77)"/g)){
+for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=(?:2[0-9]|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78)"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
@@ -69,3 +69,22 @@ click(65,225)
 assert.equal(vm.runInContext('journey().party[0]',ctx),5)
 click(50,620)
 console.log('PASS six original pages and canvas deck formation')
+
+// Capture actual canvas rectangles with enough inventory for the pager.
+vm.runInContext('s.extras59=Array(100).fill(1)',ctx)
+for(const [width,height] of [[320,568],[360,655],[390,844],[768,1024],[844,390],[1366,768]]){
+ const shapes=[]
+ const drawing=canvas.getContext('2d')
+ const context=new Proxy({},{get(obj,key){
+  if(key==='roundRect')return (x,y,w,h)=>shapes.push([x,y,w,h])
+  if(key==='fill')return ()=>{if(shapes.length)shapes.at(-1)[4]??=obj.fillStyle}
+  return obj[key]??drawing[key]
+ }})
+ ctx.document.createElement=()=>({...canvas,getContext:k=>k==='2d'?context:null,getBoundingClientRect:()=>({width,height,left:0,top:0})})
+ vm.runInContext("world59=null;launch59('gear')",ctx)
+ const tiles=shapes.filter(r=>r[4]==='#17182a').slice(6)
+ const pager=shapes.find(r=>r[0]===12&&r[2]===62&&r[3]===35)
+ assert(tiles.length&&pager)
+ assert(tiles.every(([x,y,w,h])=>x>=0&&w>0&&y+h<=pager[1]))
+}
+console.log('PASS gear grid clears pager on six viewport sizes')

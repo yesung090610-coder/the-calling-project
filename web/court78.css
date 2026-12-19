@@ -1,0 +1,60 @@
+:root{
+ --panel78:linear-gradient(165deg,#223958,#0d192e 65%);
+ --edge78:#97794d;
+ --gold78:linear-gradient(#fff1b5,#edc06b 54%,#c88a36);
+ --key78:linear-gradient(#304967,#172840);
+ --rim78:inset 0 1px #fff3,0 2px 3px #0005
+}
+#moment.companion42,#app :is(.arsenal,.codex24){
+ background:radial-gradient(ellipse at 50% 0,#34668752,transparent 26rem),var(--panel78);
+ border:1px solid var(--edge78);border-radius:14px;
+ box-shadow:inset 0 0 0 3px #081427,inset 0 0 0 4px #d3ac6436,0 10px 30px #050d2066;
+ font-family:var(--ui65);color:#fff4dd;font-variant-numeric:tabular-nums
+}
+#moment.companion42{overflow:auto;max-height:92dvh;overscroll-behavior:contain}
+#moment.companion42 h2,#app :is(.arsenal,.codex24) h2,#hall25 .sanctuary74 header h2{
+ color:#ffe5a5;font-family:var(--display65);letter-spacing:.04em;text-shadow:0 2px 3px #070e1f
+}
+#moment.companion42 .compArt42,#app .arsenal .focusGear{
+ background:radial-gradient(ellipse at 50% 65%,#35597b,#101d34 75%);
+ border:1px solid #ccaa6a;box-shadow:inset 0 0 0 3px #09172999
+}
+#moment.companion42 .compStats42,#app .codex24 .call25{
+ background:#0a162bbc;border-block:1px solid #907449;padding:6px 4px
+}
+#moment.companion42 .compStats42 dd{color:#ffe2a0;font-family:var(--ui65)}
+#moment.companion42 .compNav42{border:0;gap:5px}
+#moment.companion42 .compNav42 button{white-space:normal;padding:6px 2px;min-width:0;word-break:keep-all}
+#moment.companion42 .upgradeRow42{padding:.85rem .2rem;border-bottom-color:#455977}
+#moment.companion42 .upgradeRow42 button{min-width:5.6rem}
+#app .codex24 .call25,#app .arsenal :is(.filters,.steps){display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:center}
+#app .arsenal .gearGrid button[aria-pressed=true]{outline:2px solid #ffe199;outline-offset:-3px;box-shadow:inset 0 0 14px #ffdf804d}
+#moment.companion42 :is(.compNav42,.upgradeRow42) button,
+#app :is(.arsenal,.codex24) :is(.filters,.steps,.bar,.call25) button,
+#hall25 .sanctuary74 :is(.tabs74,.links74,.summons74) button{
+ color:#fff2d5;background:var(--key78);border:1px solid var(--edge78);border-radius:8px;
+ font-family:var(--ui65);font-weight:700;box-shadow:var(--rim78);text-shadow:0 1px 2px #051126;
+ min-height:40px;overflow-wrap:anywhere
+}
+#moment.companion42 :is(.compNav42,.upgradeRow42) button:is(.gold,[aria-selected=true]):enabled,
+#app .arsenal :is(.filters,.steps,.bar) button:is(.on,.gold,.equipAction,[aria-pressed=true]):enabled,
+#hall25 .sanctuary74 :is(.tabs74,.summons74) button:is([aria-pressed=true],.draw74:last-child):enabled{
+ background:var(--gold78);border-color:#fff0ba;color:#301e10;text-shadow:0 1px #fff5
+}
+#app .arsenal .steps button.release78{background:linear-gradient(#b73a49,#7d1726);border-color:#ff9488;color:white}
+#hall25 .sanctuary74 .summons74 .draw74{font-family:var(--display65);min-height:clamp(48px,9dvh,70px)}
+#hall25 .sanctuary74 .draw74 small{overflow-wrap:anywhere;white-space:normal;line-height:1.4}
+#hall25 .sanctuary74 .links74 button{padding:6px 9px}
+#moment.companion42 .upgradeRow42 button:disabled,#hall25 .summons74 button:disabled,#app .arsenal .steps button:disabled{
+ background:#172338;color:#aab6c8;border-color:#526279;opacity:1;box-shadow:none
+}
+@media(max-width:390px){
+ #moment.companion42 .compNav42 button{font-size:12px}
+ #moment.companion42 .upgradeRow42{grid-template-columns:1fr}
+ #moment.companion42 .upgradeRow42 button{width:100%}
+ #hall25 .sanctuary74 .tabs74 button{font-size:13px;padding-inline:4px}
+ #app :is(.arsenal,.codex24){padding:12px 8px}
+}
+@media(max-height:480px){
+ #hall25 .sanctuary74 :is(.links74,.tabs74) button{min-height:32px;padding-block:4px}
+}

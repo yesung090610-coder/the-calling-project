@@ -86,7 +86,11 @@ function launch59(start='shop'){
   c.fillText(str,x,y,max)
  }
  function button(str,x,y,w,h,fn,on=false){
-  rect(x,y,w,h,on?'#ffc459':'#18243bee',on?'#fff3a5':'#81755e')
+  const fill=c.createLinearGradient(x,y,x,y+h)
+  fill.addColorStop(0,on?'#fff1b5':'#304967')
+  if(on)fill.addColorStop(.54,'#edc06b')
+  fill.addColorStop(1,on?'#c88a36':'#172840')
+  rect(x,y,w,h,fill,on?'#fff0ba':'#97794d',8)
   label(str,x+w/2,y+h/2,15,on?dark:white,w-9);buttons.push([x,y,w,h,fn])
  }
  function leave(fn){screen.remove();fn()}
@@ -326,6 +330,11 @@ function launch59(start='shop'){
    draw(true);return
   }
   if(page==='gear'){
+   const sky=c.createRadialGradient(mid,210,10,mid,210,Math.max(310,W*.65))
+   sky.addColorStop(0,'#375e81');sky.addColorStop(1,'#0d192e')
+   rect(0,0,W,H,sky,'',0)
+   rect(6,58,W-12,80,'#0a162baa','#97794d',12)
+   rect(0,base,W,64,'#091428','',0)
    if(i==null){
     label('먼저 동료를 영입해 줘.',mid,H*.38,22)
     button('소환의 전당',mid-95,H*.5,190,50,()=>leave(summon25),true)
@@ -334,9 +343,9 @@ function launch59(start='shop'){
     const better77=upgrades77([i])
     const cycle=d=>{index=(index+d+ids.length)%ids.length;change('gear')}
     button('이전',12,66,62,37,()=>cycle(-1));button('다음',W-74,66,62,37,()=>cycle(1))
-    label(allies[i][0]+'   Lv.'+level25(i),mid,84,22,gold,W-160)
+    label(allies[i][0]+'   Lv.'+level25(i),mid,84,23,gold,W-160)
     label('평타 '+basic25(i)+'     피해 감소 '+def+'     스킬 +'+skill,mid,124,16)
-    const size=Math.min(83,(H-430)/3,W*.19)
+    const size=Math.min(83,(H-439)/3,W*.19)
     const end=147+3*(size+6)
     c.fillStyle='#e6a04133';c.beginPath();c.ellipse(mid,end-32,W*.23,17,0,0,7);c.fill()
     sprite(i,mid,(end+129)/2,Math.min(W*.59,end-155))
@@ -349,7 +358,11 @@ function launch59(start='shop'){
     }
     const item=inv[focus],own=item&&owner59(item.id)
     const effect=item?['평타 +','스킬 +','평타 +','피해 감소 ','피해 감소 ','스킬 +'][item.slot]+([0,3].includes(item.slot)?1+Math.floor((item.rank+item.lv)/3):item.slot===1?2:1):''
-    label(item?item.name+' · '+ranks[item.rank]+' · '+effect+' · '+(own==null?'미착용':allies[own][0]+' 착용'):filter<0?'장비를 선택해 줘':slots59[filter]+' 선택',mid,end+12,15,gold,W-16)
+    rect(8,end-8,W-16,38,'#0a162bba','',6)
+    if(item){
+     label(item.name+' · '+ranks[item.rank],mid,end+2,14,gold,W-24)
+     label(effect+'  ·  '+(own==null?'미착용':allies[own][0]+' 착용'),mid,end+20,14,white,W-24)
+    }else label(filter<0?'장비를 선택해 줘':slots59[filter]+' 선택',mid,end+12,15,gold,W-16)
     const bw=(W-36)/4
     button('전체',9,end+32,bw,39,()=>change('gear'))
     button('강화소',15+bw,end+32,bw,39,()=>leave(()=>openPage(4)))
@@ -364,19 +377,19 @@ function launch59(start='shop'){
     rect(rx,end+32,bw,39,+own===i?'#de263c':'#872637','#ff7576')
     label('해제',rx+bw/2,end+52)
     buttons.push([rx,end+32,bw,39,()=>apply(true)])
-    const list=inv.filter(a=>filter<0||a.slot===filter),cols=Math.min(8,Math.floor(W/69)),cell=(W-20)/cols,cap=cols*Math.max(1,Math.floor((base-end-139)/cell))
-    list.slice(offset,offset+cap).forEach((a,k)=>tile(a,12+k%cols*cell,end+81+Math.floor(k/cols)*cell,cell-5,owner59(a.id)!=null?allies[owner59(a.id)][0]:a.name,()=>{focus=inv.indexOf(a);notice=''},a===item,better77.has(a.id)))
+    const list=inv.filter(a=>filter<0||a.slot===filter),cols=Math.min(8,Math.floor(W/69)),cell=Math.min((W-20)/cols,base-end-133),cap=cols*Math.max(1,Math.floor((base-end-133)/cell))
+    list.slice(offset,offset+cap).forEach((a,k)=>tile(a,(W-cols*cell)/2+2+k%cols*cell,end+81+Math.floor(k/cols)*cell,cell-5,owner59(a.id)!=null?allies[owner59(a.id)][0]:a.name,()=>{focus=inv.indexOf(a);notice=''},a===item,better77.has(a.id)))
     if(!list.length)label('보관함이 비어 있어. 시장에서 구입할 수 있어.',mid,end+107,14)
     pager(list.length,cap)
    }
   }else{
    const wide=W>665,blue=c.createRadialGradient(mid,H*.55,20,mid,H*.55,W*.85)
-   blue.addColorStop(0,'#3387ec');blue.addColorStop(1,'#102b86')
+   blue.addColorStop(0,'#2e689d');blue.addColorStop(1,'#0d192e')
    rect(0,0,W,H,blue,'',0)
    c.save();c.globalAlpha=.07
    for(let y=72;y<H;y+=70)for(let x=y%140;x<W;x+=84)label('✦',x,y,30)
    c.restore()
-   label('예루살렘 시장',mid,79,24)
+   label('예루살렘 시장',mid,79,24,gold)
    const stock=stock59(),daily=[0,1,2,3,11,Math.max(4,stock.findIndex(a=>a.sale))],ids60=group?[4,5,6,7,8,9]:daily
    const featured=group?11:10
    const icon=[14,6,14,8,0,3,13,15,3,7,0,14]

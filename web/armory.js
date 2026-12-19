@@ -86,7 +86,7 @@ function bag(){
  ${book?`<div>외형 미리보기 · ${stages[phase(l)]}</div><div class="steps">${[0,5,10,15].map(v=>`<button class="${l===v?'on':''}" onclick="previewStep=${v};repaintGear()">+${v}</button>`).join('')}</div>`:
  `${compareGear(a)}<div class="ticks">${Array.from({length:15},(_,j)=>'<i class="'+(j<l?'lit':'')+'"></i>').join('')}</div>
  <div>${stages[phase(l)]}　·　${l===15?'최대 강화':('+'+(phase(l)+1)*5+'에서 '+stages[phase(l)+1])}</div>
- <div class="steps"><button class="${wearing(a)?'':'equipAction'}" onclick="equipAt(${s.bag.indexOf(a)})">${wearing(a)?'해제':'장착'}</button>
+ <div class="steps"><button class="${wearing(a)?'release78':'equipAction'}" onclick="equipAt(${s.bag.indexOf(a)})">${wearing(a)?'해제':'장착'}</button>
  <button class="gold" onclick="temper()" ${l===15||(!s.free&&s.g<20)?'disabled':''}>${l===15?'강화 완료':!s.free&&s.g<20?'골드 부족 · 20 G 필요':'강화 · '+(s.free?'무료':'20 G')}</button></div>`}
  </div>`:'<p>선택한 분류에 장비가 없어.</p>'}
  <div class="storeGear"><div class="filters">${(book?ranks:['전체','손 장비','갑옷','장착 중']).map((n,i)=>`<button aria-pressed="${i===(book?bookRank:gearFilter)}" onclick="${book?'bookRank':'gearFilter'}=${i};repaintGear()">${n}</button>`).join('')}
