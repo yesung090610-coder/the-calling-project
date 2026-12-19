@@ -1,8 +1,11 @@
-/* Status row keeps the same reserved space and position used by the existing HP HUD. */
-#app .edenUnitHud86 .edenMarks86:has(.edenVenom96){height:auto;min-height:24px;gap:3px}
-#app .edenUnitHud86 .edenMarks86 .edenVenom96{display:inline-flex;align-items:center;min-width:32px;height:23px;box-sizing:border-box;background:#142518;border:1px solid #ade77d;border-radius:5px;box-shadow:0 1px 3px #061504ea;padding:1px 3px;gap:2px;color:#e5ffae}
-#app .edenUnitHud86 .edenMarks86 .edenVenom96>svg{width:15px;height:15px;stroke-width:1.37}
-#app .edenUnitHud86 .edenMarks86 .edenVenom96>small{color:#f3ffe9;font-size:12px;line-height:1}
+/* Keep effect chips centered above HP without sizing the health grid to fit the chips. */
+#app .edenUnitHud86 .edenMarks86{height:24px;width:0;max-width:none;gap:3px;justify-self:center;align-items:center}
+#app .edenUnitHud86 .edenMarks86>.edenStatus98{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:32px;height:23px;padding:1px 3px;gap:2px;border:1px solid color-mix(in srgb,var(--edenInk86),#141519 26%);border-radius:5px;background:color-mix(in srgb,var(--edenInk86),#101219 88%);box-shadow:0 1px 3px #061504ea}
+#app .edenUnitHud86 .edenMarks86>.edenStatus98>svg{width:15px;height:15px;stroke-width:1.37}
+#app .edenUnitHud86 .edenMarks86>.edenStatus98>small{color:#fffcf4;font-size:12px;line-height:1;font-variant-numeric:tabular-nums}
+#app .edenUnitHud86 .edenMarks86>.edenVenom96{background:#142518;border-color:#ade77d;color:#e5ffae}
+#app .edenUnitHud86 .edenMarks86>.edenMark98{flex:none;min-width:16px;box-sizing:border-box;padding:2px;align-self:flex-end;border:1px solid #636474}
+#app .edenUnitHud86 .edenMarks86>.edenMore86{flex:none;min-width:20px;box-sizing:border-box;align-items:center;height:19px;padding:1px 2px;background:#21212e;border:1px solid #78777f;color:#fff8ed;font-size:10px}
 #app .edenContact85.venomTick96{background:#1b3225;border-color:#a1da75;color:#dcffad;font-size:.80rem}
 #app .duel>.edenVenomPuff96{position:absolute;width:0;height:0;z-index:8;pointer-events:none}
 #app .edenVenomPuff96>b{position:absolute;left:-24px;top:-13px;width:48px;height:26px;opacity:0;background:radial-gradient(ellipse,#b0f96b8c 0%,#77c6403b 44%,transparent 72%);animation:edenVenomGlow96 calc(540ms * var(--pace96)) both}

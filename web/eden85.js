@@ -38,7 +38,7 @@ function edenDesc96(rows){
  return rows.map(x=>x.name+(x.turns==null?'':' '+x.turns+'턴 남음')).join(', ');
 }
 function edenMarksHtml96(rows){
- return rows.length?`<div class="edenMarks86" aria-label="${edenDesc96(rows)}" role="img">${rows.slice(0,2).map(x=>`<i class="${x.icon==='venom'?'edenVenom96':''}" style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:'';
+ return rows.length?`<div class="edenMarks86" aria-label="${edenDesc96(rows)}" role="img">${rows.slice(0,2).map(x=>`<i class="${x.icon==='venom'?'edenStatus98 edenVenom96':x.turns!=null?'edenStatus98':'edenMark98'}" style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:'';
 }
 function edenHeadHud86(f,k,id,{name,hp,max,lv,locked=false,end=false}){
  const rows=!end&&hp?edenMarks86(f,k,id,locked):[],base=name+' · '+lv,desc=edenDesc96(rows);
