@@ -51,51 +51,22 @@ function edenCineBody99(stage,source,rig,to,kind){
  const pivot=node('g'),face=node('g');pivot.append(face);const copy=orig.cloneNode(true);copy.removeAttribute('class');face.append(copy);wrap.append(pivot);
  if(bite){copy.querySelectorAll('.edenRigEye92').forEach(e=>e.remove());}
  wrap.style.visibility='hidden';stage.append(wrap);
- const fwd=to[0]<=root[0]?-1:1, target=bite?[rest[0]+fwd*Math.min(Math.abs(to[0]-rest[0])*.36,scale*235),rest[1]+edenClamp99((to[1]-rest[1])*.22,-scale*70,scale*86)]:[root[0]+fwd*Math.min(b.width*.17,scale*440),root[1]+Math.min(4,b.height*.014)];
- // A matched, bevel-edged contact insert bridges the tactical distance without
- // stretching a stationary snake seven body lengths across the formation.
- let insert=null,portrait=null,paneShade=null;
- if(bite){
-  insert=node('g');insert.setAttribute('class','edenContactPlate99');insert.setAttribute('visibility','hidden');
-  const width=Math.max(105,Math.min(b.width*.37,300)),height=width*.412;
-  let px=edenClamp99(to[0]-width*.47,4,Math.max(4,b.width-width-4)),py=edenClamp99(to[1]-height*.61,3,Math.max(3,b.height-height-3));
-  const edge='M0 '+height*.19+'L'+(width*.12)+' 0H'+width+'L'+(width*.92)+' '+(height*.78)+'L'+(width*.82)+' '+height+'H0Z';
-  // Approximate camera angle: keep the victim visible underneath the cut and
-  // let the trailing corner point to the actual wound site.
-  py=Math.max(3,py-height*.60);
-  insert.setAttribute('transform','translate('+px+' '+py+')');
-  const defs=node('defs');defs.innerHTML='<clipPath id="edenPunchCrop99"><path d="'+edge+'"/></clipPath><linearGradient id="edenInkWash99" x2="1" y2=".2"><stop stop-color="#17281f"/><stop offset=".64" stop-color="#374239"/><stop offset="1" stop-color="#645f3c"/></linearGradient>';
-  insert.append(defs);const panel=node('g');panel.setAttribute('clip-path','url(#edenPunchCrop99)');insert.append(panel);
-  const bg=node('path');bg.setAttribute('d',edge);bg.setAttribute('fill','url(#edenInkWash99)');panel.append(bg);
-  const etch=node('g');etch.setAttribute('aria-hidden','true');
-  let line='';for(let i=0;i<14;i++){const y=height*(i+.2)/14,x=width*(.61+(i*37%26)/100);
-   line+='<path d="M'+(width*1.04)+' '+y+' L'+x+' '+(y+height*(.45-i/14)*.21)+'" stroke="'+(i%3?'#c8c486':'#f0de9e')+'" stroke-opacity="'+(i%3?.34:.74)+'" stroke-width="'+(i%3?.7:1.45)+'"/>';}
-  etch.innerHTML=line;panel.append(etch);
-  const tile=node('svg');tile.setAttribute('x',-width*.02);tile.setAttribute('y',-height*.08);tile.setAttribute('width',width*.95);tile.setAttribute('height',height*1.19);tile.setAttribute('viewBox','213 353 322 206');tile.setAttribute('preserveAspectRatio','xMidYMid slice');
-  // Include the exposed neck, face, teeth, separate jaw and tongue from the real art.
-  // Clip to the actual raster silhouette so the canopy never travels with the head.
-  const piece=rig.querySelector('.edenRigNeck92')?.cloneNode(true);
-  if(piece){piece.removeAttribute('class');tile.append(piece);}
-  portrait=tile;panel.append(tile);
-  const rim=node('path');rim.setAttribute('d',edge);rim.setAttribute('fill','none');rim.setAttribute('stroke',dark?'#c7a178':'#d1c797');rim.setAttribute('stroke-width','1.15');insert.append(rim);
-  paneShade=node('path');paneShade.setAttribute('d','M'+(width*.11)+' '+(height*.94)+'h'+(width*.65));paneShade.setAttribute('stroke','#e3d9b1');paneShade.setAttribute('stroke-width','.8');insert.append(paneShade);
-  wrap.append(insert);
- }
+ const fwd=to[0]<=root[0]?-1:1;
+ const target=bite?[to[0]-fwd*Math.min(scale*40,15),to[1]]:[root[0]+fwd*Math.min(b.width*.27,scale*560),root[1]+Math.min(4,b.height*.014)];
  const s=edenClamp99, mix=(a,c,t)=>a+(c-a)*t, bez=(v,a,c,d,t)=>Math.pow(1-t,3)*v+3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*c+t*t*t*d;
  function show(t,age){
-  const start=bite?.68:.48,post=age!=null;
+  const start=bite?.61:.38,post=age!=null;
   const l=post?1-s(((age||0)-(bite?.12:.14))/(bite?.63:.62)):s((t-start)/(1-start));
-  const u=post?l*l*(3-2*l):Math.pow(l,bite?1.85:1.28);
+  const u=l*l*(3-2*l);
   if(u<.003){wrap.style.visibility='hidden';rig.removeAttribute('data-extension99');return;}
   wrap.style.visibility='visible';if(rig.dataset.extension99!==kind)rig.dataset.extension99=kind;
   let tip=[mix(rest[0],target[0],u),mix(rest[1],target[1],u)];
   const arc=Math.sin(Math.PI*u),air=bite?Math.min(b.height*.15,77):Math.min(b.height*.21,scale*650);
-  tip[1]-=arc*air;
-  if(insert){const fade=post?1-s(((age||0)-.20)/.42):s((t-.80)/.19);insert.setAttribute('opacity',fade.toFixed(3));insert.setAttribute('visibility',fade>.004?'visible':'hidden');
-   if(portrait){portrait.setAttribute('viewBox',(post?(213+9*(1-l)):221-8*fade)+' '+(post?352+4*(1-l):355-3*fade)+' 322 206');
-    const panelJaw=portrait.querySelector('.edenRigJaw92');if(panelJaw)panelJaw.setAttribute('transform','rotate('+(post?12*l:-20*fade)+' 373 459)');}}
+  tip[1]-=arc*air*(post?.42:1);
+  if(!bite)tip[0]+=fwd*arc*thick*.77;
+
   const dx=tip[0]-root[0],dy=tip[1]-root[1], reach=Math.abs(dx);
-  const c1=[root[0]+fwd*Math.min(reach*.3,scale*185),root[1]-(bite?1:1)*thick*(bite?2.1:1.45)],c2=[tip[0]-fwd*reach*(bite?.20:.28),tip[1]+(bite?1.56:-.88)*thick-arc*air*.26];
+  const c1=[root[0]+fwd*Math.min(reach*.3,scale*185),root[1]-thick*(bite?2.1:1.45)],c2=[tip[0]-fwd*reach*(bite?.20:.28),tip[1]+(bite?1.56:-.88)*thick-arc*air*.26];
   const d=(off=0)=>'M'+root[0]+' '+(root[1]+off)+'C'+c1[0]+' '+(c1[1]+off)+' '+c2[0]+' '+(c2[1]+off)+' '+tip[0]+' '+(tip[1]+off);
   hull.setAttribute('d',d());belly.setAttribute('d',d(thick*.04));back.setAttribute('d',d(-thick*.085));keel.setAttribute('d',d(-thick*.15));keel.setAttribute('opacity','.4');
   const count=Math.min(flecks.length,Math.max(8,Math.floor(reach/(thick*.40))+1));

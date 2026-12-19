@@ -1,0 +1,168 @@
+// Wind-up and recovery in battle milliseconds. One contact event owns damage.
+const plants101={
+ vine:['덩굴 휘감기',490,390],thorn:['가시 후려치기',415,330],
+ dart:['엉겅퀴 가시탄',430,310],rain:['가시비',710,420]
+}
+function plantKey101(m){return m.edenCut?'thorn':m.edenPattern84}
+function plantFrame101(g,w,h,src,dst,key,t,age){
+ const [x,y]=src,[a,b]=dst,post=age!==null,q=post?age:0
+ const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>1-(1-clamp(x))**3
+ const r=Math.min(h*.16,w*.097,78),twine=key==='vine',rain=key==='rain',shot=rain||key==='dart'
+ const color=shot?'#ef95ff':twine?'#badb50':'#ff9b53',dark=shot?'#401540':'#22231c'
+ const stroke=(pts,c,d,fill=false)=>{
+  g.beginPath();for(let i=0;i<pts.length;i++)g[i?'lineTo':'moveTo'](...pts[i])
+  if(fill){g.closePath();g.fillStyle=c;g.fill()}
+  if(d){g.lineWidth=d;g.strokeStyle=fill?dark:c;g.stroke()}
+ }
+ const flare=(u,v,size,alpha)=>{
+  if(size<=0)return
+  g.save();g.globalAlpha*=alpha;g.globalCompositeOperation='lighter'
+  const f=g.createRadialGradient(u,v,0,u,v,size)
+  f.addColorStop(0,'#fffbc7');f.addColorStop(.24,color);f.addColorStop(1,color+'00')
+  g.fillStyle=f;g.fillRect(u-size,v-size,size*2,size*2);g.restore()
+ }
+ const blade=(u,v,angle,len,wide,c)=>{
+  g.save();g.translate(u,v);g.rotate(angle)
+  stroke([[0,0],[-len*.74,-wide],[-len*.65,0],[-len,wide*.62],[-len*.59,wide]],c,1.25,true)
+  stroke([[0,0],[-len*.74,-wide*.7],[-len*.54,0]],'#fff6c4',0,true);g.restore()
+ }
+ g.save();g.lineJoin='round';g.lineCap='round'
+ g.globalAlpha=1-clamp((q-.48)/.52)
+ if(!post){
+  const pull=clamp(t/.36)
+  flare(x,y,r*.73,pull*(1-t))
+  for(let i=0;i<7;i++){
+   const rad=(1-pull)*r,ang=i*2.4+t*3
+   blade(x+rad*Math.cos(ang),y+rad*Math.sin(ang),ang+Math.PI,r*.22,2,color)
+  }
+ }
+ if(!shot){
+  // A trailing wave travels down a tapered, barbed stem. The vine instead burrows and coils.
+  const advance=twine?ease((t-.15)/.77):clamp((t-.38)/.62)**1.7
+  const reach=advance*(1-clamp((q-.24)/.76)**1.6)
+  const pts=[]
+  for(let j=0;j<=40;j++){
+   const z=j/40,u=z*reach,bend=Math.sin(Math.PI*u)
+   const bow=twine?r*(.52+.24*Math.sin(u*10-t*5)):r*1.63*Math.sin(u*5.3-t*6.2+q*5)
+   pts.push([x+(a-x)*u,y+(b-y)*u+bend*bow])
+  }
+  for(const [c,d,dy] of [[dark,.25,0],[twine?'#49652d':'#883823',.18,0],[color,.055,-.047]]){
+   for(let j=1;j<=40;j+=2){
+    const f=1-.68*j/40
+    stroke(pts.slice(j-1,j+2).map(([u,v])=>[u,v+dy*f*r]),c,Math.max(.7,r*d*f))
+   }
+  }
+  for(let j=3;j<39&&reach>.09;j+=3){
+   const [u,v]=pts[j],ang=Math.atan2(v-pts[j-1][1],u-pts[j-1][0])
+   const len=r*(j%2?.3:.23)*Math.min(1,reach*3)
+   blade(u+Math.cos(ang+(j%2?2:-2))*len,v+Math.sin(ang+(j%2?2:-2))*len,ang+(j%2?2:-2),len,len*.25,color)
+  }
+  // A forked runner rises behind the ankles before the tight front loops.
+  if(twine&&t>.51){
+   const rise=ease((t-.51)/.44)*(1-ease((q-.28)/.72))
+   for(const side of [-1,1]){
+    const root=[[a,b],[a+side*r*.63,b+r*.14*rise],[a+side*r*.77,b-r*.43*rise],[a+side*r*.49,b-r*rise]]
+    if(rise>.01){
+     g.save();g.globalAlpha*=rise
+     stroke(root,dark,r*.095);stroke(root,'#80ad4b',r*.053)
+     for(let k=1;k<4;k++){
+      const [u,v]=root[k],len=r*(.35+k*.04)*rise,angle=-1.57+side*(k===1?1.45:.72)
+      g.save();g.translate(u,v);g.rotate(angle)
+      stroke([[0,0],[len*.26,-len*.29],[len*.44,-len*.15],[len*.51,-len*.34],[len,0],[len*.38,len*.18]],'#598637',1.4,true)
+      stroke([[0,0],[len*.89,-len*.04]],'#d5e577',1.1);g.restore()
+     }
+     g.restore()
+    }
+   }
+   const lift=clamp((t-.51)/.49)*(1-ease((q-.31)/.69))
+   for(let j=1;j<=64*lift;j++){
+    const point=i=>{
+     const z=i/64,theta=z*15.7+q*2
+     return [a+Math.cos(theta)*r*(.61-.28*lift),b-r*z*1.24+Math.sin(theta)*r*.13]
+    }
+    const pts=[point(j-1),point(j)],front=Math.sin(j/64*15.7+q*2)>0
+    stroke(pts,dark,r*.16);stroke(pts,front?'#b7d951':'#52783f',r*.1)
+    if(j%8===0)blade(...pts[1],-1.2,r*.19,r*.07,'#dedc76')
+   }
+  }
+  if(!twine&&t>.62&&q<.38){
+   const [u,v]=pts[40]
+   g.save();g.globalAlpha*=1-q/.38
+   for(let j=0;j<3;j++)stroke([[u+r*.8,v-r*(.9+j*.24)],[u,v],[u-r*.58,v+r*.55]],j?'#ff994f':'#fffacb',r*(.085-j*.026))
+   g.restore()
+  }
+ }else{
+  const count=rain?9:1
+  for(let i=0;i<count;i++){
+   const k=i-(count-1)/2,delay=.22+Math.abs(k)*.035
+   const z=clamp((t-delay)/(1-delay)),dx=a+k*r*.19-x,dy=b-y+Math.abs(k)*r*.11
+   const arc=rain?Math.max(0,Math.min(y,b)-h*.12)*(.92-.07*Math.abs(k)):r*.55
+   const point=u=>[x+dx*(rain?1-(1-u)**2:u),y+dy*u-arc*4*u*(1-u)]
+   const tip=point(z),tail=point(Math.max(0,z-.15))
+   if(z>0&&q<.46){
+    g.save();g.globalAlpha*=1-q/.46
+    stroke([tail,tip],'#c55afb80',rain?4:9);stroke([tail,tip],'#ffeaff',1.5)
+    blade(...tip,Math.atan2(tip[1]-tail[1],tip[0]-tail[0]),r*(rain?.54:.96),r*(rain?.084:.14),color)
+    g.restore()
+   }
+  }
+ }
+ if(post){
+  flare(a,b,r*(.72+q),Math.max(0,1-3*q))
+  for(let i=0;i<18;i++){
+   const angle=i*2.4,rad=r*(.48+i%5*.28)*ease(q)
+   blade(a+Math.cos(angle)*rad,b+Math.sin(angle)*rad*.78+r*q*q*.64,angle+q*2,r*(1-q)*(.15+i%3*.08),r*.055*(1-q),i%3?color:'#fff2ac')
+  }
+ }
+ g.restore()
+}
+function plantFx101(stage,source,target,key,pace){
+ if(!plants101[key]||!source||!target||matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ const [,hit,tail]=plants101[key],box=stage.getBoundingClientRect(),w=box.width,h=box.height
+ if(!w||!h)return
+ const point=(el,f)=>{const b=el.getBoundingClientRect();return [b.left-box.left+b.width/2,b.top-box.top+b.height*f]}
+ const src=point(source.querySelector('.edenArt82')||source,.39)
+ const art=target.querySelector('svg.traveler')||target,dst=point(art,key==='vine'?.84:.55)
+ const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
+ if(!g)return
+ const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(1000000/(w*h)))
+ canvas.className='edenSkill93';canvas.setAttribute('aria-hidden','true')
+ canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);g.scale(ratio,ratio);stage.append(canvas)
+ const flower=key==='dart'||key==='rain'
+ const part=source.querySelector(flower?'.edenThistle84':'.edenTendril84')
+ part?.animate?.([{transform:'none'},{transform:flower?'rotate(12deg) scaleY(.74)':'rotate(23deg) scaleY(.88)',offset:hit*.32/(hit+tail)},
+  {transform:flower?'rotate(-13deg) scaleY(1.14)':'rotate(-26deg) scaleY(1.07)',offset:hit*.67/(hit+tail)},
+  {transform:'rotate(5deg)',offset:.78},{transform:'none'}],{duration:(hit+tail)/pace,easing:'ease-in-out'})
+ const sound=phase=>{try{edenSound95(key,phase,pace)}catch{}}
+ sound('cast')
+ let start=performance.now(),contact=null,id,closed=false
+ const close=()=>{closed=true;cancelAnimationFrame(id);canvas.remove()}
+ function frame(now){
+  const age=contact===null?null:Math.max(0,(now-contact)*pace/tail)
+  if(!stage.isConnected||age>=1||age===null&&(now-start)*pace>hit+220){close();return}
+  g.clearRect(0,0,w,h)
+  plantFrame101(g,w,h,src,dst,key,age===null?Math.min(.998,Math.max(0,(now-start)*pace/hit)):1,age)
+  id=requestAnimationFrame(frame)
+ }
+ id=requestAnimationFrame(frame)
+ return ()=>{
+  if(closed||contact!==null)return
+  contact=performance.now();cancelAnimationFrame(id);frame(contact);sound('impact')
+  const move={vine:'translate(3px,4px) scaleY(.91)',thorn:'translate(-12px,-3px) rotate(-10deg)',dart:'translate(-7px,0) rotate(-5deg)',rain:'translate(-3px,7px) rotate(5deg)'}[key]
+  art.animate?.([{transform:'none'},{transform:move,offset:.16},{transform:move,offset:key==='vine'?.51:.23},{transform:'none'}],{duration:tail/pace,composite:'add'})
+ }
+}
+function plantPreview101(key){
+ const stage=document.querySelector('.arena .duel')
+ if(!stage||!plants101[key]||stage.closest('[aria-busy=true]')||stage.querySelector('.edenSkill93'))return
+ const source=stage.querySelector('[data-enemy]:not([hidden]) '+(key==='rain'||key==='dart'?'.edenRearArt84':'.edenFrontArt84'))?.closest('[data-enemy]')||stage.querySelector('[data-enemy]:not([hidden]) .edenArt82')?.closest('[data-enemy]')
+ const target=stage.querySelector('.unit17:not(.down17)')
+ const pace=fastMode?2:1,contact=plantFx101(stage,source,target,key,pace)
+ if(contact)setTimeout(()=>{if(stage.isConnected)contact()},plants101[key][1]/pace)
+}
+function edenContact101(f,m){
+ const p=m.edenPattern84
+ if(edenSwarm83(f))return plants101[plantKey101(m)]?.[1]??335
+ if(edenKit93(f)&&!m.edenCut&&edenFilm95[p])return edenFilm95[p][0]
+ return p==='fruit'?700:p==='gaze'&&!m.edenCut?540:p==='coil'?510:320
+}

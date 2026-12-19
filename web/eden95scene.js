@@ -173,17 +173,16 @@ function edenStage95(g,w,h,from,marks,p,shot,age){
 
 function edenImpactMotion95(stage,source,live,p,pace){
  const dir=source.getBoundingClientRect().left>=live[0].getBoundingClientRect().left?-1:1;
- const weight=p==='coil'?1.35:p==='fruit'?.63:.91, d=(p==='coil'?520:365)/pace;
- // Translate the artwork only. Slot, hit testing, aim and HUD are invariant.
- for(const unit of live){
+ // Bite buckles the knees, sweep lifts the formation, temptation pulls toward the serpent.
+ const sweep=p==='coil',charm=p==='fruit';
+ for(const [index,unit] of live.entries()){
   const art=unit.querySelector('svg.traveler,svg.commander56,svg.escort56,.artFX');
-  art?.animate?.([
-   {translate:'0 0',rotate:'0deg',filter:'brightness(1)'},
-   {translate:dir*16*weight+'px '+(-8*weight)+'px',rotate:dir*11*weight+'deg',filter:p==='fruit'?'brightness(1.55) saturate(.7)':'brightness(1.85)',offset:.15},
-   {translate:dir*9*weight+'px 3px',rotate:dir*6*weight+'deg',filter:'brightness(1.09)',offset:.39},
-   {translate:-dir*2*weight+'px -1px',rotate:-dir*2*weight+'deg',filter:'brightness(1)',offset:.65},
-   {translate:'0 0',rotate:'0deg',filter:'brightness(1)'}
-  ],{duration:d,easing:'linear',composite:'add'});
+  const push=dir*(sweep?19:charm?-14:9),lift=sweep?-15-index%3*3:charm?-5:6;
+  const pose=(offset,x,y,angle,light)=>({offset,translate:x+'px '+y+'px',rotate:angle*dir+'deg',filter:'brightness('+light+')'});
+  art?.animate?.([pose(0,0,0,0,1),pose(.09,push*.35,lift*.45,charm?-2:5,1.8),
+   pose(charm?.56:.28,push,lift,charm?-9:sweep?15:10,1.12),
+   pose(.71,push*.39,sweep?5:2,-3,1),pose(1,0,0,0,1)],
+   {duration:(sweep?590:charm?740:360)/pace,composite:'add'});
  }
  if(p==='coil')stage.animate?.([
   {translate:'0 0'},{translate:dir*7+'px 5px',offset:.14},{translate:-dir*3+'px -3px',offset:.32},
@@ -216,7 +215,19 @@ function edenSound95(p,phase,pace){
   filter.connect(amp);amp.connect(out);src.start(at);src.stop(at+duration+.008);
   last=Math.max(last,delay+duration);
  }
- if(cast){
+ if(typeof plants101!=='undefined'&&plants101[p]){
+  const flower=p==='rain'||p==='dart',snap=p==='thorn';
+  if(cast){
+   voice(true,flower?540:170,flower?3900:1450,.11,flower?.31:.22,0,.69);
+   if(!flower)voice(false,125,58,.046,.16);
+   if(p==='rain')for(let j=0;j<3;j++)voice(true,4200,1100,.055,.26,.28+j*.07);
+  }else{
+   voice(true,flower?5100:2600,flower?620:160,.21,snap?.14:.24);
+   voice(false,snap?189:120,45,.115,.21);
+   if(p==='vine')voice(true,710,240,.095,.22,.08);
+   if(p==='rain')for(let j=1;j<=3;j++)voice(true,3600,510,.12,.15,j*.045);
+  }
+ }else if(cast){
   if(sweep){voice(true,110,430,.13,.92,0,.56);voice(false,45,73,.042,.85,0,.49);}
   else if(fruit){voice(true,192,1170,.083,1.23,0,.63);voice(false,252,348,.065,1.21,.05,.64);voice(false,378,462,.035,.95,.20,.60);}
   else voice(true,640,4800,.085,.42,.16,.75);
@@ -230,6 +241,10 @@ function edenSound95(p,phase,pace){
 }
 
 function edenReplayControls95(f){
+ if(exhibition56?.[0]==='82'&&edenV84(f)&&edenSwarm83(f)&&f.hp&&f.enemy){
+  return '<aside class="edenReplay95"><small>식물 공격 미리보기 · 피해 없음</small>'+
+   Object.entries(plants101).map(([key,[name]])=>`<button type="button" onclick="plantPreview101('${key}')">${name}</button>`).join('')+'</aside>';
+ }
  if(exhibition56?.[0]!=='82'||!edenKit93(f)||!f.enemy||!f.hp)return '';
  return '<aside class="edenReplay95" aria-label="보스 공격 연출 재생"><small>공격 바로 보기 · 저장 안 됨</small>'+
   Object.entries({enter:{name:'에덴의 뱀 등장'},...edenSkills93,phase:{name:'깊어지는 유혹'}}).map(([key,skill])=>'<button type="button" onclick="edenReplay95(\''+key+'\')">'+skill.name+' 재생</button>').join('')+'</aside>';

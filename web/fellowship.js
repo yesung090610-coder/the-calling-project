@@ -471,7 +471,7 @@ function turnEffects(f,move){
  })
  const enemyKey=move.giant47&&!move.stopped?'g'+move.giant47:null
  const response=artKey?timing47[artKey][1]-90:impact+(skill?610:435)
- const edenDuration=edenKit93(f)&&!move.edenCut&&!move.stopped&&edenFilm95[move.edenPattern84]?edenFilm95[move.edenPattern84].reduce((a,b)=>a+b)+120:0;
+ const edenDuration=edenV84(f)&&edenSwarm83(f)&&!move.stopped?edenContact101(f,move)+440:edenKit93(f)&&!move.edenCut&&!move.stopped&&edenFilm95[move.edenPattern84]?edenFilm95[move.edenPattern84].reduce((a,b)=>a+b)+120:0;
  if(!win&&!switched)later(response,()=>{
   if(v.entering){
    if(edenKit93(f))edenPhaseReveal96(stage,major,pace,reduced);
@@ -493,7 +493,7 @@ function turnEffects(f,move){
     counterFX31(stage,target,f,move,pace,later,number,shake)
    }
   }
-  later(enemyKey?timing47[enemyKey][0]:move.special?630:390,()=>{
+  later(enemyKey?timing47[enemyKey][0]:edenV84(f)?edenContact101(f,move):move.special?630:390,()=>{
   if(!reduced&&v.absorbed>0&&!move.stopped){
    burst34(target,'#82e5ff')
    number(target,'◆ '+v.absorbed,'#96ebff',-32)
