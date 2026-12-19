@@ -26,6 +26,18 @@ function unclaimed(){
  const c=accrue(readTimer(),Date.now()),p=progression()
  return Object.entries(c.days).map(([k,v])=>[k,Math.floor(v/1800000),p.claimed[k]||0]).filter(([,n,m])=>n>m)
 }
+// Guidance only: use the existing wallet and level-up requirements without spending.
+function wordsGrowthHint(gained, source, inDialog=false){
+ const j=journey(),words=ledger25().words
+ const costs=j.met.filter(i=>level25(i)<50).map(price25)
+ const ready=costs.filter(cost=>cost<=words).length
+ const note=lockedTab||exhibition56?'말씀은 동료 레벨 업에 사용해.':
+  j.fight?'전투를 마친 뒤 말씀을 동료 레벨 업에 사용할 수 있어.':
+  !costs.length?(j.met.length?'모든 동료가 최고 레벨이야.':'동료를 영입하면 말씀으로 레벨 업할 수 있어.'):
+  ready?'지금 레벨 업 가능한 동료 '+ready+'명':'다음 동료 레벨 업까지 말씀 '+(Math.min(...costs)-words).toLocaleString()+'개 부족'
+ const action=ready&&!j.fight&&!lockedTab&&!exhibition56?'<button type="button" class="claimAction" onclick="'+(inDialog?"this.closest('dialog').close();":'')+'openPage(11)">동료 성장 →</button>':''
+ return `<div class="wordsGrowth"><p><strong>${icon32('words')}${esc(source)} · 말씀 +${gained.toLocaleString()}</strong> · 보유 ${words.toLocaleString()}개<br>${note}</p>${action}</div>`
+}
 function collectTime(){
  const p=progression(),waiting=unclaimed()
  if(!waiting.length)return msg('공부 시간 30분마다 보상이 생겨.')
@@ -43,7 +55,8 @@ function collectTime(){
   p.claimed[k]=n
  }
  chains26(prizes)
- p.energy+=gain;s.xp+=gain*2;ledger25().words+=gain*2;prizes.push('말씀 +'+gain*2);prizes.unshift('공부 경험치 +'+gain*2+' XP');go(tab);showcase('#7ce6bb','학습 보상 수령','행동력 +'+gain,avatar(),'<p>'+prizes.join('<br>')+'</p><strong>보유 행동력 '+p.energy+'</strong>','확인')
+ p.energy+=gain;s.xp+=gain*2;ledger25().words+=gain*2;prizes.unshift('공부 경험치 +'+gain*2+' XP');go(tab)
+ showcase('#7ce6bb','학습 보상 수령','행동력 +'+gain,avatar(),wordsGrowthHint(gain*2,'수령 완료',true)+'<p>'+prizes.join('<br>')+'</p><strong>보유 행동력 '+p.energy+'</strong>','확인')
 }
 function prizeBox(i){
  const p=progression()
