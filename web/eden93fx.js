@@ -145,13 +145,13 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
    if(elapsed>at+210){close();return;}
    const t=clamp(elapsed/at,0,.995);
    if(cinematic)edenStage95(g,w,h,from,marks,pattern,t,null);
-   if(!coil||!cinematic){if(!lash||fruit)(coil?coilLead:fruit?fruitLead:biteLead)(t);}
+   if(pattern==="bite"||!cinematic){if(!lash||fruit)(coil?coilLead:fruit?fruitLead:biteLead)(t);}
    lash?.show(t,null);
   }else{
    const age=(now-contact)*speed;
    if(age>=end){close();return;}
    if(cinematic)edenStage95(g,w,h,from,marks,pattern,1,clamp(age/end));
-   if(!cinematic||!coil)contactFrame(age,end);
+   if(!cinematic||pattern==="bite")contactFrame(age,end);
    lash?.show(1,clamp(age/end));
   }
   frame=requestAnimationFrame(render);

@@ -35,6 +35,31 @@ function edenScales99(region){
 function edenViperEye99(){
  return '<g class="edenSecondSkin99" aria-hidden="true"><ellipse cx="326" cy="420" rx="9" ry="10" fill="#c66729" stroke="#ffe69a" stroke-width="2.2"/><path d="M326 411Q321 420 326 430Q330 421 326 411Z" fill="#1a1a15"/><circle cx="323" cy="416" r="1.9" fill="#fff9d8"/></g>';
 }
+// The striking silhouette must never include the tree raster, even if external SVG masks fail.
+function edenStrikeHead102(node,dark){
+ const head=node('g');
+ const skin=dark?'#534957':'#587747',light=dark?'#af8264':'#a6b66a';
+ head.innerHTML=`
+ <g stroke="#19251f" stroke-linejoin="round" stroke-width="6">
+ <g class="edenRigJaw92">
+ <path fill="#c19e63" d="M391 442Q374 547 243 551Q215 550 224 534Q328 501 347 445Z"/>
+ <path fill="#641f30" d="M381 443Q335 531 224 534Q232 517 302 493L345 437Z"/>
+ <path fill="#dc6861" stroke="none" d="M239 529Q282 497 338 484Q310 513 239 529"/>
+ <path fill="#fff6cf" stroke-width="3" d="M268 520L254 493L282 514M295 509L283 485L307 502"/>
+ </g>
+ <path fill="#501c2a" d="M390 429Q346 467 337 496L304 459Z"/>
+ <path fill="#fff7dc" stroke-width="4" d="M243 449Q240 482 270 503Q261 476 276 451ZM295 450L311 480L316 447Z"/>
+ <path fill="${skin}" d="M410 436Q384 474 345 461Q285 448 238 461Q199 457 211 423L253 408Q296 372 355 382Q404 388 410 436Z"/>
+ <path fill="#d2b77b" stroke-width="3" d="M213 439Q256 443 297 433Q320 434 367 458Q284 449 239 462Q217 460 213 439Z"/>
+ <path fill="${light}" stroke="none" d="M216 424L260 409Q317 367 380 398L313 393L273 416Z"/>
+ <path fill="#202921" stroke-width="3" d="M229 430L245 423L239 432ZM273 414Q320 401 381 422L330 419Q297 446 273 414Z"/>
+ <ellipse cx="303" cy="417" rx="14" ry="12" fill="#ffb52d" stroke-width="3"/>
+ <path fill="#31171b" stroke="none" d="M303 405Q296 417 303 429Q310 417 303 405"/>
+ <circle cx="297" cy="413" r="3.8" fill="white" stroke="none"/>
+ <path fill="none" stroke="${light}" stroke-width="4" d="M272 408L320 401L348 412M349 426l14 11 16-9M370 402l12 12 8-5M328 392l11 9 10-7"/>
+ </g>`;
+ return head;
+}
 function edenCineBody99(stage,source,rig,to,kind){
  if(!rig||!['bite','coil'].includes(kind))return null;
  const rect=rig.getBoundingClientRect(),b=stage.getBoundingClientRect();
@@ -48,8 +73,8 @@ function edenCineBody99(stage,source,rig,to,kind){
  const dark=stage.classList.contains('edenDusk96'),thick=Math.max(3.2,Math.min(b.width*.038,scale*(bite?82:66))), hull=path('edenSpine99','#192b20',thick*1.13), belly=path('edenBelly99',dark?'#665e4e':'#8c8753',thick*.98),back=path('edenBack99',dark?'#403d4a':'#4f7044',thick*.76),keel=path('edenKeel99',dark?'#b58b69':'#98ad70',thick*.25);
  const marks=node('g');wrap.append(marks);
  const flecks=Array.from({length:24},()=>{const q=node('path');q.setAttribute('fill','none');q.setAttribute('stroke',dark?'#e9ba7f':'#d2cc91');q.setAttribute('stroke-width',Math.max(.72,thick*.051));marks.append(q);return q});
- const pivot=node('g'),face=node('g');pivot.append(face);const copy=orig.cloneNode(true);copy.removeAttribute('class');face.append(copy);wrap.append(pivot);
- if(bite){copy.querySelectorAll('.edenRigEye92').forEach(e=>e.remove());}
+ const pivot=node('g'),face=node('g');pivot.append(face);const copy=bite?edenStrikeHead102(node,dark):orig.cloneNode(true);copy.removeAttribute('class');face.append(copy);wrap.append(pivot);
+
  wrap.style.visibility='hidden';stage.append(wrap);
  const fwd=to[0]<=root[0]?-1:1;
  const target=bite?[to[0]-fwd*Math.min(scale*40,15),to[1]]:[root[0]+fwd*Math.min(b.width*.27,scale*560),root[1]+Math.min(4,b.height*.014)];
@@ -77,7 +102,7 @@ function edenCineBody99(stage,source,rig,to,kind){
   const degrees=bite?(-fwd*edenClamp99(dy/Math.max(25,reach)*-30,-17,16)):(-arc*39+(post?l*9:0)),k=scale*(bite?1+.23*u:1+.22*u);
   pivot.setAttribute('transform','translate('+tip.join(' ')+') rotate('+degrees+') scale('+k+')');
   face.setAttribute('transform',bite?'translate(-330 -453)':'translate(-524 -966)');
-  if(bite){const jaw=copy.querySelector('.edenRigJaw92');if(jaw)jaw.setAttribute('transform','rotate('+(post?12*l:-22*l)+' 373 459)');}
+  if(bite){const jaw=copy.querySelector('.edenRigJaw92');if(jaw)jaw.setAttribute('transform','rotate('+(post?23*l:-16*l)+' 373 459)');}
  }
  return {show,close(){rig.removeAttribute('data-extension99');wrap.remove()}};
 }

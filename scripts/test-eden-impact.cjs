@@ -48,4 +48,4 @@ for(const [w,h] of [[368,290],[674,366]]){
   if(shot>.7&&p==='bite')assert(calls.lineTo>=52);
  }
 }
-console.log('PASS phone and desktop set-piece geometry: bite trail, earthen wall, and temptation eye');
+console.log('PASS phone and desktop set-piece geometry: bite trail, earthen wall, and temptation petals');
