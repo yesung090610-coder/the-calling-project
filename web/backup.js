@@ -93,6 +93,7 @@ function validatePack(raw){
    const z=f.siege43
    if(!dict(z)||!siege43(f)||!nat(z.stage)||z.stage<4||z.stage>11||!nat(z.base)||z.base<70||z.base>260||!f.army||!f.field||f.army.stage!==siegeStage43(z.stage,z.wave)||f.max!==(z.wave===3?z.base:Math.max(12,Math.ceil(z.base*(z.wave===1?.18:.28))))||(!f.enemy&&(z.wave!==3||f.field.escorts.some(Boolean))))throw Error()
   }
+  if(f.eden82!=null&&(!eden82(f)||!f.front44))throw Error()
   let expected=siege43(f)?4:null
   if(f.front44!=null){
    const z=f.front44

@@ -98,6 +98,7 @@ function retaliate26(f,i,attack,b,tags){
  return attack
 }
 function foeArt26(f){
+ if(eden82(f))return edenArt82(f)
  if(!s.simple){
   if(dungeon26(f)&&f.depth===2)return enemyPainter56.lion(fightName(f))
   if(dungeon26(f)&&f.depth===5)return enemyPainter56.storm(fightName(f))

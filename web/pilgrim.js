@@ -77,6 +77,7 @@ function arrival19(f){
 }
 function surge19(f){return f.legion&&(f.turn+1)%4===0?escortPower(f)*2:0}
 function enemyBar19(f){
+ if(eden82(f))return ''
  const [force,skill,weak,i]=enemyLinks19[f.i]
  return `<div class="enemy19 ${surge19(f)?'blaze19':''}"><b>${force} ×${escortPower(f)}</b>　${escortPower(f)?skill+' · '+(surge19(f)?'이번 턴 +'+surge19(f):(3-f.turn%4)+'턴 뒤'):'연계 해제'}　<small>약점 · ${allies[i][0]} +4</small></div>`
 }

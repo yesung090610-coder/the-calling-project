@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={hall25:el(),skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-ctx.location={search:['66','67','68','69','70','71','74','81'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
+ctx.location={search:['66','67','68','69','70','71','74','81','82'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
 ctx.clearTimeout=clearTimeout;ctx.URLSearchParams=URLSearchParams
 ctx.document.querySelector=()=>null
 ctx.localStorage.setItem=()=>assert.fail('unexpected save')
@@ -24,6 +24,28 @@ if(process.argv[2]==='74'){
  }
  assert.equal(JSON.stringify(s),initial)
  assert(!readyCloud)
+ `,ctx)
+}else if(process.argv[2]==='82'){
+ vm.runInContext(`
+ assert.equal(exhibition56[0],'82');assert(!readyCloud);assert(eden82(journey().fight));assert(app.innerHTML.includes('얽힌 뿌리'));assert(!app.innerHTML.includes('압살롬'))
+ Math.random=()=>.83;turnEffects=()=>{}
+ const f82=journey().fight;setupFront44(f82,2);f82.turn=f82.front44.start+1
+ assert(intent31(f82).special);assert.equal(edenAnchor82(f82),2);assert(!canAim32(f82,0))
+ assert.equal(edenCounter82(f82,intent31(f82),[{k:1,damage:2}],false,8,[]),8)
+ assert.equal(edenCounter82(f82,intent31(f82),[{k:2,damage:2}],false,8,[]),5)
+ pickTarget(2);act(order26(f82)[0]);assert(f82.log.includes('예고 차단'))
+ setupFront44(f82,3);f82.turn=f82.front44.start+1;assert(intent31(f82).special)
+ assert.equal(fightName(f82),'에덴의 뱀');assert(foeArt26(f82).includes('aria-label="에덴의 뱀"'));assert(chapterHint30(0).includes('뱀과의 보스전은 게임 각색'))
+
+ assert.equal(edenCounter82(f82,intent31(f82),[{k:1,damage:2}],false,11,[]),11)
+ assert.equal(edenCounter82(f82,intent31(f82),[{k:1,damage:2}],true,11,[]),6)
+ for(const fast82 of [false,true]){
+  rehearsal56();fastMode=fast82;const f=journey().fight;autoEnabled38=true;autoTarget=f;tab=8;const waves=new Set()
+  for(let k=0;k<65&&f.enemy&&f.hp;k++){waves.add(f.front44.wave);nextTurn=0;advanceAuto()}
+  assert.equal([...waves].join(','),'1,2,3');assert.equal(f.enemy,0);assert(f.hp>0);assert.equal(f.runStars37,7);assert.equal(f.newStars37,0)
+  assert.equal(progression().chapter,0);assert(f.prize.includes('보상·저장 없음'))
+ }
+ console.log('PASS Eden entry, interrupt branches, target locking, all waves at both speeds, preview rewards and save isolation')
  `,ctx)
 }else if(['71','81'].includes(process.argv[2])){
  vm.runInContext(`

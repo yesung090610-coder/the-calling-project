@@ -69,18 +69,18 @@ function fieldEnemy(f,k,end){
  const label=k?rank36(f,k):fightName(f)
  const active=!end&&targetIndex(f)===k
  const selectable=!end&&hp&&escortPower(f),locked=selectable&&!canAim32(f,k)
- return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}${typeof groundShadow52==='function'?groundShadow52():''}<b>${label} <em>${hp}/${k?guardMax36(f,k):f.max}</em></b><progress max="${k?guardMax36(f,k):f.max}" value="${hp}"></progress>${badges35(f,k)}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${k||''} ${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
+ return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''} ${edenMarked82(f,k)?'edenMark82':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}${typeof groundShadow52==='function'?groundShadow52():''}<b>${label} <em>${hp}/${k?guardMax36(f,k):f.max}</em></b><progress max="${k?guardMax36(f,k):f.max}" value="${hp}"></progress>${badges35(f,k)}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${k||''} ${edenMarked82(f,k)?'반격 예고 표적 ':''}${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
 }
 function arena(){
  const f=journey().fight,end=!f.hp||!f.enemy
  const threat=frontTarget(f),escort=escortPower(f),scene=terrain56(f)
  const stageDepth=typeof stageClass52==='function',title=!f.enemy?'VICTORY':!f.hp?'DEFEAT':fightName(f)
  return `<section style="--land:${sceneTone(f)}" class="arena stage17 bronze43 ${stageDepth?stageClass52():''} ${dungeon26(f)&&!f.turn?'entry26':''} ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
- <header class="head17">${s.simple?'':`<button class="home56" onclick="arenaExit56()" aria-label="예루살렘 로비">${icon20('back')}</button>`}<div><small>${exhibition56?'전장 체험':region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${exhibition56&&!end?theatres56[scene][1]:title}</h2></div>
- ${exhibition56?'<button class="setupButton56" onclick="showSetup56()">전장 · 편성</button>':''}
+ <header class="head17">${s.simple?'':`<button class="home56" onclick="arenaExit56()" aria-label="예루살렘 로비">${icon20('back')}</button>`}<div><small>${exhibition56?'전장 체험':region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${exhibition56&&!end&&!eden82(f)?theatres56[scene][1]:title}</h2></div>
+ ${exhibition56&&eden82(f)?'<button class="setupButton56" onclick="rehearsal56()">처음부터</button>':exhibition56?'<button class="setupButton56" onclick="showSetup56()">전장 · 편성</button>':''}
  ${end?'':stageDepth?'<div class="stageTools52">'+fightTools(f)+stageCameraButton52()+compare81()+`<button onclick="sound57(this)" aria-pressed="${!!s.fx}">${s.fx?'소리 켬':'소리 끔'}</button>`+'</div>':fightTools(f)}</header>
- ${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}
- ${isBoss(f)?bossBar27(f)+(end?'':giant47(f)?giantCue47(f):telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
+ ${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}${eden82(f)?edenGuide82(f):''}
+ ${isBoss(f)?bossBar27(f)+(end||eden82(f)?'':giant47(f)?giantCue47(f):telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="stage56" data-place="${theatres56[scene][0]}">
  <div class="duel crew25  ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
  ${stageDepth?stageScenery52(f):bronzeSky43(f)}${frontVfx44(f)}${s.simple?"":weather56(scene)}${partyField(f,end)}

@@ -189,7 +189,7 @@ function act(i,skill=false,pair=-1,moses=null){
  if(linked(2)&&skill&&h)procs[2]='HP +3'
  if(linked(3)&&f.i===2&&f.turn%2===1)procs[3]='IMMUNE'
  if(isBoss(f)&&linked(4)&&d){d+=3;procs[4]='ATK +3'}
- const weak=!!(skill&&(f.legion||f.army)&&!mark&&i===enemyLinks19[f.i][3])
+ const weak=!!(skill&&(f.legion||f.army)&&!mark&&i===(eden82(f)?10:enemyLinks19[f.i][3]))
  if(weak)d+=4
  const land=activate22(f,skill?i:-1)
  if(land){d+=land[4];h+=land[5]}
@@ -264,6 +264,7 @@ function act(i,skill=false,pair=-1,moses=null){
  else if(phaseBefore&&f.phaseTurn35==null)f.phaseTurn35=f.turn
  const heavy47=giant47(f)?move.special?(phaseBefore?4:3):gap47(f)?-2:0:0
  let reply=Math.max(0,attack+heavy47-(f.army?Math.max(0,escortBefore35-(newArmy36?troopsPower36(f):escortPower(f))):0))
+ if(eden82(f)&&move.special)reply=edenCounter82(f,move,strikes,skill,reply,tags)
  if(authoredFx==='cleanse')reply=Math.floor(reply*.75)
  if(Number.isFinite(signature?.reply))reply=Math.max(0,Math.floor(reply*Math.max(0,Math.min(1,signature.reply))))
  move.breach=guarded&&!shield32(f);move.ready=!wasFull&&full25(f,i);move.stopped=!!f.stun||threatened35(f,'stun')||entering
@@ -451,7 +452,7 @@ function turnEffects(f,move){
  const response=artKey?timing47[artKey][1]-90:impact+(skill?610:435)
  if(!win&&!switched)later(response,()=>{
   if(v.entering){
-   flash(phase24(f),'.phase24',850);if(!dungeon26(f)||![1,2,5].includes(f.depth))flash(villainAura40(f.i,pace,true),'.rivalAura40',1050);if(s.fx)chord24(f.i,true)
+   flash(phase24(f),'.phase24',850);if(!eden82(f)&&(!dungeon26(f)||![1,2,5].includes(f.depth)))flash(villainAura40(f.i,pace,true),'.rivalAura40',1050);if(s.fx)chord24(f.i,true)
   }
   if(!reduced&&!v.entering){
    if(enemyKey){

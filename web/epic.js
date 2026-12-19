@@ -14,6 +14,7 @@ const arts31=[
 ]
 function intent31(f,muted=false){
  muted=muted||silenced46(f)
+ if(eden82(f))return edenIntent82(f,muted)
  if(preBoss43(f))return siegeIntent43(f,muted)
  if(beforeFinal44(f))return intent44(f,muted)
  if(giant47(f))return giantMove47(f,muted)

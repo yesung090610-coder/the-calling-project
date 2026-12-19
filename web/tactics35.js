@@ -35,7 +35,7 @@ const depthPhases35=[
  ['거인의 분노','대지를 울리는 내려치기','stone',3,'전열 집중','#ffab80'],
  ['광야의 회오리','모래의 장막','sand',3,'전열 집중','#ffdfb0']
 ]
-const phase35=f=>dungeon26(f)?depthPhases35[f.depth]:phaseBook35[f.i]
+const phase35=f=>eden82(f)?edenPhase82:dungeon26(f)?depthPhases35[f.depth]:phaseBook35[f.i]
 const phaseStart35=f=>f.phaseTurn35??f.turn
 const phaseSpecial35=f=>secondPhase(f)&&(f.turn-phaseStart35(f))%2===0
 function skillInfo35(i){

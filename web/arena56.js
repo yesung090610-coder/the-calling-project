@@ -1,6 +1,6 @@
 // A rehearsal is a disposable in-memory game, using the same turn resolver and
 // renderer as the campaign. It never starts the account sync loop or saves a deck.
-const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57|58|66|67|68|69|70|71|74|81)$/)
+const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57|58|66|67|68|69|70|71|74|81|82)$/)
 const theatres56=[
  ['valley','엘라 골짜기','valley55.webp'],
  ['sea','홍해','sea56.webp'],
@@ -9,6 +9,7 @@ const theatres56=[
 ]
 let rehearsalScene56=['71','81'].includes(exhibition56?.[0])?1:Number(exhibition56?.[0])>=69?2:Number(exhibition56?.[0])>=66?1:0
 function terrain56(f){
+ if(eden82(f))return 0
  if(exhibition56)return rehearsalScene56
  if(dungeon26(f))return [1,2,3,2,0,2][f.depth]??3
  if(tower27(f)||f.mode==='raid')return 3
@@ -29,12 +30,13 @@ function rehearsal56(){
  if(!j.party.length){
   if(Number(exhibition56[0])>=66)s.fx=true
   j.met=allies.map((_,i)=>i)
-  j.party=['71','81'].includes(exhibition56[0])?[13,4,5,16,14]:Number(exhibition56[0])>=69?[4,5,14,16,18]:exhibition56[0]==='68'?[0,4,5,13,14]:Number(exhibition56[0])>=66?[13,4,5,16,14]:[5,4,13,16,14]
+  j.party=exhibition56[0]==='82'?[10,5,13,0,24]:['71','81'].includes(exhibition56[0])?[13,4,5,16,14]:Number(exhibition56[0])>=69?[4,5,14,16,18]:exhibition56[0]==='68'?[0,4,5,13,14]:Number(exhibition56[0])>=66?[13,4,5,16,14]:[5,4,13,16,14]
   perspective52=true
  }
  formation()
  const f=j.fight={field:deployLine(false),practice:true,i:0,max:126,enemy:126,hp:teamMax25(),turn:0,charge:0,used:[],
   meters:Object.fromEntries(j.party.map(i=>[i,2])),casts:{},exodus45:6,log:'전장 체험 · 편성 순서대로 스킬을 사용해 봐. 체험 기록은 저장되지 않아.'}
+ if(exhibition56[0]==='82'){delete f.practice;Object.assign(f,{mode:'story',chapter:0,i:storyFoes30[0],week:weekKey(todayNum()),meters:{},exodus45:0});army30(f,0);startFront44(f);openPage(8);return}
  army30(f,2,14)
  openPage(8)
  if(['71','81'].includes(exhibition56[0]))return

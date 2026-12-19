@@ -24,7 +24,7 @@ function starIcons37(mask){
  return `<span class="stars37" aria-label="별 ${countStars37(mask)} / 3">${[1,2,4].map(bit=>`<span class="${mask&bit?'earned37':'empty37'}" aria-hidden="true">${mask&bit?'★':'☆'}</span>`).join('')}</span>`
 }
 function objectives37(i,f=null){
- const mask=chapterStars37(i)
+ const mask=eden82(f)&&exhibition56?f.runStars37||0:chapterStars37(i)
  const rows=['챕터 클리어','클리어 시 출전 동료 전원 생존',turnGoal37(i,f)+'턴 이내 클리어']
  return `<section class="starCard37"><div class="starTitle37"><strong>${i+1}장 별 도전</strong>${starIcons37(mask)}<b>${countStars37(mask)} / 3</b></div>
  <ul>${rows.map((label,n)=>{const bit=1<<n;return `<li><span class="${mask&bit?'earned37':'empty37'}" aria-hidden="true">${mask&bit?'★':'☆'}</span><span>${label}</span><small>${f?.newStars37&bit?'새로 획득':mask&bit?'완료':'미달성'}</small></li>`}).join('')}</ul>

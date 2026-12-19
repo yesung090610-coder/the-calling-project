@@ -21,6 +21,7 @@ function army30(f,c,guard=guardHP30(c)){
 }
 function chapterHint30(c){
  const n=size30(),i=storyFoes30[c],last=lineSpec44('story',c,3,n)
+ if(c===0)return edenIntro82()+frontPreview44('story',0)+comparePower41('story',0)
  return `<div class="intel30"><strong>${c+1}장　·　${enemies[i][0]}　♥ ${last.max}</strong><span>✦ ${enemies[i][1]} · ${arts31[i][2]}</span><span>${journey().party.length?n+' 대 '+n:'덱 편성 전 · 1인 기준'}　·　${n===1?'단독 대결':routeGuardHint36('story',c)+' · 기본 HP '+guardHP30(c)}</span><small>권장 동료 레벨 ${1+2*c}　·　약점 ${allies[enemyLinks19[i][3]][0]}의 ${enemyLinks19[i][2]}</small></div>${frontPreview44('story',c)}${comparePower41('story',c)}`
 }
 function power30(f,raw){
@@ -42,6 +43,7 @@ function tactics30(f){
  return `<div class="warning18">${note}${live&&!shield32(f)&&previewDamage(f)>=10?'　·　강공격 후 1턴 노출':''}</div>`
 }
 function guardArt30(f,k){
+ if(eden82(f))return edenArt82(f,k)
  if(!s.simple)return dungeon26(f)&&f.depth===2?enemyPainter56.lion(rank36(f,k),k):enemyPainter56.guard(f,k,false)
  if(fronts44(f)&&dungeon26(f)&&f.depth===2){
   const hue=['#af7856','#db975a','#ebb165'][f.army.elite36]

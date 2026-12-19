@@ -55,6 +55,7 @@ function villainAura40(i,pace,phase=false){
  return `<svg class="rivalAura40 ${kind}40 ${phase?'phaseAura40':''}" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="--vc40:${tone};--vl40:${light};--pace40:${1/pace}"><path class="rivalBackdrop40" d="M100 0H78L32 100h68Z"/><path pathLength="1" class="rivalEtch40" d="${sigil}"/></svg>`
 }
 function rivalCast40(stage,body,f,pace){
+ if(eden82(f))return null
  stage.insertAdjacentHTML('beforeend',villainAura40(f.i,pace))
  const layer=stage.querySelector('.rivalAura40')
  const actor=body?.querySelector('svg')

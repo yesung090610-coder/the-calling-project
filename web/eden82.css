@@ -1,0 +1,9 @@
+/* Eden-only scenery stays behind characters and never intercepts aim/touch. */
+#app .stage56 .duel>.edenScene82{position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none;z-index:0;display:block}
+#app .stage56 .enemy17>.edenArt82{width:100%;max-width:100%;height:auto;max-height:var(--sprite52,90px);display:block;overflow:visible;margin:auto;filter:drop-shadow(0 3px 2px #132524a6)}
+#app .stage56 .enemy17.edenMark82>b{box-shadow:0 0 0 2px #f5c871;color:#fff4c6}
+#app .stage56 .enemy17.edenMark82>b:before{content:'◎ ';color:#ffdb89}
+#app .edenGuide82{display:flex;align-items:baseline;gap:.55rem;flex-wrap:wrap;background:#152921;border:1px solid #537260;color:#edf6ee;border-radius:.55rem;padding:.48rem .7rem;margin:.3rem 0 .55rem;font:500 .92rem/1.45 system-ui;overflow-wrap:anywhere}
+#app .edenGuide82 b{color:#b8e2c0;white-space:nowrap}#app .edenGuide82 span{flex:1 1 14rem;min-width:0}
+#app .edenGuide82.alert82{background:#302817;border-color:#b18b48}#app .edenGuide82.alert82 b{color:#ffe096}
+@media(max-width:420px){#app .edenGuide82{display:block;font-size:.88rem}#app .edenGuide82 b{margin-right:.42rem}}

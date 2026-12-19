@@ -21,7 +21,7 @@ const depthFronts44=[
  ['거인이 기다리는 곳','블레셋 투창대','골리앗의 정예 호위','골짜기 투창','spear','정예대의 바위 강타','stone','#ffd88c','sand'],
  ['광야의 세 시험','메마른 길','모래의 장막','메마른 바람','sand','모래 회오리','sand','#ffe0a0','sand']
 ]
-function profile44(f){return f?.mode==='story'?storyFronts44[f.chapter]:f?.mode==='depth'?depthFronts44[f.depth]:null}
+function profile44(f){return eden82(f)?edenFront82:f?.mode==='story'?storyFronts44[f.chapter]:f?.mode==='depth'?depthFronts44[f.depth]:null}
 const fronts44=f=>!!profile44(f)&&[1,2,3].includes(f.front44?.wave)
 const beforeFinal44=f=>fronts44(f)&&f.front44.wave<3
 const fullLine44=f=>siege43(f)||fronts44(f)
@@ -40,6 +40,7 @@ function lineSpec44(mode,k,w,n){
  return {count,max,stage,hp,elite36:eliteTier36(stage)}
 }
 function startFront44(f){
+ if(f.mode==='story'&&f.chapter===0)f.eden82=1
  f.front44={wave:1,start:f.turn}
  setupFront44(f,1)
  f.log=profile44(f)[0]+' · '+fightName(f)+' 등장'
@@ -75,6 +76,7 @@ function frontPower44(f){
  return Math.max(1,1+w+bonus+troops+(intent31(f).special?1+w:0))
 }
 function frontGuard44(f,k){
+ if(eden82(f))return edenWaveNames82[f.front44.wave][k-1]
  const a=profile44(f),kind=a[8]
  if(dungeon26(f)&&f.depth===2)return ['','바위굴 사자','갈기 사자','그늘 사자','굴의 맹수'][k]
  const prefix={leaf:'숲길',rain:'물길',sand:'황야',rampart:'성채',ember:'화로'}[kind]
@@ -90,10 +92,11 @@ function frontCard44(f,pace){
  return '<aside class="waveCard43 frontCard44" aria-hidden="true" style="--wavePace43:'+1/pace+';--front44:'+a[7]+'"><small>WAVE 0'+wave+' / 03</small><b>'+fightName(f)+' 등장</b><span>'+ (f.field.escorts.length+1)+'명 · 아군 체력과 게이지 유지</span></aside>'
 }
 function frontPreview44(mode,k){
- const f=mode==='story'?{mode,chapter:k,i:storyFoes30[k]}:{mode,depth:k,i:depths26[k][3]},a=profile44(f)
+ const f=mode==='story'?{mode,chapter:k,i:storyFoes30[k],eden82:k===0?1:0}:{mode,depth:k,i:depths26[k][3]},a=profile44(f)
  return '<div class="route44" style="--front44:'+a[7]+'">'+wavesLabel44(f).map((label,i)=>'<span><b>'+String(i+1).padStart(2,'0')+'</b> '+label+'</span>').join('')+'</div>'
 }
 function frontVfx44(f){
+ if(eden82(f)&&fronts44(f))return edenScene82(f)
  if(!fronts44(f)||s.simple)return ''
  const a=profile44(f)
  const motif={
