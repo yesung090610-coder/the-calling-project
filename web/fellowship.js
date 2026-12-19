@@ -467,6 +467,7 @@ function turnEffects(f,move){
  })
  const enemyKey=move.giant47&&!move.stopped?'g'+move.giant47:null
  const response=artKey?timing47[artKey][1]-90:impact+(skill?610:435)
+ const edenDuration=edenKit93(f)&&!move.edenCut&&!move.stopped&&edenFilm95[move.edenPattern84]?edenFilm95[move.edenPattern84].reduce((a,b)=>a+b)+120:0;
  if(!win&&!switched)later(response,()=>{
   if(v.entering){
    flash(phase24(f),'.phase24',850);if(!eden82(f)&&(!dungeon26(f)||![1,2,5].includes(f.depth)))flash(villainAura40(f.i,pace,true),'.rivalAura40',1050);if(s.fx)chord24(f.i,true)
@@ -495,7 +496,7 @@ function turnEffects(f,move){
   if(!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})
   })
  })
- later(Math.max(impact+(win?980:move.special?1970:1430),!win&&!switched?response+(enemyKey?timing47[enemyKey][1]+80:900):0,artKey?timing47[artKey][1]:0),()=>{
+ later(Math.max(impact+(win?980:move.special?1970:1430),!win&&!switched?response+(enemyKey?timing47[enemyKey][1]+80:Math.max(900,edenDuration)):0,artKey?timing47[artKey][1]:0),()=>{
   for(const el of stage.querySelectorAll('[data-enemy]'))if(+el.dataset.enemy&&!f.field.escorts[+el.dataset.enemy-1])el.hidden=true
   if(skill&&!reduced){
    actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')

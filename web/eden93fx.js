@@ -9,7 +9,9 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
  const marks=(pattern==='coil'?live:live.slice(0,1)).map(u=>point(u,pattern==='coil'?.86:.58));
  if(!marks.length)return;
  const coil=pattern==='coil',fruit=pattern==='fruit',size=clamp(w*.102,31,79),rgb=coil?'231,154,77':fruit?'213,151,250':'190,223,94',white=coil?'#fff0c9':fruit?'#fff1ff':'#f6ffd3';
- const from=point(source,coil?.83:.45),to=marks[0],partyX=marks.reduce((a,p)=>a+p[0],0)/marks.length;
+ const rig=source.querySelector?.('.edenSerpentRig92'),art=rig?.getBoundingClientRect(),pic=art?.width>0&&art?.height>0;
+ const from=pic?[clamp(art.left-b.left+art.width*(coil?.59:.275),14,w-14),clamp(art.top-b.top+art.height*(coil?.89:.429),24,h-13)]:point(source,coil?.83:.45);
+ const to=marks[0],partyX=marks.reduce((a,p)=>a+p[0],0)/marks.length;
  const canvas=document.createElement('canvas'),dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1150000/(w*h)));
  canvas.className='edenSkill93';canvas.dataset.edenPattern93=pattern;canvas.setAttribute('aria-hidden','true');
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);stage.append(canvas);
@@ -115,7 +117,14 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
    for(let i=0;i<count;i++)dust(x,y,i,clamp(t*(1+(i%4)*.12)));
   }
  }
- const end=coil?680:fruit?770:530,start=performance.now();
+ const cinematic=typeof edenStage95==='function',end=cinematic?edenFilm95[pattern][1]:coil?680:fruit?770:530,start=performance.now();
+ if(cinematic){
+  if(fruit)stage.querySelector?.('.edenScene82')?.animate?.([
+   {filter:'none'},{filter:'brightness(.67) saturate(.52) hue-rotate(9deg)',offset:.43},
+   {filter:'brightness(.75) saturate(.66)',offset:at/(at+end)},{filter:'none'}
+  ],{duration:(at+end)/speed});
+  try{edenSound95(pattern,'cast',speed)}catch{}
+ }
  let contact=null,frame=0,finished=false;
  const close=()=>{if(finished)return;finished=true;cancelAnimationFrame(frame);canvas.remove();};
  const render=(now)=>{
@@ -124,11 +133,13 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
   if(contact===null){
    if(elapsed>at+210){close();return;}
    const t=clamp(elapsed/at,0,.995);
-   (coil?coilLead:fruit?fruitLead:biteLead)(t);
+   if(cinematic)edenStage95(g,w,h,from,marks,pattern,t,null);
+   if(!coil||!cinematic)(coil?coilLead:fruit?fruitLead:biteLead)(t);
   }else{
    const age=(now-contact)*speed;
    if(age>=end){close();return;}
-   contactFrame(age,end);
+   if(cinematic)edenStage95(g,w,h,from,marks,pattern,1,clamp(age/end));
+   if(!cinematic||!coil)contactFrame(age,end);
   }
   frame=requestAnimationFrame(render);
  };
@@ -136,7 +147,10 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
  return ()=>{
   if(finished||contact!==null||!stage.isConnected)return;
   contact=performance.now();cancelAnimationFrame(frame);render(contact);
-  if(typeof s!=='undefined'&&s.fx&&typeof noteHz==='function'){
+  if(cinematic){
+   edenImpactMotion95(stage,source,live,pattern,speed);
+   try{edenSound95(pattern,'impact',speed)}catch{}
+  }else if(typeof s!=='undefined'&&s.fx&&typeof noteHz==='function'){
    if(coil){noteHz(56,.34,.043);noteHz(84,.29,.025);}
    else if(fruit){noteHz(92,.40,.034);noteHz(139,.33,.025);noteHz(277,.25,.013);}
    else{noteHz(160,.13,.038);noteHz(109,.18,.021);}

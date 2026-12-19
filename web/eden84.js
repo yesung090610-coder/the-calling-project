@@ -77,15 +77,16 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
  if(m.stopped)return;
  const p=m.edenPattern84,swarm=edenSwarm83(f),source=swarm?(stage.querySelector(`[data-enemy="${p==='rain'&&m.edenCut?([1,2,3].find(k=>f.field.escorts[k-1]>0)??m.edenAnchor):m.edenSource84}"]:not([hidden])`)||(p==='rain'||p==='dart'?edenRear84(f).map(k=>stage.querySelector(`[data-enemy="${k}"]:not([hidden])`)).find(Boolean):null)||major):major;
  const rain=p==='rain'&&!m.edenCut,dart=p==='dart',gaze=p==='gaze'&&!m.edenCut,coil=p==='coil',bush=p==='vine'||p==='thorn'||m.edenCut&&swarm;
- const at=p==='fruit'?700:rain?620:dart?410:gaze?540:coil?510:bush?335:320;
  const kit=edenKit93(f)&&!m.edenCut;
+ const at=kit&&edenFilm95[p]?edenFilm95[p][0]:p==='fruit'?700:rain?620:dart?410:gaze?540:coil?510:bush?335:320;
  const contactFx=kit&&(p==='bite'?hit>0:p==='fruit'?hit>0||m.edenGazed84:m.edenImpactIds94?.length)?edenSkillFx93(stage,source,edenSkillTargets93(stage,m,target),p,pace,at):null;
  // The rig is a rendering-only child. Reuse the exact contact clock used by HP.
- const rig=edenV84(f)&&f.front44?.wave===3&&!swarm&&(p==='bite'||coil)&&hit>0&&!m.edenCut?source?.querySelector('.edenSerpentRig92'):null;
+ const rig=edenV84(f)&&f.front44?.wave===3&&!swarm&&(p==='bite'||coil||kit&&p==='fruit')&&(hit>0||m.edenImpactIds94?.length||m.edenGazed84)&&!m.edenCut?source?.querySelector('.edenSerpentRig92'):null;
  const recover=300;
  if(rig){
   rig.style.setProperty('--serpent-warn-ms',at/pace+'ms');
   rig.style.setProperty('--serpent-strike-ms',recover/pace+'ms');
+  rig.dataset.edenStyle95=kit?p:'';
   rig.setAttribute('data-serpent-motion','warn');
  }
  const box=stage.getBoundingClientRect(),point=(u)=>{const r=u.getBoundingClientRect();return [r.left-box.left+r.width*.5,r.top-box.top+r.height*.44]};
@@ -96,7 +97,7 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
  if(coil&&!rig)head?.animate?.([{transform:'none'},{transform:'translate(9px,7px) rotate(26deg) scale(.84)',offset:.47},{transform:'translate(-25px,-6px) rotate(-24deg) scale(1.15)',offset:.75},{transform:'none'}],{duration:(at+185)/pace,easing:'cubic-bezier(.3,0,.42,1)'});
  else if(gaze)head?.animate?.([{transform:'none'},{transform:'translate(2px,-8px) rotate(18deg)',offset:.28},{transform:'translate(2px,-8px) rotate(18deg)',offset:.78},{transform:'none'}],{duration:(at+150)/pace,easing:'ease-out'});
  else if(!swarm&&!rig)head?.animate?.([{transform:'none'},{transform:'translate(-11px,-1px) rotate(-9deg)',offset:.62},{transform:'none'}],{duration:(at+125)/pace});
- if(box.width&&box.height&&source&&target){
+ if(box.width&&box.height&&source&&target&&(rain||dart||bush||gaze||coil&&!kit)){
   const [x,y]=point(source),[a,b]=point(target),wrap=document.createElement('i');wrap.className='edenBurst83 edenAttack84';wrap.setAttribute('aria-hidden','true');stage.append(wrap);
   if(rain||dart){
    for(let i=0;i<(rain?5:1);i++){
@@ -116,7 +117,7 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
  }
  later(at,()=>{contactFx?.();if(m.edenHitRows93){if(rig)rig.setAttribute('data-serpent-motion','strike');edenSkillContact93(stage,f,m,pace,shake);return;}if(m.edenGazed84)edenSpark83(stage,target,pace,'whisper');if(!hit)return;rig?.setAttribute('data-serpent-motion','strike');if(!m.edenGazed84)edenSpark83(stage,target,pace,rain||dart||gaze?'whisper':bush?'leaf':'rust');if(edenV84(f))edenLanded85(stage,target,f,m,hit,pace);else number(target,'−'+hit,'#ffa88a');shake(target);});
  if(rig)later(at+recover,()=>{
-  rig.removeAttribute('data-serpent-motion');
+  rig.removeAttribute('data-serpent-motion');delete rig.dataset.edenStyle95;
   rig.style.removeProperty('--serpent-warn-ms');
   rig.style.removeProperty('--serpent-strike-ms');
  });

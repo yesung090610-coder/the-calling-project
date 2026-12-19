@@ -82,6 +82,7 @@ function arena(){
  ${exhibition56&&eden82(f)?'<button class="setupButton56" onclick="rehearsal56()">처음부터</button>':exhibition56?'<button class="setupButton56" onclick="showSetup56()">전장 · 편성</button>':''}
  ${end?'':stageDepth?'<div class="stageTools52">'+fightTools(f)+stageCameraButton52()+compare81()+`<button onclick="sound57(this)" aria-pressed="${!!s.fx}">${s.fx?'소리 켬':'소리 끔'}</button>`+'</div>':fightTools(f)}</header>
  ${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}${eden82(f)?edenGuide82(f):''}
+ ${edenReplayControls95(f)}
  ${isBoss(f)&&!edenV84(f)?bossBar27(f)+(end||eden82(f)?'':giant47(f)?giantCue47(f):telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="stage56" data-place="${theatres56[scene][0]}">
  <div class="duel crew25 ${edenV84(f)?'edenBoard85':''} ${edenSwarm83(f)?'edenSwarm83':''} ${eden82(f)&&f.front44.wave===3?'edenFinal83':''} ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">

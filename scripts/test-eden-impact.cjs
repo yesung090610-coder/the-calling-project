@@ -28,3 +28,24 @@ for(const pace of [1,2]) for(const pattern of ['bite','coil','fruit']){
  render(2400/pace);assert(!phases[1].isConnected);assert.equal(audio.length,a);
 }
 console.log('PASS distinct canvas hits, exact contact and audio, deduped targets, 1× / 2×, cleanup and reduced motion');
+
+// Exercise the full cinematic compositor at desktop and phone sizes with non-degenerate, skill-specific shapes.
+const scene=fs.readFileSync(path.join(__dirname,'../web/eden95scene.js'),'utf8');
+const env=vm.createContext({});
+vm.runInContext(scene,env);
+for(const [w,h] of [[368,290],[674,366]]){
+ const from=[w*.78,h*.58],marks=[[w*.33,h*.72],[w*.12,h*.82],[w*.45,h*.76]];
+ for(const p of ['bite','coil','fruit'])for(const [shot,age] of [[0,null],[.78,null],[1,0],[1,.42],[1,.98]]){
+  const calls={};
+  const canvas=new Proxy({}, {get(_t,k){return (...args)=>{
+   calls[k]=(calls[k]||0)+1;
+   if(['moveTo','lineTo','ellipse','bezierCurveTo','scale','translate','createLinearGradient','createRadialGradient'].includes(k))assert(args.every(Number.isFinite),p+':'+k);
+   return {addColorStop(off,col){assert(off>=0&&off<=1&&typeof col==='string')}};
+  }}});
+  env.edenStage95(canvas,w,h,from,p==='coil'?marks:marks.slice(0,1),p,shot,age);
+  if(shot>.7&&p==='coil')assert(calls.lineTo>200&&calls.createLinearGradient>=1);
+  if(shot>.7&&p==='fruit')assert(calls.bezierCurveTo>=2);
+  if(shot>.7&&p==='bite')assert(calls.lineTo>=52);
+ }
+}
+console.log('PASS phone and desktop set-piece geometry: bite trail, earthen wall, and temptation eye');
