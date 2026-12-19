@@ -161,9 +161,9 @@ function bonus24(f){
 }
 let beat24=0
 setInterval(()=>{
- if(!s?.fx||musicLoop||tab!==8||document.hidden||!window.AudioContext)return
+ if(!s?.fx||tab!==8||document.hidden||!window.AudioContext)return
  const f=journey().fight
- if(!isBoss(f)||!f.enemy||!f.hp)return
+ if(!isBoss(f)||!f.enemy||!f.hp||bgmPlaying101('eden'))return
  const beats=[0,7,12,7,3,10,7,2,0,7,15,10,5,3,2,7]
  const root=73.42*2**(f.i/12),step=beat24++%16
  if(step%4===0)noteHz(root/2,1.4,.048)

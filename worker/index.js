@@ -1,10 +1,37 @@
 const respond=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'private,no-store','x-content-type-options':'nosniff'}})
+// Byte ranges let media clients (notably Safari) seek and check media
+// metadata without downloading the complete recording on their initial probe.
+function bgmMedia(request,base64){
+ const size=base64.length/4*3-(base64.endsWith('==')?2:base64.endsWith('=')?1:0)
+ const headers=new Headers({'content-type':'audio/mpeg','accept-ranges':'bytes','cache-control':'private,max-age=604800','x-content-type-options':'nosniff'})
+ if(request.method!=='GET'&&request.method!=='HEAD'){headers.set('allow','GET, HEAD');return new Response(null,{status:405,headers})}
+ let first=0,last=size-1,status=200
+ const range=request.headers.get('range')
+ if(range&&request.method==='GET'){
+  const match=/^bytes=(\d*)-(\d*)$/i.exec(range)
+  if(match&&(match[1]||match[2])){
+   if(match[1]){
+    first=Number(match[1]);if(match[2])last=Math.min(last,Number(match[2]))
+   }else first=Math.max(0,size-Number(match[2]))
+   if(first>last||first>=size){headers.set('content-range','bytes */'+size);return new Response(null,{status:416,headers})}
+   status=206;headers.set('content-range','bytes '+first+'-'+last+'/'+size)
+  }
+ }
+ headers.set('content-length',String(last-first+1))
+ if(request.method==='HEAD')return new Response(null,{status,headers})
+ const startQuartet=Math.floor(first/3)
+ const chars=atob(base64.slice(4*startQuartet,4*Math.ceil((last+1)/3)))
+ const offset=first-3*startQuartet,body=new Uint8Array(last-first+1)
+ for(let i=0;i<body.length;i++)body[i]=chars.charCodeAt(offset+i)
+ return new Response(body,{status,headers})
+}
 export default {
  async fetch(request,env){
   const url=new URL(request.url)
   if(url.pathname!=='/api/save'){
    const key=url.pathname==='/'?'/index.html':url.pathname
    if(!Object.hasOwn(assets,key))return new Response('Not found',{status:404})
+   if(key==='/grace-in-the-ruins100.mp3'||key==='/where-the-giants-fall101.mp3')return bgmMedia(request,assets[key])
    if(key.endsWith('.webp'))return new Response(Uint8Array.from(atob(assets[key]),c=>c.charCodeAt(0)),{headers:{'content-type':'image/webp','cache-control':'private,max-age=604800','x-content-type-options':'nosniff'}})
    const type=key.endsWith('.js')?'text/javascript':key.endsWith('.css')?'text/css':'text/html'
    return new Response(assets[key],{headers:{'content-type':type+'; charset=utf-8','cache-control':key==='/index.html'?'private,no-store':'private,no-cache','x-content-type-options':'nosniff'}})

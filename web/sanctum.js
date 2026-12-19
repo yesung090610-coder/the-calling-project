@@ -35,7 +35,7 @@ function gameFrame20(t){
  ${home?'<button aria-label="시장" onclick="launch59()">${emblem75(2)}시장</button>':''}
  <span class="wealth20">${icon32('g')} ${s.g.toLocaleString()} <i>G</i>　${icon32('energy')} ${p.energy}　${icon32('words')} 말씀 ${ledger25().words}</span>
  <button class="time20" onclick="launch59('timer')" aria-label="공부 타이머">${icon20('time')}<span id="time20">${timeText20()}</span></button>
- <button class="round20" id="song20" aria-label="베드로의 고백 재생 또는 종료" title="베드로의 고백 · 송승현" aria-pressed="${!!musicLoop}" onclick="soundSwitch()">${icon20('music')}</button>
+ ${bgmButton101('song20','round20',icon20('music'))}
  <button class="round20" aria-label="환경 설정과 백업" title="환경 설정과 백업" onclick="launch59('options')">${icon20('settings')}</button></div></div>
  ${scroll20('clock20','공부 시간','<div id="studyClock"></div>')}
  ${home?'':navigation(t)}

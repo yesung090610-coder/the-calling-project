@@ -1,4 +1,4 @@
-let audioBus,musicLoop
+let audioBus
 function noteHz(hz,len=.22,volume=.045,delay=0){
  if(!window.AudioContext)return
  audioBus??=new AudioContext()
@@ -7,19 +7,6 @@ function noteHz(hz,len=.22,volume=.045,delay=0){
  o.frequency.value=hz;o.type='triangle'
  amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(volume,t+.025);amp.gain.exponentialRampToValueAtTime(.0001,t+len)
  o.connect(amp);amp.connect(audioBus.destination);o.start(t);o.stop(t+len+.02)
-}
-function soundSwitch(){
- const host=document.getElementById('praisePlayer')
- musicLoop=!musicLoop
- host.hidden=!musicLoop
- host.innerHTML=musicLoop?`<div><strong>베드로의 고백 · 송승현</strong> <button onclick="soundSwitch()">재생 종료 ×</button></div>
- <iframe title="베드로의 고백 · 송승현 · 비컴퍼니" src="https://www.youtube-nocookie.com/embed/c_KRFOS32Ao?autoplay=1&amp;loop=1&amp;playlist=c_KRFOS32Ao&amp;playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
- <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=c_KRFOS32Ao">재생이 안 되면 YouTube에서 열기 ↗</a>`:''
- const btn=document.getElementById('musicToggle')
- if(btn)btn.textContent=musicLoop?'음악 끄기':'♪ 베드로의 고백 재생'
- const music=byId('song20')
- if(music)music.setAttribute('aria-pressed',String(musicLoop))
- if(musicLoop)host.scrollIntoView({block:'nearest'})
 }
 function village(){
  const hour=new Date().getHours(),skyColor=hour<6||hour>=20?['#181c4e','#785998','#fff6cb']:hour<9||hour>=17?['#6a528f','#ffaf77','#fff6be']:['#397ebe','#c1eef5','#ffe8a2']
@@ -41,7 +28,7 @@ function home(){
  <p>퀘스트 ${doneCount()} / ${activeCount()}　·　${progressXP()} / ${need()} XP</p><progress max="${activeCount()}" value="${doneCount()}"></progress>
  <div class="actions"><button onclick="openPage(0)">오늘의 퀘스트 →</button><button class="goStory" onclick="openPage(10)">스토리 →</button></div></section>
  <section class="verseCard"><small>오늘의 말씀 · 의역</small><blockquote>${line}</blockquote><button onclick="openPage(1)">${ref}　묵상하기</button></section></div>
- ${rewardsPanel()}<section class="actions"><button id="musicToggle" onclick="soundSwitch()">${musicLoop?'음악 끄기':'♪ 베드로의 고백 재생'}</button><button onclick="openPage(11)">업적 · 칭호</button></section>`
+ ${rewardsPanel()}<section class="actions">${bgmButton101('musicToggle','','♪ '+lobbyMusicLabel100())}<button onclick="openPage(11)">업적 · 칭호</button></section>`
 }
 function countdown(){
  if(!s.exam)return ''

@@ -2,7 +2,6 @@
 .realm20{--brass:#edc17b;--silk:#fff2ca;--glass:#0c1123ed}
 .realm20 #labbar,.realm20 #cloudLine:not(.warn20){display:none}
 .realm20 #cloudLine.warn20{position:fixed;z-index:50;top:75px;left:50%;translate:-50%;width:max-content;max-width:96vw;border:1px solid #dc945c;color:#ffdebb;border-radius:8px}
-.realm20 #praisePlayer{position:fixed;z-index:51;right:2vw;top:70px;max-height:76dvh;overflow:auto;width:min(385px,94vw);margin:0}
 .realm20 #scene{background:linear-gradient(#080e21af,#080e21de),url(jerusalem.webp?v=20) center/cover}
 .realm20 #scene>*{display:none}
 .realm20 #scene:after{background:radial-gradient(ellipse,#10172900,#08091b65)}

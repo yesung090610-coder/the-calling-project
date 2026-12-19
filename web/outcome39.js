@@ -48,6 +48,7 @@ function openOutcome39(f,demo=false){
  score34(el,win?[196,392,523,659,784]:[220,165,110],(win?115:105)*(fastMode ? .6 : 1),.035)
 }
 function announceOutcome39(f){
+ if(f&&(!f.enemy||!f.hp)&&tab===8&&journey().fight===f&&bgmScene101==='eden')lobbyMusicContext100(null);
  if(!f||f.enemy&&f.hp||resultsSeen39.has(f)||document.hidden||document.querySelector('dialog[open]'))return
  resultsSeen39.add(f)
  openOutcome39(f)
