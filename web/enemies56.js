@@ -57,6 +57,8 @@ const enemyPainter56 = (() => {
      flat('M62 42L77 46L79 61L67 74Z',c)+
      line('M46 48L60 38L78 43M48 50L50 67L64 77',white,1.2):
      gem(66,55,15.8,metal)+gem(66,55,13,dim(c))+gem(66,55,10.3,c))+
+   joint('ink81',flat('M55 50L63 44 59 50 56 52Z M68 64L76 59 72 64Z',lit(c))+
+    [ [55,49],[74,49],[56,62],[74,62] ].map(([x,y])=>gem(x,y,1.2,gold,ink,.6)).join(''))+
    path('M62 43L67 52L77 55L69 59L65 70L60 60L52 57L60 53Z',metal,ink,1)+
    gem(64,56,4.3,dim(metal))+gem(63,55,2.8,lit(metal))+gem(62,54,1.2,white,'none')+
    line('M62 45L63 52M55 56L60 55M67 60L65 66',white,.9))
@@ -127,6 +129,7 @@ const enemyPainter56 = (() => {
    path('M33 16Q40 10 56 16L56 22Q61 19 60 25Q59 29 55 29L50 33L42 35L35 31L34 27L31 26L33 23Z',skin,ink,1.3)+
    flat('M33 18L49 16L52 20L49 25L44 28L42 26L41 30L36 29L35 26L33 25Z',lit(skin))+
    flat('M49 17L54 19L54 23L58 22L54 28L48 32L40 33L45 30L43 28L50 25Z',dim(skin))+
+   joint('ink81',flat('M34 18L52 16 54 21 46 19 38 22 34 20Z',dim(skin))+flat('M46 26L50 25 47 27Z',lit(skin)))+
    joint('glare56',flat('M34 22L38 23L38 25L34 24ZM42 23L50 21L48 25L43 25Z',white)+
     flat('M34 22H36V24H34ZM43 22L46 21L45 25H43Z',ink)+
     line('M33 20L38 22M41 22L51 19',ink,1.8))+

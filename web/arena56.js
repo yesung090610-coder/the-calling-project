@@ -1,13 +1,13 @@
 // A rehearsal is a disposable in-memory game, using the same turn resolver and
 // renderer as the campaign. It never starts the account sync loop or saves a deck.
-const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57|58|66|67|68|69|70|71|74)$/)
+const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57|58|66|67|68|69|70|71|74|81)$/)
 const theatres56=[
  ['valley','엘라 골짜기','valley55.webp'],
  ['sea','홍해','sea56.webp'],
  ['rampart','여리고 성벽','rampart56.webp'],
  ['moon','달빛 성소','moon56.webp']
 ]
-let rehearsalScene56=exhibition56?.[0]==='71'?1:Number(exhibition56?.[0])>=69?2:Number(exhibition56?.[0])>=66?1:0
+let rehearsalScene56=['71','81'].includes(exhibition56?.[0])?1:Number(exhibition56?.[0])>=69?2:Number(exhibition56?.[0])>=66?1:0
 function terrain56(f){
  if(exhibition56)return rehearsalScene56
  if(dungeon26(f))return [1,2,3,2,0,2][f.depth]??3
@@ -29,7 +29,7 @@ function rehearsal56(){
  if(!j.party.length){
   if(Number(exhibition56[0])>=66)s.fx=true
   j.met=allies.map((_,i)=>i)
-  j.party=exhibition56[0]==='71'?[13,4,5,16,14]:Number(exhibition56[0])>=69?[4,5,14,16,18]:exhibition56[0]==='68'?[0,4,5,13,14]:Number(exhibition56[0])>=66?[13,4,5,16,14]:[5,4,13,16,14]
+  j.party=['71','81'].includes(exhibition56[0])?[13,4,5,16,14]:Number(exhibition56[0])>=69?[4,5,14,16,18]:exhibition56[0]==='68'?[0,4,5,13,14]:Number(exhibition56[0])>=66?[13,4,5,16,14]:[5,4,13,16,14]
   perspective52=true
  }
  formation()
@@ -37,7 +37,7 @@ function rehearsal56(){
   meters:Object.fromEntries(j.party.map(i=>[i,2])),casts:{},exodus45:6,log:'전장 체험 · 편성 순서대로 스킬을 사용해 봐. 체험 기록은 저장되지 않아.'}
  army30(f,2,14)
  openPage(8)
- if(exhibition56[0]==='71')return
+ if(['71','81'].includes(exhibition56[0]))return
  if(Number(exhibition56[0])>=69){hall70();return}
  if(Number(exhibition56[0])>=66){
   const box=byId('skillRoom40')
@@ -120,4 +120,17 @@ function fieldPick56(i){
  if(!arena||arena.getAttribute('aria-busy')==='true')return
  const btn=arena.querySelector('[data-actor-pick43="'+i+'"]')
  if(btn&&!btn.disabled)chooseActor43(i,btn)
+}
+
+// Only the comparison rehearsal exposes this switch. No turn or save changes.
+let legacy81=false
+function compare81(){
+ if(exhibition56?.[0]!=='81')return ''
+ return `<button type="button" class="compare81" aria-label="v80 그림과 비교" aria-pressed="${legacy81}" onclick="toggle81(this)">${legacy81?'v80 원본':'v81 개선'}</button>`
+}
+function toggle81(button){
+ legacy81=!legacy81
+ document.body.classList.toggle('legacy81',legacy81)
+ button.setAttribute('aria-pressed',String(legacy81))
+ button.textContent=legacy81?'v80 원본':'v81 개선'
 }

@@ -69,11 +69,16 @@ const companionArt56=(() => {
     gem(78,31.4,2.4,ink)+gem(78.5,30.9,.9,'#fff'))
   const gaze=woman?'M55 26Q60 24 67 28Q60 26 55 26M74 27L81 24L78 24Z':
     'M54 24L69 28L68 30L57 27ZM73 28L82 23L80 27L74 30Z'
+  const finish=data=>joint('ink81',data)
+  const shade81=d=>'<path d="'+d+'" fill="#231439" opacity=".31"/>'
+  const rim81=d=>'<path d="'+d+'" fill="#fff3c7" opacity=".72"/>'
   const cheek=outline('M48 25Q52 10 70 14Q83 15 81 31L82 37L77 44L70 48Q57 46 51 40Z',skin)+
     path('M53 27L72 17L81 24L80 32L81 36L71 45L61 40Z',light)+
     path('M51 20L77 15L82 23L71 21L60 27L60 22L53 34Z',tan)+
     path('M73 33L76 37L72 38L74 36Z',tan)+
     path('M59 37L64 37L61 39ZM78 34L80 34L79 36Z',skin)+
+    finish(shade81('M52 24L73 19 80 24 70 22 60 28 59 26 54 34Z M53 35L61 42 72 46 63 45Z')+
+     rim81('M57 36L64 36 60 37.5Z M73 33L75 36 73 36Z'))+
     ears+eyes+path(gaze,ink)+line('M67 41L74 40',beard?ink:'#9e3e36',1.5)
   const whiskers=beard?(elder?
     outline('M48 34L57 39L65 37L72 39L78 37L81 35L81 46L78 44Q79 55 68 64L69 57L62 62Q51 54 51 44L48 47Z',hair,1.8)+
@@ -119,7 +124,14 @@ const companionArt56=(() => {
     outline('M52 15Q32 16 32 37Q25 57 12 61L27 63L16 73Q41 74 55 45L50 62L67 50Z',veil?cloak:hair)+
     path('M37 26Q34 52 21 59L34 55L28 63L42 48Z',veil?lit:streak)+
     (style==='locks'?line('M43 19Q43 53 18 59M48 19Q48 54 27 68M53 25Q50 63 41 67',hair,5)+line('M34 50L41 55M23 54L28 60M42 60L49 61',gold,3):''):''
-  const head=joint('head56',plume+hairBase+cheek+whiskers+locks+top)
+  const head=joint('head56',plume+hairBase+cheek+whiskers+locks+
+   finish(style==='curl'?shade81('M35 24Q38 31 44 26L42 32 48 29 46 35 39 34Z M51 18Q60 16 62 12L59 17 68 15 59 20 54 18Z')+
+    rim81('M41 17L47 15 43 19ZM52 12L57 9 63 12 57 11ZM70 10L77 10 73 12Z'):
+    woman?shade81('M42 24Q44 15 53 13L46 22 46 30ZM58 21L65 13 64 18Z')+
+    rim81('M48 19Q52 11 64 12L56 14ZM67 11L77 15 73 15Z'):
+    style==='bald'?'':rim81('M48 14L54 11 61 11 52 13ZM68 10L75 11 78 14Z'))+top+
+   (armor?finish(rim81('M46 19Q50 10 61 10L54 13 51 19Z M71 10L77 13 79 17 74 15Z')+
+    shade81('M52 19L60 13 60 18Z M71 17L76 15 82 18Z')+gem(48,24,1.1,shine)+gem(78,21,1,shine)):''))
   if(bust)return joint('bust56',mane+outline('M16 83L28 54L56 46L72 46L88 53L93 84Z',base)+line('M31 53L66 66L80 53',gold,4)+head)
   // The tucked and planted legs are independent of the belt and torso.
   const cape=joint('cape19',
@@ -133,12 +145,14 @@ const companionArt56=(() => {
     path('M50 91L36 104L43 109L53 102Z',lit)+
     outline('M32 104L46 108L39 125L42 129L43 136L20 136L22 128L27 126Z','#493044',1.8)+
     path('M35 109L41 112L34 124L29 127Z','#a46040')+
+    finish(shade81('M32 108L42 112 31 114ZM29 124L38 126 25 130Z')+line('M30 116L39 119M32 112L40 115','#d29460',1.3))+
     line('M33 107L44 110M29 121L39 124M23 133L39 133',gold,2))
   const legRight=joint('plantLeg56',
     outline('M61 90L76 84L88 103L88 122L91 129L103 134L102 136H79L80 129L74 110Z',steel)+
     path('M69 94L74 90L86 105L80 108Z',lit)+
     outline('M73 109L88 105L90 126L104 133L103 136L78 136L80 129Z','#493044',2)+
     path('M79 115L85 111L87 126L96 132L83 129Z','#aa694a')+
+    finish(shade81('M77 112L87 110 78 117ZM81 127L88 126 85 131Z')+line('M80 117L87 115M81 121L87 119','#e0a569',1.3))+
     line('M77 111L87 108M81 126L89 124M82 133H100',gold,2))
   const skirt=traveler?
     outline('M48 76L72 76Q89 96 92 116L75 112L74 122L48 125L49 120L27 121L35 109L24 110Z',base)+
@@ -149,6 +163,12 @@ const companionArt56=(() => {
     path('M45 80L33 96L47 98L55 86L51 100L60 101L63 81Z',shade)+
     path('M68 81L73 82L86 96L75 102Z',lit)+
     line('M33 96L61 101L65 90L75 102L85 97',gold,2.35)
+  const pleats81=finish(traveler?
+    shade81('M48 81L72 82 79 93 68 88 74 112 64 86 55 100 57 88 41 111 50 87Z')+
+    rim81('M63 89L67 116 64 118Z M42 112L51 95 47 107Z')+
+    line('M38 112L47 110M57 116L68 114M76 104L84 107',gold,1):
+    shade81('M42 81L72 80 80 90 70 85 77 98 66 87 61 97 59 86 42 95 51 85Z')+
+    rim81('M69 85L81 96 77 98Z M53 91L50 97 47 96Z'))
   const trim=traveler&&star>=5?line('M43 109L50 102L48 111M67 109L69 102L73 108',shine,2.25):''
   const armorSkirt=armor?
     outline('M40 78H72L85 99L77 101L68 91L72 106L62 107L58 92L53 104L43 103L45 92L36 101L27 96Z',bronze,1.8)+
@@ -159,6 +179,7 @@ const companionArt56=(() => {
     outline('M54 40L68 42L70 49L64 56L53 48Z',skin,1.5)+
     (armor?outline('M44 52L65 58L76 52L82 62L75 79L48 79L43 66Z',steel)+
       path('M48 55L64 60L77 56L80 62L60 65L48 62Z','#bdc2b9')+
+      finish(rim81('M52 57L64 60 73 58 58 63 52 61Z M65 70L77 67 71 71Z')+shade81('M48 62L61 65 79 62 65 69 50 66Z'))+
       line('M48 65L62 69L78 65M50 71L62 74L76 71',gold,2.6):
      royal?outline('M44 51L66 58L76 53L71 76L60 80Z',shade,1.6)+
       line('M45 52L63 74L77 52M49 56L65 61L75 56',gold,2)+emblem(55,57,.37,lit):
@@ -174,9 +195,10 @@ const companionArt56=(() => {
     emblem(46,83,traveler?.51:.32,shine)
   const sash=outline('M42 72L74 74L76 80L44 83Z','#73332c',1.8)+
     line('M45 73L74 76M47 81L73 79',gold,1.7)+jewel(61,78,5)+
-    outline('M39 77L49 79L47 92L35 93L33 85Z','#a55730',1.7)+line('M35 83L41 87L48 85',gold,1.6)
+    outline('M39 77L49 79L47 92L35 93L33 85Z','#a55730',1.7)+line('M35 83L41 87L48 85',gold,1.6)+finish(shade81('M36 86L42 89 47 87 46 91 36 92Z')+gem(41,86,1.45,shine))
   const scarf=outline('M36 48L48 43L61 50L77 46L76 53L55 61Z',cloak,1.9)+
     path('M44 47L58 56L74 50L62 52L55 50Z',front)+
+    finish(shade81('M42 49L53 50 62 52 72 49 56 57Z')+rim81('M48 46L57 49 53 49Z M65 50L75 47 71 50Z'))+
     line('M43 50L56 58L70 54',gold,1.6)
   const backHand=outline('M22 78L32 81L31 87L25 91L19 89L18 84Z',skin,1.7)+
     line('M20 84L24 86L28 84M26 86L25 89',tan,1.5)
@@ -188,6 +210,7 @@ const companionArt56=(() => {
     (armor||royal||star>=3?
       outline('M28 61L33 49L45 45L54 51L49 62L39 58Z',armor?steel:shade,1.9)+
       path('M31 58L36 50L45 48L51 51L41 52L36 56Z',armor?'#eae0c4':lit)+
+      finish(shade81('M33 57L47 50 53 52 48 59 44 55Z')+rim81('M34 53L44 47 49 50 42 50Z'))+
       line('M31 59L40 56L48 60L52 52',gold,2.4)+jewel(43,54,3):
       outline('M30 60L37 49L48 49L48 60L40 66Z',base,1.6)+line('M33 60L40 63L46 59',gold,2)))
   // The pivot of every held item is the palm at (95,68). Cast rotations
@@ -222,7 +245,7 @@ const companionArt56=(() => {
   const weaponArm=move('rotate('+(i===0?-6:woman?-19:elder?-10:i===5?12:i===14?8:i===26?-12:0)+' 71 54)',arm)
   const torso=strong?move('translate(-9 0) scale(1.14 1)',chest+detail+sash+backArm+scarf):chest+detail+sash+backArm+scarf
   const body=joint('body56',weaponArm+torso+head)
-  return cape+mane+feet+skirt+trim+armorSkirt+body
+  return cape+mane+feet+skirt+pleats81+trim+armorSkirt+body
  }
  return function render(i,mini,awake,star){
   const forged=signatureRank(i)>0,ascended=!!exalt27(i)

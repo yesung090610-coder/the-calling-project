@@ -1,0 +1,28 @@
+.legacy81 .ink81{display:none}
+#app .stageTools52 button.compare81{border-color:#ffdb8c;color:#ffe9bb;background:#182f40}
+#app .stageTools52 button.compare81[aria-pressed=true]{background:#f1cd89;color:#241829}
+.stage56{--cast81:#321f31a8;--rim81:#ffedc9}
+.stage56[data-place=sea]{--cast81:#102844a6;--rim81:#d2faff}
+.stage56[data-place=moon]{--cast81:#100e2ac2;--rim81:#d2caff}
+.stage56[data-place=rampart]{--cast81:#411f22b0;--rim81:#ffdfad}
+body:not(.legacy81) #app .depthStage52 .stage56 .duel .contact52::before,
+body:not(.legacy81) #app .depthStage52 .stage56 .duel .contact52::after{
+ content:"";position:absolute;inset:10% 4%;border-radius:50%;pointer-events:none;
+ background:radial-gradient(ellipse,#0d0c1bb0,transparent 68%)
+}
+body:not(.legacy81) #app .depthStage52 .stage56 .duel .contact52::before{
+ inset:-28% 12% 18% -42%;transform:rotate(9deg);
+ background:radial-gradient(ellipse,var(--cast81),transparent 70%)
+}
+body:not(.legacy81) #app .depthStage52 .stage56 .duel.crew25 :is(.unit17,.enemy17)>progress{
+ border:1px solid #15162b;box-shadow:0 0 0 1px #fff3,0 2px 3px #130e21aa;
+ background:#221f32;--hp54:#61df9e
+}
+body:not(.legacy81) #app .depthStage52 .stage56 .duel.crew25 .enemy17>progress{--hp54:#ff7455}
+body:not(.legacy81) #app .depthStage52 .stage56 .duel.crew25 progress::-webkit-progress-value{
+ background:linear-gradient(#ffffff85,transparent 50%,#0002),var(--hp54);
+ box-shadow:inset -1px 0 var(--rim81)
+}
+body:not(.legacy81) #app .depthStage52 .stage56 .duel.crew25 progress::-moz-progress-bar{
+ background:linear-gradient(#ffffff85,transparent 50%,#0002),var(--hp54)
+}

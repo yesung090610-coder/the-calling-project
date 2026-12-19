@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={hall25:el(),skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-ctx.location={search:['66','67','68','69','70','71','74'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
+ctx.location={search:['66','67','68','69','70','71','74','81'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
 ctx.clearTimeout=clearTimeout;ctx.URLSearchParams=URLSearchParams
 ctx.document.querySelector=()=>null
 ctx.localStorage.setItem=()=>assert.fail('unexpected save')
@@ -25,11 +25,17 @@ if(process.argv[2]==='74'){
  assert.equal(JSON.stringify(s),initial)
  assert(!readyCloud)
  `,ctx)
-}else if(process.argv[2]==='71'){
+}else if(['71','81'].includes(process.argv[2])){
  vm.runInContext(`
  assert.equal(chosenActor43(journey().fight),13)
  assert(app.innerHTML.includes('prophet71'))
  assert(app.innerHTML.includes('rod71'))
+ if(exhibition56[0]==='81'){
+  assert(app.innerHTML.includes('v81 개선')&&app.innerHTML.includes('ink81'))
+  const before81=JSON.stringify(journey().fight),btn={setAttribute(){}}
+  toggle81(btn);assert(legacy81&&btn.textContent==='v80 원본')
+  toggle81(btn);assert(!legacy81&&JSON.stringify(journey().fight)===before81)
+ }
  assert(!byId('skillRoom40').open)
  act(13,true,-1,1)
  assert.equal(journey().fight.summary.moses45,1)
