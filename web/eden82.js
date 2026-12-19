@@ -42,8 +42,34 @@ function edenGuide82(f){
 function edenMarked82(f,k){return eden82(f)&&f.hp>0&&f.enemy>0&&(edenV84(f)?['rain','gaze'].includes(intent31(f).edenPattern84):intent31(f).special)&&edenAnchor82(f)===k}
 function edenIntro82(){return '<div class="intel30"><strong>에덴동산 · 맡겨진 동산</strong><span>창 2:15 · 하나님은 사람에게 동산을 가꾸고 지키도록 맡기셨어.</span><span>창 3:1–7 · 여자는 뱀의 유혹을 받고 금지된 열매를 먹었어. 남자도 그 열매를 먹었어.</span><small>열매를 먹은 뒤의 동산을 무대로 삼았어. 가시덤불·엉겅퀴와의 전투, 에덴의 뱀과의 보스전은 게임 각색이야.</small></div>'}
 function edenScene82(f){const w=f.front44.wave;return '<svg class="edenScene82" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="edenWash82" x2="1" y2="1"><stop stop-color="'+['','#38654d','#324d56','#41364c'][w]+'" stop-opacity=".62"/><stop offset=".72" stop-color="#214b3d" stop-opacity=".1"/></linearGradient></defs><rect width="1000" height="400" fill="url(#edenWash82)"/><path d="M0 50Q150 130 253 0M1000 28Q876 118 797 0M0 17Q53 67 79 173" fill="none" stroke="#182e2a" stroke-width="9"/>'+Array.from({length:19},(_,i)=>{const x=i<10?i*22:1004-(i-10)*23,y=10+Math.sin(i*.43)*28;return '<path d="M'+x+' '+y+'q-14 9 -2 29q14-12 2-29" fill="'+(i%3?'#344b3b':'#5f8053')+'"/>'}).join('')+'<path d="M0 371Q198 325 385 360T1000 341" fill="none" stroke="#c1b774" stroke-opacity=".34" stroke-width="2"/></svg>'}
+// Canvas-space masks keep the uploaded art intact; only the exposed neck, jaw and tip are articulated.
+function edenSerpentRig92(label){
+ const id='eden-rig92',src='eden-serpent92.webp';
+ const moving='M455 295 L537 326 Q518 397 430 446 L400 463 Q364 514 329 555 L266 574 L200 578 L186 535 Q206 495 245 488 L217 467 L207 423 Q232 379 330 379 Q397 378 418 357 Q439 333 455 295Z';
+ const neck='M454 285 L544 321 Q526 401 430 451 L394 461 L363 413 Q398 383 421 356 Q444 323 454 285Z';
+ const head='M195 412 Q218 369 330 370 L418 373 L444 398 L433 448 L390 467 L362 473 L342 497 L271 498 L210 484Z';
+ const jaw='M388 447 Q380 482 341 527 Q311 569 264 564 Q224 580 197 580 L181 551 Q201 506 253 499 L288 496 Q324 482 355 451Z';
+ const tail='M585 941 Q622 929 644 920 L638 962 Q596 988 537 999 L491 983 L491 961 Z';
+ const tip='M577 941 Q617 930 650 912 L647 967 Q600 996 537 1006 L483 990 L483 953Z';
+ const layer=(name,path)=>`<clipPath id="${id}-${name}"><path d="${path}"/></clipPath>`;
+ const raster='<image href="'+src+'" width="1024" height="1024"/>';
+ const draw=(name,cls)=>`<g class="${cls}" clip-path="url(#${id}-${name})">${raster}</g>`;
+ return `<svg class="edenArt82 edenSerpentRig92" viewBox="95 0 875 1024" role="img" aria-label="${label}"><defs>
+ <mask id="${id}-base" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="white"/><path d="${moving} ${tail}" fill="black"/></mask>
+ <mask id="${id}-mouth-top" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="white"/><path d="M389 448 Q380 479 339 518 Q302 564 265 564 L198 574 L181 547 Q206 505 261 503 L288 500 Q332 481 353 455Z" fill="black"/></mask>
+ ${layer('neck',neck)}${layer('head',head)}${layer('jaw',jaw)}${layer('tail',tip)}</defs>
+ <g mask="url(#${id}-base)" class="edenRigBase92">${raster}</g>
+ ${draw('tail','edenRigTail92')}
+ <g class="edenRigNeck92">${draw('neck','edenRigNeckSkin92')}
+ <g class="edenRigFace92">
+ <path class="edenRigMouth92" d="M254 454 Q322 460 376 451 Q348 492 328 519 Q306 538 287 510 Q269 479 254 454Z" fill="#38191f"/>
+ ${draw('jaw','edenRigJaw92')}<g mask="url(#${id}-mouth-top)">${draw('head','edenRigFaceSkin92')}</g>
+ <ellipse class="edenRigEye92" cx="326" cy="420" rx="5" ry="7" fill="#ffcc66" opacity="0"/>
+ </g></g></svg>`;
+}
 function edenArt82(f,k=0){
  if(edenV84(f)&&edenSwarm83(f)&&k)return edenPlant84(f,k,edenFoe82(f,k));
+ if(edenV84(f)&&!k&&f.front44.wave===3)return edenSerpentRig92(edenFoe82(f,k));
  const w=f.front44.wave,serpent=!k&&w===3,seed=w===2,mark=edenMarked82(f,k),label=edenFoe82(f,k),id=`ed83-${w}-${k}`,ink=mark?'#ffd887':seed?'#e3c8df':'#c5e395';
  const paint=(key,from,mid,to)=>`<linearGradient id="${id}-${key}" x2=".88" y2="1"><stop stop-color="${from}"/><stop offset=".46" stop-color="${mid}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
  const defs=`<defs>${paint('bark','#92a764','#5c5839','#2a2524')}${paint('leaf',ink,seed?'#747e69':'#668c4f','#294537')}${paint('scale','#d9c783','#6c8050','#303443')}${paint('belly','#f6d58f','#b29356','#68543c')}</defs>`;

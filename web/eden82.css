@@ -97,3 +97,32 @@
  #app .edenUnitHud86>small.edenLevel89{font-size:11px}
  #app .edenUnitHud86>.edenLevelSpace89{font-size:11px}
 }
+
+/* Eden boss rig: the canopy, coils, and unit HUD do not travel with the head. */
+#app .stage56 .duel.crew25.edenFinal83 .foe0>svg.edenSerpentRig92{--rig-width:min(31.6cqh,25.6cqw);width:var(--rig-width);max-width:none;height:min(37cqh,30cqw);margin-inline:calc((100% - var(--rig-width))/2);overflow:visible;opacity:1;filter:drop-shadow(0 3px 3px #101f16c0)}
+.edenSerpentRig92{pointer-events:none}
+.edenRigNeck92,.edenRigFace92,.edenRigJaw92,.edenRigTail92{transform-box:view-box}
+.edenRigNeck92{transform-origin:45.7% 31.5%}
+.edenRigFace92{transform-origin:36% 41.2%}
+.edenRigJaw92{transform-origin:31.8% 44.9%}
+.edenRigTail92{transform-origin:59.2% 91.5%}
+.edenRigEye92{transition:opacity .12s}
+.edenSerpentRig92[data-serpent-motion=warn] .edenRigEye92{opacity:.86}
+@media(prefers-reduced-motion:no-preference){
+ .edenSerpentRig92:not([data-serpent-motion]) .edenRigFace92{animation:edenFaceIdle92 3.15s ease-in-out infinite}
+ .edenSerpentRig92:not([data-serpent-motion]) .edenRigTail92{animation:edenTailIdle92 3.15s .28s ease-in-out infinite}
+ .edenSerpentRig92[data-serpent-motion=warn] .edenRigNeck92{animation:edenNeckWarn92 var(--serpent-warn-ms,450ms) cubic-bezier(.2,.72,.22,1) both}
+ .edenSerpentRig92[data-serpent-motion=warn] .edenRigFace92{animation:edenFaceWarn92 var(--serpent-warn-ms,450ms) cubic-bezier(.2,.72,.22,1) both}
+ .edenSerpentRig92[data-serpent-motion=warn] .edenRigJaw92{animation:edenJawWarn92 var(--serpent-warn-ms,450ms) ease-out both}
+ .edenSerpentRig92[data-serpent-motion=strike] .edenRigNeck92{animation:edenNeckStrike92 var(--serpent-strike-ms,300ms) cubic-bezier(.17,.74,.31,1) both}
+ .edenSerpentRig92[data-serpent-motion=strike] .edenRigFace92{animation:edenFaceStrike92 var(--serpent-strike-ms,300ms) cubic-bezier(.17,.74,.31,1) both}
+ .edenSerpentRig92[data-serpent-motion=strike] .edenRigJaw92{animation:edenJawStrike92 var(--serpent-strike-ms,300ms) ease-out both}
+}
+@keyframes edenFaceIdle92{0%,100%{transform:none}50%{transform:rotate(.7deg)}}
+@keyframes edenTailIdle92{0%,100%{transform:none}54%{transform:rotate(-1.5deg)}}
+@keyframes edenNeckWarn92{to{transform:rotate(6deg)}}
+@keyframes edenFaceWarn92{to{transform:rotate(4deg) translate(5px,-10px)}}
+@keyframes edenJawWarn92{to{transform:rotate(-8deg)}}
+@keyframes edenNeckStrike92{0%,16%{transform:rotate(-10deg)}100%{transform:none}}
+@keyframes edenFaceStrike92{0%,12%{transform:translate(-27px,5px) rotate(-5deg)}100%{transform:none}}
+@keyframes edenJawStrike92{0%,19%{transform:rotate(23deg)}100%{transform:none}}
