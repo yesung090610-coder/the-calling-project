@@ -23,10 +23,10 @@ const depthFronts44=[
 ]
 function profile44(f){return edenV84(f)?edenRoute84:eden82(f)?edenFront82:f?.mode==='story'?storyFronts44[f.chapter]:f?.mode==='depth'?depthFronts44[f.depth]:null}
 const fronts44=f=>!!profile44(f)&&[1,2,3].includes(f.front44?.wave)
-const beforeFinal44=f=>fronts44(f)&&f.front44.wave<3
+const beforeFinal44=f=>fronts44(f)&&(f.front44.wave<3||regionMinor110(f))
 const fullLine44=f=>siege43(f)||fronts44(f)
 const waveTurn44=f=>fronts44(f)?f.turn-f.front44.start:f.turn
-const wavesLabel44=f=>[...profile44(f).slice(1,3),rival(f)[0]]
+const wavesLabel44=f=>regionMinor110(f)?regionLabels110(f.chapter,f.regionStage110):[...profile44(f).slice(1,3),rival(f)[0]]
 function lineSpec44(mode,k,w,n,eden=0,edenTier=0,edenStage=0,edenWaves,edenSix=false){
  if(mode==='story'&&k===0&&eden===4&&edenSix&&edenStage>=1&&edenStage<=10)return edenLine108(edenStage,w,n,edenTier)
  if(mode==='story'&&k===0&&eden===4&&edenStage>=1&&edenStage<=9)return edenLine106(edenStage,n,edenTier,w,edenWaves)
@@ -51,7 +51,7 @@ function startFront44(f){
  f.log=profile44(f)[0]+' · '+fightName(f)+' 등장'
 }
 function setupFront44(f,w){
- const {count,max,stage,hp,elite36}=lineSpec44(f.mode,f.chapter??f.depth,w,size30(),f.eden82,f.edenTier85,f.edenStage106,f.edenWaves107,edenSix108(f))
+ const {count,max,stage,hp,elite36}=lineSpec44(f.mode,f.chapter??f.depth,frontKit110(f,w),size30(),f.eden82,f.edenTier85,f.edenStage106,f.edenWaves107,edenSix108(f))
  f.front44={wave:w,start:f.turn}
  manualAim38=null
  if(dungeon26(f))f.wave=w
@@ -66,7 +66,7 @@ function setupFront44(f,w){
  if(f.fx35){f.fx35.en={};delete f.fx35.stunReady}
 }
 function intent44(f,muted){
- const a=profile44(f),w=f.front44.wave,desert=dungeon26(f)&&f.depth===5
+ const a=profile44(f),w=frontKit110(f,f.front44.wave),desert=dungeon26(f)&&f.depth===5
  const period=w===1?3:2
  const special=!muted&&!threatened35(f,'silence')&&!f.silence&&(waveTurn44(f)+1)%period===0
  const glyph=a[w===1?4:6],back=['rose','arrow'].includes(glyph),meter=['seal','flag'].includes(glyph)
@@ -75,7 +75,7 @@ function intent44(f,muted){
   tip:back?'후열 우선':meter?'게이지 최다 우선':'전열 우선',hits:special?(w===1?2:3):1}
 }
 function frontPower44(f){
- const w=f.front44.wave,stage=f.army.stage
+ const w=frontKit110(f,f.front44.wave),stage=f.army.stage
  const rate=dungeon26(f)?[0,.25,.40,.59]:[0,.40,.56,1]
  const bonus=dungeon26(f)? Math.round(f.depth*rate[w]):Math.floor(stage*.73*rate[w])
  const troops=Math.ceil(troopsPower36(f)*rate[w]*.52)
@@ -92,7 +92,7 @@ function waveTrack44(f){
  if(!fronts44(f))return ''
  if(edenMinor106(f))return edenStageTrack106(f)
  const {wave}=f.front44,a=profile44(f)
- return '<div class="front44" style="--front44:'+a[7]+'"><div><b>'+a[0]+'</b><span>적 웨이브 '+wave+' / 3 · '+(edenV84(f)&&edenSwarm83(f)?escortPower(f)+' / 6명 남음':(f.field.escorts.length+(edenSwarm83(f)?0:1))+'명')+'</span></div><ol aria-label="적 웨이브">'+wavesLabel44(f).map((label,k)=>'<li '+(k===wave-1?'aria-current="step"':'')+'><i>'+(k+1<wave?'✓':k+1)+'</i><span>'+label+'</span></li>').join('')+'</ol></div>'
+ return '<div class="front44" style="--front44:'+a[7]+'"><div><b>'+(regionRun110(f)?chapters[f.chapter][0]+' · 스테이지 '+regionNum110(f.regionStage110):a[0])+'</b><span>적 웨이브 '+wave+' / 3 · '+(edenV84(f)&&edenSwarm83(f)?escortPower(f)+' / 6명 남음':(f.field.escorts.length+(edenSwarm83(f)?0:1))+'명')+'</span></div><ol aria-label="적 웨이브">'+wavesLabel44(f).map((label,k)=>'<li '+(k===wave-1?'aria-current="step"':'')+'><i>'+(k+1<wave?'✓':k+1)+'</i><span>'+label+'</span></li>').join('')+'</ol></div>'
 }
 function frontCard44(f,pace){
  const {wave}=f.front44,a=profile44(f)

@@ -235,17 +235,17 @@ function launch59(start='shop'){
      rect(x,y,w,h,done?'#153b3eee':locked?'#1c2334dd':'#152941ef',done?'#56c5ab':locked?'#475166':'#a78960')
      label(title,x+(w-84)/2,y+h*.34,16,white,w-99)
      label(sub,x+(w-84)/2,y+h*.72,13,gold,w-99)
-     button(quest?(done?'완료됨':'완료'):locked?'잠김':page===8?'방문':done?'재도전':'입장',x+w-85,y+h/2-20,76,40,()=>{
-      if(locked){notice='앞 장을 먼저 완료해 줘';return}
+     button(quest?(done?'완료됨':'완료'):locked?'미리 보기':story?'스테이지':page===8?'방문':done?'재도전':'입장',x+w-85,y+h/2-20,76,40,()=>{
+      if(locked){leave(()=>openRegion110(v));return}
       if(quest){
        if(!done){complete(v,true);notice=tasks[v][2]+' XP 획득'}
        return
       }
-      if(story&&v===0){leave(openEdenStages106);return}
+      if(story){leave(()=>enterStory106(v));return}
       if(j.fight){leave(()=>openPage(8));return}
       if(page===8){chosen=v;detail();return}
       if(!j.party.length){notice='동료를 편성한 뒤 입장해 줘';return}
-      leave(()=>story?enterStory106(v):enter26(v))
+      leave(()=>enter26(v))
      },!done&&!locked)
     }
    })

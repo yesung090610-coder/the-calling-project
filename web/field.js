@@ -96,7 +96,7 @@ function arena(){
  ${end&&exhibition56?'<button class="gold" onclick="rehearsal56()">다시 대결</button>':''}
  ${end?'':`<div class="turnOrder"><span>${allies[chosenActor43(f)][0]+' 차례'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}${edenV84(f)?' · 반격 예상 '+forecast35(f):''}</span>${escort?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
  ${end?'':arenaPower43(f)+aimBar32(f)+(edenV84(f)?'':badges35(f,'team'))}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end&&!preBoss43(f)?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
- ${!end&&f.mode==='story'&&!edenMinor106(f)&&chapters[f.chapter]?'<details><summary>별 조건 · '+turnGoal37(f.chapter,f)+'턴 이내</summary>'+objectives37(f.chapter,f)+'</details>':''}
+ ${!end&&f.mode==='story'&&!prepStage110(f)&&chapters[f.chapter]?'<details><summary>별 조건 · '+turnGoal37(f.chapter,f)+'턴 이내</summary>'+objectives37(f.chapter,f)+'</details>':''}
  ${end?recap(f)+storyEnding(f):companyMoves25(f,"notes")}${end?'':'<details class="battleExtra43"><summary>전투 보조 효과</summary>'+terrain22(f)+bonus24(f)+eliteWarn36(f)+'</details>'}
  ${linkStrip(f)}
  ${tower27(f)&&!f.enemy&&f.floor<100?`<button class="gold" onclick="nextFloor27()">다음 층　·　${f.floor+1}층 →</button>`:''}

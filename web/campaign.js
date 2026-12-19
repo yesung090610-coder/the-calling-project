@@ -23,9 +23,11 @@ const chapters=[
 const foes=[]
 const bossId=()=>progression().boss%foes.length
 function campaign(){return adventurePanel()}
-function mission(mode,chapter=null,siege=true,edenStage=null){
+function mission(mode,chapter=null,siege=true,edenStage=null,regionStage=null){
  const j=journey(),p=progression(),week=weekKey(todayNum())
  const stageChapter=mode==='story'?(chapter??p.chapter):p.chapter
+ if(regionStage!=null&&(mode!=='story'||!siege||edenStage!=null||!regionAllowed110(stageChapter,regionStage,p)))return
+ if(mode==='story'&&regionId110(stageChapter)&&regionStage==null){openRegion110(stageChapter);return;}
  if(edenStage!=null&&(mode!=='story'||stageChapter!==0||!siege||!edenStageAllowed106(edenStage,p)))return
  if(crossing21||lockedTab||j.fight||!prepare25())return
  if(mode==='story'&&(!Number.isInteger(stageChapter)||!chapters[stageChapter]||stageChapter>p.chapter))return
@@ -38,11 +40,11 @@ function mission(mode,chapter=null,siege=true,edenStage=null){
  j.fight={training24:study24().skills,field:deployLine(false),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  army30(j.fight,stage)
  if(mode==='boss'&&siege){j.fight.siege43={wave:1,base:max,stage};siegeSetup43(j.fight,1,stage);j.fight.log='적 선발대 5명 등장'}
- if(mode==='story'){j.fight.chapter=stageChapter;if(edenStage!=null){j.fight.edenStage106=edenStage;j.fight.edenSix108=true;}if(stageChapter<p.chapter&&!edenMinor106(j.fight))j.fight.replay37=true;if(siege)startFront44(j.fight)}
+ if(mode==='story'){j.fight.chapter=stageChapter;if(regionStage!=null)j.fight.regionStage110=regionStage;if(edenStage!=null){j.fight.edenStage106=edenStage;j.fight.edenSix108=true;}if(stageChapter<p.chapter&&!prepStage110(j.fight))j.fight.replay37=true;if(siege)startFront44(j.fight)}
  if(mode==='story'){
   const [title,,theme,,ref]=chapters[stageChapter]
   const f=j.fight,sub=edenMinor106(f)?'에덴동산 · 1-'+edenStage:null
-  return routeGate21({title:sub?edenPlan106(edenStage).name:title,subtitle:sub||'스토리 · 제 '+(stageChapter+1)+' 장',detail:theme+' · '+ref},()=>{
+  return routeGate21({title:regionRun110(f)?title+' · 스테이지 '+regionNum110(regionStage):sub?edenPlan106(edenStage).name:title,subtitle:sub||'스토리 · 제 '+(stageChapter+1)+' 장',detail:theme+' · '+ref},()=>{
    if(journey().fight!==f)return
    openPage(8);chapterIntro(stageChapter);sound22(stageChapter)
   })
@@ -51,12 +53,13 @@ function mission(mode,chapter=null,siege=true,edenStage=null){
  if(isBoss(j.fight))arrival19(j.fight)
 }
 function fightName(f){
- return edenMinor106(f)?edenPlan106(f.edenStage106).name+(f.edenWaves107?' · '+edenRanks107[f.front44.wave-1]:''):beforeFinal44(f)?profile44(f)[f.front44.wave]:preBoss43(f)?waveCaptain43[f.siege43.wave]:rival(f)[0]
+ return edenMinor106(f)?edenPlan106(f.edenStage106).name+(f.edenWaves107?' · '+edenRanks107[f.front44.wave-1]:''):beforeFinal44(f)?profile44(f)[frontKit110(f,f.front44.wave)]:preBoss43(f)?waveCaptain43[f.siege43.wave]:rival(f)[0]
 }
 function region(f){
- return edenMinor106(f)?'에덴동산 1-'+f.edenStage106:tower27(f)?'시련의 탑 '+f.floor+'층':dungeon26(f)?depths26[f.depth][0]:f.practice?'연습장':f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
+ return regionRun110(f)?chapters[f.chapter][0]+' · 스테이지 '+regionNum110(f.regionStage110):edenMinor106(f)?'에덴동산 1-'+f.edenStage106:tower27(f)?'시련의 탑 '+f.floor+'층':dungeon26(f)?depths26[f.depth][0]:f.practice?'연습장':f.mode==='story'?chapters[Math.min(11,f.chapter??progression().chapter)][0]:f.mode?({trip:'원정',boss:'일일 보스',raid:'주간 레이드'})[f.mode]:places[f.i][0]
 }
 function victoryPrize(f){
+ if(regionMinor110(f))return regionPrize110(f,progression());
  if(edenMinor106(f))return edenStagePrize106(f,progression());
  if(eden82(f)&&exhibition56){f.replay37=true;f.runStars37=1+(journey().party.every(i=>f.field.hp[i]>0)?2:0)+(f.turn<=turnGoal37(0,f)?4:0);f.newStars37=0;return '에덴 체험 완료 · 별 '+countStars37(f.runStars37)+'/3 · 보상·저장 없음'}
  const p=progression(),j=journey()

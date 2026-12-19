@@ -88,7 +88,7 @@ function edenStagePrize106(f,p){
 }
 function enterStory106(i=progression().chapter){
  if(i===0){openEdenStages106();return;}
- mission('story',i);
+ openRegion110(i);
 }
 // Terrain coordinates align with the original illustrated road in eden-map107.svg.
 const edenPoints107=[[121,505],[222,453],[320,348],[420,358],[518,421],[612,365],[682,264],[790,245],[918,237],[1053,132]];

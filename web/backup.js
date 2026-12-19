@@ -56,6 +56,8 @@ function validatePack(raw){
  !p.pieces.every(v=>v===null||nat(v)&&v<=4)||!dict(p.slots)||!Object.entries(p.slots).every(([k,i])=>nat(i)&&sacred[i]?.[0]===k&&p.pieces[i])||
  !dict(p.bond)||!Object.values(p.bond).every(nat)))throw Error()
  if(p?.edenCleared106!=null&&(!nat(p.edenCleared106)||p.edenCleared106>9)||p?.edenLegacy106!=null&&p.edenLegacy106!==true)throw Error()
+ if(p?.regionClears110!=null&&(!dict(p.regionClears110)||!Object.entries(p.regionClears110).every(([i,n])=>String(+i)===i&&regionId110(+i)&&+i<=p.chapter&&nat(n)&&n<=9)))throw Error()
+ if(p?.regionLegacy110!=null&&(!regionId110(p.regionLegacy110)||p.regionLegacy110>p.chapter))throw Error()
  if(p?.chapterStars37!=null&&(!dict(p.chapterStars37)||!Object.entries(p.chapterStars37).every(([k,v])=>String(+k)===k&&indexes([+k],12)&&[1,3,5,7].includes(v))))throw Error()
  if(!indexes([c.subject??0],6)||c.subjects&&Object.values(c.subjects).some(v=>v.length!==6))throw Error()
  if(g.weather19!=null&&!indexes([g.weather19],6)||g.weekSeen!=null&&!validDay(g.weekSeen))throw Error()
@@ -94,6 +96,7 @@ function validatePack(raw){
    const z=f.siege43
    if(!dict(z)||!siege43(f)||!nat(z.stage)||z.stage<4||z.stage>11||!nat(z.base)||z.base<70||z.base>260||!f.army||!f.field||f.army.stage!==siegeStage43(z.stage,z.wave)||f.max!==(z.wave===3?z.base:Math.max(12,Math.ceil(z.base*(z.wave===1?.18:.28))))||(!f.enemy&&(z.wave!==3||f.field.escorts.some(Boolean))))throw Error()
   }
+  if(f.regionStage110!=null&&(!regionRun110(f)||!f.front44||!regionAllowed110(f.chapter,f.regionStage110,p)||regionMinor110(f)&&(f.runStars37!=null||f.newStars37!=null||f.replay37!=null)))throw Error()
   if(f.edenStage106!=null&&(!nat(f.edenStage106)||f.edenStage106<1||f.edenStage106>10||!edenV85(f)||!f.front44||!edenStageAllowed106(f.edenStage106,p)))throw Error()
   if(f.edenSix108!=null&&(!edenSix108(f)||edenMinor106(f)&&f.edenWaves107!==1))throw Error()
   if(f.edenWaves107!=null&&(!edenMinor106(f)||![1,2].includes(f.edenWaves107)))throw Error()
@@ -108,7 +111,7 @@ function validatePack(raw){
   if(f.front44!=null){
    const z=f.front44
    if(!dict(z)||!fronts44(f)||!nat(z.start)||z.start>f.turn||f.mode==='depth'&&f.wave!==z.wave)throw Error()
-   const a=lineSpec44(f.mode,f.chapter??f.depth,z.wave,g.journey.party.length||1,f.eden82,f.edenTier85,f.edenStage106,f.edenWaves107,edenSix108(f))
+   const a=lineSpec44(f.mode,f.chapter??f.depth,frontKit110(f,z.wave),g.journey.party.length||1,f.eden82,f.edenTier85,f.edenStage106,f.edenWaves107,edenSix108(f))
    if(!f.army||f.army.stage!==a.stage||f.army.hp!==a.hp||f.army.elite36!==a.elite36||f.max!==a.max||f.enemy>f.max||!f.enemy&&(((!edenMinor106(f)||f.edenWaves107)&&z.wave!==3)||f.field?.escorts?.some(Boolean)))throw Error()
    if(edenMinor106(f)){
     const route=edenWave107(f.edenStage106,z.wave,f.edenWaves107),slots=f.field?.escorts,positions=edenSix108(f)?edenReserve108:route.slots

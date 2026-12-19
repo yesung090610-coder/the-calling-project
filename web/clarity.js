@@ -33,8 +33,8 @@ function adventurePanel(){
  <div class="storyArt">${hero}</div>
  <div class="routeTop">${uiIcon(10)} ${ongoing?'진행 중인 전투':c?'다음 여정':'여정 완료'}　·　${p.chapter}/12장</div>
  <h2>${next}</h2><p>${tip}</p>${!ongoing&&c?chapterHint30(p.chapter)+objectives37(p.chapter)+'<div class="entrySet36">'+entryRule36('story')+'</div>':''}
- ${!ongoing&&c?`<p class="rewardText">✦ 승리 보상　말씀 +20 · 출전 동료 친밀도 +1　·　${c[4]}</p>`:''}
- ${p.chapter===0&&(!ongoing||edenStory106(ongoing))?`<button class="gold" onclick="openEdenStages106()">에덴동산 스테이지 선택　→</button>`:ongoing?`<button class="gold" onclick="openPage(8)">${ended?'전투 결과 보기':'전투 이어하기'}　→</button>`:c?`<button class="gold" onclick="enterStory106()">${p.chapter+1}장 시작하기　→</button>`:'<button class="gold" onclick="openPage(11)">업적 보기　→</button>'}
+ ${!ongoing&&c?`<p class="rewardText">✦ 최종 스테이지 첫 승리 보상　말씀 +20 · 출전 동료 친밀도 +1　·　${c[4]}</p>`:''}
+ ${p.chapter===0&&(!ongoing||edenStory106(ongoing))?`<button class="gold" onclick="openEdenStages106()">에덴동산 스테이지 선택　→</button>`:ongoing?`<button class="gold" onclick="openPage(8)">${ended?'전투 결과 보기':'전투 이어하기'}　→</button>`:c?`<button class="gold" onclick="enterStory106()">${c[0]} 스테이지 선택　→</button>`:'<button class="gold" onclick="openPage(11)">업적 보기　→</button>'}
  <div class="storySteps">${chapters.map((_,i)=>`<i class="${i<p.chapter?'past':i===p.chapter?'present':''}"></i>`).join('')}</div>
  <details><summary>전체 여정과 성경 구절</summary><p>성경 일화를 바탕으로 만든 게임이야. 동료를 뽑고 출전 덱을 편성해.</p>${chapters.map(([n,a,t,line,ref],i)=>`<p>${i<p.chapter?'✓':i===p.chapter?'▶':'◇'} ${i+1}. ${n} · ${t}　${allies[a][0]}${i<p.chapter?'<br>'+line+' '+ref:''}</p>`).join('')}</details></section>
 `:roadMap22()

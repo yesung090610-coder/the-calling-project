@@ -318,15 +318,15 @@ function act(i,skill=false,pair=-1,moses=null){
   f.summary.wave43=wave
   f.log+=' · '+(wave===3?enemies[f.i][0]+' 등장':waveLabels43[wave]+' 진입')
  }
- if(beforeFinal44(f)&&(!edenMinor106(f)||f.edenWaves107)&&!f.enemy&&!escortPower(f)){
+ if(beforeFinal44(f)&&f.front44.wave<3&&(!edenMinor106(f)||f.edenWaves107)&&!f.enemy&&!escortPower(f)){
   setupFront44(f,f.front44.wave+1)
   f.summary.wave43=f.front44.wave
   f.log+=' · '+fightName(f)+' 등장'
  }
  if(!f.enemy){
   delete f.ail46
-  f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!edenMinor106(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':'')
-  if(f.mode&&!edenMinor106(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f))growPet()
+  f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':'')
+  if(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f))growPet()
  }
  go(8);turnEffects(f,move)
 }

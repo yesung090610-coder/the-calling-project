@@ -42,11 +42,11 @@ function caption22(i){
  const [place,a,theme]=chapters[i],l=lands22[i],k=progression().chapter,j=journey(),f=j.fight
  const status=i<k?'완료':i===k?'현재 여정':'미리 보기'
  const resume=f?`<button onclick="openPage(8)">${f.hp&&f.enemy?'전투 이어하기':'전투 결과 보기'}　→</button>`:''
- const cta=i===0?`${resume}<button onclick="openEdenStages106()">에덴동산 스테이지 선택　✦</button>`:f?resume:i===k?`<button onclick="enterStory106()">${i+1}장 시작하기　✦</button>`:i<k?chapterReplay37(i):k<12?`<button onclick="select22(${k})">현재 여정 · ${chapters[k][0]}　→</button>`:'<button onclick="openPage(11)">열두 장 완주 · 동료 보기</button>'
+ const cta=i===0?`${resume}<button onclick="openEdenStages106()">에덴동산 스테이지 선택　✦</button>`:`${resume}<button onclick="openRegion110(${i})">${place} 스테이지 ${i>k?'미리 보기':'선택'}　✦</button>`
  return `<div class="view22 vista22" style="${vista22(i)}">${face22(i)}<div><small>${status}　·　${["첫","두 번째","세 번째","네 번째","다섯 번째","여섯 번째","일곱 번째","여덟 번째","아홉 번째","열 번째","열한 번째","마지막"][i]} 장</small><h2>${place}</h2><b>${i===10?'사울 (바울)':allies[a][0]}　·　${theme}</b></div></div>
  <div class="body22"><div class="rune31" aria-hidden="true">✧　◆　✧</div><h3>${l[0]}</h3><p>${l[1]}</p><small>${l[2]}</small>
  ${chapterHint30(i)}${objectives37(i)}<div class="gift22">✦ 지형 효과 · 전투당 1회<br><b>${rule22(l)}${l[4]?'':' (HP 부족 시)'}</b></div>
- ${i<k?`<details><summary>묵상 돌아보기</summary><p>${l[5]}</p><p>${esc(s.reflections?.[i]||'')}</p></details>`:`<small>${i===0?'1-10 첫 승리 보상':'승리 시'} · 말씀 +20 · 출전 동료 친밀도 +1</small>`}
+ ${i<k?`<details><summary>묵상 돌아보기</summary><p>${l[5]}</p><p>${esc(s.reflections?.[i]||'')}</p></details>`:`<small>${i===0?'1-10 첫 승리 보상':'1-10 첫 승리 보상'} · 말씀 +20 · 출전 동료 친밀도 +1</small>`}
  <div class="play31">${i===k&&!f?'<div class="entrySet36">'+entryRule36('story')+'</div>':''}${cta}</div>${feature24(i)}</div>`
 }
 function select22(i){

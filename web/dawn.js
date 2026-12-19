@@ -116,6 +116,7 @@ const lines14=[
 ]
 function chapterIntro(i){
  const f=journey().fight
+ if(regionMinor110(f)){const [place,a]=chapters[i];return showcase(allies[a][7],place+' · 스테이지 '+regionNum110(f.regionStage110),fightName(f),s.simple?figure(a):face22(i),'<p>'+regionLabels110(i,f.regionStage110).map(esc).join(' · ')+'</p>','전투 시작')}
  if(edenMinor106(f)){const a=edenPlan106(f.edenStage106);return showcase(allies[10][7],'에덴동산 · 1-'+f.edenStage106,a.name,s.simple?figure(10):face22(0),'<p>덤불과 엉겅퀴 세 진형을 모두 돌파해 길을 열어.</p>','전투 시작')}
  const [place,a,theme,,ref]=chapters[i]
  showcase(allies[a][7],(i+1)+'장 · '+theme,place,s.simple?figure(a):face22(i),`<strong>${allies[a][0]}　“${lines14[i][0]}”</strong>${chapterHint30(i)}<p>${lands22[i][0]} · ${rule22(lands22[i])}</p><p>${ref} · 성경을 바탕으로 재구성한 대사와 가상 대결</p>`,'전투 시작')
@@ -125,7 +126,7 @@ function reflection14(i){
  return `<section class="reflection14"><small>${place} · ${ref} · 창작 대사</small><p>본문 요약　${chapters[i][3]}</p><h3>${allies[a][0]}　“${lines14[i][1]}”</h3><p>${lands22[i][5]}</p><textarea aria-label="이 장의 묵상" maxlength="1000" placeholder="묵상 한 줄 · 자동 저장" oninput="rememberVerse(${i},this.value)">${esc(s.reflections?.[i]||'')}</textarea></section>`
 }
 function rememberVerse(i,value){s.reflections??={};s.reflections[i]=value;save()}
-function storyEnding(f){if(edenMinor106(f))return f.enemy?'':edenStageEnding106(f);return f.mode==='story'&&!f.enemy&&chapters[f.chapter]?(edenV84(f)?edenEnding84(f):'')+objectives37(f.chapter,f)+reflection14(f.chapter):''}
+function storyEnding(f){if(regionMinor110(f))return f.enemy?'':regionEnding110(f);if(edenMinor106(f))return f.enemy?'':edenStageEnding106(f);return f.mode==='story'&&!f.enemy&&chapters[f.chapter]?(edenV84(f)?edenEnding84(f):'')+objectives37(f.chapter,f)+reflection14(f.chapter):''}
 function routeHistory(){
  const k=progression().chapter
  return `<details class="path14"><summary>걸어온 길 · ${k}/12장　${chapters[k]?.[0]||'완주'}</summary><div>${chapters.map(([name],i)=>i<k?`<details><summary>✓ ${i+1}장 · ${name}</summary>${reflection14(i)}</details>`:`<p>${i===k?'◆ 다음':'◇'} ${name}</p>`).join('')}</div></details>`
