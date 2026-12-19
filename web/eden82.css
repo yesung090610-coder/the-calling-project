@@ -133,3 +133,16 @@
 #app .edenGauge93{display:flex;gap:.48rem;align-items:center;color:#f4d7fa;font-weight:750}
 #app .edenPips93{display:inline-flex;gap:3px}#app .edenPips93 i{display:block;width:.63rem;height:.44rem;background:#4a3755;border:1px solid #97699a;border-radius:2px}#app .edenPips93 i.filled93{background:#f2aeef;box-shadow:0 0 4px #e883cd66}
 #app .edenKit93 summary{padding:.23rem 0;color:#edc4ee;cursor:pointer}#app .edenKit93 p{margin:.28rem 0}
+
+/* Eden 1-10 only: three guards in front, two guards and the existing serpent behind. */
+#app .stage56 .duel.crew25.edenFinalSix108 .enemy17:not(.foe0){width:15%;left:var(--edenX108);top:var(--edenY108);--sprite52:min(15cqh,12.5cqw);--depth52:1;--z52:var(--edenZ108)}
+#app .stage56 .duel.crew25.edenFinalSix108 .foe1{--edenX108:62%;--edenY108:29%;--edenZ108:4}
+#app .stage56 .duel.crew25.edenFinalSix108 .foe2{--edenX108:61%;--edenY108:55%;--edenZ108:5}
+#app .stage56 .duel.crew25.edenFinalSix108 .foe3{--edenX108:60%;--edenY108:80%;--edenZ108:6}
+#app .stage56 .duel.crew25.edenFinalSix108 .foe4{--edenX108:86%;--edenY108:24%;--edenZ108:3}
+#app .stage56 .duel.crew25.edenFinalSix108 .foe5{--edenX108:86%;--edenY108:81%;--edenZ108:5}
+#app .stage56 .duel.crew25.edenFinalSix108 .enemy17.foe0{left:85%;top:55%}
+#app .stage56 .duel.crew25.edenFinalSix108 .foe0>.edenUnitHud86{bottom:calc(100% - 4px)}
+@media(max-width:540px){
+ #app .stage56 .duel.crew25.edenFinalSix108 .enemy17>.edenUnitHud86{width:clamp(40px,12.5cqw,68px)}
+}

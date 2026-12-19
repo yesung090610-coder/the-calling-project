@@ -38,7 +38,7 @@ function mission(mode,chapter=null,siege=true,edenStage=null){
  j.fight={training24:study24().skills,field:deployLine(false),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  army30(j.fight,stage)
  if(mode==='boss'&&siege){j.fight.siege43={wave:1,base:max,stage};siegeSetup43(j.fight,1,stage);j.fight.log='적 선발대 5명 등장'}
- if(mode==='story'){j.fight.chapter=stageChapter;if(edenStage!=null)j.fight.edenStage106=edenStage;if(stageChapter<p.chapter&&!edenMinor106(j.fight))j.fight.replay37=true;if(siege)startFront44(j.fight)}
+ if(mode==='story'){j.fight.chapter=stageChapter;if(edenStage!=null){j.fight.edenStage106=edenStage;j.fight.edenSix108=true;}if(stageChapter<p.chapter&&!edenMinor106(j.fight))j.fight.replay37=true;if(siege)startFront44(j.fight)}
  if(mode==='story'){
   const [title,,theme,,ref]=chapters[stageChapter]
   const f=j.fight,sub=edenMinor106(f)?'에덴동산 · 1-'+edenStage:null

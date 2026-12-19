@@ -34,6 +34,30 @@ function edenWave107(n,w,schema){
  return {slots:edenFormations107[n-1][w-1],variant,hp:old.hp*[0,.58,.72,.86][w]};
 }
 function edenKitWave107(f){return edenMinor106(f)?edenWave107(f.edenStage106,f.front44.wave,f.edenWaves107).variant:f.front44.wave;}
+// Fresh deployments freeze the stage roster/rules for that attempt. Old
+// in-progress saves intentionally finish with their original counts and stats.
+const edenLevels108=[1,2,4,6,7,9,10,12,13,15];
+const edenLevelAt108=n=>edenLevels108[n-1];
+const edenSix108=f=>edenV85(f)&&f.edenSix108===true&&Number.isInteger(f.edenStage106)&&f.edenStage106>=1&&f.edenStage106<=10;
+const edenFinalSix108=f=>edenSix108(f)&&f.edenStage106===10&&f.front44?.wave===3;
+const edenTargetKey108=(f,k)=>edenSwarm83(f)?/^[1-6]$/.test(k):(edenFinalSix108(f)?/^[0-5]$/:/^[0-4]$/).test(k);
+const edenReserve108=[1,2,3,4,5,6];
+function edenLine108(n,w,party,tier){
+ if(n===10&&w===3){
+  // Add one familiar escort to the full five-companion encounter. The
+  // serpent keeps its original HP scaling and its complete boss kit.
+  return {...edenLine85(party,3,tier),count:5,hp:Math.max(10,4+3*tier)};
+ }
+ // Keep the introductory three full waves beatable even for a solo
+ // beginner. Equal level does not preclude a tougher wave or unit role.
+ return {count:6,max:1,stage:0,hp:n+1+w-1,elite36:0};
+}
+function edenAttack108(f,m){
+ const w=f.front44.wave,lv=edenLevelAt108(f.edenStage106),team=size30();
+ const base=1+Math.floor((lv-1)*.36)+Number(w===3)+Number(lv>=9&&team>=4);
+ const special=m.edenPattern84==='rain'?1+Math.floor(lv/6):m.edenPattern84==='dart'&&lv>=6?1:0;
+ return base+special;
+}
 function edenStory106(f){return f?.mode==='story'&&f.chapter===0;}
 function edenMinor106(f){return edenStory106(f)&&Number.isInteger(f.edenStage106)&&f.edenStage106>=1&&f.edenStage106<=9;}
 function edenStageNumber106(f){return edenMinor106(f)?f.edenStage106:10;}
@@ -88,16 +112,18 @@ function edenNodeState107(n,p,f){
 function edenStageInfo107(n,p,f){
  const route=edenPlan106(n),status=edenNodeState107(n,p,f);
  const inProgress=!!(f?.hp&&f.enemy);
- const groups=n===10?['가시덤불','엉겅퀴','에덴의 뱀']:
-  edenRanks107.map((name,i)=>{
-   const schema=status.resume?f.edenWaves107||2:1;
-   const slots=edenWave107(n,i+1,schema).slots;
-   return name+' '+slots.length+'명';
-  });
+ const old=status.resume&&f.hp&&f.enemy&&!edenSix108(f);
+ const roster=n===10?['가시덤불','엉겅퀴','에덴의 뱀과 호위']:edenRanks107;
+ const groups=roster.map((name,i)=>{
+  if(!old)return name+' 6명';
+  if(n===10)return name+' '+(i===2?f.field.hp&&Object.keys(f.field.hp).length:6)+'명';
+  const schema=f.edenWaves107||2;
+  return name+' '+edenWave107(n,i+1,schema).slots.length+'명';
+ });
  const action=status.resume?(inProgress?'전투 이어하기':'결과 보기'):status.enter?(status.cleared?'다시 도전':'전투 시작'):f?'다른 전투 진행 중':'아직 잠김';
  const message=!status.accessible&&!status.resume?'1-'+(n-1)+'을 먼저 완료하면 길이 열려.':status.resume?'저장되어 있는 전투로 돌아가.':edenPlaces107[n-1];
- return '<div class="edenBrief107"><p><span>1-'+n+'</span><span>'+status.label+'</span>'+(n===10?'<span>보스</span>':'')+'</p><h3>'+route.name+'</h3><p>'+message+'</p></div>'+
-  '<div class="edenApproach107"><span>3웨이브</span><ol aria-label="출현 순서">'+groups.map((name,i)=>'<li><b>'+String(i+1)+'</b>'+name+'</li>').join('')+'</ol></div>'+
+ return '<div class="edenBrief107"><p><span>1-'+n+'</span><span>'+(old?'기존 편성':'Lv. '+edenLevelAt108(n))+'</span><span>'+status.label+'</span>'+(n===10?'<span>보스</span>':'')+'</p><h3>'+route.name+'</h3><p>'+message+'</p></div>'+
+  '<div class="edenApproach107"><span>3웨이브'+(old?'':' · 전열 3 / 후열 3')+'</span><ol aria-label="출현 순서">'+groups.map((name,i)=>'<li><b>'+String(i+1)+'</b>'+name+'</li>').join('')+'</ol></div>'+
   '<div class="edenEnter107"><span>입장 무료</span><button id="edenGo107" type="button" onclick="enterEdenStage106('+n+')"'+(status.enter?'':' disabled')+'>'+action+'</button></div>';
 }
 function selectEdenNode107(n,focus=true){
@@ -142,7 +168,7 @@ function openEdenStages106(){
   '<ol aria-label="에덴동산 10개 스테이지">'+edenStagePlans106.map((route,k)=>{
    const n=k+1,{accessible,cleared,resume,label}=edenNodeState107(n,p,f),[x,y]=edenPoints107[k];
    const now=n===current&&(!p.chapter||resume),classes='edenRouteNode107'+(n===10?' edenBossNode107':'')+(now?' edenCurrent107':'')+(cleared?' edenCleared107':'')+(!accessible&&!resume?' edenLocked107':'');
-   return '<li style="--mapX107:'+x/11.8+'%;--mapY107:'+y/5.8+'%"><button type="button" class="'+classes+'" aria-label="1-'+n+' '+route.name+' · '+label+'" aria-controls="edenStagePanel107" aria-pressed="false"'+(now?' aria-current="step"':'')+' onclick="selectEdenNode107('+n+')" onkeydown="keyEdenNode107(event,'+n+')">'+
+   return '<li style="--mapX107:'+x/11.8+'%;--mapY107:'+y/5.8+'%"><button type="button" class="'+classes+'" aria-label="1-'+n+' '+route.name+' · Lv. '+edenLevelAt108(n)+' · '+label+'" aria-controls="edenStagePanel107" aria-pressed="false"'+(now?' aria-current="step"':'')+' onclick="selectEdenNode107('+n+')" onkeydown="keyEdenNode107(event,'+n+')">'+
     (now?'<svg class="edenPilgrim107" viewBox="0 0 38 46" aria-hidden="true"><path fill="#132b24" opacity=".45" d="M9 43q9-5 22 0-1 4-11 3-10 0-11-3"/><path fill="#8b6340" stroke="#332c23" stroke-width="2.3" d="M25 10l6-2 3 33h-3z"/><path fill="#304d35" stroke="#1b332d" stroke-width="2.3" d="M11 22q6-6 15-2l2 15-4 7-14 1-1-9z"/><path fill="#d39455" stroke="#4d3f26" stroke-width="1.6" d="M10 23l15 13-1 4-15-10z"/><path fill="#f5dca0" stroke="#4a3b2c" stroke-width="2.2" d="M8 20Q8 5 16 4Q26 4 27 20L22 22H12Z"/><path fill="#5e4731" d="M12 18q1-10 5-10 5 0 7 10l-5 2z"/><path fill="#eabe8a" d="M13 19q4-6 10-1l-1 4q-5 4-9-3"/><path fill="none" stroke="#fff0ac" stroke-linecap="round" stroke-width="1.8" d="M12 12q3-7 8-6"/></svg>':'')+
     (n===10?'<svg class="edenBossSymbol107" viewBox="0 0 32 22" aria-hidden="true"><path d="M5 16c0 5 19 4 19 0s-17-1-17-6c0-4 8-4 11-2l3 1M19 7q6-8 11-3l-1 6-8 1zM26 7h1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+
     '<span>1-'+n+'</span>'+(!accessible&&!resume?'<svg class="edenLock107" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2M2 7h12v8H2z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>':cleared?'<span class="edenCheck107" aria-hidden="true">✓</span>':'')+'</button></li>';
@@ -162,7 +188,7 @@ function enterEdenStage106(n){
 function edenStageTrack106(f){
  const n=f.edenStage106,w=f.front44.wave;
  if(!f.edenWaves107)return '<div class="front44" style="--front44:#a6ddac"><div><b>에덴동산 · 1-'+n+'</b><span>적 '+escortPower(f)+' / '+edenPlan106(n).slots.length+'명</span></div></div>';
- return '<div class="front44" style="--front44:#a6ddac"><div><b>에덴동산 · 1-'+n+'</b><span>적 웨이브 '+w+' / 3 · '+escortPower(f)+' / '+edenWave107(n,w,f.edenWaves107).slots.length+'명 남음</span></div>'+
+ return '<div class="front44" style="--front44:#a6ddac"><div><b>에덴동산 · 1-'+n+'</b><span>적 웨이브 '+w+' / 3 · '+escortPower(f)+' / '+(edenSix108(f)?6:edenWave107(n,w,f.edenWaves107).slots.length)+'명 남음</span></div>'+
   '<ol aria-label="적 웨이브">'+edenRanks107.map((a,k)=>'<li '+(k===w-1?'aria-current="step"':'')+'><i>'+(k+1<w?'✓':k+1)+'</i><span>'+a+'</span></li>').join('')+'</ol></div>';
 }
 function edenStageEnding106(f){

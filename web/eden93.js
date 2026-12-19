@@ -7,6 +7,7 @@ const edenSkills93={
  fruit:{name:'선악과의 유혹',verse:'창 3:1–6',info:'게이지가 가득 차면 스킬 게이지가 가장 높은 아군을 노려. 게이지 1칸을 빼고 다음 공격을 유혹해.'}
 };
 function edenLevel93(f,k){
+ if(edenSix108(f))return edenLevelAt108(f.edenStage106);
  const w=f.front44.wave;
  if(edenMinor106(f)&&f.edenWaves107&&!(f.edenWaves107===2&&w===1))return Math.min(14,f.edenStage106-1+2*(w-1)+(k>=4?2:k>=3?1:0));
  const kit=edenKitWave107(f);

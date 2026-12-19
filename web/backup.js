@@ -75,7 +75,7 @@ function validatePack(raw){
   if(f.phaseTurn35!=null&&(!nat(f.phaseTurn35)||f.phaseTurn35>f.turn))throw Error()
   if(f.fx35!=null){
    const {en,ward,wardTurns,stunReady}=f.fx35
-   if(!en||typeof en!=='object'||Array.isArray(en)||!Object.entries(en).every(([k,e])=>(edenSwarm83(f)?/^[1-6]$/:/^[0-4]$/).test(k)&&+k<=f.field.escorts.length&&e&&typeof e==='object'&&!Array.isArray(e)&&Object.entries(e).every(([n,v])=>['bleed','stun','silence','weaken'].includes(n)&&nat(v)&&v>=1&&v<=2))||![ward??0,wardTurns??0,stunReady??0].every(nat)||(ward??0)>10||(wardTurns??0)>2)throw Error()
+   if(!en||typeof en!=='object'||Array.isArray(en)||!Object.entries(en).every(([k,e])=>edenTargetKey108(f,k)&&+k<=f.field.escorts.length&&e&&typeof e==='object'&&!Array.isArray(e)&&Object.entries(e).every(([n,v])=>['bleed','stun','silence','weaken'].includes(n)&&nat(v)&&v>=1&&v<=2))||![ward??0,wardTurns??0,stunReady??0].every(nat)||(ward??0)>10||(wardTurns??0)>2)throw Error()
   }
   if(f.replay37!=null&&(f.mode!=='story'||f.replay37!==true||!nat(f.chapter)||f.chapter>=p.chapter))throw Error()
   if(f.runStars37!=null&&(f.mode!=='story'||f.enemy!==0||![1,3,5,7].includes(f.runStars37)||!nat(f.newStars37)||(f.newStars37&f.runStars37)!==f.newStars37))throw Error()
@@ -95,6 +95,7 @@ function validatePack(raw){
    if(!dict(z)||!siege43(f)||!nat(z.stage)||z.stage<4||z.stage>11||!nat(z.base)||z.base<70||z.base>260||!f.army||!f.field||f.army.stage!==siegeStage43(z.stage,z.wave)||f.max!==(z.wave===3?z.base:Math.max(12,Math.ceil(z.base*(z.wave===1?.18:.28))))||(!f.enemy&&(z.wave!==3||f.field.escorts.some(Boolean))))throw Error()
   }
   if(f.edenStage106!=null&&(!nat(f.edenStage106)||f.edenStage106<1||f.edenStage106>10||!edenV85(f)||!f.front44||!edenStageAllowed106(f.edenStage106,p)))throw Error()
+  if(f.edenSix108!=null&&(!edenSix108(f)||edenMinor106(f)&&f.edenWaves107!==1))throw Error()
   if(f.edenWaves107!=null&&(!edenMinor106(f)||![1,2].includes(f.edenWaves107)))throw Error()
   if(edenMinor106(f)&&(f.runStars37!=null||f.newStars37!=null||f.replay37!=null))throw Error()
   if(f.eden82!=null&&(!eden82(f)||!f.front44))throw Error()
@@ -107,11 +108,11 @@ function validatePack(raw){
   if(f.front44!=null){
    const z=f.front44
    if(!dict(z)||!fronts44(f)||!nat(z.start)||z.start>f.turn||f.mode==='depth'&&f.wave!==z.wave)throw Error()
-   const a=lineSpec44(f.mode,f.chapter??f.depth,z.wave,g.journey.party.length||1,f.eden82,f.edenTier85,f.edenStage106,f.edenWaves107)
+   const a=lineSpec44(f.mode,f.chapter??f.depth,z.wave,g.journey.party.length||1,f.eden82,f.edenTier85,f.edenStage106,f.edenWaves107,edenSix108(f))
    if(!f.army||f.army.stage!==a.stage||f.army.hp!==a.hp||f.army.elite36!==a.elite36||f.max!==a.max||f.enemy>f.max||!f.enemy&&(((!edenMinor106(f)||f.edenWaves107)&&z.wave!==3)||f.field?.escorts?.some(Boolean)))throw Error()
    if(edenMinor106(f)){
-    const route=edenWave107(f.edenStage106,z.wave,f.edenWaves107),slots=f.field?.escorts
-    if((!f.edenWaves107&&z.wave!==route.variant||f.edenWaves107&&z.wave>1&&z.start<z.wave-1)||!Array.isArray(slots)||slots.some((hp,k)=>hp&&!route.slots.includes(k+1))||f.enemy!==(slots.some(Boolean)?1:0))throw Error()
+    const route=edenWave107(f.edenStage106,z.wave,f.edenWaves107),slots=f.field?.escorts,positions=edenSix108(f)?edenReserve108:route.slots
+    if((!f.edenWaves107&&z.wave!==route.variant||f.edenWaves107&&z.wave>1&&z.start<z.wave-1)||!Array.isArray(slots)||slots.some((hp,k)=>hp&&!positions.includes(k+1))||f.enemy!==(slots.some(Boolean)?1:0))throw Error()
    }else if(edenSwarm83(f)&&(!f.field?.escorts?.some(Boolean)||f.enemy!==1))throw Error()
    expected=a.count
   }

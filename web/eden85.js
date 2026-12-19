@@ -7,6 +7,7 @@ function edenLine85(n,w,tier){
  return {count:n-1,max:Math.ceil(leaderHP30(storyHP30(0),n)*1.02)+11*t,stage:0,hp:4+3*t,elite36:0};
 }
 function edenPower85(f,m){
+ if(edenSix108(f)&&edenSwarm83(f))return edenAttack108(f,m);
  const w=edenKitWave107(f),n=size30(),tier=f.edenTier85,extra=edenKit93(f)&&m.edenPattern84==='coil'?3:(edenExtra84[m.edenPattern84]||0);
  const damage=(w===1?(n===1?3:4)+Math.floor(tier*.8):w===2?(n===1?3:5)+Math.round(tier*1.25)+(m.edenPattern84==='dart'?1:0):(n===1?6:8)+Math.round(tier*1.8)+(secondPhase(f)?2:0)+Math.min(2,escortPower(f)))+extra+(m.edenPattern84==='coil'?1:0);
  if(!edenMinor106(f))return damage;

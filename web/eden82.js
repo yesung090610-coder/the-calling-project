@@ -8,14 +8,14 @@ const edenFront82=['에덴의 동쪽','얽힌 뿌리','잎새의 속삭임','뿌
 const edenRival82=['에덴의 뱀','유혹의 메아리','창세기 3:1–6','#e5b879',[3,4,3,4],'여자에게 금지된 열매를 먹도록 유혹한 뱀 · 전투는 게임 각색']
 const edenPhase82=['깊어지는 유혹','유혹의 메아리','rose',2,'후열 우선','#e9b675']
 const edenLabels82=['','얽힌 뿌리','잎새의 속삭임','에덴의 뱀']
-const edenWaveNames82=[null,['곁뿌리','굽은 뿌리','가는 뿌리','매듭뿌리'],['그늘 잎','메아리 씨앗','먼 속삭임','남은 잎'],['그림자 비늘','허물 조각','감긴 꼬리','빛바랜 허물']]
+const edenWaveNames82=[null,['곁뿌리','굽은 뿌리','가는 뿌리','매듭뿌리'],['그늘 잎','메아리 씨앗','먼 속삭임','남은 잎'],['그림자 비늘','허물 조각','감긴 꼬리','빛바랜 허물','가시 엉겅퀴']]
 function edenThreat82(f){
  const w=f.front44.wave,t=waveTurn44(f);if(w===1)return false
  return w===2?t%2===1:secondPhase(f)?(f.turn-phaseStart35(f))%2===0:t%3===1
 }
 function edenAnchor82(f){
  if(edenSwarm83(f)){const order=edenKitWave107(f)===2?(Math.floor(waveTurn44(f)/2)%2?[3,2,1,6,5,4]:[2,3,1,5,6,4]):[1,2,3,4,5,6];return order.find(k=>canAim32(f,k))??0}
- return (f.front44.wave===2?[2,1,3,4,0]:[1,2,3,4,0]).find(k=>canAim32(f,k))??0
+ return (edenFinalSix108(f)?[1,2,3,4,5,0]:f.front44.wave===2?[2,1,3,4,0]:[1,2,3,4,0]).find(k=>canAim32(f,k))??0
 }
 function edenIntent82(f,muted){
  if(edenV84(f))return edenIntent84(f,muted);
@@ -69,7 +69,7 @@ function edenSerpentRig92(label){
  </g></g></svg>`;
 }
 function edenArt82(f,k=0){
- if(edenV84(f)&&edenSwarm83(f)&&k)return edenPlant84(f,k,edenFoe82(f,k));
+ if(edenV84(f)&&(edenSwarm83(f)&&k||edenFinalSix108(f)&&k===5))return edenPlant84(f,k,edenFoe82(f,k));
  if(edenV84(f)&&!k&&!edenSwarm83(f)&&f.front44.wave===3)return edenSerpentRig92(edenFoe82(f,k));
  const w=f.front44.wave,serpent=!k&&w===3,seed=w===2,mark=edenMarked82(f,k),label=edenFoe82(f,k),id=`ed83-${w}-${k}`,ink=mark?'#ffd887':seed?'#e3c8df':'#c5e395';
  const paint=(key,from,mid,to)=>`<linearGradient id="${id}-${key}" x2=".88" y2="1"><stop stop-color="${from}"/><stop offset=".46" stop-color="${mid}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;

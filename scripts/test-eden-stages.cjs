@@ -36,6 +36,11 @@ vm.runInContext(`(()=>{
  assert.equal((selector.innerHTML.match(/aria-controls="edenStagePanel107"/g)||[]).length,10);
  assert.equal((selector.innerHTML.match(/edenLocked107/g)||[]).length,9);
  assert(selector.innerHTML.includes('eden-map107.svg')&&nodePanel.innerHTML.includes('3웨이브'));
+ assert.equal((nodePanel.innerHTML.match(/6명/g)||[]).length,3);
+ assert(nodePanel.innerHTML.includes('전열 3 / 후열 3')&&nodePanel.innerHTML.includes('Lv. 1'));
+ assert.deepEqual(Array.from(edenLevels108),[1,2,4,6,7,9,10,12,13,15]);
+ for(let n=1;n<=10;n++){selectEdenNode107(n,false);assert(nodePanel.innerHTML.includes('Lv. '+edenLevels108[n-1]));}
+
  selectEdenNode107(10,false);assert(nodePanel.innerHTML.includes('아직 잠김'));assert.equal(j.fight,null);selector.close();
  enterEdenStage106(2);assert.equal(j.fight,null);
  enterEdenStage106(1);const first=j.fight;assert.equal(bgmScene101,'eden');
@@ -46,12 +51,20 @@ vm.runInContext(`(()=>{
  const wallet=balance();
  for(let n=1;n<=9;n++){
   assert(edenStageAllowed106(n));assert(!edenStageAllowed106(n+1));
+  for(const id of j.party)ledger25().levels[id]=Math.max(1,edenLevelAt108(n)-2);
   enterEdenStage106(n);const f=j.fight;
-  assert.equal(f.edenStage106,n);assert.equal(f.edenWaves107,1);assert.equal(f.front44.wave,1);
+  assert.equal(f.edenStage106,n);assert.equal(f.edenWaves107,1);assert.equal(f.front44.wave,1);assert(edenSix108(f));
   const layout=()=>JSON.stringify(f.field.escorts.flatMap((hp,k)=>hp?[k+1]:[]));
   for(let w=1;w<=3;w++){
-   const plan=edenWave107(n,w,1); assert(!isBoss(f)&&!secondPhase(f)&&!edenKit93(f));
-   assert.equal(layout(),JSON.stringify(plan.slots));assert(plan.slots.some(k=>k<=3)&&plan.slots.some(k=>k>=4));
+   const plan=edenLine108(n,w,j.party.length,f.edenTier85); assert(!isBoss(f)&&!secondPhase(f)&&!edenKit93(f));
+   assert.equal(layout(),'[1,2,3,4,5,6]');
+   assert.equal(f.army.hp,plan.hp);
+   if(n>1)assert(plan.hp>edenLine108(n-1,w,j.party.length,f.edenTier85).hp);
+   assert.equal(JSON.stringify(f.field.escorts.map((v,k)=>edenLevel93(f,k+1))),JSON.stringify(Array(6).fill(edenLevels108[n-1])));
+   assert.equal(JSON.stringify(f.field.escorts.map((v,k)=>canAim32(f,k+1))),'[true,true,true,false,false,false]');
+   assert.equal(JSON.stringify(enemyTargets35(f,1,'enemies')),'[1,2,3]');
+   assert.equal((arena().match(new RegExp('data-title96="[^"]+ · Lv[.] '+edenLevels108[n-1]+'"','g'))||[]).length>=6,true);
+
    assert(!/edenSerpentRig92|edenFinal83|별 조건/.test(arena())); assert(waveTrack44(f).includes('적 웨이브 '+w+' / 3'));
    assert(!canAim32(f,0));validatePack(snapshot());
    if(n===8&&w===2){
@@ -81,16 +94,41 @@ vm.runInContext(`(()=>{
  }
  assert(edenStageAllowed106(10));assert.equal(chapterStars37(0),0);
  enterEdenStage106(1);finish();assert.equal(balance(),wallet);assert(j.fight.prize.includes('추가 보상 없음'));leaveTrial();
+ // Play the final encounter with a leveled formation; compare its boss HP,
+ // pattern, damage and goal to the previous rules at the very same team tier.
+ for(const id of j.party)ledger25().levels[id]=15;
  mission('story',0);const old=j.fight;
- const fixture=f=>JSON.stringify([f.max,f.enemy,f.army,f.field.escorts,f.edenGauge93,intent31(f),incoming(f),fightName(f),turnGoal37(0,f),arena().includes('edenSerpentRig92')]);
- const oldRows=[fixture(old)];for(const w of [2,3]){setupFront44(old,w);oldRows.push(fixture(old))}
+ for(const w of [2,3])setupFront44(old,w);
+ const oldSpec=[old.max,old.enemy,old.edenGauge93,intent31(old).name,incoming(old),turnGoal37(0,old)];
+ assert.equal(old.field.escorts.length,4);
  leaveTrial();enterEdenStage106(10);const final=j.fight;
- assert.equal(final.edenStage106,10);assert.equal(fixture(final),oldRows[0]);
- for(const w of [2,3]){setupFront44(final,w);assert.equal(fixture(final),oldRows[w-1])}
- assert(edenKit93(final));assert(arena().includes('edenSerpentRig92'));validatePack(snapshot());
+ assert.equal(final.edenStage106,10);assert(!final.edenWaves107);assert(edenSix108(final));
+ for(let w=1;w<=3;w++){
+  if(w>1){final.turn++;setupFront44(final,w);}
+  const count=escortPower(final)+(w===3?1:0), expected=w<3?[1,2,3,4,5,6]:[1,2,3,4,5,0];
+  assert.equal(count,6);
+  assert.equal(expected.map(k=>edenLevel93(final,k)).join(','),'15,15,15,15,15,15');
+  assert.equal(expected.map(k=>canAim32(final,k)).join(','),'true,true,true,false,false,false');
+  assert.equal(!!edenKit93(final),w===3);assert.equal(arena().includes('edenSerpentRig92'),w===3);
+  validatePack(snapshot());
+ }
+ assert.equal(JSON.stringify([final.max,final.enemy,final.edenGauge93,intent31(final).name,incoming(final),turnGoal37(0,final)]),JSON.stringify(oldSpec));
+ const initial=final.field.escorts.slice();
+ final.field.escorts.splice(0,3,0,0,0);
+ assert(canAim32(final,4)&&canAim32(final,5)&&!canAim32(final,0));
+ assert.equal(JSON.stringify(enemyTargets35(final,4,'row')),'[4,5]');
+ final.ail46={5:{bleed:1}};assert(edenTargetKey108(final,'5'));delete final.ail46;
+ final.field.escorts[3]=0;final.field.mark=2;
+ assert.equal(targetIndex(final),5);assert.equal(edenAnchor82(final),5);
+ final.field.escorts[4]=0;assert(canAim32(final,0));
+ final.field.escorts=initial;
+ final.field.mark=1;
+ assert(arena().includes('edenFinalSix108'));validatePack(snapshot());
+ // Test real 1-10 wave transitions too, rather than only using setup fixtures.
+ leaveTrial();enterEdenStage106(10);
  const before=[s.xp,s.g,ledger25().words];finish();
  assert.equal(p.chapter,1);assert.equal(s.xp,before[0]+50);assert.equal(s.g,before[1]+25);assert.equal(ledger25().words,before[2]+20);
- assert(final.runStars37&1);assert(storyEnding(final).includes('닫힌 동산'));validatePack(snapshot());leaveTrial();
+ assert(j.fight.runStars37&1);assert(storyEnding(j.fight).includes('닫힌 동산'));validatePack(snapshot());leaveTrial();
  const paid=balance();enterEdenStage106(10);setupFront44(j.fight,3);finish();assert(j.fight.replay37);assert.equal(balance(),paid);validatePack(snapshot());leaveTrial();
  assert(edenStageAllowed106(10,{chapter:2,chapterStars37:{0:7}}));
  const pre={chapter:0};edenMigrate106(pre,{mode:'story',chapter:0,eden82:4});assert(edenStageAllowed106(10,pre));assert(!edenStageAllowed106(2,pre));assert.equal(edenCleared106(pre),0);
@@ -98,7 +136,7 @@ vm.runInContext(`(()=>{
  // Old v106 stage 8 uses the saved enemies as the new first group.
  p.chapter=0;p.edenCleared106=7;
  enterEdenStage106(8);const legacyRun=j.fight;
- delete legacyRun.edenWaves107;setupFront44(legacyRun,2);
+ delete legacyRun.edenWaves107;delete legacyRun.edenSix108;setupFront44(legacyRun,2);
  legacyRun.field.escorts[0]-=1;
  legacyRun.field.hp[0]-=1;legacyRun.hp=teamHP25(legacyRun);
  legacyRun.turn=4;legacyRun.meters[0]=2;
@@ -109,8 +147,16 @@ vm.runInContext(`(()=>{
  assert.equal(JSON.stringify(legacyRun.field.escorts),oldEscort);assert.equal(JSON.stringify(legacyRun.field.hp),oldParty);
  validatePack(snapshot());finish();assert.equal(legacyRun.front44.wave,3);assert.equal(p.edenCleared106,8);
  leaveTrial();
- const saveTeam=j.party.slice();j.party=[10];formation();
+ // A v107 three-wave save continues using the old formations without
+ // modifying any recorded progress, meters, or already-taken damage.
+ enterEdenStage106(8);const prior=j.fight;delete prior.edenSix108;
+ prior.turn=7;setupFront44(prior,2);prior.field.escorts[1]-=1;
+ const frozen=JSON.stringify(prior);validatePack(snapshot());edenMigrate106(p,prior);
+ assert.equal(JSON.stringify(prior),frozen);assert.equal(escortPower(prior),5);
+ finish();assert.equal(p.edenCleared106,8);assert(!j.fight.runStars37);
+ leaveTrial();
+ const saveTeam=j.party.slice();j.party=[10];ledger25().levels[10]=1;formation();
  enterEdenStage106(1);finish();assert.equal(j.fight.front44.wave,3);assert(j.fight.hp>0);
  leaveTrial();j.party=saveTeam;
- console.log('PASS Eden menu, 27 actual plant waves across 9 sequential stages, v105 exit/re-entry, late save/import, no duplicate rewards, exact original 3-wave finale and legacy migration');
+ console.log('PASS Eden menu, 30 six-enemy formations, all 10 stage level bands, 27 actual plant waves across 9 sequential stages, v105 exit/re-entry, late save/import, no duplicate rewards, exact original 3-wave finale and legacy migration');
 })()`,ctx)
