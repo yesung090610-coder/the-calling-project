@@ -8,7 +8,8 @@ function edenLine85(n,w,tier){
 }
 function edenPower85(f,m){
  const w=f.front44.wave,n=size30(),tier=f.edenTier85,extra=edenKit93(f)&&m.edenPattern84==='coil'?3:(edenExtra84[m.edenPattern84]||0);
- return (w===1?(n===1?3:4)+Math.floor(tier*.8):w===2?(n===1?3:5)+Math.round(tier*1.25)+(m.edenPattern84==='dart'?1:0):(n===1?6:8)+Math.round(tier*1.8)+(secondPhase(f)?2:0)+Math.min(2,escortPower(f)))+extra+(m.edenPattern84==='coil'?1:0);
+ const damage=(w===1?(n===1?3:4)+Math.floor(tier*.8):w===2?(n===1?3:5)+Math.round(tier*1.25)+(m.edenPattern84==='dart'?1:0):(n===1?6:8)+Math.round(tier*1.8)+(secondPhase(f)?2:0)+Math.min(2,escortPower(f)))+extra+(m.edenPattern84==='coil'?1:0);
+ return edenMinor106(f)?Math.max(1,Math.round(damage*(.50+.048*f.edenStage106))):damage;
 }
 const edenIcon86={
  venom:'M4 1h4M5 1v3L2 9q-.5 2 2 2h4q2.5 0 2-2L7 4V1M3.8 7h4.4m-2 .9v1.2',

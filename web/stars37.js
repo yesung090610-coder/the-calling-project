@@ -32,7 +32,7 @@ function objectives37(i,f=null){
 }
 function chapterReplay37(i){
  const count=countStars37(chapterStars37(i))
- return `<button class="retry37" onclick="mission('story',${i})">${count===3?'다시 도전':'놓친 별 도전'} · ${count} / 3</button>`
+ return `<button class="retry37" onclick="enterStory106(${i})">${count===3?'다시 도전':'놓친 별 도전'} · ${count} / 3</button>`
 }
 function chapterReplayList37(){
  const p=progression()

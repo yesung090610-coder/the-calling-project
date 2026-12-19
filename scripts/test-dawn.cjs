@@ -42,7 +42,7 @@ vm.runInContext(`
 const nowG=progression()
 nowG.energy=0;nowG.tickets=0
 go(10)
-assert(campaign().includes('1장 시작하기'))
+assert(campaign().includes('에덴동산 스테이지 선택'))
 assert(campaign().includes('잠김 · 보스전'))
 assert(campaign().includes('잠김 · 원정'))
 nowG.raid[weekKey(todayNum())]=true
@@ -391,8 +391,8 @@ for(let i=0;i<12;i++){
  const area=lands22[i],html=roadMap22()
  handlers(html)
  assert.equal((html.match(/class="pin22/g)||[]).length,12)
- assert(html.includes(area[2])&&html.includes((i+1)+'장 시작하기'))
- assert(!caption22((i+1)%12).includes("mission('story')"))
+ assert(html.includes(area[2])&&html.includes(i===0?'에덴동산 스테이지 선택':(i+1)+'장 시작하기'))
+ assert(!caption22((i+1)%12).includes("enterStory106()"))
  const f={mode:'story',turn:0,hp:12,enemy:20}
  const id={skill:5,strike:-1,guard:-1}[area[3]]
  assert(!activate22(f,id===-1?5:-1))

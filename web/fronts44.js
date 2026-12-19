@@ -27,7 +27,8 @@ const beforeFinal44=f=>fronts44(f)&&f.front44.wave<3
 const fullLine44=f=>siege43(f)||fronts44(f)
 const waveTurn44=f=>fronts44(f)?f.turn-f.front44.start:f.turn
 const wavesLabel44=f=>[...profile44(f).slice(1,3),rival(f)[0]]
-function lineSpec44(mode,k,w,n,eden=0,edenTier=0){
+function lineSpec44(mode,k,w,n,eden=0,edenTier=0,edenStage=0){
+ if(mode==='story'&&k===0&&eden===4&&edenStage>=1&&edenStage<=9)return edenLine106(edenStage,n,edenTier)
  if(mode==='story'&&k===0&&eden===4)return edenLine85(n,w,edenTier)
  if(mode==='story'&&k===0&&eden===3&&w<3)return {count:6,max:1,stage:0,hp:(n===1?3:n<4?5:7)+(w-1),elite36:0}
  if(mode==='story'&&k===0&&eden===2&&w<3)return {count:6,max:1,stage:0,hp:(n===1?1:n<4?2:3)+(w-1),elite36:0}
@@ -44,18 +45,20 @@ function lineSpec44(mode,k,w,n,eden=0,edenTier=0){
 }
 function startFront44(f){
  if(f.mode==='story'&&f.chapter===0){f.eden82=4;f.edenTier85=edenTier85()}
- f.front44={wave:1,start:f.turn}
- setupFront44(f,1)
+ const wave=edenMinor106(f)?edenPlan106(f.edenStage106).variant:1
+ f.front44={wave,start:f.turn}
+ setupFront44(f,wave)
  f.log=profile44(f)[0]+' · '+fightName(f)+' 등장'
 }
 function setupFront44(f,w){
- const {count,max,stage,hp,elite36}=lineSpec44(f.mode,f.chapter??f.depth,w,size30(),f.eden82,f.edenTier85)
+ const {count,max,stage,hp,elite36}=lineSpec44(f.mode,f.chapter??f.depth,w,size30(),f.eden82,f.edenTier85,f.edenStage106)
  f.front44={wave:w,start:f.turn}
  manualAim38=null
  if(dungeon26(f))f.wave=w
  f.army={stage,hp,elite36}
- f.field.escorts=Array.from({length:count},(_,k)=>guardMax36(f,k+1))
- f.field.mark=count?1:0
+ const positions=edenMinor106(f)?edenPlan106(f.edenStage106).slots:null
+ f.field.escorts=Array.from({length:count},(_,k)=>!positions||positions.includes(k+1)?guardMax36(f,k+1):0)
+ f.field.mark=positions?.[0]??(count?1:0)
  f.legion=f.tactics=count>0
  f.max=f.enemy=max
  f.opening=false
@@ -87,6 +90,7 @@ function frontGuard44(f,k){
 }
 function waveTrack44(f){
  if(!fronts44(f))return ''
+ if(edenMinor106(f))return edenStageTrack106(f)
  const {wave}=f.front44,a=profile44(f)
  return '<div class="front44" style="--front44:'+a[7]+'"><div><b>'+a[0]+'</b><span>적 웨이브 '+wave+' / 3 · '+(edenV84(f)&&edenSwarm83(f)?escortPower(f)+' / 6명 남음':(f.field.escorts.length+(edenSwarm83(f)?0:1))+'명')+'</span></div><ol aria-label="적 웨이브">'+wavesLabel44(f).map((label,k)=>'<li '+(k===wave-1?'aria-current="step"':'')+'><i>'+(k+1<wave?'✓':k+1)+'</i><span>'+label+'</span></li>').join('')+'</ol></div>'
 }

@@ -241,10 +241,11 @@ function launch59(start='shop'){
        if(!done){complete(v,true);notice=tasks[v][2]+' XP 획득'}
        return
       }
+      if(story&&v===0){leave(openEdenStages106);return}
       if(j.fight){leave(()=>openPage(8));return}
       if(page===8){chosen=v;detail();return}
       if(!j.party.length){notice='동료를 편성한 뒤 입장해 줘';return}
-      leave(()=>story?mission('story',v):enter26(v))
+      leave(()=>story?enterStory106(v):enter26(v))
      },!done&&!locked)
     }
    })
