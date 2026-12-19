@@ -15,7 +15,7 @@ function outcomeStats39(f){
  if(victory39(f)){
   const extra=f.mode&&!f.replay37&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':''
   return '<p class="outcomeLoot39"><b>획득 보상</b><span>'+esc(f.prize||'전투가 끝났어.')+extra+'</span></p>'+
-   (f.mode==='story'&&chapters[f.chapter]?'<div class="outcomeStars39">'+starIcons37(chapterStars37(f.chapter))+(f.runStars37?' · 이번 전투 '+countStars37(f.runStars37)+'/3':'')+'</div>':'')
+   (f.mode==='story'&&chapters[f.chapter]?'<div class="outcomeStars39">'+(edenV84(f)&&exhibition56?starIcons37(f.runStars37||0)+' · 이번 체험 · 저장 안 됨':starIcons37(chapterStars37(f.chapter))+(f.runStars37?' · 이번 전투 '+countStars37(f.runStars37)+'/3':''))+'</div>':'')
  }
  const timeout=dungeon26(f)&&f.depth===0&&f.turn>=12
  return '<p class="outcomeLoot39"><b>'+(timeout?'턴 제한 초과':'아군 전원 전투 불능')+'</b><span>적 남은 HP '+f.enemy+' / '+f.max+' · 이번 전투 보상 없음</span></p>'

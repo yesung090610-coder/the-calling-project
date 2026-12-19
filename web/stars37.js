@@ -1,6 +1,6 @@
 // One bit per objective; winning runs can fill different objectives without deleting earned stars.
 const chapterTurns37=[8,9,10,11,12,13,14,15,16,17,18,20]
-const turnGoal37=(i,f=null)=>i===0&&(!f||f.eden82===2)?24:f&&!fronts44(f)?chapterTurns37[i]:chapterTurns37[i]+8+Math.floor(i/3)
+const turnGoal37=(i,f=null)=>i===0&&(!f||f.eden82===3)?26:i===0&&f.eden82===2?24:f&&!fronts44(f)?chapterTurns37[i]:chapterTurns37[i]+8+Math.floor(i/3)
 const countStars37=mask=>[1,2,4].filter(bit=>mask&bit).length
 function chapterStars37(i){
  const p=progression()

@@ -29,3 +29,24 @@
 #app .duel .edenBurst83>*{position:absolute;display:block;pointer-events:none}
 @media(max-width:420px){#app .aim32.edenAim83{grid-template-columns:3.6rem repeat(3,minmax(0,1fr))}#app .aim32.edenAim83>span{font-size:.69rem}#app .stage56 .duel.crew25.edenSwarm83 .enemy17>b{max-width:135%}}
 @media(prefers-reduced-motion:no-preference){#app .edenHead83.raised83{animation:edenReady83 .68s ease-out both}} @keyframes edenReady83{to{transform:translate(3px,-3px) rotate(15deg) scaleY(1.07)}}
+#app .aim32.edenAim83.edenAim84{grid-template-columns:repeat(2,minmax(0,1fr));max-width:28rem}
+#app .aim32.edenAim84>span{text-align:center;padding:.28rem 0;color:#d8e5bf}
+#app .aim32.edenAim84 button{min-height:44px;word-break:keep-all;font-size:.81rem}
+#app .edenGaze84{display:flex;flex-wrap:wrap;gap:.35rem .7rem;margin-bottom:.55rem;border-radius:.48rem;padding:.5rem .7rem;border:1px solid #a489c0;background:#271f37;font:500 .9rem/1.48 system-ui;color:#f1e5fc}
+#app .edenGaze84 b{color:#f3c9ff;white-space:nowrap}#app .edenGaze84 span{flex:1 1 13rem;min-width:0}
+#app .edenTempted84>span{outline:2px solid #dca2f5!important;color:#fff1ff!important}
+#app .edenTempted84>span:before{content:'◈ ';color:#dea5ef}
+#app .edenTendril84,#app .edenThistle84{transform-box:view-box;transform-origin:50% 83%}
+#app .edenFlower84>g{transform-box:fill-box;transform-origin:50% 82%}
+#app .edenBurst83.edenAttack84>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#app .edenBurst83 .edenDart84{background:#ebb1f4;clip-path:polygon(50% 0,100% 72%,53% 100%,30% 76%,0 72%);filter:drop-shadow(0 0 3px #d49bfb)}
+#app .edenEnd84{margin:1rem auto .65rem;border:1px solid #95865c;border-radius:.7rem;overflow:hidden;background:#1b2628;color:#f4eee2}
+#app .edenEnd84>svg{width:100%;display:block;max-height:15rem;object-fit:cover;background:#223036}
+#app .edenEnd84>div{padding:.8rem 1rem;max-width:42rem;margin:auto}
+#app .edenEnd84 h3,#app .edenEnd84 p{margin:.25rem 0 .5rem}
+#app .edenEnd84 small{color:#d5cfad}.edenSword84{transform-box:view-box;transform-origin:50% 53%}
+@media(prefers-reduced-motion:no-preference){.edenSword84{animation:edenSwordSpin84 5s linear infinite}}
+@keyframes edenSwordSpin84{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){.edenEye84{animation:edenGleam84 .76s ease-in-out alternate infinite}} @keyframes edenGleam84{from{opacity:.55}to{opacity:1}}
+.edenCoil84{transform-box:view-box;transform-origin:53% 82%}
+@media(prefers-reduced-motion:no-preference){.edenCoil84.poised84{animation:edenCoilReady84 .45s ease-out both}} @keyframes edenCoilReady84{to{transform:translate(3px,2px) scale(.9,.92)}}

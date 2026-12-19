@@ -156,7 +156,8 @@ function act(i,skill=false,pair=-1,moses=null){
  else if(i===moses45||duo&&duo.slice(0,2).includes(moses45))addExodus45(f,skill?2:1)
  const wasFull=full25(f,i),guarded=shield32(f),newArmy36=f.army&&Object.hasOwn(f.army,'elite36'),escortBefore35=newArmy36?troopsPower36(f):escortPower(f)
  const edenGroup=edenSwarm83(f)
- const mark=targetIndex(f),phaseBefore=secondPhase(f),planned=intent31(f),attack=incoming(f)
+ let mark=targetIndex(f)
+ const phaseBefore=secondPhase(f),planned=intent31(f),attack=incoming(f)
  const [scope,fx]=mKind!=null?[mosesScope45(mKind,plague),mKind===1?'stun':'']:kit!=null?[(i===0||i===4)&&kit===0?'allies':i===4&&kit===1?'enemies':'single','']:rosterKit?[rosterKit[1],'']:skill&&!duo?spellBook35[i]:['single','']
  const target=frontTarget(f),patient=injured(f),procs={},burst=skill&&!ultimate&&(!!duo||charged25(f,i))
  let [d,h,b]=mKind!=null?mosesStats45(i,mKind,plague):kit!=null?customStats47(i,kit):rosterKit?rosterStats51(i,rosterK):skill?battleStats(i):[basic25(i),0,0]
@@ -199,6 +200,7 @@ function act(i,skill=false,pair=-1,moses=null){
  if((i===0||i===4||i===14)&&kit===0)d=0
  if(i===4&&kit===0)h=0
  if(rosterKit&&!rosterKit[2])d=0
+ if(edenV84(f)){const a=edenRedirect84(f,i,mark,d,tags);mark=a.mark;d=a.damage}
  const quarry=i===5&&kit===1&&affliction46(f,mark,'quarry47')>0,open=gap47(f)
  // Lock reachable targets before dealing damage; a spell cannot spill through a line it just broke.
  const targets=enemyTargets35(f,mark,scope)
@@ -287,8 +289,9 @@ function act(i,skill=false,pair=-1,moses=null){
  const counter=entering?0:f.enemy&&dungeon26(f)?retaliate26(f,i,result.counter,b,tags):result.counter
  const hit=f.enemy?Math.min(f.field.hp[target],Math.max(0,counter-b-bonus59(target)[1])):0
  move.blows=blows31(f,move,hit)
- if(tags.length)name+=' · '+tags.join(' · ')
  f.field.hp[target]-=hit;f.hp=teamHP25(f);if(dungeon26(f)&&!f.queue.some(standing))f.changed=false
+ edenAfter84(f,move,target,tags)
+ if(tags.length)name+=' · '+tags.join(' · ')
  if(f.tactics)f.opening=previewDamage(f)>=10
  if(f.i===3)f.roll=foes[3][2][Math.floor(Math.random()*5)]
  if(giant47(f)){delete f.gap47;if(f.enemy&&move.special&&!move.stopped)f.gap47=f.turn+1}
@@ -468,7 +471,7 @@ function turnEffects(f,move){
      if(move.special)stage.animate([{translate:'0px 0px'},{translate:'0px 4px',offset:.18},{translate:'0px -2px',offset:.46},{translate:'0px 0px'}],{duration:260/pace})
      if(hit){number(target,'−'+hit,'#ffa88a');shake(target)}
     })
-   }else if(eden82(f)){edenRetort83(stage,major,target,f,move,pace,later,hit,number,shake)}
+   }else if(edenV84(f)){edenMotion84(stage,major,target,f,move,pace,later,hit,number,shake)}else if(eden82(f)){edenRetort83(stage,major,target,f,move,pace,later,hit,number,shake)}
    else{
     if(move.special&&!move.stopped&&typeof launchImpact56==='function')launchImpact56(stage,major,target,{enemy:true,hit:630,pace,skill:true,color:'#ff855c',motif:move.projectile})
     counterFX31(stage,target,f,move,pace,later,number,shake)

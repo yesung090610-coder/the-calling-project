@@ -94,6 +94,7 @@ function validatePack(raw){
    if(!dict(z)||!siege43(f)||!nat(z.stage)||z.stage<4||z.stage>11||!nat(z.base)||z.base<70||z.base>260||!f.army||!f.field||f.army.stage!==siegeStage43(z.stage,z.wave)||f.max!==(z.wave===3?z.base:Math.max(12,Math.ceil(z.base*(z.wave===1?.18:.28))))||(!f.enemy&&(z.wave!==3||f.field.escorts.some(Boolean))))throw Error()
   }
   if(f.eden82!=null&&(!eden82(f)||!f.front44))throw Error()
+  if(f.edenGaze84!=null){const v=f.edenGaze84;if(!edenV84(f)||f.front44?.wave!==3||!Array.isArray(v)||v.length!==2||!g.journey.party.includes(v[0])||!(f.field?.hp?.[v[0]]>0)||!f.enemy||!f.hp||!nat(v[1])||v[1]<f.turn||v[1]>f.turn+g.journey.party.length+1)throw Error()}
   let expected=siege43(f)?4:null
   if(f.front44!=null){
    const z=f.front44
@@ -103,7 +104,7 @@ function validatePack(raw){
    if(edenSwarm83(f)&&(!f.field?.escorts?.some(Boolean)||f.enemy!==1))throw Error()
    expected=a.count
   }
-  if(f.field&&!validField(f.field,g.journey.party,p?.fellow25?.levels,f.army,expected))throw Error()
+  if(f.field&&!validField(f.field,g.journey.party,p?.fellow25?.levels,f.army,expected,f))throw Error()
   if(!nat(f.landTurn??0)||(f.landTurn??0)>f.turn||!nat(f.roll??0)||!nat(f.charge??0)||f.i>=10||f.mode&&(!['story','boss','raid','trip','depth','tower'].includes(f.mode)||f.i>=10||!validDay(f.week)||!indexes([f.chapter??0],12)))throw Error()
  }
  if(!indexes([g.rank??0,g.weapon??0],7)||!indexes([g.pet??0,g.hair??0],4)||!indexes([g.cape??0],5)||!indexes([g.unit??0],3))throw Error()

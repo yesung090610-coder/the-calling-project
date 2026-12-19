@@ -1,9 +1,9 @@
 // Genesis supplies the setting. These opponents are explicitly game metaphors.
-const eden82=f=>[1,2].includes(f?.eden82)&&f.mode==='story'&&f.chapter===0
-const edenSwarm83=f=>eden82(f)&&f.eden82===2&&[1,2].includes(f.front44?.wave)
+const eden82=f=>[1,2,3].includes(f?.eden82)&&f.mode==='story'&&f.chapter===0
+const edenSwarm83=f=>eden82(f)&&f.eden82>=2&&[1,2].includes(f.front44?.wave)
 const edenFrontSlots83=[1,2,3],edenRearSlots83=[4,5,6]
 const edenLabels83=[null,['곁뿌리','굽은 뿌리','돋은 뿌리','가는 뿌리','매듭뿌리','엉킨 덩굴'],['그늘 잎','메아리 씨앗','가시 잎','먼 속삭임','푸른 꽃눈','숨은 꽃눈']]
-const edenFoe82=(f,k)=>k?(edenSwarm83(f)?edenLabels83:edenWaveNames82)[f.front44.wave][k-1]:edenLabels82[f.front44.wave]
+const edenFoe82=(f,k)=>k?(edenSwarm83(f)?edenV84(f)?edenNames84:edenLabels83:edenWaveNames82)[f.front44.wave][k-1]:edenLabels82[f.front44.wave]
 const edenFront82=['에덴의 동쪽','얽힌 뿌리','잎새의 속삭임','뿌리 흔들기','cut','속삭임','seal','#a6ddac','leaf']
 const edenRival82=['에덴의 뱀','유혹의 메아리','창세기 3:1–6','#e5b879',[3,4,3,4],'여자에게 금지된 열매를 먹도록 유혹한 뱀 · 전투는 게임 각색']
 const edenPhase82=['깊어지는 유혹','유혹의 메아리','rose',2,'후열 우선','#e9b675']
@@ -18,12 +18,14 @@ function edenAnchor82(f){
  return (f.front44.wave===2?[2,1,3,4,0]:[1,2,3,4,0]).find(k=>canAim32(f,k))??0
 }
 function edenIntent82(f,muted){
+ if(edenV84(f))return edenIntent84(f,muted);
  const w=f.front44.wave,prime=edenThreat82(f),special=prime&&!muted&&!f.silence&&!threatened35(f,'silence'),anchor=edenAnchor82(f)
  const plain=['','흙 밀기','잎 스침','뱀의 스침'][w],name=special?(w===2?'속삭임':'유혹의 메아리'):plain,art=special?(w===2?'seal':'rose'):'cut'
  return {special,name,art,projectile:art,hits:special?2:1,tip:special?(w===2?'게이지 최다 우선':'후열 우선'):'전열 우선',edenAnchor:anchor}
 }
-function edenPower82(f){const w=f.front44.wave;return (edenSwarm83(f)?1+(w===2&&size30()>1?1:0)+(size30()>2&&escortPower(f)>2?1:0):[0,2,3,4][w]+Math.min(2,escortPower(f))+(secondPhase(f)?2:0))+(intent31(f).special?(w===2?3:5):0)}
+function edenPower82(f){if(edenV84(f))return edenPower84(f);const w=f.front44.wave;return (edenSwarm83(f)?1+(w===2&&size30()>1?1:0)+(size30()>2&&escortPower(f)>2?1:0):[0,2,3,4][w]+Math.min(2,escortPower(f))+(secondPhase(f)?2:0))+(intent31(f).special?(w===2?3:5):0)}
 function edenCounter82(f,planned,strikes,skill,reply,tags){
+ if(edenV84(f))return edenCut84(f,planned,strikes,skill,reply,tags);
  if(!planned.special)return reply
  const anchor=planned.edenAnchor
  if(!strikes.some(h=>h.k===anchor&&h.damage>0))return reply
@@ -32,23 +34,25 @@ function edenCounter82(f,planned,strikes,skill,reply,tags){
  return reply
 }
 function edenGuide82(f){
+ if(edenV84(f))return edenGuide84(f);
  if(!f.hp||!f.enemy)return '';const w=f.front44.wave,m=intent31(f),k=m.edenAnchor||0,label=edenFoe82(f,k)
  const tip=w===1?(escortPower(f)?(edenSwarm83(f)?shield32(f)?'전열 뿌리 3곳을 모두 걷어 내면 후열이 열린다.':'전열 돌파! 후열 뿌리 3곳을 마저 정리하자.':'앞의 뿌리를 먼저 걷어 내면 안쪽이 열린다.'):'평타로 다음 전투에 쓸 스킬을 충전하자.'):m.special?(w===2?'지금 '+label+'에 평타나 공격 스킬을 맞히면 추가 피해를 막는다.':'지금 '+label+'에 공격 스킬을 맞히면 메아리의 추가 피해를 막는다.'):(w===2?'잎이 떨리면 빛나는 표적에 평타를 맞히자.':'평타로 충전하거나 광역기로 길을 열자. 메아리는 공격 스킬로 끊는다.')
  return '<div class="edenGuide82'+(m.special?' alert82':'')+'"><b>'+(m.special?'반격 예고':w===1?'길 읽기':w===2?'소리 읽기':'스킬 선택')+'</b><span>'+tip+'</span></div>'
 }
-function edenMarked82(f,k){return eden82(f)&&f.hp>0&&f.enemy>0&&intent31(f).special&&edenAnchor82(f)===k}
-function edenIntro82(){return '<div class="intel30"><strong>에덴동산 · 맡겨진 동산</strong><span>창 2:15 · 하나님은 사람에게 동산을 가꾸고 지키도록 맡기셨어.</span><span>창 3:1–6 · 뱀은 여자에게 말을 걸어 금지된 열매를 먹도록 유혹했어.</span><small>뿌리·속삭임과 싸우는 장면과 뱀과의 보스전은 게임 각색이야.</small></div>'}
+function edenMarked82(f,k){return eden82(f)&&f.hp>0&&f.enemy>0&&(edenV84(f)?['rain','gaze'].includes(intent31(f).edenPattern84):intent31(f).special)&&edenAnchor82(f)===k}
+function edenIntro82(){return '<div class="intel30"><strong>에덴동산 · 맡겨진 동산</strong><span>창 2:15 · 하나님은 사람에게 동산을 가꾸고 지키도록 맡기셨어.</span><span>창 3:1–7 · 여자는 뱀의 유혹을 받고 금지된 열매를 먹었어. 남자도 그 열매를 먹었어.</span><small>열매를 먹은 뒤의 동산을 무대로 삼았어. 가시덤불·엉겅퀴와의 전투, 에덴의 뱀과의 보스전은 게임 각색이야.</small></div>'}
 function edenScene82(f){const w=f.front44.wave;return '<svg class="edenScene82" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="edenWash82" x2="1" y2="1"><stop stop-color="'+['','#38654d','#324d56','#41364c'][w]+'" stop-opacity=".62"/><stop offset=".72" stop-color="#214b3d" stop-opacity=".1"/></linearGradient></defs><rect width="1000" height="400" fill="url(#edenWash82)"/><path d="M0 50Q150 130 253 0M1000 28Q876 118 797 0M0 17Q53 67 79 173" fill="none" stroke="#182e2a" stroke-width="9"/>'+Array.from({length:19},(_,i)=>{const x=i<10?i*22:1004-(i-10)*23,y=10+Math.sin(i*.43)*28;return '<path d="M'+x+' '+y+'q-14 9 -2 29q14-12 2-29" fill="'+(i%3?'#344b3b':'#5f8053')+'"/>'}).join('')+'<path d="M0 371Q198 325 385 360T1000 341" fill="none" stroke="#c1b774" stroke-opacity=".34" stroke-width="2"/></svg>'}
 function edenArt82(f,k=0){
+ if(edenV84(f)&&edenSwarm83(f)&&k)return edenPlant84(f,k,edenFoe82(f,k));
  const w=f.front44.wave,serpent=!k&&w===3,seed=w===2,mark=edenMarked82(f,k),label=edenFoe82(f,k),id=`ed83-${w}-${k}`,ink=mark?'#ffd887':seed?'#e3c8df':'#c5e395';
  const paint=(key,from,mid,to)=>`<linearGradient id="${id}-${key}" x2=".88" y2="1"><stop stop-color="${from}"/><stop offset=".46" stop-color="${mid}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
  const defs=`<defs>${paint('bark','#92a764','#5c5839','#2a2524')}${paint('leaf',ink,seed?'#747e69':'#668c4f','#294537')}${paint('scale','#d9c783','#6c8050','#303443')}${paint('belly','#f6d58f','#b29356','#68543c')}</defs>`;
  const leaf=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0Q-14-9-6-23 8-18 10-12 9-4 0 0Z" fill="url(#${id}-leaf)" stroke="#293d37" stroke-width="1.2"/><path d="M0 0Q2-9-6-23M0-7l-5-3m6 0 4-5" fill="none" stroke="${ink}" stroke-opacity=".64" stroke-width="1"/></g>`;
  let art;
  if(serpent){
-  const raised=intent31(f).special,body='M87 89C115 82 99 67 66 74C33 82 17 74 32 63C47 50 99 59 101 79C103 100 49 105 27 87C7 70 23 57 43 53C66 47 78 58 78 71';
+  const intent=intent31(f),raised=intent.special,tempt=intent.edenPattern84==='gaze',body='M87 89C115 82 99 67 66 74C33 82 17 74 32 63C47 50 99 59 101 79C103 100 49 105 27 87C7 70 23 57 43 53C66 47 78 58 78 71';
   const scales=Array.from({length:14},(_,i)=>{const x=38+(i%7)*8,y=(i<7?89:94)+Math.sin(i%7*.72)*3;return `<path d="M${x} ${y}q3-4 6 0-3 4-6 0" fill="none" stroke="#ead39a" stroke-opacity=".54" stroke-width="1.2"/>`}).join('');
-  art=`<path d="${body}" fill="none" stroke="#172923" stroke-width="22" stroke-linecap="round"/><path d="${body}" fill="none" stroke="url(#${id}-scale)" stroke-width="17" stroke-linecap="round"/><path d="M25 72Q31 62 49 61M39 93Q69 108 93 91M63 77Q90 69 98 79" fill="none" stroke="#b4bb73" stroke-width="2.8" opacity=".72"/>${scales}<g class="edenHead83${raised?' raised83':''}"><path d="M77 79C84 57 72 48 63 40Q54 31 57 20L46 30Q46 44 58 54Q67 65 57 78Z" fill="url(#${id}-scale)" stroke="#263834" stroke-width="2.5"/><path d="M60 52Q71 67 63 77L73 79Q80 63 67 49L57 35Z" fill="url(#${id}-belly)"/><path d="M64 56l7-3m-4 9 8-2m-7 7 8-1m-9 7 8 1" stroke="#806540" stroke-width="1.5"/><path d="M61 18Q53 9 40 12L31 16 18 21Q18 27 25 29L35 30 28 34Q43 39 54 32L63 25Z" fill="url(#${id}-scale)" stroke="#202e2a" stroke-width="2.5"/><path d="M23 27q21 3 32-6M37 32l4-4m7 3 4-5" stroke="#433a31" fill="none" stroke-width="1.4"/><path d="M26 28Q16 30 8 35m8-4-7-1m7 1-2 5" fill="none" stroke="#d1877b" stroke-linecap="round" stroke-width="1.9"/><path d="M34 20Q39 16 45 19L44 23Q39 26 34 20Z" fill="#fbd374" stroke="#4f3f28" stroke-width="1.1"/><path d="M40 18.5v5" stroke="#2d2424" stroke-width="2"/><circle cx="37" cy="19.6" r=".9" fill="#fff0ba"/></g>`;
+  art=`<g${edenV84(f)?' class="edenCoil84'+(intent.edenPattern84==='coil'?' poised84':'')+'"':''}><path d="${body}" fill="none" stroke="#172923" stroke-width="22" stroke-linecap="round"/><path d="${body}" fill="none" stroke="url(#${id}-scale)" stroke-width="17" stroke-linecap="round"/><path d="M25 72Q31 62 49 61M39 93Q69 108 93 91M63 77Q90 69 98 79" fill="none" stroke="#b4bb73" stroke-width="2.8" opacity=".72"/>${scales}</g><g class="edenHead83${raised?' raised83':''}${tempt?' eye84':''}"><path d="M77 79C84 57 72 48 63 40Q54 31 57 20L46 30Q46 44 58 54Q67 65 57 78Z" fill="url(#${id}-scale)" stroke="#263834" stroke-width="2.5"/><path d="M60 52Q71 67 63 77L73 79Q80 63 67 49L57 35Z" fill="url(#${id}-belly)"/><path d="M64 56l7-3m-4 9 8-2m-7 7 8-1m-9 7 8 1" stroke="#806540" stroke-width="1.5"/><path d="M61 18Q53 9 40 12L31 16 18 21Q18 27 25 29L35 30 28 34Q43 39 54 32L63 25Z" fill="url(#${id}-scale)" stroke="#202e2a" stroke-width="2.5"/><path d="M23 27q21 3 32-6M37 32l4-4m7 3 4-5" stroke="#433a31" fill="none" stroke-width="1.4"/><path d="M26 28Q16 30 8 35m8-4-7-1m7 1-2 5" fill="none" stroke="#d1877b" stroke-linecap="round" stroke-width="1.9"/><path d="M34 20Q39 16 45 19L44 23Q39 26 34 20Z" fill="#fbd374" stroke="#4f3f28" stroke-width="1.1"/><path d="M40 18.5v5" stroke="#2d2424" stroke-width="2"/><circle cx="37" cy="19.6" r=".9" fill="#fff0ba"/>${tempt?'<circle class="edenEye84" cx="40" cy="21" r="5.5" fill="none" stroke="#edbefb" stroke-width="1.8"/>':''}</g>`;
  }else if(seed){
   art=`<g class="edenSeed83"><path d="M60 93Q53 70 57 55T67 30M60 78Q43 64 24 55M60 66Q73 51 96 47" fill="none" stroke="url(#${id}-bark)" stroke-width="6"/>${leaf(29,61,-54,1.02)}${leaf(53,68,-27,.87)}${leaf(83,50,56,1.14)}${leaf(70,39,33,.79)}<path d="M47 55Q43 30 62 23Q81 33 74 54Q64 70 47 55Z" fill="url(#${id}-leaf)" stroke="#3b5146" stroke-width="2"/><path d="M50 48Q61 33 71 47Q73 55 63 60Q53 60 50 48Z" fill="${mark?'#ffeabd':'#daca99'}"/><path d="M54 49Q62 42 68 48M60 55l5 1" fill="none" stroke="#766377" stroke-width="1.4"/><path d="M57 87q-17-8-29 3m28-9q20-11 37 5" stroke="#505539" stroke-width="2.5" fill="none"/></g>`;
  }else{
@@ -73,8 +77,9 @@ function edenSpark83(stage,unit,pace,kind){
  setTimeout(()=>wrap.remove(),550/pace);
 }
 function edenRecoil83(unit,pace,cut=false){
- const vine=unit?.querySelector('.edenVine83,.edenSeed83'),head=unit?.querySelector('.edenHead83'),part=vine||head;
+ const vine=unit?.querySelector('.edenVine83,.edenSeed83,.edenTendril84,.edenThistle84'),head=unit?.querySelector('.edenHead83'),part=vine||head;
  if(!part?.animate)return;
+ if(cut)unit.querySelector('.edenCoil84')?.animate?.([{transform:'none'},{transform:'translate(4px,3px) scale(.87,.9)',offset:.32},{transform:'translate(-1px,0) scale(1.02,1)',offset:.75},{transform:'none'}],{duration:455/pace,delay:55/pace,easing:'ease-out'});
  part.animate([{transform:'none'},{transform:cut?'translate(5px,3px) rotate(23deg)':head?'translate(4px,2px) rotate(12deg)':'skewX(17deg) scaleY(.8)',offset:.24},{transform:head?'rotate(-5deg)':'skewX(-8deg)',offset:.59},{transform:'none'}],{duration:(cut?510:380)/pace,easing:'ease-out'});
 }
 function edenRetort83(stage,major,target,f,move,pace,later,hit,number,shake){

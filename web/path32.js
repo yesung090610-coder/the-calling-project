@@ -14,7 +14,8 @@ function targetIndex(f){
 function aimBar32(f){
  if(!escortPower(f))return ''
  const mark=targetIndex(f),line=shield32(f)
- const cells=keys=>keys.filter(k=>!k||f.field.escorts[k-1]).map(k=>`<button aria-pressed="${k===mark}" ${canAim32(f,k)?'onclick="pickTarget('+k+')"':'disabled'}>${k===mark?'◎ ':''}${k?rank36(f,k):fightName(f)}<small>${k?f.field.escorts[k-1]:f.enemy} HP</small></button>`).join('')
+ const cells=keys=>keys.filter(k=>!k||f.field.escorts[k-1]).map(k=>`<button data-aim32="${k}" aria-pressed="${k===mark}" ${canAim32(f,k)?'onclick="pickTarget('+k+')"':'disabled'}>${k===mark?'◎ ':''}${k?rank36(f,k):fightName(f)}<small>${k?f.field.escorts[k-1]:f.enemy} HP</small></button>`).join('')
+ if(edenV84(f)&&edenSwarm83(f)){const cell=k=>f.field.escorts[k-1]?cells([k]):'<i aria-hidden="true"></i>';return `<div class="aim32 edenAim83 edenAim84" aria-label="공격 대상 선택"><span>전열</span><span>${line?'후열 잠김':'후열'}</span>${edenFrontSlots83.map((k,n)=>cell(k)+cell(edenRearSlots83[n])).join('')}</div>`}
  if(edenSwarm83(f))return `<div class="aim32 edenAim83"><span>전열</span>${edenFrontSlots83.map(k=>f.field.escorts[k-1]?cells([k]):'<i aria-hidden="true"></i>').join('')}<span>${line?'후열 잠김':'후열'}</span>${edenRearSlots83.map(k=>f.field.escorts[k-1]?cells([k]):'<i aria-hidden="true"></i>').join('')}</div>`
  return `<div class="aim32"><span>${line?'전열': '전열 격파'}</span>${cells([1,2])}<span>${line?'후열 잠김':fullLine44(f)&&escortPower(f)?'호위병 먼저':'후열'}</span>${cells([3,4,0])}</div>`
 }

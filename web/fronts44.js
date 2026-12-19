@@ -21,13 +21,14 @@ const depthFronts44=[
  ['거인이 기다리는 곳','블레셋 투창대','골리앗의 정예 호위','골짜기 투창','spear','정예대의 바위 강타','stone','#ffd88c','sand'],
  ['광야의 세 시험','메마른 길','모래의 장막','메마른 바람','sand','모래 회오리','sand','#ffe0a0','sand']
 ]
-function profile44(f){return eden82(f)?edenFront82:f?.mode==='story'?storyFronts44[f.chapter]:f?.mode==='depth'?depthFronts44[f.depth]:null}
+function profile44(f){return edenV84(f)?edenRoute84:eden82(f)?edenFront82:f?.mode==='story'?storyFronts44[f.chapter]:f?.mode==='depth'?depthFronts44[f.depth]:null}
 const fronts44=f=>!!profile44(f)&&[1,2,3].includes(f.front44?.wave)
 const beforeFinal44=f=>fronts44(f)&&f.front44.wave<3
 const fullLine44=f=>siege43(f)||fronts44(f)
 const waveTurn44=f=>fronts44(f)?f.turn-f.front44.start:f.turn
 const wavesLabel44=f=>[...profile44(f).slice(1,3),rival(f)[0]]
 function lineSpec44(mode,k,w,n,eden=0){
+ if(mode==='story'&&k===0&&eden===3&&w<3)return {count:6,max:1,stage:0,hp:(n===1?3:n<4?5:7)+(w-1),elite36:0}
  if(mode==='story'&&k===0&&eden===2&&w<3)return {count:6,max:1,stage:0,hp:(n===1?1:n<4?2:3)+(w-1),elite36:0}
  const desert=mode==='depth'&&k===5
  const base=mode==='story'?leaderHP30(storyHP30(k),n):desert?depthHP36(k,w):depthHP36(k)
@@ -35,13 +36,13 @@ function lineSpec44(mode,k,w,n,eden=0){
  const stage=Math.max(0,tier-(w===1?3:w===2?1:0))
  const need=[0,k>=8?3:2,k>=4?4:3,5][w]
  const count=desert?0:Math.min(n,need)-1
- const weight=mode==='story'?[0,.16,.23,.74]:[0,.19,.28,.79]
+ const weight=mode==='story'?[0,.16,.23,eden===3&&k===0?.90:.74]:[0,.19,.28,.79]
  const max=desert?base:Math.max(5,Math.ceil(base*weight[w]))
  const hp=Math.max(3,Math.ceil(guardHP30(stage)*[0,.27,.40,.67][w]*(mode==='depth'?.83:1)))
  return {count,max,stage,hp,elite36:eliteTier36(stage)}
 }
 function startFront44(f){
- if(f.mode==='story'&&f.chapter===0)f.eden82=2
+ if(f.mode==='story'&&f.chapter===0)f.eden82=3
  f.front44={wave:1,start:f.turn}
  setupFront44(f,1)
  f.log=profile44(f)[0]+' · '+fightName(f)+' 등장'
@@ -57,7 +58,7 @@ function setupFront44(f,w){
  f.legion=f.tactics=count>0
  f.max=f.enemy=max
  f.opening=false
- delete f.gap47;delete f.phaseTurn35;delete f.roll;delete f.ail46;delete f.stun;delete f.silence;delete f.bleed
+ delete f.edenGaze84;delete f.gap47;delete f.phaseTurn35;delete f.roll;delete f.ail46;delete f.stun;delete f.silence;delete f.bleed
  if(f.fx35){f.fx35.en={};delete f.fx35.stunReady}
 }
 function intent44(f,muted){
@@ -86,14 +87,14 @@ function frontGuard44(f,k){
 function waveTrack44(f){
  if(!fronts44(f))return ''
  const {wave}=f.front44,a=profile44(f)
- return '<div class="front44" style="--front44:'+a[7]+'"><div><b>'+a[0]+'</b><span>적 웨이브 '+wave+' / 3 · '+(f.field.escorts.length+(edenSwarm83(f)?0:1))+'명</span></div><ol aria-label="적 웨이브">'+wavesLabel44(f).map((label,k)=>'<li '+(k===wave-1?'aria-current="step"':'')+'><i>'+(k+1<wave?'✓':k+1)+'</i><span>'+label+'</span></li>').join('')+'</ol></div>'
+ return '<div class="front44" style="--front44:'+a[7]+'"><div><b>'+a[0]+'</b><span>적 웨이브 '+wave+' / 3 · '+(edenV84(f)&&edenSwarm83(f)?escortPower(f)+' / 6명 남음':(f.field.escorts.length+(edenSwarm83(f)?0:1))+'명')+'</span></div><ol aria-label="적 웨이브">'+wavesLabel44(f).map((label,k)=>'<li '+(k===wave-1?'aria-current="step"':'')+'><i>'+(k+1<wave?'✓':k+1)+'</i><span>'+label+'</span></li>').join('')+'</ol></div>'
 }
 function frontCard44(f,pace){
  const {wave}=f.front44,a=profile44(f)
  return '<aside class="waveCard43 frontCard44" aria-hidden="true" style="--wavePace43:'+1/pace+';--front44:'+a[7]+'"><small>WAVE 0'+wave+' / 03</small><b>'+fightName(f)+' 등장</b><span>'+ (f.field.escorts.length+(edenSwarm83(f)?0:1))+'명 · 아군 체력과 게이지 유지</span></aside>'
 }
 function frontPreview44(mode,k){
- const f=mode==='story'?{mode,chapter:k,i:storyFoes30[k],eden82:k===0?1:0}:{mode,depth:k,i:depths26[k][3]},a=profile44(f)
+ const f=mode==='story'?{mode,chapter:k,i:storyFoes30[k],eden82:k===0?3:0}:{mode,depth:k,i:depths26[k][3]},a=profile44(f)
  return '<div class="route44" style="--front44:'+a[7]+'">'+wavesLabel44(f).map((label,i)=>'<span><b>'+String(i+1).padStart(2,'0')+'</b> '+label+(mode==='story'&&k===0&&i<2?' · 전열 3 / 후열 3':'')+'</span>').join('')+'</div>'
 }
 function frontVfx44(f){

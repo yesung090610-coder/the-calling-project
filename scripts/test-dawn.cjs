@@ -1529,14 +1529,27 @@ vm.runInContext(`
  Math.random=()=>.83
  j.fight=null;p.chapter=0;j.party=[10];j.line=null;if(!j.met.includes(10))j.met.push(10);ledger25().levels[10]=1;formation();mission('story',0)
  const f=j.fight,base=f.eden82
- for(const wave of [1,2,3]){
-  f.eden82=1;setupFront44(f,wave);validatePack(snapshot());assert(!edenSwarm83(f));assert.equal(f.field.escorts.length,0)
+ for(const ver of [1,2])for(const wave of [1,2,3]){
+  f.eden82=ver;setupFront44(f,wave);validatePack(snapshot());assert.equal(edenSwarm83(f),ver===2&&wave<3);assert.equal(f.field.escorts.length,ver===2&&wave<3?6:0)
  }
  f.eden82=base;setupFront44(f,1);assert(f.field.escorts.length===6)
- for(let k=0;k<65&&f.enemy&&f.hp;k++){
-  f.field.mark=targetIndex(f);const m=chooseMove(f);act(m.i,m.skill,m.pair,m.moses??m.kit47);validatePack(snapshot());
+ const wallet=()=>[s.g,s.xp,ledger25().words].join('/'),start=wallet();
+ const play=run=>{
+  for(let k=0;k<65&&run.enemy&&run.hp;k++){
+   const m=intent31(run),p=m.edenPattern84
+   run.field.mark=p==='rain'||p==='gaze'?m.edenAnchor:targetIndex(run)
+   if(p==='rain')act(10)
+   else if(p==='gaze'&&full25(run,10))act(10,true,-1,1)
+   else if(p==='coil'&&full25(run,10))act(10,true,-1,0)
+   else if(full25(run,10)&&(run.front44.wave<3||run.field.hp[10]<9))act(10,true,-1,run.field.hp[10]<10?0:1)
+   else act(10)
+   validatePack(snapshot())
+  }
+  assert(!run.enemy&&run.hp>0&&run.turn<=26);assert.equal(run.runStars37,7)
  }
- assert.equal(f.enemy,0);assert(f.hp>0);assert(f.turn<=24);assert.equal(p.chapter,1);j.fight=null;Math.random=roll
+ play(f);assert.notEqual(wallet(),start);const firstReward=wallet();assert.equal(p.chapter,1);assert(storyEnding(f).includes('생명나무'))
+ leaveTrial();assert(!j.fight);mission('story',0);assert(j.fight.replay37);play(j.fight)
+ assert.equal(wallet(),firstReward);assert(j.fight.prize.includes('첫 클리어 보상 없음'));leaveTrial();assert(!j.fight);validatePack(snapshot());Math.random=roll
 })()
 `,ctx)
 console.log('PASS: six target slots, three-front lock, rear effects and save, legacy v82 files, Adam solo win')

@@ -28,9 +28,10 @@ function intent31(f,muted=false){
  return {special,art:special?art:'cut',projectile:special?art:alt?['arrow','claw','sand'][[1,2,5].indexOf(f.depth)]:['spear','cut','cut','arrow','fire','cut','spear','arrow','cut','cut'][f.i],name:special?rival(f)[1]:basic,tip:special?tip:'평타',hits:special?hits:1}
 }
 function focus31(f,live,front){
- const {special,art}=intent31(f)
- if(!special)return
+ const {special,art,edenPattern84}=intent31(f)
  const back=live.filter(i=>!front.includes(i))
+ if(edenPattern84==='dart')return back[0]
+ if(!special)return
  if(['rose','arrow'].includes(art))return back[0]
  if(['spear','wheel','stone','iron','claw','sand'].includes(art))return front[f.turn%front.length]
  if(['flag','seal'].includes(art))return live.slice().sort((a,b)=>meter25(f,b)-meter25(f,a))[0]

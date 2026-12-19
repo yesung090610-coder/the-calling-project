@@ -2,9 +2,9 @@ function unitMax(i){return max25(i,level25(i))}
 function deployLine(guarded){
  return {hp:Object.fromEntries(journey().party.map(i=>[i,unitMax(i)])),escorts:guarded?[9,9]:[],mark:0,stats:{}}
 }
-function validField(field,party,levels={},army,expected=null){
+function validField(field,party,levels={},army,expected=null,fight=null){
  const valid=n=>Number.isSafeInteger(n)&&n>=0
- return field.hp&&party.every(i=>valid(field.hp[i])&&field.hp[i]<=max25(i,levels[i]||1))&&Array.isArray(field.escorts)&&(army?field.escorts.length===(expected??party.length-1)&&valid(army.hp)&&army.hp>0&&army.hp<=60&&(army.elite36==null||valid(army.elite36)&&army.elite36===eliteTier36(army.stage))&&valid(army.stage)&&army.stage<=11:[0,2].includes(field.escorts.length))&&field.escorts.every((n,k)=>valid(n)&&n<=guardMax36({army},k+1))&&valid(field.mark)&&field.mark<=field.escorts.length&&field.stats&&typeof field.stats==='object'&&Object.entries(field.stats).every(([k,v])=>(k==='-1'||party.includes(+k))&&Array.isArray(v)&&v.length===3&&v.every(valid))
+ return field.hp&&party.every(i=>valid(field.hp[i])&&field.hp[i]<=max25(i,levels[i]||1))&&Array.isArray(field.escorts)&&(army?field.escorts.length===(expected??party.length-1)&&valid(army.hp)&&army.hp>0&&army.hp<=60&&(army.elite36==null||valid(army.elite36)&&army.elite36===eliteTier36(army.stage))&&valid(army.stage)&&army.stage<=11:[0,2].includes(field.escorts.length))&&field.escorts.every((n,k)=>valid(n)&&n<=guardMax36(fight||{army},k+1))&&valid(field.mark)&&field.mark<=field.escorts.length&&field.stats&&typeof field.stats==='object'&&Object.entries(field.stats).every(([k,v])=>(k==='-1'||party.includes(+k))&&Array.isArray(v)&&v.length===3&&v.every(valid))
 }
 function standing(i){return journey().fight?.field?.hp[i]!==0}
 
@@ -12,8 +12,10 @@ function escortPower(f){return f.field?.escorts.filter(Boolean).length||0}
 function pickTarget(k){
  const f=journey().fight
  if(!Number.isInteger(k)||k<0||!f?.field||!f.enemy||!f.hp||!canAim32(f,k)||document.querySelector('.arena[aria-busy="true"]'))return
+ const last=document.activeElement,keyboard=edenV84(f)&&last?.matches?.('button:focus-visible'),inList=keyboard&&!!last.closest?.('.aim32')
  f.field.mark=k;manualAim38={fight:f,k}
  const y=window.scrollY;go(8);window.scrollTo(0,y)
+ if(keyboard)document.querySelector(inList?'.aim32 [data-aim32="'+k+'"]':'.duel [data-enemy="'+k+'"] button.aim17')?.focus?.({preventScroll:true})
  cue34(document.querySelector('.duel .foe'+k),'#ffc467',[440,660])
  cue34(document.querySelector('.aim32 [aria-pressed=true]'),'#ffe597',[])
 }
@@ -61,15 +63,15 @@ function partyField(f,end){
  return formation().map((i,k)=>{
   if(i===null)return ''
   const hp=f.field.hp[i]
-  return `<aside class="unit17 pos${k} ${i===13&&hp?(!f.enemy?"won71":hp*4<=unitMax(i)?"weak71":""):""} ${!end&&chosenActor43(f)===i?"selected56":""} ${hp?'':'down17'} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}">${figure(i,false,bondLevel(i)===4,false,true)}${typeof groundShadow52==='function'?groundShadow52():''}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress>${!end&&hp&&chosenActor43(f)===i?`<button class="pick56" aria-label="${allies[i][0]} 선택" onclick="fieldPick56(${i})"></button>`:''}</aside>`
+  return `<aside class="unit17 pos${k} ${i===13&&hp?(!f.enemy?"won71":hp*4<=unitMax(i)?"weak71":""):""} ${!end&&chosenActor43(f)===i?"selected56":""} ${hp?'':'down17'} ${!end&&edenGaze84(f,i)?'edenTempted84':''} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}${edenGaze84(f,i)?' · 유혹 표식':''}">${figure(i,false,bondLevel(i)===4,false,true)}${typeof groundShadow52==='function'?groundShadow52():''}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress>${!end&&hp&&chosenActor43(f)===i?`<button class="pick56" aria-label="${allies[i][0]} 선택" onclick="fieldPick56(${i})"></button>`:''}</aside>`
  }).join('')
 }
 function fieldEnemy(f,k,end){
  const hp=k?f.field.escorts[k-1]:f.enemy
- const label=k?rank36(f,k):fightName(f)
+ const label=k?rank36(f,k):fightName(f),short=edenV84(f)&&edenSwarm83(f)?(k<=3?'덤불 ':'엉겅퀴 ')+String.fromCharCode(65+(k-1)%3):label
  const active=!end&&targetIndex(f)===k
- const selectable=!end&&hp&&escortPower(f),locked=selectable&&!canAim32(f,k)
- return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''} ${edenMarked82(f,k)?'edenMark82':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}${typeof groundShadow52==='function'?groundShadow52():''}<b>${label} <em>${hp}/${k?guardMax36(f,k):f.max}</em></b><progress max="${k?guardMax36(f,k):f.max}" value="${hp}"></progress>${badges35(f,k)}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${k||''} ${edenMarked82(f,k)?'반격 예고 표적 ':''}${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
+ const selectable=!end&&hp&&(escortPower(f)||edenV84(f)),locked=selectable&&!canAim32(f,k)
+ return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''} ${edenMarked82(f,k)?'edenMark82':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}${typeof groundShadow52==='function'?groundShadow52():''}<b title="${label}">${short} <em>${hp}/${k?guardMax36(f,k):f.max}</em></b><progress max="${k?guardMax36(f,k):f.max}" value="${hp}"></progress>${badges35(f,k)}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${!edenV84(f)&&k?k:''} ${edenMarked82(f,k)?'반격 예고 표적 ':''}${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
 }
 function arena(){
  const f=journey().fight,end=!f.hp||!f.enemy
