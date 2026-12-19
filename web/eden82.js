@@ -59,12 +59,13 @@ function edenSerpentRig92(label){
  <mask id="${id}-mouth-top" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="white"/><path d="M389 448 Q380 479 339 518 Q302 564 265 564 L198 574 L181 547 Q206 505 261 503 L288 500 Q332 481 353 455Z" fill="black"/></mask>
  ${layer('neck',neck)}${layer('head',head)}${layer('jaw',jaw)}${layer('tail',tip)}</defs>
  <g mask="url(#${id}-base)" class="edenRigBase92">${raster}</g>
+ ${edenScales99('trunk')}
  ${draw('tail','edenRigTail92')}
- <g class="edenRigNeck92">${draw('neck','edenRigNeckSkin92')}
+ <g class="edenRigNeck92">${draw('neck','edenRigNeckSkin92')}${edenScales99('neck')}
  <g class="edenRigFace92">
  <path class="edenRigMouth92" d="M254 454 Q322 460 376 451 Q348 492 328 519 Q306 538 287 510 Q269 479 254 454Z" fill="#38191f"/>
  ${draw('jaw','edenRigJaw92')}<g mask="url(#${id}-mouth-top)">${draw('head','edenRigFaceSkin92')}</g>
- <ellipse class="edenRigEye92" cx="326" cy="420" rx="5" ry="7" fill="#ffcc66" opacity="0"/>
+ ${edenScales99('head')}${edenViperEye99()}<ellipse class="edenRigEye92" cx="326" cy="420" rx="5" ry="7" fill="#ffcc66" opacity="0"/>
  </g></g></svg>`;
 }
 function edenArt82(f,k=0){

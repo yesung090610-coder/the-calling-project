@@ -29,9 +29,10 @@ function edenPhaseReveal96(stage,boss,pace,reduced){
  stage.classList.add('edenDusk96');
  const layer=document.createElement('aside');layer.className='edenPhase96'+(reduced?' edenStill96':'');
  layer.style.setProperty('--pace96',1/pace);
- layer.setAttribute('role','status');
+ layer.setAttribute('aria-hidden','true');
  layer.innerHTML='<div class="edenPhaseHalo96" aria-hidden="true"></div><div class="edenPhaseIris96" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<i style="--a:'+((i*137.51)%360)+'deg;--n:'+i+';--r:'+ (1.30+(i%9)*.15)+'"></i>').join('')+'</div><div class="edenPhaseName96"><span class="edenPhasePortrait96" aria-hidden="true"></span><small>에덴의 뱀 · PHASE II</small><strong>깊어지는 유혹</strong></div>';
- stage.append(layer);
+ layer.querySelector('.edenPhaseName96')?.remove();
+ stage.append(layer);edenSlate99(stage,'phase',pace,reduced);
  if(!reduced){
   const head=boss?.querySelector('.edenRigFace92');
   head?.animate?.([{filter:'none'},{filter:'brightness(1.3) saturate(1.33)',offset:.4},{filter:'none'}],{duration:1290/pace});

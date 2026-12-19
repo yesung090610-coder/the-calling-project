@@ -135,8 +135,9 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
   ],{duration:(at+end)/speed});
   try{edenSound95(pattern,'cast',speed)}catch{}
  }
+ const lash=cinematic&&pic?edenCineBody99(stage,source,rig,to,pattern):null;
  let contact=null,frame=0,finished=false;
- const close=()=>{if(finished)return;finished=true;cancelAnimationFrame(frame);canvas.remove();};
+ const close=()=>{if(finished)return;finished=true;cancelAnimationFrame(frame);lash?.close();canvas.remove();};
  const render=(now)=>{
   if(!stage.isConnected||!canvas.isConnected){close();return;}
   const elapsed=(now-start)*speed;g.clearRect(0,0,w,h);
@@ -144,12 +145,14 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
    if(elapsed>at+210){close();return;}
    const t=clamp(elapsed/at,0,.995);
    if(cinematic)edenStage95(g,w,h,from,marks,pattern,t,null);
-   if(!coil||!cinematic)(coil?coilLead:fruit?fruitLead:biteLead)(t);
+   if(!coil||!cinematic){if(!lash||fruit)(coil?coilLead:fruit?fruitLead:biteLead)(t);}
+   lash?.show(t,null);
   }else{
    const age=(now-contact)*speed;
    if(age>=end){close();return;}
    if(cinematic)edenStage95(g,w,h,from,marks,pattern,1,clamp(age/end));
    if(!cinematic||!coil)contactFrame(age,end);
+   lash?.show(1,clamp(age/end));
   }
   frame=requestAnimationFrame(render);
  };

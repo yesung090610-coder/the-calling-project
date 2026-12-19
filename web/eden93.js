@@ -70,7 +70,8 @@ function edenSkillContact93(stage,f,m,pace,shake){
 }
 function edenLife93(rig,life,pace=1){
  if(!rig||rig.dataset.serpentLife==='death')return;
- const duration=(life==='enter'?780:life==='death'?790:570)/pace;
+ const duration=(life==='enter'?1770:life==='death'?790:570)/pace;
+ if(life==='enter'){const stage=rig.closest?.('.duel');if(stage)edenSlate99(stage,'enter',pace,matchMedia('(prefers-reduced-motion: reduce)').matches);}
  rig.dataset.serpentLife=life;rig.style.setProperty('--serpent-life-ms',duration+'ms');
  if(life!=='death')setTimeout(()=>{if(rig.dataset.serpentLife===life){delete rig.dataset.serpentLife;rig.style.removeProperty('--serpent-life-ms');}},duration);
 }

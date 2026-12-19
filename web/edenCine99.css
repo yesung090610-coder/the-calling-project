@@ -1,0 +1,40 @@
+/* The head and branch texture are the approved Eden illustration. Cinematic typography
+   belongs to the temporary scene; persistent silhouettes live on the articulated rig. */
+#app .duel>.edenLash99{width:100%;height:100%;position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+#app .edenSerpentRig92[data-extension99="bite"] .edenRigNeck92,
+#app .edenSerpentRig92[data-extension99="coil"] .edenRigTail92{visibility:hidden}
+#app .edenSecondSkin99{opacity:0;pointer-events:none}
+#app .edenDusk96 :is(.edenSerpentRig92,.edenLash99) .edenSecondSkin99{opacity:1}
+#app .edenDusk96 .edenSerpentRig92:not([data-serpent-motion]):not([data-serpent-life]) .edenRigFace92{animation:edenBeguileIdle99 2.9s ease-in-out infinite}
+#app .edenDusk96 .edenSerpentRig92:not([data-serpent-motion]):not([data-serpent-life]) .edenRigTail92{animation:edenTipIdle99 3.2s ease-in-out infinite}
+#app .edenSerpentRig92[data-serpent-life=enter] .edenRigNeck92{animation:edenStand99 var(--serpent-life-ms) cubic-bezier(.21,.62,.23,1) both}
+#app .edenSerpentRig92[data-serpent-life=enter] .edenRigFace92{animation:edenFaceEntry99 var(--serpent-life-ms) ease-in-out both}
+#app .edenSerpentRig92[data-serpent-life=enter] .edenRigJaw92{animation:edenJawEntry99 var(--serpent-life-ms) ease-in-out both}
+#app .duel>.edenSlate99{position:absolute;inset:0;z-index:11;pointer-events:none;overflow:hidden;contain:paint;font:700 16px/1.1 system-ui}
+#app .edenSlatePaper99,#app .edenSlateClose99,#app .edenSlateType99{position:absolute}
+#app .edenSlatePaper99{inset:19% 0 auto;height:38%;background:linear-gradient(90deg,#101e19 15%,#1a3227 54%,#35503a 74%,#19251e 100%);border-block:1px solid #b7a06d;box-shadow:0 4px 18px #0e171b77;animation:edenCut99 var(--shot99) both}
+#app .edenSlatePhase99 .edenSlatePaper99{background:linear-gradient(90deg,#1d1a24 10%,#322532 53%,#584035 77%,#30262c)}
+#app .edenSlateClose99{left:2%;width:58%;top:19.4%;height:37.1%;overflow:hidden;mask-image:linear-gradient(90deg,transparent 0%,#000 12%,#000 72%,transparent 100%);animation:edenClose99 var(--shot99) both}
+#app .edenMacroHead99{width:100%;height:100%;background:url("./eden-serpent92.webp") 28% 44%/200% auto no-repeat;animation:edenParallax99 var(--shot99) both}
+#app .edenOculus99{width:100%;height:100%;display:block;filter:contrast(1.06);animation:edenParallax99 var(--shot99) both}
+#app .edenIrisTrack99{animation:edenLook99 var(--shot99) both}
+#app .edenBough99{position:absolute;inset:17% auto auto 2%;width:54%;height:40%;animation:edenBranch99 var(--shot99) both;opacity:0}
+#app .edenSlateType99{left:49%;width:49%;top:38%;text-align:left;transform:translateY(-50%);animation:edenName99 var(--shot99) both;color:#f9e5b7}
+#app .edenSlateType99 small{display:block;margin:0 0 .65em;color:#e0c48c;letter-spacing:.14em;font:700 clamp(8px,1.6cqw,13px)/1.3 system-ui}
+#app .edenSlateType99 strong{display:block;white-space:nowrap;color:#fff0c8;text-shadow:0 2px 3px #191719;letter-spacing:.035em;font:850 clamp(18px,4.1cqw,45px)/1.15 Georgia,"Noto Serif KR",serif}
+#app .edenSlateType99 i{display:block;width:58%;max-width:120px;height:2px;margin-top:.55em;background:linear-gradient(90deg,#f5de9c,#a28554,transparent)}
+@keyframes edenCut99{0%{clip-path:polygon(0 45%,100% 48%,100% 50%,0 52%);opacity:0}16%,80%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:.97}100%{clip-path:polygon(0 46%,100% 60%,100% 61%,0 48%);opacity:0}}
+@keyframes edenClose99{0%,5%{opacity:0;clip-path:inset(40% 0)}17%,76%{opacity:1;clip-path:inset(0 0)}100%{opacity:0;clip-path:inset(28% 0)}}
+@keyframes edenName99{0%,10%{opacity:0;translate:12px 0}26%,74%{opacity:1;translate:0 0}100%{opacity:0;translate:-6px 0}}
+@keyframes edenParallax99{0%{transform:scale(1.17) translateX(-2%)}65%{transform:scale(1.02)}100%{transform:scale(1.06) translateX(1.5%)}}
+@keyframes edenBranch99{0%{opacity:0;translate:12% -2%}13%{opacity:.98}42%{opacity:.94}75%,100%{opacity:0;translate:-30% -25%}}
+@keyframes edenLook99{0%,20%{translate:9px 0}42%,67%{translate:-2px 1px}100%{translate:-4px 0}}
+@keyframes edenStand99{0%,11%{transform:rotate(-19deg) scale(.86,1.10)}44%{transform:rotate(-6deg) scale(.91,1.04)}61%{transform:rotate(13deg) scale(1.12,.96)}82%{transform:rotate(6deg)}100%{transform:none}}
+@keyframes edenFaceEntry99{0%,21%{transform:rotate(15deg)}52%{transform:rotate(-7deg)}70%{transform:rotate(-11deg)}100%{transform:none}}
+@keyframes edenJawEntry99{0%,53%{transform:rotate(14deg)}72%,79%{transform:rotate(-15deg)}100%{transform:none}}
+@keyframes edenBeguileIdle99{0%,100%{transform:rotate(-2deg)}52%{transform:rotate(4deg) translate(-3px,-3px)}}
+@keyframes edenTipIdle99{0%,100%{transform:rotate(-5deg)}58%{transform:rotate(8deg) scale(1.04,1)}}
+@media(prefers-reduced-motion:reduce){
+ #app .edenSerpentRig92[data-serpent-life=enter] :is(.edenRigNeck92,.edenRigFace92,.edenRigJaw92),#app .edenDusk96 .edenSerpentRig92:not([data-serpent-motion]):not([data-serpent-life]) :is(.edenRigFace92,.edenRigTail92),#app .edenSlate99 :is(.edenSlatePaper99,.edenSlateClose99,.edenMacroHead99,.edenOculus99,.edenIrisTrack99,.edenSlateType99){animation:none}
+ #app .edenSlate99>.edenBough99{display:none}
+}

@@ -501,7 +501,7 @@ function turnEffects(f,move){
   if(!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})
   })
  })
- later(Math.max(impact+(win?980:move.special?1970:1430),!win&&!switched?response+(enemyKey?timing47[enemyKey][1]+80:Math.max(900,edenDuration,v.entering&&edenKit93(f)?1620:0)):0,artKey?timing47[artKey][1]:0),()=>{
+ later(Math.max(switched&&f.summary.wave43===3&&edenKit93(f)?impact+1820:0,impact+(win?980:move.special?1970:1430),!win&&!switched?response+(enemyKey?timing47[enemyKey][1]+80:Math.max(900,edenDuration,v.entering&&edenKit93(f)?1880:0)):0,artKey?timing47[artKey][1]:0),()=>{
   for(const el of stage.querySelectorAll('[data-enemy]'))if(+el.dataset.enemy&&!f.field.escorts[+el.dataset.enemy-1])el.hidden=true
   if(skill&&!reduced){
    actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')
