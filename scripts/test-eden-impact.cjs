@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const code=fs.readFileSync(path.join(__dirname,'../web/eden93fx.js'),'utf8');
+for(const pace of [1,2]) for(const pattern of ['bite','coil','fruit']){
+ let now=0,n=0,q=new Map(),phases=[],audio=[],reduced=false;
+ const gradient={addColorStop(){}};let point=0;
+ const graphics=new Proxy({}, {get(_k,k){return (...args)=>{
+  if(k==='createRadialGradient'){assert(args.every(Number.isFinite));return gradient}
+  if(k==='moveTo'||k==='lineTo'||k==='ellipse')assert(args.every(Number.isFinite));
+  if(k==='ellipse')point++;
+ }}});
+ const rect=(left,top,width,height)=>({left,top,width,height});
+ const stage={isConnected:true,getBoundingClientRect:()=>rect(5,9,374,315),append(el){phases.push(el);el.isConnected=true},contains(el){return !el.foreign}};
+ const unit=(x,visible=true)=>({getBoundingClientRect:()=>rect(x,74,visible?65:0,128)});
+ const u=unit(72),v=unit(119),source=unit(266),targets=[u,v,u,unit(199,false),{...u,hidden:true},{...u,foreign:true}];
+ const env=vm.createContext({window:{devicePixelRatio:3},s:{fx:true},noteHz:(...a)=>audio.push(a),matchMedia:()=>({matches:reduced}),performance:{now:()=>now},requestAnimationFrame:fn=>(q.set(++n,fn),n),cancelAnimationFrame:id=>q.delete(id),document:{createElement:tag=>({tag,dataset:{},getContext:()=>graphics,setAttribute(){},remove(){this.isConnected=false;}})}});
+ vm.runInContext(code,env);
+ const render=t=>{now=t;const frames=[...q];q.clear();for(const [,f] of frames)f(t)};
+ const contact=env.edenSkillFx93(stage,source,targets,pattern,pace,600);
+ assert.equal(phases[0].tag,'canvas');assert.equal(phases[0].width,748);
+ render(250/pace);assert.equal(audio.length,0);
+ render(599/pace);assert.equal(audio.length,0);
+ point=0;now=600/pace;contact();assert.equal(point,pattern==='coil'?4:pattern==='fruit'?2:1);
+ const a=audio.length;assert(a>0);contact();assert.equal(audio.length,a);
+ render(960/pace);assert(phases[0].isConnected);
+ render(1400/pace);assert(!phases[0].isConnected);assert.equal(q.size,0);
+ reduced=true;assert.equal(env.edenSkillFx93(stage,source,targets,pattern,pace,600),undefined);assert.equal(phases.length,1);
+ reduced=false;env.edenSkillFx93(stage,source,[u],pattern,pace,600);
+ render(2400/pace);assert(!phases[1].isConnected);assert.equal(audio.length,a);
+}
+console.log('PASS distinct canvas hits, exact contact and audio, deduped targets, 1× / 2×, cleanup and reduced motion');

@@ -79,7 +79,7 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
  const rain=p==='rain'&&!m.edenCut,dart=p==='dart',gaze=p==='gaze'&&!m.edenCut,coil=p==='coil',bush=p==='vine'||p==='thorn'||m.edenCut&&swarm;
  const at=p==='fruit'?700:rain?620:dart?410:gaze?540:coil?510:bush?335:320;
  const kit=edenKit93(f)&&!m.edenCut;
- if(kit&&(p==='bite'?hit>0:p==='fruit'?hit>0||m.edenGazed84:m.edenHitRows93?.length))edenSkillFx93(stage,source,edenSkillTargets93(stage,m,target),p,pace,at);
+ const contactFx=kit&&(p==='bite'?hit>0:p==='fruit'?hit>0||m.edenGazed84:m.edenImpactIds94?.length)?edenSkillFx93(stage,source,edenSkillTargets93(stage,m,target),p,pace,at):null;
  // The rig is a rendering-only child. Reuse the exact contact clock used by HP.
  const rig=edenV84(f)&&f.front44?.wave===3&&!swarm&&(p==='bite'||coil)&&hit>0&&!m.edenCut?source?.querySelector('.edenSerpentRig92'):null;
  const recover=300;
@@ -114,7 +114,7 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
   }
   setTimeout(()=>wrap.remove(),(at+250)/pace);
  }
- later(at,()=>{if(m.edenHitRows93){if(rig)rig.setAttribute('data-serpent-motion','strike');edenSkillContact93(stage,f,m,pace,shake);return;}if(m.edenGazed84)edenSpark83(stage,target,pace,'whisper');if(!hit)return;rig?.setAttribute('data-serpent-motion','strike');if(!m.edenGazed84)edenSpark83(stage,target,pace,rain||dart||gaze?'whisper':bush?'leaf':'rust');if(edenV84(f))edenLanded85(stage,target,f,m,hit,pace);else number(target,'−'+hit,'#ffa88a');shake(target);});
+ later(at,()=>{contactFx?.();if(m.edenHitRows93){if(rig)rig.setAttribute('data-serpent-motion','strike');edenSkillContact93(stage,f,m,pace,shake);return;}if(m.edenGazed84)edenSpark83(stage,target,pace,'whisper');if(!hit)return;rig?.setAttribute('data-serpent-motion','strike');if(!m.edenGazed84)edenSpark83(stage,target,pace,rain||dart||gaze?'whisper':bush?'leaf':'rust');if(edenV84(f))edenLanded85(stage,target,f,m,hit,pace);else number(target,'−'+hit,'#ffa88a');shake(target);});
  if(rig)later(at+recover,()=>{
   rig.removeAttribute('data-serpent-motion');
   rig.style.removeProperty('--serpent-warn-ms');

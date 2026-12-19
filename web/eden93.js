@@ -21,6 +21,7 @@ function edenResolve93(f,m,target,hit,counter,guard,blocked,tags){
  const add=(id,n)=>{if(id==null||!n)return;rows.set(id,(rows.get(id)||0)+n)};
  const extra=(id,n)=>{const loss=Math.min(f.field.hp[id]||0,Math.max(0,n));if(loss){f.field.hp[id]-=loss;add(id,loss)}return loss};
  add(target,hit);
+ m.edenImpactIds94=hit>0?[target]:[];
  if(f.enemy&&!m.stopped){
   for(const [id,left] of Object.entries(wounds)){
    if(f.field.hp[id]>0){const n=extra(+id,2);if(n)tags.push(allies[id][0]+' 출혈 −'+n);}
@@ -29,7 +30,8 @@ function edenResolve93(f,m,target,hit,counter,guard,blocked,tags){
   const p=m.edenPattern84;
   if(p==='coil'&&!m.edenCut&&counter>0){
    const splash=Math.max(0,Math.min(6,Math.floor(counter*.33)-Math.floor((guard+blocked)*.42)));
-   const n=journey().party.filter(i=>i!==target&&extra(i,Math.max(0,splash-bonus59(i)[1]))).length;
+   const splashed=journey().party.filter(i=>i!==target&&extra(i,Math.max(0,splash-bonus59(i)[1])));
+   m.edenImpactIds94.push(...splashed);const n=splashed.length;
    if(n)tags.push('흙먼지 · 추가 '+n+'명');
   }
   if(p==='bite'&&hit>0&&f.field.hp[target]>0){wounds[target]=2;tags.push(allies[target][0]+' · 출혈 2턴');}
@@ -52,8 +54,7 @@ function edenGuide93(f,p,label){
  return '<div class="edenKit93"><div class="edenGauge93"><b>뱀 궁극기</b><span class="edenPips93" aria-hidden="true">'+Array.from({length:max},(_,i)=>'<i'+(i<n?' class="filled93"':'')+'></i>').join('')+'</span><span aria-label="뱀 궁극기 게이지 '+n+' / '+max+'">'+n+' / '+max+(n===max?' · 준비':'')+'</span></div><b>'+d.name+'</b><span>'+d.info+counter+'</span><details><summary>스킬 3종 · 성경 근거</summary>'+Object.values(edenSkills93).map(x=>'<p><b>'+x.name+' · '+x.verse+'</b> '+x.info+'</p>').join('')+'<small>전투 효과는 창세기 본문을 바탕으로 한 게임 각색이야.</small></details></div>';
 }
 function edenSkillTargets93(stage,m,target){
- const rows=m.edenHitRows93||[];
- return m.edenPattern84==='coil'?rows.map(x=>stage.querySelector('[data-unit="'+x.id+'"]')).filter(Boolean):[target];
+ return m.edenPattern84==='coil'?(m.edenImpactIds94||[]).map(id=>stage.querySelector('[data-unit="'+id+'"]')).filter(Boolean):[target];
 }
 function edenSkillContact93(stage,f,m,pace,shake){
  for(const {id,loss} of m.edenHitRows93||[]){
