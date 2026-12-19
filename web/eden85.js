@@ -10,12 +10,32 @@ function edenPower85(f,m){
  const w=f.front44.wave,n=size30(),tier=f.edenTier85,extra=edenExtra84[m.edenPattern84]||0;
  return (w===1?(n===1?3:4)+Math.floor(tier*.8):w===2?(n===1?3:5)+Math.round(tier*1.25)+(m.edenPattern84==='dart'?1:0):(n===1?6:8)+Math.round(tier*1.8)+(secondPhase(f)?2:0)+Math.min(2,escortPower(f)))+extra+(m.edenPattern84==='coil'?1:0);
 }
-function edenVitals85(f){
- const card=(key,name,hp,max)=>`<div class="edenHp85" data-health85="${key}" data-down85="${!hp}"><span>${name}</span><strong>${hp}/${max}</strong><progress aria-label="${name} 체력" max="${max}" value="${hp}"></progress></div>`;
- const team=formation().filter(i=>i!=null).map(i=>card('a'+i,allies[i][0],f.field.hp[i],unitMax(i))).join('');
- const row=(label,keys)=>keys.length?`<div class="edenHpRow85"><b>${label}</b><div>${keys.map(k=>card('e'+k,k?rank36(f,k):fightName(f),k?f.field.escorts[k-1]:f.enemy,k?guardMax36(f,k):f.max)).join('')}</div></div>`:'';
- const guard=f.field.escorts.map((_,n)=>n+1),front=guard.filter(k=>front32(k,f)),back=guard.filter(k=>!front32(k,f));
- return `<section class="edenVitals85" aria-label="아군과 적의 체력"><div class="edenHpTeam85"><b>아군 HP</b><div>${team}</div></div><div class="edenHpFoes85">${row('적 전열',front)}${row(shield32(f)?'적 후열 · 잠김':'적 후열',back)}${edenSwarm83(f)?'':row('대장', [0])}</div></section>`;
+const edenIcon86={
+ eye:'M1 6Q6 .7 11 6Q6 11.3 1 6ZM6 4v4',shield:'M6 1L10 3v3q0 3-4 5Q2 9 2 6V3Z',drop:'M6 1C4 4 2 6 2 8a4 3 0 0 0 8 0c0-2-2-4-4-7Z',
+ stun:'M7 1 2 7h3l-1 4 6-7H7Z',mute:'M2 4h2l3-2v8L4 8H2ZM9 4l2 4m0-4L9 8',down:'M6 1v9m-4-4 4 4 4-4',
+ star:'M6 1l1.6 3 3.4.5-2.5 2.3.5 3.5-3-1.6-3 1.6.5-3.5L1 4.5 4.4 4Z',lock:'M3 5V4a3 3 0 0 1 6 0v1M2 5h8v6H2Zm4 2v2',wave:'M1 4q2-3 5 0t5 0M1 8q2-3 5 0t5 0'
+};
+function edenMarks86(f,key,id,locked){
+ const rows=[],add=(name,turns,icon,tone)=>rows.push({name,turns,icon,tone});
+ if(key==='a'){
+  const gaze=edenGaze84(f,id);
+  if(gaze)add('유혹',gaze[1]-f.turn+1,'eye','#ecc0ff');
+  if(f.fx35?.wardTurns&&f.fx35.ward>0&&frontTarget(f)===id)add('아군 공용 보호막',f.fx35.wardTurns,'shield','#9ae8ff');
+ }else{
+  const kinds={bleed:['drop','#ff9292'],stun:['stun','#f8dc83'],silence:['mute','#cfb9ff'],weaken:['down','#cde89c']};
+  for(const [name,n] of Object.entries(enemyFx35(f,id)||{}))if(n>0&&effects35[name])add(effects35[name][0],n,...(kinds[name]||['star','#ffd99e']));
+  for(const [name,n] of Object.entries(ailAt46(f,id)||{}))if(n>0&&ailDefs46[name]){
+   const d=ailDefs46[name],symbol=d[2]>0?'drop':d[4]?'mute':d[3]>0?'down':d[5]>0?'wave':'star';add(d[0],n,symbol,d[6]);
+  }
+  if(edenMarked82(f,id))add('반격 예고 표적',null,'star','#ffe49a');
+  if(locked)add('조준 잠김',null,'lock','#c5cad7');
+ }
+ return rows;
+}
+function edenHeadHud86(f,k,id,{name,hp,max,lv,locked=false,end=false}){
+ const rows=!end&&hp?edenMarks86(f,k,id,locked):[];
+ const desc=rows.map(x=>x.name+(x.turns==null?'':' '+x.turns+'턴 남음')).join(', ');
+ return `<div class="edenUnitHud86" data-health85="${k}${id}" data-down85="${!hp}" title="${name} · ${lv}${desc?' · '+desc:''}">${rows.length?`<div class="edenMarks86" aria-label="${desc}" role="img">${rows.slice(0,2).map(x=>`<i style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:''}<progress aria-label="${name} 체력" max="${max}" value="${hp}"></progress><strong class="edenHpValue86" aria-hidden="true">${hp}/${max}</strong><small class="edenLevel86">${lv}</small></div>`;
 }
 function edenShowHp85(card,value){
  const p=card?.querySelector('progress'),label=card?.querySelector('strong');if(!p||!label)return;
@@ -33,8 +53,8 @@ function edenLanded85(stage,target,f,m,hit,pace){
  if(!hit)return;
  const board=stage.closest('.arena');if(!board)return;
  const id=target.dataset.unit,card=board.querySelector(`[data-health85="a${id}"]`);edenShowHp85(card,f.field.hp[id]);
- card?.animate?.([{outline:'2px solid #ffd29b',backgroundColor:'#983f2f'},{outline:'2px solid transparent',backgroundColor:'#222031'}],{duration:410/pace});
+ card?.querySelector('progress')?.animate?.([{filter:'brightness(1.62)'},{filter:'brightness(1)'}],{duration:410/pace});
  const stamp=document.createElement('span');stamp.className='edenContact85';stamp.setAttribute('aria-hidden','true');stamp.textContent='−'+hit+' HP';stage.append(stamp);
- const a=stage.getBoundingClientRect(),b=target.getBoundingClientRect();stamp.style.left=Math.max(36,Math.min(a.width-36,b.left+b.width/2-a.left))+'px';stamp.style.top=Math.max(28,b.top-a.top-9)+'px';
+ const a=stage.getBoundingClientRect(),b=target.getBoundingClientRect();stamp.style.left=Math.max(36,Math.min(a.width-36,b.left+b.width/2-a.left))+'px';stamp.style.top=Math.max(28,b.top+b.height*.38-a.top)+'px';
  stamp.animate?.([{transform:'translate(-50%,0) scale(.93)',opacity:.95},{transform:'translate(-50%,-9px) scale(1.05)',opacity:1,offset:.28},{transform:'translate(-50%,-14px)',opacity:0}],{duration:660/pace,fill:'both'});setTimeout(()=>stamp.remove(),665/pace);
 }

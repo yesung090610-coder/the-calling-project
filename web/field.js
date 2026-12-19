@@ -63,7 +63,7 @@ function partyField(f,end){
  return formation().map((i,k)=>{
   if(i===null)return ''
   const hp=f.field.hp[i]
-  return `<aside class="unit17 pos${k} ${i===13&&hp?(!f.enemy?"won71":hp*4<=unitMax(i)?"weak71":""):""} ${!end&&chosenActor43(f)===i?"selected56":""} ${hp?'':'down17'} ${!end&&edenGaze84(f,i)?'edenTempted84':''} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}${edenGaze84(f,i)?' · 유혹 표식':''}">${figure(i,false,bondLevel(i)===4,false,true)}${typeof groundShadow52==='function'?groundShadow52():''}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress>${!end&&hp&&chosenActor43(f)===i?`<button class="pick56" aria-label="${allies[i][0]} 선택" onclick="fieldPick56(${i})"></button>`:''}</aside>`
+  return `<aside class="unit17 pos${k} ${i===13&&hp?(!f.enemy?"won71":hp*4<=unitMax(i)?"weak71":""):""} ${!end&&chosenActor43(f)===i?"selected56":""} ${hp?'':'down17'} ${!end&&edenGaze84(f,i)?'edenTempted84':''} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}${edenGaze84(f,i)?' · 유혹 표식':''}">${figure(i,false,bondLevel(i)===4,false,true)}${typeof groundShadow52==='function'?groundShadow52():''}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span>${edenV84(f)?edenHeadHud86(f,'a',i,{name:allies[i][0],hp,max:unitMax(i),lv:'Lv. '+level25(i),end}):`<progress max="${unitMax(i)}" value="${hp}"></progress>`}${!end&&hp&&chosenActor43(f)===i?`<button class="pick56" aria-label="${allies[i][0]} 선택" onclick="fieldPick56(${i})"></button>`:''}</aside>`
  }).join('')
 }
 function fieldEnemy(f,k,end){
@@ -71,7 +71,7 @@ function fieldEnemy(f,k,end){
  const label=k?rank36(f,k):fightName(f),short=edenV84(f)&&edenSwarm83(f)?(k<=3?'덤불 ':'엉겅퀴 ')+String.fromCharCode(65+(k-1)%3):label
  const active=!end&&targetIndex(f)===k
  const selectable=!end&&hp&&(escortPower(f)||edenV84(f)),locked=selectable&&!canAim32(f,k)
- return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''} ${edenMarked82(f,k)?'edenMark82':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}${typeof groundShadow52==='function'?groundShadow52():''}<b title="${label}">${short} <em>${hp}/${k?guardMax36(f,k):f.max}</em></b><progress max="${k?guardMax36(f,k):f.max}" value="${hp}"></progress>${badges35(f,k)}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${!edenV84(f)&&k?k:''} ${edenMarked82(f,k)?'반격 예고 표적 ':''}${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
+ return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''} ${edenMarked82(f,k)?'edenMark82':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}${typeof groundShadow52==='function'?groundShadow52():''}<b title="${label}">${short} <em>${hp}/${k?guardMax36(f,k):f.max}</em></b>${edenV84(f)?edenHeadHud86(f,'e',k,{name:label,hp,max:k?guardMax36(f,k):f.max,lv:!k?'BOSS':front32(k,f)?'전열':'후열',locked,end}):`<progress max="${k?guardMax36(f,k):f.max}" value="${hp}"></progress>${badges35(f,k)}`}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${!edenV84(f)&&k?k:''} ${edenMarked82(f,k)?'반격 예고 표적 ':''}${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
 }
 function arena(){
  const f=journey().fight,end=!f.hp||!f.enemy
@@ -90,11 +90,10 @@ function arena(){
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
  <strong>${end?'✦':`<span>지금 ${allies[chosenActor43(f)][0]} · 반격</span> ${metric('danger',forecast35(f))} <span>${threat==null?'':allies[threat][0]}</span>`}</strong>
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${edenSwarm83(f)?'':fieldEnemy(f,0,end)}</div>
- ${edenV84(f)?edenVitals85(f):''}
  ${end?'':companyMoves25(f,'controls')}</div>
  ${end&&exhibition56?'<button class="gold" onclick="rehearsal56()">다시 대결</button>':''}
- ${end?'':`<div class="turnOrder"><span>${allies[chosenActor43(f)][0]+' 차례'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}</span>${escort?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
- ${end?'':arenaPower43(f)+aimBar32(f)+badges35(f,'team')}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end&&!preBoss43(f)?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
+ ${end?'':`<div class="turnOrder"><span>${allies[chosenActor43(f)][0]+' 차례'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}${edenV84(f)?' · 반격 예상 '+forecast35(f):''}</span>${escort?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
+ ${end?'':arenaPower43(f)+aimBar32(f)+(edenV84(f)?'':badges35(f,'team'))}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end&&!preBoss43(f)?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
  ${!end&&f.mode==='story'&&chapters[f.chapter]?'<details><summary>별 조건 · '+turnGoal37(f.chapter,f)+'턴 이내</summary>'+objectives37(f.chapter,f)+'</details>':''}
  ${end?recap(f)+storyEnding(f):companyMoves25(f,"notes")}${end?'':'<details class="battleExtra43"><summary>전투 보조 효과</summary>'+terrain22(f)+bonus24(f)+eliteWarn36(f)+'</details>'}
  ${linkStrip(f)}
