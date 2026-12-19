@@ -19,7 +19,7 @@ function flourish57(stage,actor,target,v,impact,pace){
  if(!r.width)return
  const x=a.left+a.width/2,y=a.top+a.height/2,dx=b.left+b.width/2-x,dy=b.top+b.height/2-y
  const ms=impact/pace,who=v.i
- if(v.skill){
+ if(v.skill&&v.moses45==null&&!v.trio47){
   const banner=document.createElement('div')
   banner.className='cut57'
   banner.style.setProperty('--glow',allies[who][7])

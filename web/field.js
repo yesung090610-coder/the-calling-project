@@ -61,7 +61,7 @@ function partyField(f,end){
  return formation().map((i,k)=>{
   if(i===null)return ''
   const hp=f.field.hp[i]
-  return `<aside class="unit17 pos${k} ${!end&&chosenActor43(f)===i?"selected56":""} ${hp?'':'down17'} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}">${figure(i,false,bondLevel(i)===4,false,true)}${typeof groundShadow52==='function'?groundShadow52():''}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress>${!end&&hp&&chosenActor43(f)===i?`<button class="pick56" aria-label="${allies[i][0]} 선택" onclick="fieldPick56(${i})"></button>`:''}</aside>`
+  return `<aside class="unit17 pos${k} ${i===13&&hp?(!f.enemy?"won71":hp*4<=unitMax(i)?"weak71":""):""} ${!end&&chosenActor43(f)===i?"selected56":""} ${hp?'':'down17'} ${!end&&frontTarget(f)===i?'risk17':''}" data-unit="${i}" title="${allies[i][0]} · ${hp}/${unitMax(i)}">${figure(i,false,bondLevel(i)===4,false,true)}${typeof groundShadow52==='function'?groundShadow52():''}<span>${hp?allies[i][0]+(full25(f,i)?' ✦':''):'OUT'}</span><progress max="${unitMax(i)}" value="${hp}"></progress>${!end&&hp&&chosenActor43(f)===i?`<button class="pick56" aria-label="${allies[i][0]} 선택" onclick="fieldPick56(${i})"></button>`:''}</aside>`
  }).join('')
 }
 function fieldEnemy(f,k,end){

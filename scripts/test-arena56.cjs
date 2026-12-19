@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-ctx.location={search:['66','67','68','69','70'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
+ctx.location={search:['66','67','68','69','70','71'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
 ctx.URLSearchParams=URLSearchParams
 ctx.document.querySelector=()=>null
 ctx.localStorage.setItem=()=>assert.fail('unexpected save')
@@ -13,7 +13,17 @@ for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=\d+"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file})
 }
-if(['69','70'].includes(process.argv[2])){
+if(process.argv[2]==='71'){
+ vm.runInContext(`
+ assert.equal(chosenActor43(journey().fight),13)
+ assert(app.innerHTML.includes('prophet71'))
+ assert(app.innerHTML.includes('rod71'))
+ assert(!byId('skillRoom40').open)
+ act(13,true,-1,1)
+ assert.equal(journey().fight.summary.moses45,1)
+ assert(!readyCloud)
+ `,ctx)
+}else if(['69','70'].includes(process.argv[2])){
  vm.runInContext(`
  assert.equal(chosenActor43(journey().fight),4)
  const box=byId('skillRoom40')

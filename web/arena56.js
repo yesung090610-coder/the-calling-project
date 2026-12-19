@@ -1,13 +1,13 @@
 // A rehearsal is a disposable in-memory game, using the same turn resolver and
 // renderer as the campaign. It never starts the account sync loop or saves a deck.
-const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57|58|66|67|68|69|70)$/)
+const exhibition56=typeof location!=='undefined' && new URLSearchParams(location.search).get('arena')?.match(/^(56|57|58|66|67|68|69|70|71)$/)
 const theatres56=[
  ['valley','엘라 골짜기','valley55.webp'],
  ['sea','홍해','sea56.webp'],
  ['rampart','여리고 성벽','rampart56.webp'],
  ['moon','달빛 성소','moon56.webp']
 ]
-let rehearsalScene56=Number(exhibition56?.[0])>=69?2:Number(exhibition56?.[0])>=66?1:0
+let rehearsalScene56=exhibition56?.[0]==='71'?1:Number(exhibition56?.[0])>=69?2:Number(exhibition56?.[0])>=66?1:0
 function terrain56(f){
  if(exhibition56)return rehearsalScene56
  if(dungeon26(f))return [1,2,3,2,0,2][f.depth]??3
@@ -29,7 +29,7 @@ function rehearsal56(){
  if(!j.party.length){
   if(Number(exhibition56[0])>=66)s.fx=true
   j.met=allies.map((_,i)=>i)
-  j.party=Number(exhibition56[0])>=69?[4,5,14,16,18]:exhibition56[0]==='68'?[0,4,5,13,14]:Number(exhibition56[0])>=66?[13,4,5,16,14]:[5,4,13,16,14]
+  j.party=exhibition56[0]==='71'?[13,4,5,16,14]:Number(exhibition56[0])>=69?[4,5,14,16,18]:exhibition56[0]==='68'?[0,4,5,13,14]:Number(exhibition56[0])>=66?[13,4,5,16,14]:[5,4,13,16,14]
   perspective52=true
  }
  formation()
@@ -37,6 +37,7 @@ function rehearsal56(){
   meters:Object.fromEntries(j.party.map(i=>[i,2])),casts:{},exodus45:6,log:'전장 체험 · 편성 순서대로 스킬을 사용해 봐. 체험 기록은 저장되지 않아.'}
  army30(f,2,14)
  openPage(8)
+ if(exhibition56[0]==='71')return
  if(Number(exhibition56[0])>=69){hall70();return}
  if(Number(exhibition56[0])>=66){
   const box=byId('skillRoom40')

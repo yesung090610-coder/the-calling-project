@@ -398,7 +398,7 @@ function turnEffects(f,move){
   }
   later(lead-windup,()=>pose40(actor,i,burst,pace))
  }
- if(!reduced&&typeof poseHero56==='function')poseHero56(actor,i,impact,pace,{skill,burst})
+ if(!reduced&&mKind==null&&typeof poseHero56==='function')poseHero56(actor,i,impact,pace,{skill,burst})
  if(!reduced&&!artKey&&mKind==null&&typeof launchImpact56==='function')launchImpact56(stage,actor,aim,{i,hit:impact,pace,skill,awake:burst,support:!damage,win})
  later(lead,()=>{
   if(duo&&!reduced)strike27(stage,v.pair,pace)
@@ -466,6 +466,7 @@ function turnEffects(f,move){
     later(timing47[enemyKey][0],()=>{
      stageAudio47(enemyKey)
      if(move.special)stage.animate([{translate:'0px 0px'},{translate:'0px 4px',offset:.18},{translate:'0px -2px',offset:.46},{translate:'0px 0px'}],{duration:260/pace})
+     if(hit&&!reduced)target.querySelector('.prophet71 .body56')?.animate?.([{transform:'none'},{transform:'translate(-6px,4px) rotate(-14deg)',offset:.24},{transform:'none'}],{duration:385/pace})
      if(hit){number(target,'−'+hit,'#ffa88a');shake(target)}
     })
    }else{

@@ -233,7 +233,7 @@ const companionArt56=(() => {
   const mantle=awake&&!mini?mantle19(i,c)+aura40(i):''
   const halo=star===6&&!mini?halo27(i):''
   const glow=awake&&!mini?'<g class="regal40" aria-hidden="true">'+line('M5 48L11 32M51 17L57 27M5 57L13 60M53 57L57 50','#fff29c',1)+path('M11 9L12 13L16 14L12 15L11 19L10 15L6 14L10 13Z',shine)+'</g>':''
-  const art=draw(i,awake,star,ascended,forged,mini)
+  const art=i===13&&!mini?prophet71(awake):draw(i,awake,star,ascended,forged,mini)
   const html='<svg class="'+(mini?'friend':'traveler')+' champion56" viewBox="'+(mini?'14 1 33 34':'0 0 61 70')+'" role="img" aria-label="'+allies[i][0]+' · '+sig+'" stroke-linejoin="round" stroke-linecap="round" style="--phase56:-'+((i*17)%37)/10+'s">'+halo+mantle+move('scale(.5)',art)+glow+'</svg>'
   memo[slot]={key,html}
   return html

@@ -90,6 +90,7 @@ function renderMoses45(host,actor,target,kind,plague,awake,pace,reduced){
  const g=layer.getContext('2d')
  if(!g){layer.remove();return}
  g.scale(dpr,dpr)
+ if(!reduced&&typeof staff71==='function')staff71(actor,kind,mosesTiming45[kind][1],pace)
  const ctx={g,w,h,ax:a.left-box.left+a.width*.59,ay:a.top-box.top+a.height*.59,
   bx:b.left-box.left+b.width*.51,by:b.top-box.top+b.height*.56,aw:awake}
  if(kind===1&&!reduced&&typeof partSea66==='function'){
