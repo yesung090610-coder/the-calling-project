@@ -64,7 +64,6 @@
 #app .edenUnitHud86 .edenMarks86 i>svg{display:block;flex:none;width:10px;height:10px;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;fill:none}
 #app .edenUnitHud86 .edenMarks86 i>small{font:800 8px/.98 system-ui;color:#fff8ed;margin:0;padding:0}
 #app .edenUnitHud86 .edenMarks86 .edenMore86{font:800 7.5px/11px system-ui}
-#app .edenUnitHud86>small.edenLevel86{color:#fff1cd;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 clamp(8px,2.1cqw,11px)/1.12 system-ui;letter-spacing:0}
 #app .edenUnitHud86[data-down85=true]{opacity:.65}
 #app .stage56 .duel.edenBoard85.edenSwarm83 .enemy17.sealed32:after,
 #app .stage56 .duel.edenBoard85.edenFinal83 .enemy17.sealed32:after{display:none}
@@ -84,4 +83,15 @@
 @media(max-width:520px){
  #app .edenUnitHud86>.edenHpTrack87{height:11px}
  #app .edenHpTrack87>strong.edenHpValue86{font-size:8.5px}
+}
+
+/* Larger type without changing the front/rear slots or bar palette. */
+#app .stage56 .duel.edenBoard85 .unit17>span{display:none}
+#app .edenUnitHud86>small.edenName88{display:block;box-sizing:border-box;width:max-content;max-width:min(92px,19cqw);min-width:0;margin:0;padding:2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:3px;background:#141b24f5;color:#fff8e8;box-shadow:0 1px 2px #0008;font:800 13px/1.03 system-ui;letter-spacing:0}
+#app .edenUnitHud86>.edenHpTrack87{height:15px}
+#app .edenHpTrack87>strong.edenHpValue86{font-size:12px;text-shadow:0 1px 1px #12151a;-webkit-text-stroke:1.8px #12151a;paint-order:stroke fill}
+@media(max-width:520px){
+ #app .edenUnitHud86>.edenHpTrack87{height:13px}
+ #app .edenHpTrack87>strong.edenHpValue86{font-size:10.5px}
+ #app .edenUnitHud86>small.edenName88{font-size:11px}
 }
