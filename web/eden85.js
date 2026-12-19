@@ -35,11 +35,11 @@ function edenMarks86(f,key,id,locked){
 function edenHeadHud86(f,k,id,{name,hp,max,lv,locked=false,end=false}){
  const rows=!end&&hp?edenMarks86(f,k,id,locked):[];
  const desc=rows.map(x=>x.name+(x.turns==null?'':' '+x.turns+'턴 남음')).join(', ');
- return `<div class="edenUnitHud86" data-health85="${k}${id}" data-down85="${!hp}" title="${name} · ${lv}${desc?' · '+desc:''}">${rows.length?`<div class="edenMarks86" aria-label="${desc}" role="img">${rows.slice(0,2).map(x=>`<i style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:''}<progress aria-label="${name} 체력" max="${max}" value="${hp}"></progress><strong class="edenHpValue86" aria-hidden="true">${hp}/${max}</strong><small class="edenLevel86">${lv}</small></div>`;
+ return `<div class="edenUnitHud86" data-health85="${k}${id}" data-down85="${!hp}" title="${name} · ${lv}${desc?' · '+desc:''}">${rows.length?`<div class="edenMarks86" aria-label="${desc}" role="img">${rows.slice(0,2).map(x=>`<i style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:''}<progress class="edenHpSemantic87" aria-label="${name} 체력" max="${max}" value="${hp}"></progress><span class="edenHpTrack87" aria-hidden="true" style="--hp87:${Math.round(100*hp/max)}%"><i></i><strong class="edenHpValue86">${hp}/${max}</strong></span><small class="edenLevel86">${lv}</small></div>`;
 }
 function edenShowHp85(card,value){
  const p=card?.querySelector('progress'),label=card?.querySelector('strong');if(!p||!label)return;
- const n=Math.max(0,Math.min(p.max,value));p.value=n;label.textContent=n+'/'+p.max;card.dataset.down85=String(!n);
+ const n=Math.max(0,Math.min(p.max,value));p.value=n;label.textContent=n+'/'+p.max;card.querySelector('.edenHpTrack87')?.style.setProperty('--hp87',Math.round(100*n/p.max)+'%');card.dataset.down85=String(!n);
 }
 function edenTimeline85(board,v,f){
  const at=key=>board.querySelector(`[data-health85="${key}"]`),todo=new Map(),heals=new Map();
@@ -53,7 +53,7 @@ function edenLanded85(stage,target,f,m,hit,pace){
  if(!hit)return;
  const board=stage.closest('.arena');if(!board)return;
  const id=target.dataset.unit,card=board.querySelector(`[data-health85="a${id}"]`);edenShowHp85(card,f.field.hp[id]);
- card?.querySelector('progress')?.animate?.([{filter:'brightness(1.62)'},{filter:'brightness(1)'}],{duration:410/pace});
+ card?.querySelector('.edenHpTrack87')?.animate?.([{filter:'brightness(1.62)'},{filter:'brightness(1)'}],{duration:410/pace});
  const stamp=document.createElement('span');stamp.className='edenContact85';stamp.setAttribute('aria-hidden','true');stamp.textContent='−'+hit+' HP';stage.append(stamp);
  const a=stage.getBoundingClientRect(),b=target.getBoundingClientRect();stamp.style.left=Math.max(36,Math.min(a.width-36,b.left+b.width/2-a.left))+'px';stamp.style.top=Math.max(28,b.top+b.height*.38-a.top)+'px';
  stamp.animate?.([{transform:'translate(-50%,0) scale(.93)',opacity:.95},{transform:'translate(-50%,-9px) scale(1.05)',opacity:1,offset:.28},{transform:'translate(-50%,-14px)',opacity:0}],{duration:660/pace,fill:'both'});setTimeout(()=>stamp.remove(),665/pace);

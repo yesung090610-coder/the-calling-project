@@ -64,14 +64,24 @@
 #app .edenUnitHud86 .edenMarks86 i>svg{display:block;flex:none;width:10px;height:10px;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;fill:none}
 #app .edenUnitHud86 .edenMarks86 i>small{font:800 8px/.98 system-ui;color:#fff8ed;margin:0;padding:0}
 #app .edenUnitHud86 .edenMarks86 .edenMore86{font:800 7.5px/11px system-ui}
-#app .edenUnitHud86>progress{appearance:none;-webkit-appearance:none;display:block;position:static;inset:auto;width:100%;min-width:0;height:6px;margin:0;padding:0;border:1px solid #14131e;border-radius:2px;overflow:hidden;box-shadow:0 1px 1px #100f17;background:#232431;accent-color:#9ee875}
-#app .edenUnitHud86>progress::-webkit-progress-bar{background:#232431}
-#app .edenUnitHud86>progress::-webkit-progress-value{background:linear-gradient(#c1fa9c,#69b94d)}
-#app .edenUnitHud86>progress::-moz-progress-bar{background:linear-gradient(#c1fa9c,#69b94d)}
-#app .edenUnitHud86 .edenHpValue86{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #app .edenUnitHud86>small.edenLevel86{color:#fff1cd;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 clamp(8px,2.1cqw,11px)/1.12 system-ui;letter-spacing:0}
 #app .edenUnitHud86[data-down85=true]{opacity:.65}
 #app .stage56 .duel.edenBoard85.edenSwarm83 .enemy17.sealed32:after,
 #app .stage56 .duel.edenBoard85.edenFinal83 .enemy17.sealed32:after{display:none}
 #app .depthStage52 .stage56 .duel.crew25.edenBoard85 :is(.unit17.risk17,.enemy17.locked17):before,#app .stage56 .duel.edenBoard85 :is(.unit17.risk17,.enemy17.locked17):before{animation:none;translate:none;position:absolute;top:42%;left:auto;right:-3px;width:9px;height:6px;z-index:3}
 @media(max-width:520px){#app .stage56 .duel.crew25.edenSwarm83.edenBoard85 .foe4{--edenY83:24%}}
+
+/* The native progress remains accessible; the visible fill is independent of generic progress rules. */
+#app .stage56 .duel.edenBoard85 :is(.unit17,.enemy17)>.edenUnitHud86{width:clamp(46px,14cqw,88px)}
+#app .stage56 .duel.edenBoard85 .enemy17>b{display:none}
+#app .edenUnitHud86>.edenHpSemantic87{position:absolute!important;inset:0 auto auto 0!important;width:1px!important;height:1px!important;border:0!important;padding:0!important;margin:0!important;opacity:0;pointer-events:none}
+#app .edenUnitHud86>.edenHpTrack87{display:block;position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;width:100%;height:13px;background:#171c26;border:1px solid #111821;border-radius:4px;box-shadow:0 0 0 1px #dbc8a2,0 2px 4px #000b;line-height:1}
+#app .edenHpTrack87>i{display:block;position:absolute;inset:0 auto 0 0;width:var(--hp87);background:linear-gradient(#b4f67c,#60bb45);border-radius:2px;box-shadow:inset 0 1px #fff8}
+#app .enemy17 .edenHpTrack87>i{background:linear-gradient(#ffba6a,#f36856)}
+#app .foe0 .edenHpTrack87>i{background:linear-gradient(#ffd382,#e7843d)}
+#app .edenHpTrack87>strong.edenHpValue86{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:0;color:white;font:900 10px/1 system-ui;letter-spacing:0;font-variant-numeric:tabular-nums;text-shadow:0 1px 1px #101218,1px 0 #101218,-1px 0 #101218,0 -1px #101218}
+#app .edenUnitHud86[data-down85=true]>.edenHpTrack87{box-shadow:0 0 0 1px #e6ba98}
+@media(max-width:520px){
+ #app .edenUnitHud86>.edenHpTrack87{height:11px}
+ #app .edenHpTrack87>strong.edenHpValue86{font-size:8.5px}
+}
