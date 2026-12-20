@@ -1,12 +1,13 @@
 const rollbackKey='callingLabUndoV1'
-function snapshot(){
+function durableSnapshot126(){return snapshot(progressOnly126(s))}
+function snapshot(game=s){
  const clock=accrue(readTimer(),Date.now())
  clock.since=null
- return JSON.stringify({format:'calling-lab-1',saved:new Date().toISOString(),game:s,clock})
+ return JSON.stringify({format:'calling-lab-1',saved:new Date().toISOString(),game,clock})
 }
 function exportStudy(){
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}))
+ a.href=URL.createObjectURL(new Blob([durableSnapshot126()],{type:'application/json'}))
  a.download='Calling-'+localKey(new Date())+'.json'
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
@@ -138,7 +139,7 @@ async function importStudy(file,undo=false){
  try{
   const pack=validatePack(undo?localStorage.getItem(rollbackKey):await file.text())
   if(!confirm('저장된 '+Object.keys(pack.game.days).length+'일의 기록으로 현재 게임과 공부 시간을 교체할까? 복원 직전 상태는 한 번 되돌릴 수 있어.'))return
-  const before=snapshot(),game=JSON.stringify(pack.game),clock=JSON.stringify(pack.clock)
+  const before=durableSnapshot126(),game=JSON.stringify(restoredProgress126(pack.game)),clock=JSON.stringify(pack.clock)
   localStorage.setItem(rollbackKey,before)
   try{localStorage.setItem(clockKey,clock);localStorage.setItem('callingLabV1',game)}
   catch(e){localStorage.setItem(clockKey,JSON.stringify(JSON.parse(before).clock));throw e}

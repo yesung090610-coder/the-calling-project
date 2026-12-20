@@ -1,4 +1,4 @@
-#app .duel>.edenSkill93{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:7;pointer-events:none;contain:layout paint}
+#app .duel>.edenSkill93{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:7;pointer-events:none;object-fit:fill;object-position:center;image-rendering:auto;contain:layout paint}
 @media(prefers-reduced-motion:reduce){#app .duel>.edenSkill93{display:none}}
 @media(prefers-reduced-motion:no-preference){
  #app .edenSerpentRig92[data-eden-style95="coil"][data-serpent-motion="warn"] .edenRigNeck92{animation-name:edenNeckBrace95}

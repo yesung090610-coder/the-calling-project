@@ -13,7 +13,7 @@ function cloudPanel(){
 }
 function rememberSync(){localStorage.setItem(syncKey,JSON.stringify(meta))}
 function localData(){
- return JSON.stringify({format:'calling-lab-1',game:s,clock:readTimer()})
+ return JSON.stringify({format:'calling-lab-1',game:progressOnly126(s),clock:readTimer()})
 }
 function dirtyCloud(){
  if(!readyCloud||lockedTab)return
@@ -34,8 +34,8 @@ function checkRemote(data){
  return pack
 }
 function installCloud(row){
- const {game,clock}=checkRemote(row.payload)
- if(localStorage.getItem(gameKey))localStorage.setItem(rollbackKey,snapshot())
+ const pack=checkRemote(row.payload),game=restoredProgress126(pack.game),clock=pack.clock
+ if(localStorage.getItem(gameKey))localStorage.setItem(rollbackKey,durableSnapshot126())
  localStorage.setItem(clockKey,JSON.stringify(clock))
  localStorage.setItem(gameKey,JSON.stringify(game))
  s=game;selectedGear=null
@@ -85,7 +85,7 @@ async function pullCloud(first=false){
   if(row.payload&&row.rev!==meta.rev){
    checkRemote(row.payload)
    if(hasLocal&&(meta.pending||!meta.rev)){conflict(row);return}
-   if(!first&&(document.activeElement?.matches('input,textarea,select')||document.querySelector?.('dialog[open],.arena[aria-busy=true]')))return
+   if(!first&&(battleFight105()||document.activeElement?.matches('input,textarea,select')||document.querySelector?.('dialog[open],.arena[aria-busy=true]')))return
    installCloud(row)
    if(!first)go(tab)
   }else if(!row.rev&&meta.rev){checkedAccount=false;throw Error()}
@@ -138,6 +138,12 @@ async function bootGame(){
   root.inert=true
  })
  document.addEventListener('visibilitychange',()=>{if(!document.hidden||meta.pending)syncNow()})
- window.addEventListener('pagehide',()=>{if(meta.pending)syncNow()})
+ let leftPage126=false;
+ window.addEventListener('pagehide',()=>{
+  // A browser Back/Forward cache can retain the entire JS heap, unlike a reload.
+  const f=s.journey?.fight;if(f){leftPage126=true;stopBattle105(f);journey().fight=null;battleExitPending105=null;}
+  if(meta.pending)syncNow()
+ })
+ window.addEventListener('pageshow',e=>{if(e.persisted&&leftPage126)location.reload()})
  setInterval(()=>{if(!document.hidden)syncNow()},30000)
 }

@@ -1,6 +1,7 @@
 // One GPU surface. Text and vector artwork are rasterized into an offscreen atlas.
 let world59,activeCanvas63
 function launch59(start='shop'){
+ if(leavingBattle126(()=>{go(9);launch59(start)}))return
  if(world59){world59(start);return}
  const screen=document.createElement('canvas'),sheet=document.createElement('canvas'),c=sheet.getContext('2d')
  activeCanvas63=screen

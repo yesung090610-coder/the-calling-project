@@ -10,7 +10,6 @@ function canvasPage63(t){
 function openPage(t){
  if(canvasPage63(t)&&typeof document.createElement==='function'&&typeof window.requestAnimationFrame==='function'&&!document.querySelector('dialog[open]')){
   if(lockedTab)return
-  autoTarget=null
   return launch59(t)
  }
  go(t)

@@ -81,23 +81,31 @@ function edenEnding84(f){
  const wings=(x,flip)=>`<g transform="translate(${x} 0) scale(${flip} 1)"><path d="M6 89Q23 40 91 39Q82 56 47 73L79 67Q58 92 26 95L58 94Q41 108 27 106L15 138Z" fill="#8aaf94" stroke="#d4dfb2" stroke-width="2"/><path d="M13 92Q39 67 81 44M22 99Q46 83 74 71M24 107l30-10" fill="none" stroke="#fbeca8" stroke-opacity=".75" stroke-width="2"/><path d="M12 71Q29 70 33 93L30 144H-12l3-51Z" fill="#35465b" stroke="#9a9d91" stroke-width="2"/><path d="M-7 84Q8 100 28 88L24 104 8 114 -7 104Z" fill="#b6b18d"/><path d="M1 59Q12 44 21 60L18 76 10 81 2 75Z" fill="#d5ad88" stroke="#564e52" stroke-width="2"/><ellipse cx="10" cy="56" rx="16" ry="6" fill="none" stroke="#ebd895" stroke-width="2.5"/></g>`;
  return `<aside class="edenEnd84" aria-label="에덴 동쪽을 지키는 그룹들과 불칼"><svg viewBox="0 0 400 168" role="img" aria-label="동산 문 바깥으로 이어지는 길과, 생명나무로 가는 길을 지키는 그룹들"><defs><linearGradient id="eden-end-bg84" x2="0" y2="1"><stop stop-color="#142629"/><stop offset="1" stop-color="#4f593a"/></linearGradient><radialGradient id="eden-end-glow84"><stop stop-color="#ffdc83" stop-opacity=".8"/><stop offset=".85" stop-color="#eda661" stop-opacity="0"/></radialGradient></defs><rect width="400" height="168" fill="url(#eden-end-bg84)"/><circle cx="200" cy="79" r="80" fill="url(#eden-end-glow84)"/><path d="M148 126V64Q200 20 252 64V126M149 125H251M162 123V67Q200 32 238 67V123" fill="none" stroke="#c9b47c" stroke-width="5"/><path d="M183 123L125 168H280l-63-45Z" fill="#9f8462" opacity=".59"/>${wings(95,1)}${wings(305,-1)}<circle cx="200" cy="89" r="36" fill="none" stroke="#ea9c54" stroke-dasharray="13 6 4 7" opacity=".62"/><g class="edenSword84"><path d="M200 51l10 16-5 31h-10l-5-31Z" fill="#fff1ae" stroke="#f29b43" stroke-width="3"/><path d="M193 106Q182 89 193 81q-1-13 6-22l-3 12 6 8 4-13q18 24 1 39" fill="none" stroke="#ffac66" stroke-width="2"/><path d="M187 99h26m-13 0v14" stroke="#ffe386" stroke-width="4" stroke-linecap="round"/></g></svg><div><small>에필로그 · 창세기 3:22–24</small><h3>닫힌 동산, 동쪽으로</h3><p>하나님은 사람을 동산 밖으로 내보내셨어. 동쪽에는 그룹들과 사방으로 도는 불칼을 두어 생명나무로 가는 길을 지키게 하셨어.</p><small>그룹들은 전투 상대가 아니야.</small></div></aside>`;
 }
+function plantCaster126(f,m){
+ const alive=slots=>slots.filter(k=>f.field.escorts[k-1]>0);
+ const front=alive([1,2,3]),rear=alive([4,5,6]),wanted=plantKey101(m),melee=wanted==='vine'||wanted==='thorn';
+ const preferred=melee?front:rear,ids=preferred.length?preferred:melee?rear:front;
+ if(!ids.length)return null;
+ const key=preferred.length?wanted:melee?'dart':edenKitWave107(f)===1?'vine':'thorn';
+ const k=ids.includes(m.edenSource84)?m.edenSource84:ids[melee?0:ids.length-1];
+ return {key,k};
+}
 function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
  if(m.stopped){edenSyncVenom96(stage,f,m);return;}
- const p=m.edenPattern84,swarm=edenSwarm83(f),source=swarm?(stage.querySelector(`[data-enemy="${p==='rain'&&m.edenCut?([1,2,3].find(k=>f.field.escorts[k-1]>0)??m.edenAnchor):m.edenSource84}"]:not([hidden])`)||(p==='rain'||p==='dart'?edenRear84(f).map(k=>stage.querySelector(`[data-enemy="${k}"]:not([hidden])`)).find(Boolean):null)||major):major;
+ const p=m.edenPattern84,swarm=edenSwarm83(f),source=major;
  const gaze=p==='gaze'&&!m.edenCut,coil=p==='coil';
  const kit=edenKit93(f)&&!m.edenCut;
  const at=edenContact101(f,m);
  if(swarm){
-  const key=plantKey101(m),melee=key==='vine'||key==='thorn';
-  const usable=el=>el?.querySelector('.edenFrontArt84.bramble116')&&f.field.escorts[Number(el.dataset.enemy)-1]>0;
-  const living=melee&&(usable(source)?source:[1,2,3].map(k=>stage.querySelector('[data-enemy="'+k+'"]')).find(usable));
-  const lash=living?brambleLash116(stage,living,target,pace,at,key):null;
-  const strike=lash??plantFx101(stage,source,target,key,pace);
+  const cast=plantCaster126(f,m);
+  const who=cast&&stage.querySelector('[data-enemy="'+cast.k+'"]:not([hidden])');
+  const melee=cast&&(cast.key==='vine'||cast.key==='thorn');
+  const strike=who&&(melee?brambleLash116(stage,who,target,pace,at,cast.key):plantFx101(stage,who,target,cast.key,pace));
   later(at,()=>{
    strike?.(hit>0);
    if(!hit)return;
    edenLanded85(stage,target,f,m,hit,pace);
-   if(!lash)shake(target);
+   if(!melee)shake(target);
   });
   return;
  }

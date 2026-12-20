@@ -35,8 +35,8 @@ vm.runInContext(`(()=>{
  battlePulse105({closest:()=>true},node,800);
  assert.equal(battleSoundOut105({destination:{},createGain:()=>out}),out)
  arenaExit56();assert(prompt.open&&battleExitPending105.fight===f)
- const snapshot=JSON.stringify(f);
- arenaExit56();advanceAuto();assert.equal(acts,0);assert.equal(JSON.stringify(j.fight),snapshot)
+ const captured=JSON.stringify(f);
+ arenaExit56();advanceAuto();assert.equal(acts,0);assert.equal(JSON.stringify(j.fight),captured)
  closeBattleExit105(false);assert(!prompt.open&&j.fight===f&&fastMode&&autoEnabled38)
  assert(timers.has(originalId));assert(nextTurn>=Date.now()+400)
  nextTurn=0;advanceAuto();assert.equal(acts,1)
@@ -57,5 +57,15 @@ vm.runInContext(`(()=>{
  closeBattleExit105(false);assert(j.fight===depth&&tab===8)
  requestBattleExit105('origin');closeBattleExit105(true)
  assert.equal(j.fight,null);assert.equal(tab,3);assert.equal(wallet(),paid)
+ // Active fights never leave RAM via local, cloud, export or a legacy restore.
+ mission('story',0);const live=j.fight;live.turn=3;save();
+ assert.equal(j.fight,live);for(const g of [JSON.parse(memory.get(gameKey)),JSON.parse(localData()).game,JSON.parse(durableSnapshot126()).game])assert.equal(g.journey.fight,null);
+ const prior=snapshot(s);const pack=validatePack(prior);assert.equal(pack.game.journey.fight.turn,3);
+ const oldWallet=wallet();assert.equal(restoredProgress126(pack.game).journey.fight,null);
+ openPage(0);assert(prompt.open&&j.fight===live);closeBattleExit105(false);assert(tab===8&&j.fight===live);
+ const cue=battleLater105(live,80,()=>{throw Error('orphan')});
+ openPage(0);closeBattleExit105(true);assert.equal(tab,0);assert.equal(j.fight,null);assert(!timers.has(cue));assert.equal(wallet(),oldWallet);
+ go(9);assert(!court20().includes('전투 복귀'));
+ console.log('PASS filtered device/cloud/export, legacy import, alternate navigation cancel/confirm, no reward mutation');
  console.log('PASS real story and dungeon exit, no late rewards, auto suspension and resumption, cancel, timer/VFX/audio cleanup, saved fight cleared, Eden BGM and re-entry')
 })()`,ctx)

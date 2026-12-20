@@ -42,7 +42,7 @@ function startStoryRetry113(target){
  else enterRegion110(chapter,stage);
  if(!journey().fight)return false;
  rememberStoryRetry113(null);
- // A refresh during the loading screen should resume the new, not the old fight.
+ // Persist route progress; the replacement fight is only held in memory.
  migrate25();save();
  return true;
 }

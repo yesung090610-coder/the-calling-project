@@ -4,9 +4,9 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
  if(!stage||!source||!target||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const box=stage.getBoundingClientRect(),rig=source.querySelector('.bramble116'),body=target.querySelector('svg.traveler')||target;
  if(!rig||!box.width||!box.height)return;
- const pt=(el,x,y)=>{const r=el.getBoundingClientRect();return [r.left-box.left+r.width*x,r.top-box.top+r.height*y]};
+ const pt=(el,x,y,v)=>{const r=el.getBoundingClientRect();return [(r.left+r.width*x-v.left)*box.width/(v.width||box.width),(r.top+r.height*y-v.top)*box.height/(v.height||box.height)]};
  const heart=rig.querySelector('.pulse122'),tone=heart?.getAttribute?.('fill')&&rig.querySelector('stop[offset=".34"]')?.getAttribute('stop-color')
- const a=heart?pt(heart,.5,.5):pt(rig,.48,.68),b=pt(body,.5,.60),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,dir=dx<0?-1:1;
+ const a=heart?pt(heart,.5,.5,box):pt(rig,.48,.68,box),b=pt(body,.5,.60,box),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,dir=dx<0?-1:1;
  const form=Number(rig.dataset?.form)
  const rake=key==='thorn',half=Math.min(rake?45:38,Math.max(14,len*(rake?.30:.22))),edge=Math.max(1.8,Math.min(3.8,box.width*.0055));
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');if(!g)return;
@@ -30,15 +30,18 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
  const seg=(x,y,u,v,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()};
  function frame(now){
   const age=land===null?null:(now-land)*pace/tail, q=age===null?null:landed?cl((age-hold)/(1-hold)):age, t=land===null?Math.min(.999,Math.max(0,(now-start)*pace/contactMS)):1;
-  if(!stage.isConnected||!canvas.isConnected||q!==null&&q>=1||q===null&&(now-start)*pace>contactMS+450){end();return}
+  if(!stage.isConnected||body.isConnected===false||rig.isConnected===false||!canvas.isConnected||q!==null&&q>=1||q===null&&(now-start)*pace>contactMS+450){end();return}
   g.clearRect(0,0,box.width,box.height);g.save();g.lineJoin=g.lineCap='round';
   if(q===null){
    // A closing pair of ember-red arcs warns only the real target. No screen flash.
    const intensity=Math.sin(Math.PI*t)**.7,r=edge*(6.4-3.4*t);
    for(let i=0;i<2;i++){g.beginPath();g.strokeStyle='rgba(255,128,88,'+intensity*.9+')';g.lineWidth=edge*.65;g.arc(...b,r,Math.PI*(i+.12),Math.PI*(i+.85));g.stroke()}
   }
-  if(heart&&q===null&&t<release){
-   const pos=pt(heart,.5,.5);a[0]=pos[0];a[1]=pos[1]
+  // Both actors can still be returning from their authored moves. Track their
+  // present positions through contact; thereafter retain the actual hit point.
+  if(q===null||age===0){
+   const view=stage.getBoundingClientRect(),from=heart?pt(heart,.5,.5,view):pt(rig,.48,.68,view),to=pt(body,.5,.60,view);
+   a[0]=from[0];a[1]=from[1];b[0]=to[0];b[1]=to[1];
   }
   const vx=b[0]-a[0],vy=b[1]-a[1]
   const delay=release,extend=cl((t-delay)/(1-delay)),reach=q===null?(.075+extend**(rake?2.2:1.8)*.925):1-out(q),bend=q===null?.95-.75*extend: .20+q*.72;

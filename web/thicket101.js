@@ -142,7 +142,7 @@ function plantFx101(stage,source,target,key,pace){
  if(!plants101[key]||!source||!target||matchMedia('(prefers-reduced-motion:reduce)').matches)return
  const [,hit,tail]=plants101[key],box=stage.getBoundingClientRect(),w=box.width,h=box.height
  if(!w||!h)return
- const point=(el,f)=>{const b=el.getBoundingClientRect();return [b.left-box.left+b.width/2,b.top-box.top+b.height*f]}
+ const point=(el,f)=>{const b=el.getBoundingClientRect(),r=stage.getBoundingClientRect();return [(b.left+b.width/2-r.left)*w/(r.width||w),(b.top+b.height*f-r.top)*h/(r.height||h)]}
  const flower=key==='dart'||key==='rain',rain=key==='rain'
  const crown=flower&&source.querySelector('.edenThistle84 .edenFlower84:last-child')
  const src=crown?point(crown,.36):point(source.querySelector('.edenArt82')||source,.39)
@@ -182,6 +182,7 @@ function plantFx101(stage,source,target,key,pace){
  function frame(now){
   const age=contact===null?null:Math.max(0,(now-contact)*pace/tail)
   if(!stage.isConnected||age>=1||age===null&&(now-start)*pace>hit+220){close();return}
+  if(age===null||age===0){const live=point(art,key==='vine'?.84:.55);dst[0]=live[0];dst[1]=live[1]}
   g.clearRect(0,0,w,h)
   const progress=age===null?Math.min(.998,Math.max(0,(now-start)*pace/hit)):1
   if(bud&&!volley&&progress<.86){
@@ -204,14 +205,15 @@ function plantFx101(stage,source,target,key,pace){
 function plantPreview101(key){
  const stage=document.querySelector('.arena .duel')
  if(!stage||!plants101[key]||stage.closest('[aria-busy=true]')||stage.querySelector('.edenSkill93'))return
- const source=stage.querySelector('[data-enemy]:not([hidden]) '+(key==='rain'||key==='dart'?'.edenRearArt84':'.edenFrontArt84'))?.closest('[data-enemy]')||stage.querySelector('[data-enemy]:not([hidden]) .edenArt82')?.closest('[data-enemy]')
+ const source=stage.querySelector('[data-enemy]:not([hidden]) '+(key==='rain'||key==='dart'?'.edenRearArt84':'.edenFrontArt84'))?.closest('[data-enemy]')
+ if(!source)return
  const target=stage.querySelector('.unit17:not(.down17)')
- const pace=fastMode?2:1,lash=(key==='vine'||key==='thorn')&&source?.querySelector('.edenFrontArt84.bramble116')?brambleLash116(stage,source,target,pace,plants101[key][1],key):null,contact=lash??plantFx101(stage,source,target,key,pace)
+ const pace=fastMode?2:1,contact=key==='vine'||key==='thorn'?brambleLash116(stage,source,target,pace,plants101[key][1],key):plantFx101(stage,source,target,key,pace)
  if(contact)battleLater105(battleFight105(),plants101[key][1]/pace,()=>{if(stage.isConnected)contact(true)})
 }
 function edenContact101(f,m){
  const p=m.edenPattern84
- if(edenSwarm83(f))return plants101[plantKey101(m)]?.[1]??335
+ if(edenSwarm83(f))return plants101[plantCaster126(f,m)?.key]?.[1]??335
  if(edenKit93(f)&&!m.edenCut&&edenFilm95[p])return edenFilm95[p][0]
  return p==='fruit'?700:p==='gaze'&&!m.edenCut?540:p==='coil'?510:320
 }

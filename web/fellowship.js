@@ -301,6 +301,10 @@ function act(i,skill=false,pair=-1,moses=null){
  f.turn++
  if(dungeon26(f)&&f.depth===0&&!beforeFinal44(f)&&waveTurn44(f)>=12&&f.enemy){for(const n of j.party)f.field.hp[n]=0;f.hp=0;name+=' · 시간 초과'}
  f.log=name+' · 피해 '+damage+(heal?' · '+(heals.length>1?'아군 '+heals.length+'명':allies[heals[0].n][0])+' HP +'+heal:'')+(hit?' · '+allies[target][0]+' HP −'+hit:'')
+ if(edenSwarm83(f)&&!move.stopped){
+  const cast=plantCaster126(f,move);
+  if(cast&&cast.key!==plantKey101(move))move.name=plants101[cast.key][0];
+ }
  const answer=f.enemy?fightName(f)+" · "+(move.stopped?(entering?"2페이즈 전환":"기절"):(move.special?"✦ ":"평타 ")+move.name)+" → "+allies[target][0]:""
  if(answer)f.log+=" · "+answer
  f.summary={answer,name,pair,weakness:weak,damage,heal,hit,resisted,absorbed:f.enemy&&!move.stopped?Math.min(counter,b)+result.blocked:0,procs,patient,exposed:target,mark:target35??mark,hits,heals,entering,burst,skill,i,land:!!land}

@@ -53,7 +53,7 @@ function paintIcon75(c,img,n,x,y,size){
  return true
 }
 function court20(){
- const f=journey().fight,k=progression().chapter,now=chapters[k]
+ const k=progression().chapter,now=chapters[k]
  const [ref,line]=verses[day.v].split('|')
  const action=(kind,label,attrs)=>`<button class="charm20" ${attrs}><i>${emblem75(kind)}</i><span>${label}</span></button>`
  return `<div class="sanctum20">
@@ -72,7 +72,7 @@ function court20(){
  ${action(7,'전장 체험',`onclick="location.href='/?arena=58'"`)}</div>
  <div class="worldNav20">
  <div><button onclick="openPage(5)">${emblem75(10)}<span>학습 기록</span></button><button onclick="openPage(2)">${emblem75(11)}<span>노트</span></button></div>
- <button class="journey20" onclick="depart21()"><small>${f?region(f):now?(k+1)+'장 · '+now[0]:'열두 장 완주'}</small><b>${f?f.hp&&f.enemy?'전투 복귀':'결과 보기':'모험 시작'}</b></button>
+ <button class="journey20" onclick="depart21()"><small>${now?(k+1)+'장 · '+now[0]:'열두 장 완주'}</small><b>모험 시작</b></button>
  <div><button onclick="openRoute21(10)">${emblem75(12)}<span>스토리</span></button><button onclick="openPage(11)">${emblem75(0)}<span>동료 성장</span></button></div></div>
  <button class="weather20" popovertarget="sky20" aria-label="풍경과 파티 정보">${icon20('view')}<span>풍경</span></button>
  ${scroll20('sky20','예루살렘',lobbyBar19()+linkStrip()+'<button onclick="openPage(12)">동료 편성</button>')}
@@ -125,9 +125,7 @@ function openRoute21(target){
 }
 function depart21(){
  if(crossing21||lockedTab||tab!==9)return
- const f=journey().fight,k=progression().chapter,c=chapters[k],target=f?8:10
- if(f&&(!f.hp||!f.enemy))return openPage(target)
- routeGate21({title:f?region(f):c?c[0]:'열두 장의 여정',
- subtitle:f?'전투 복귀':c?'제 '+(k+1)+' 장':'모험의 기록',
- detail:f?fightName(f):c?c[2]+'　·　'+c[4]:'예루살렘'},()=>openPage(target))
+ const k=progression().chapter,c=chapters[k]
+ routeGate21({title:c?c[0]:'열두 장의 여정',subtitle:c?'제 '+(k+1)+' 장':'모험의 기록',
+ detail:c?c[2]+'　·　'+c[4]:'예루살렘'},()=>openPage(10))
 }

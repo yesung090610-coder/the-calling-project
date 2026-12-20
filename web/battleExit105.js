@@ -50,6 +50,24 @@ function stopBattle105(f){
  for(const motion of board?.getAnimations?.({subtree:true})??[])motion.cancel();
  autoTarget=null;manualAim38=null;selected43=null;nextTurn=0;
 }
+// Persist progression, not the transient battle. Never mutate the live object when saving.
+function progressOnly126(game){
+ if(!game?.journey?.fight)return game;
+ return {...game,journey:{...game.journey,fight:null}};
+}
+// Old saves may contain a battle. Preserve route entitlements from older versions,
+// but never restore its HP, turn, timers, or result modal.
+function restoredProgress126(game){
+ const f=game?.journey?.fight;
+ if(!f)return game;
+ if(game.progress){edenMigrate106(game.progress,f);regionMigrate110(game.progress,f);}
+ return progressOnly126(game);
+}
+function leavingBattle126(continueTo){
+ if(exhibition56||!battleFight105())return false;
+ requestBattleExit105(continueTo);
+ return true;
+}
 function finishBattleExit105(f,destination){
  const j=journey();
  if(!f||j.fight!==f)return;
@@ -60,6 +78,7 @@ function finishBattleExit105(f,destination){
  // Rehearsals are in memory only and cannot overwrite an account save.
  save();
  if(exhibition56){location.href='/';return;}
+ if(typeof destination==='function'){destination();return;}
  if(destination!=='origin'){openPage(9);return;}
  if(tower27(f)){openPage(3);return;}
  if(dungeon26(f)){gate26=f.depth;openPage(3);return;}
