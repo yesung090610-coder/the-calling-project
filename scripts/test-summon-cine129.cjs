@@ -24,6 +24,8 @@ assert.equal(ns.summonSilhouette129(dup,false,false).includes('<path'),true);
 assert.equal(ns.summonSilhouette129(dup,false,true).includes('summonFolio129'),true);
 const gear={title:'전설 · 새벽의 검',rank:4,note:'무기고에 추가',art:'<svg class="relic" viewBox="0 0 32 38"><path d="..."/></svg>',tone:'#ffbb55'};
 assert.equal(ns.summonSilhouette129(gear,true,false),gear.art);
+assert.equal(ns.summonPortrait129(gear.art),gear.art,'native item dimensions unchanged');
+assert(ns.summonPortrait129(fresh.art).includes('summonPortrait129'), 'atlas-only art gets a fixed aspect fallback');
 const markup=ns.summonSummary129(rows,dup,false,false,true,ns.summonTime129('crown',true));
 assert.equal((markup.match(/<li /g)||[]).length,10);
 assert.equal((markup.match(/summonLead129/g)||[]).length,1,'equal top rows use a single lead frame');

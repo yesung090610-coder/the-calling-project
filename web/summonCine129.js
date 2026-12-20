@@ -45,15 +45,20 @@ function summonLabel129(title){
  const at=String(title).indexOf(' · ');
  return at<0?{badge:'',name:String(title)}:{badge: String(title).slice(0,at),name:String(title).slice(at+3)};
 }
+function summonPortrait129(art){
+ // The authored companion card is a CSS atlas. A quiet, fixed-ratio seal
+ // under it holds the frame while the image decodes or if it cannot load.
+ return /^<span class="hero24(?: |")/.test(art)?'<span class="summonPortrait129">'+art+'</span>':art;
+}
 function summonCard129(r,n,lead,gear,stagger){
  const {badge,name}=summonLabel129(r.title);
  return '<li class="summonCard129'+(lead?' summonLead129':'')+'" style="--cardtone129:'+summonTone129(r.tone)+';--order129:'+n+';--spread129:'+stagger+'ms">'+
- '<div class="summonCardArt129" aria-hidden="true">'+r.art+'</div><div class="summonCardCopy129"><span class="summonRank129">'+esc(badge)+'</span>'+
+ '<div class="summonCardArt129" aria-hidden="true">'+summonPortrait129(r.art)+'</div><div class="summonCardCopy129"><span class="summonRank129">'+esc(badge)+'</span>'+
  '<b>'+esc(name)+'</b><small>'+esc(r.note)+'</small></div></li>';
 }
 function summonSummary129(list,best,gear,demo,many,time){
  const {badge,name}=summonLabel129(best.title),sum=summonRecap129(list,gear);
- if(!many)return '<section class="summonSingle129" aria-label="소환 결과"><div class="summonDisplay129" aria-hidden="true">'+best.art+'</div>'+
+ if(!many)return '<section class="summonSingle129" aria-label="소환 결과"><div class="summonDisplay129" aria-hidden="true">'+summonPortrait129(best.art)+'</div>'+
  '<div class="summonPrize129"><span class="summonRank129">'+esc(badge)+'</span><h3>'+esc(name)+'</h3><p>'+esc(best.note)+'</p></div></section>';
  const ledger=demo?null:gear?'무기고에 장비 '+list.length+'개 추가':[
   sum.fresh&&'새 동료 '+sum.fresh+'명',sum.dup&&'중복 '+sum.dup+'장',
