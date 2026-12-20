@@ -1,0 +1,40 @@
+#app .stage56 .duel>.garden122{overflow:hidden;background:#202721;filter:none;isolation:isolate}
+#app .garden122>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;object-fit:fill;display:block}
+#app .garden122 .land122{filter:brightness(calc(1 - var(--shade)))}
+#app .garden122 .veil122{position:absolute;inset:0;background:linear-gradient(#10142142,transparent 27%,#11111514 80%,#12102270),radial-gradient(ellipse at 50% 64%,transparent 42%,rgb(42 6 30 / calc(.25 * var(--blight))))}
+#app .garden122 :is(.night122,.dawn122),.fallen122{opacity:0;transition:opacity 1.12s ease-in-out}
+#app .edenDusk96 .garden122 .night122,#app .edenDusk96 .fallen122,#app .garden122.restored122 .dawn122{opacity:1}
+#app .garden122.restored122~.edenAmbient96{opacity:0}
+#app .duel:has(.garden122)>:is(.air56,.stagePlate52,.mist52,.ground52,.foreground52){display:none}
+#app .duel>.gauge122{position:absolute;top:4%;left:50%;translate:-50% 0;z-index:3;pointer-events:none;border-block:1px solid #d5b1798a;padding:5px 22px;color:#ffefd3;font:700 clamp(10px,1.35cqw,15px) serif;background:linear-gradient(90deg,transparent,#13111ee8 14% 86%,transparent);white-space:nowrap}
+#app .gauge122 b{color:#ffbd85}
+#app .pure122 b{color:#abffbe}
+.garden122 .motes122 i{position:absolute;width:4px;height:4px;border-radius:90% 10%;background:#fffab4;box-shadow:0 0 6px #ffdd81;pointer-events:none}
+.gardenArt3 .motes122 i{background:#f0beff;box-shadow:0 0 6px #c063fb}
+:is(.gardenArt4,.gardenArt5,.gardenArt6:not(.restored122)) .motes122 i{background:#ffb78f;box-shadow:0 0 7px #ff6035}
+#app .stage56 .duel.crew25.edenBoard85 .enemy17>svg.plant122{opacity:1;filter:drop-shadow(0 2px 2px #110b15ad) drop-shadow(0 -1px 1px #fff2bf52)}
+#app .stage56 .duel.crew25.edenBoard85 .sealed32>svg.plant122{opacity:.92;filter:drop-shadow(0 2px 3px #171625)}
+#app .stage56 .duel.crew25.edenBoard85 .enemy17>svg:is(.type16,.type15){scale:1.14;transform-origin:50% 90%}
+#app .stage56 .duel.crew25.edenFinal83 .foe0>svg.serpent122{width:min(39cqh,28cqw);height:min(39cqh,28cqw);filter:drop-shadow(0 4px 3px #08091089) drop-shadow(0 0 2px #ffdfa4b0)}
+.serpent122 .edenRigNeck92{transform-origin:46% 20%}
+.serpent122 .edenRigFace92{transform-origin:44% 22%}
+.serpent122 .edenRigJaw92{transform-origin:40% 28%}
+.serpent122 .edenRigTail92{transform-origin:77% 89%}
+.edenDusk96 .serpent122 .iris120 ellipse{fill:#ff581b}
+.grow122,.pulse122{transform-box:fill-box;transform-origin:50% 94%}
+.pulse122{transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+ .garden122 .motes122 i{animation:drift122 8s ease-in-out infinite}
+ .garden122.restored122 .dawn122{animation:dawn122 1.2s ease-out both}
+ .garden122.restored122~.foe0{animation:depart122 .85s ease-out forwards}
+ .plant122 .grow122{animation:breathe122 3.7s ease-in-out infinite}
+ .plant122 .pulse122{animation:pulse122 1.8s ease-in-out infinite alternate}
+ .enemy17:nth-child(even) .grow122{animation-delay:-1.6s}
+ .enemy17:nth-child(3n) .grow122{animation-delay:-2.4s}
+ @keyframes drift122{0%,100%{opacity:0;transform:translate(0,16px)}45%{opacity:.85}90%{transform:translate(26px,-76px) rotate(230deg)}}
+ @keyframes dawn122{from{opacity:0}to{opacity:1}}
+ @keyframes depart122{60%{opacity:1}to{opacity:0}}
+ @keyframes breathe122{0%,100%{transform:none}45%{transform:skewX(-2deg) scaleY(1.028)}75%{transform:skewX(1deg)}}
+ @keyframes pulse122{from{opacity:.15;scale:.72}to{opacity:.9;scale:1.12}}
+}
+@media(prefers-reduced-motion:reduce){#app .garden122 img,.fallen122{transition:none}.restored122~.foe0{visibility:hidden}}

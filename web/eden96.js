@@ -31,7 +31,7 @@ function edenVenomPulse96(stage,target,pace){
 function corruption121(layer,stage,boss,pace){
  const art=boss?.querySelector('.edenSerpentRig92')?.getBoundingClientRect()
  if(!art?.width||!art.height||typeof apple121!=='function')return
- const box=stage.getBoundingClientRect(),[x,y]=apple121(art,box)
+ const box=stage.getBoundingClientRect(),[x,y]=stage.querySelector?.(".garden122")?[box.width*.624,box.height*.26]:apple121(art,box)
  const radius=Math.hypot(Math.max(x,box.width-x),Math.max(y,box.height-y))
  const seed=document.createElement('div')
  seed.className='seed121'

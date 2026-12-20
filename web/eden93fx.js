@@ -10,7 +10,7 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
  if(!marks.length)return;
  const coil=pattern==='coil',fruit=pattern==='fruit',size=clamp(w*.102,31,79),rgb=coil?'231,154,77':fruit?'213,151,250':'190,223,94',white=coil?'#fff0c9':fruit?'#fff1ff':'#f6ffd3';
  const rig=source.querySelector?.('.edenSerpentRig92'),art=rig?.getBoundingClientRect(),pic=art?.width>0&&art?.height>0;
- const from=pic&&fruit&&typeof apple121==='function'?apple121(art,b):pic?[clamp(art.left-b.left+art.width*(coil?.59:.275),14,w-14),clamp(art.top-b.top+art.height*(coil?.89:.429),24,h-13)]:point(source,coil?.83:.45);
+ const from=fruit&&stage.querySelector?.(".garden122")?[w*.624,h*.26]:pic&&fruit&&typeof apple121==='function'?apple121(art,b):pic?[clamp(art.left-b.left+art.width*(coil?.59:.275),14,w-14),clamp(art.top-b.top+art.height*(coil?.89:.429),24,h-13)]:point(source,coil?.83:.45);
  const to=marks[0],partyX=marks.reduce((a,p)=>a+p[0],0)/marks.length;
  const canvas=document.createElement('canvas'),dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1150000/(w*h)));
  canvas.className='edenSkill93';canvas.dataset.edenPattern93=pattern;canvas.setAttribute('aria-hidden','true');

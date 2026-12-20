@@ -65,8 +65,9 @@ function edenCineBody99(stage,source,rig,to,kind){
  const rect=rig.getBoundingClientRect(),b=stage.getBoundingClientRect();
  if(rect.width<1||rect.height<1||!b.width)return null;
  const svgNS='http://www.w3.org/2000/svg',node=sel=>document.createElementNS(svgNS,sel);
- const scale=Math.min(rect.width/875,rect.height/1024), ox=rect.left-b.left+(rect.width-875*scale)/2-95*scale,oy=rect.top-b.top+(rect.height-1024*scale)/2;
- const world=(x,y)=>[ox+x*scale,oy+y*scale], root=kind==='bite'?world(503,309):world(639,935),rest=kind==='bite'?world(330,453):world(524,966);
+ const fresh=rig.classList?.contains("serpent122"),view=fresh?1024:875;
+ const scale=Math.min(rect.width/view,rect.height/1024), ox=rect.left-b.left+(rect.width-view*scale)/2-(fresh?0:95)*scale,oy=rect.top-b.top+(rect.height-1024*scale)/2;
+ const world=(x,y)=>[ox+x*scale,oy+y*scale], root=fresh?(kind==='bite'?world(475,192):world(793,904)):kind==='bite'?world(503,309):world(639,935),rest=fresh?(kind==='bite'?world(330,301):world(524,966)):kind==='bite'?world(330,453):world(524,966);
  const bite=kind==='bite',orig=rig.querySelector(bite?'.edenRigFace92':'.edenRigTail92');if(!orig)return null;
  const wrap=node('svg');wrap.classList.add('edenLash99');wrap.setAttribute('viewBox','0 0 '+b.width+' '+b.height);wrap.dataset.lash99=kind;wrap.setAttribute('aria-hidden','true');
  const path=(cl,col,lw)=>{let el=node('path');el.setAttribute('class',cl);el.setAttribute('fill','none');el.setAttribute('stroke',col);el.setAttribute('stroke-width',String(lw));el.setAttribute('stroke-linecap','round');wrap.append(el);return el};

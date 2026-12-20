@@ -3,7 +3,7 @@ const eden82=f=>[1,2,3,4].includes(f?.eden82)&&f.mode==='story'&&f.chapter===0
 const edenSwarm83=f=>eden82(f)&&f.eden82>=2&&([1,2].includes(f.front44?.wave)||edenMinor106(f)&&f.front44?.wave===3)
 const edenFrontSlots83=[1,2,3],edenRearSlots83=[4,5,6]
 const edenLabels83=[null,['곁뿌리','굽은 뿌리','돋은 뿌리','가는 뿌리','매듭뿌리','엉킨 덩굴'],['그늘 잎','메아리 씨앗','가시 잎','먼 속삭임','푸른 꽃눈','숨은 꽃눈']]
-const edenFoe82=(f,k)=>k?(edenSwarm83(f)?edenV84(f)?edenNames84:edenLabels83:edenWaveNames82)[edenKitWave107(f)][k-1]:edenLabels82[f.front44.wave]
+const edenFoe82=(f,k)=>k&&edenV84(f)&&(edenSwarm83(f)||edenFinalSix108(f))?speciesNames122[species122(f,k)-9]+' '+String.fromCharCode(65+(k-1)%3):k?(edenSwarm83(f)?edenV84(f)?edenNames84:edenLabels83:edenWaveNames82)[edenKitWave107(f)][k-1]:edenLabels82[f.front44.wave]
 const edenFront82=['에덴의 동쪽','얽힌 뿌리','잎새의 속삭임','뿌리 흔들기','cut','속삭임','seal','#a6ddac','leaf']
 const edenRival82=['에덴의 뱀','유혹의 메아리','창세기 3:1–6','#e5b879',[3,4,3,4],'여자에게 금지된 열매를 먹도록 유혹한 뱀 · 전투는 게임 각색']
 const edenPhase82=['깊어지는 유혹','유혹의 메아리','rose',2,'후열 우선','#e9b675']
@@ -41,7 +41,7 @@ function edenGuide82(f){
 }
 function edenMarked82(f,k){return eden82(f)&&f.hp>0&&f.enemy>0&&(edenV84(f)?['rain','gaze','fruit'].includes(intent31(f).edenPattern84):intent31(f).special)&&edenAnchor82(f)===k}
 function edenIntro82(){return '<div class="intel30"><strong>에덴동산 · 맡겨진 동산</strong><span>창 2:15 · 하나님은 사람에게 동산을 가꾸고 지키도록 맡기셨어.</span><span>창 3:1–7 · 여자는 뱀의 유혹을 받고 금지된 열매를 먹었어. 남자도 그 열매를 먹었어.</span><small>열매를 먹은 뒤의 동산을 무대로 삼았어. 가시덤불·엉겅퀴와의 전투, 에덴의 뱀과의 보스전은 게임 각색이야.</small></div>'}
-function edenScene82(f){const w=edenKitWave107(f);return '<svg class="edenScene82" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="edenWash82" x2="1" y2="1"><stop stop-color="'+['','#38654d','#324d56','#41364c'][w]+'" stop-opacity=".62"/><stop offset=".72" stop-color="#214b3d" stop-opacity=".1"/></linearGradient></defs><rect width="1000" height="400" fill="url(#edenWash82)"/><path d="M0 50Q150 130 253 0M1000 28Q876 118 797 0M0 17Q53 67 79 173" fill="none" stroke="#182e2a" stroke-width="9"/>'+Array.from({length:19},(_,i)=>{const x=i<10?i*22:1004-(i-10)*23,y=10+Math.sin(i*.43)*28;return '<path d="M'+x+' '+y+'q-14 9 -2 29q14-12 2-29" fill="'+(i%3?'#344b3b':'#5f8053')+'"/>'}).join('')+'<path d="M0 371Q198 325 385 360T1000 341" fill="none" stroke="#c1b774" stroke-opacity=".34" stroke-width="2"/></svg>'}
+function edenScene82(f){if(edenV84(f))return garden122(f);const w=edenKitWave107(f);return '<svg class="edenScene82" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="edenWash82" x2="1" y2="1"><stop stop-color="'+['','#38654d','#324d56','#41364c'][w]+'" stop-opacity=".62"/><stop offset=".72" stop-color="#214b3d" stop-opacity=".1"/></linearGradient></defs><rect width="1000" height="400" fill="url(#edenWash82)"/><path d="M0 50Q150 130 253 0M1000 28Q876 118 797 0M0 17Q53 67 79 173" fill="none" stroke="#182e2a" stroke-width="9"/>'+Array.from({length:19},(_,i)=>{const x=i<10?i*22:1004-(i-10)*23,y=10+Math.sin(i*.43)*28;return '<path d="M'+x+' '+y+'q-14 9 -2 29q14-12 2-29" fill="'+(i%3?'#344b3b':'#5f8053')+'"/>'}).join('')+'<path d="M0 371Q198 325 385 360T1000 341" fill="none" stroke="#c1b774" stroke-opacity=".34" stroke-width="2"/></svg>'}
 // Canvas-space masks keep the uploaded art intact; only the exposed neck, jaw and tip are articulated.
 // Joint coordinates follow the 1024-square serpent drawing. Only the fork
 // outside the mouth is replaced, leaving the inside attached to the lower jaw.
@@ -87,6 +87,8 @@ function edenSerpentRig92(label){
  </g></g></svg>`;
 }
 function edenArt82(f,k=0){
+ if(edenV84(f)&&k&&(edenSwarm83(f)||edenFinalSix108(f)))return plant122(f,k)
+ if(edenKit93(f)&&!k)return serpent122(edenFoe82(f,k))
  if(edenV84(f)&&(edenSwarm83(f)&&k||edenFinalSix108(f)&&k===5))return edenPlant84(f,k,edenFoe82(f,k));
  if(edenV84(f)&&!k&&!edenSwarm83(f)&&f.front44.wave===3)return edenSerpentRig92(edenFoe82(f,k));
  const w=f.front44.wave,serpent=!k&&w===3,seed=w===2,mark=edenMarked82(f,k),label=edenFoe82(f,k),id=`ed83-${w}-${k}`,ink=mark?'#ffd887':seed?'#e3c8df':'#c5e395';

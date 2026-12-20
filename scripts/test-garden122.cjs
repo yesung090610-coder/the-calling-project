@@ -1,0 +1,18 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+const c=vm.createContext({edenStageNumber106:f=>f.edenStage106,edenDusk96:f=>f.dusk})
+vm.runInContext(fs.readFileSync('web/garden122.js','utf8'),c)
+const types=new Set()
+for(let n=1;n<=10;n++)for(let wave=1;wave<=3;wave++){
+ const f={edenStage106:n,front44:{wave},enemy:20},html=c.garden122(f)
+ assert(html.includes('garden122-'+(n===10&&wave===3?6:Math.ceil(n/2))+'.webp'))
+ assert(html.includes('타락도 '+[0,0,10,20,30,45,55,65,75,90,100][n]+'%'))
+ for(let k=1;k<=6;k++){
+  const type=c.species122(f,k);types.add(type)
+  assert(c.plant122(f,k).includes('garden122-'+type+'.webp'))
+ }
+ f.enemy=0;assert.equal(c.garden122(f).includes('정화 완료'),n===10&&wave===3)
+}
+assert.equal(types.size,8)
+for(let i=1;i<=18;i++)assert.equal(fs.readFileSync('web/garden122-'+i+'.webp').toString('ascii',8,12),'WEBP')
+for(let i of [17,18])assert(c.serpent122('boss').includes('garden122-'+i+'.webp'))
+console.log('PASS 8 scenes, 30 stage/wave mappings, 8 plant sprites, 2 serpent forms and final recovery')

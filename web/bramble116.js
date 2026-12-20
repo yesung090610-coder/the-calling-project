@@ -140,7 +140,7 @@ function brambleCarry117(hits){
   if(!a.width||!a.height)return [];
   const art=el.cloneNode(true),ids=new Map();
   for(const e of art.querySelectorAll('[id]')){const next='outgoing117-'+k+'-'+e.id;ids.set(e.id,next);e.id=next}
-  for(const e of art.querySelectorAll('[fill],[stroke]'))for(const name of ['fill','stroke']){
+  for(const e of art.querySelectorAll('[fill],[stroke],[filter],[clip-path]'))for(const name of ['fill','stroke','filter','clip-path']){
    const value=e.getAttribute(name),id=value?.startsWith('url(#')&&value.endsWith(')')?value.slice(5,-1):null;
    if(ids.has(id))e.setAttribute(name,'url(#'+ids.get(id)+')')
   }
