@@ -15,6 +15,10 @@ for(const [width,height] of [[360,270],[844,275],[1280,650]])for(const pace of [
    performance:{now:()=>now},requestAnimationFrame:fn=>{frame=fn;return 1},cancelAnimationFrame(){frame=null},edenSound95:(k,p)=>sound.push(p)})
   vm.runInContext(code,ctx)
   const args=[stage,unit(width-75),unit(20),key,pace]
+  if(key==='rain'||key==='dart'){
+   const bud={...unit(width-70),classList:{contains:name=>name==='type'+(width===360?12:width===844?13:14)}}
+   args[1].querySelector=q=>q.includes('edenFlower84')||q==='.plant122'?bud:null
+  }
   const strike=ctx.plantFx101(...args)
   for(now=0;now<at/pace;now+=16)frame(now)
   now=at/pace;strike();strike();signatures.add(ops)

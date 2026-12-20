@@ -107,6 +107,13 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
  const recover=kit?(coil?575:p==='bite'?420:350):300;
  if(rig){
   serpentAim120(rig,target);
+  if(p==='bite'&&rig.classList?.contains('serpent122')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+   rig.querySelector('.edenRigTail92')?.animate?.([
+    {transform:'none'},{transform:'rotate(-10deg)',offset:.35},
+    {transform:'rotate(5deg)',offset:.65},{transform:'none'}
+   ],{duration:(at+recover)/pace,easing:'ease-in-out'})
+   rig.querySelector('.iris120')?.animate?.([{opacity:1},{opacity:.12,offset:.31},{opacity:1,offset:.46},{opacity:1}],{duration:at/pace})
+  }
   rig.style.setProperty('--serpent-warn-ms',at/pace+'ms');
   rig.style.setProperty('--serpent-strike-ms',recover/pace+'ms');
   rig.dataset.edenStyle95=kit?p:'';

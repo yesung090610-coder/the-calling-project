@@ -74,7 +74,7 @@ function edenCineBody99(stage,source,rig,to,kind){
  const dark=stage.classList.contains('edenDusk96'),thick=Math.max(3.2,Math.min(b.width*.038,scale*(bite?82:66))), hull=path('edenSpine99','#192b20',thick*1.13), belly=path('edenBelly99',dark?'#665e4e':'#8c8753',thick*.98),back=path('edenBack99',dark?'#403d4a':'#4f7044',thick*.76),keel=path('edenKeel99',dark?'#b58b69':'#98ad70',thick*.25);
  const marks=node('g');wrap.append(marks);
  const flecks=Array.from({length:24},()=>{const q=node('path');q.setAttribute('fill','none');q.setAttribute('stroke',dark?'#e9ba7f':'#d2cc91');q.setAttribute('stroke-width',Math.max(.72,thick*.051));marks.append(q);return q});
- const pivot=node('g'),face=node('g');pivot.append(face);const copy=bite?edenStrikeHead102(node,dark):orig.cloneNode(true);copy.removeAttribute('class');face.append(copy);wrap.append(pivot);
+ const pivot=node('g'),face=node('g');pivot.append(face);const copy=bite&&!fresh?edenStrikeHead102(node,dark):orig.cloneNode(true);copy.removeAttribute('class');face.append(copy);wrap.append(pivot);
 
  wrap.style.visibility='hidden';stage.append(wrap);
  const fwd=to[0]<=root[0]?-1:1;
@@ -92,7 +92,8 @@ function edenCineBody99(stage,source,rig,to,kind){
   if(!bite)tip[0]+=fwd*arc*thick*.77;
 
   const dx=tip[0]-root[0],dy=tip[1]-root[1], reach=Math.abs(dx);
-  const c1=[root[0]+fwd*Math.min(reach*.3,scale*185),root[1]-thick*(bite?2.1:1.45)],c2=[tip[0]-fwd*reach*(bite?.20:.28),tip[1]+(bite?1.56:-.88)*thick-arc*air*.26];
+  const load=fresh&&bite?Math.sin(Math.PI*u)*(post?.45:1):0
+  const c1=[root[0]+fwd*(Math.min(reach*.3,scale*185)-load*thick*2.4),root[1]-thick*((bite?2.1:1.45)+load*.82)],c2=[tip[0]-fwd*reach*(bite?.20:.28),tip[1]+(bite?1.56:-.88)*thick-arc*air*.26];
   const d=(off=0)=>'M'+root[0]+' '+(root[1]+off)+'C'+c1[0]+' '+(c1[1]+off)+' '+c2[0]+' '+(c2[1]+off)+' '+tip[0]+' '+(tip[1]+off);
   hull.setAttribute('d',d());belly.setAttribute('d',d(thick*.04));back.setAttribute('d',d(-thick*.085));keel.setAttribute('d',d(-thick*.15));keel.setAttribute('opacity','.4');
   const count=Math.min(flecks.length,Math.max(8,Math.floor(reach/(thick*.40))+1));
@@ -102,8 +103,11 @@ function edenCineBody99(stage,source,rig,to,kind){
   }
   const degrees=bite?(-fwd*edenClamp99(dy/Math.max(25,reach)*-30,-17,16)):(-arc*39+(post?l*9:0)),k=scale*(bite?1+.23*u:1+.22*u);
   pivot.setAttribute('transform','translate('+tip.join(' ')+') rotate('+degrees+') scale('+k+')');
-  face.setAttribute('transform',bite?'translate(-330 -453)':'translate(-524 -966)');
-  if(bite){const jaw=copy.querySelector('.edenRigJaw92');if(jaw)jaw.setAttribute('transform','rotate('+(post?23*l:-16*l)+' 373 459)');}
+  face.setAttribute('transform',bite?(fresh?'translate(-330 -301)':'translate(-330 -453)'):'translate(-524 -966)');
+  if(bite){const jaw=copy.querySelector('.edenRigJaw92');if(jaw){
+    if(fresh)jaw.setAttribute('transform','rotate('+(post?15*l:-12*l)+' 412 284)')
+    else jaw.setAttribute('transform','rotate('+(post?23*l:-16*l)+' 373 459)')
+   }}
  }
  return {show,close(){rig.removeAttribute('data-extension99');wrap.remove()}};
 }

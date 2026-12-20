@@ -166,6 +166,10 @@ function plantFx101(stage,source,target,key,pace){
  }else part?.animate?.([{transform:'none'},{transform:flower?'rotate(12deg) scaleY(.74)':'rotate(23deg) scaleY(.88)',offset:hit*.32/(hit+tail)},
   {transform:flower?'rotate(-13deg) scaleY(1.14)':'rotate(-26deg) scaleY(1.07)',offset:hit*.67/(hit+tail)},
   {transform:'rotate(5deg)',offset:.78},{transform:'none'}],{duration:(hit+tail)/pace,easing:'ease-in-out'})
+ const bud=crown&&source.querySelector('.plant122')
+ const kind=bud&&(bud.classList.contains('type14')?14:bud.classList.contains('type13')?13:12)
+ const radius=bud?Math.max(6,bud.getBoundingClientRect().width*(kind===14?.215:.164)):0
+ let fired=false
  const sound=phase=>{try{edenSound95(key,phase,pace)}catch{}}
  sound('cast')
  let start=performance.now(),contact=null,id,closed=false
@@ -174,7 +178,13 @@ function plantFx101(stage,source,target,key,pace){
   const age=contact===null?null:Math.max(0,(now-contact)*pace/tail)
   if(!stage.isConnected||age>=1||age===null&&(now-start)*pace>hit+220){close();return}
   g.clearRect(0,0,w,h)
-  plantFrame101(g,w,h,src,dst,key,age===null?Math.min(.998,Math.max(0,(now-start)*pace/hit)):1,age)
+  const progress=age===null?Math.min(.998,Math.max(0,(now-start)*pace/hit)):1
+  if(bud&&progress<.86){
+   const [cx,cy]=point(crown,.5)
+   if(!fired){src[0]=cx;src[1]=cy;fired=progress>=.34}
+   bloom123(g,cx,cy,radius,progress,kind)
+  }
+  plantFrame101(g,w,h,src,dst,key,progress,age)
   id=requestAnimationFrame(frame)
  }
  id=requestAnimationFrame(frame)
@@ -199,4 +209,24 @@ function edenContact101(f,m){
  if(edenSwarm83(f))return plants101[plantKey101(m)]?.[1]??335
  if(edenKit93(f)&&!m.edenCut&&edenFilm95[p])return edenFilm95[p][0]
  return p==='fruit'?700:p==='gaze'&&!m.edenCut?540:p==='coil'?510:320
+}
+
+// Two rings unfold around the living flower. The projectile keeps its release position.
+function bloom123(g,x,y,r,t,kind){
+ if(t>=.86||t<=0)return
+ const open=Math.min(1,Math.max(0,(t-.12)/.22)),spread=open*open*(3-2*open)
+ const fade=Math.min(1,t*7,(.86-t)*2.4)
+ const [rim,base,light]=kind===14?['#ff9893','#661537','#ff423c']:kind===13?['#ffd3ff','#611a79','#d456ff']:['#ffebcf','#ad4573','#ffb638']
+ g.save();g.translate(x,y);g.globalAlpha=fade
+ for(let layer=0;layer<2;layer++)for(let i=0;i<7;i++){
+  const a=i*Math.PI*2/7+layer*.45+t*.35
+  const len=r*(layer?.7:1)*(.48+spread*(i%2?.83:.66))
+  g.save();g.rotate(a);g.translate(0,-r*.08)
+  g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-r*.35,-len*.3,-r*.21,-len*.69,0,-len)
+  g.bezierCurveTo(r*.19,-len*.61,r*.31,-len*.29,0,0)
+  g.fillStyle=layer?light:base;g.fill();g.strokeStyle=rim;g.lineWidth=Math.max(.55,r*.046);g.stroke();g.restore()
+ }
+ const aura=g.createRadialGradient(0,0,0,0,0,r*.84)
+ aura.addColorStop(0,'white');aura.addColorStop(.32,light);aura.addColorStop(1,light+'00')
+ g.fillStyle=aura;g.fillRect(-r,-r,2*r,2*r);g.restore()
 }

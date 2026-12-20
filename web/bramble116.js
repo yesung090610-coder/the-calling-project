@@ -5,7 +5,8 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
  const box=stage.getBoundingClientRect(),rig=source.querySelector('.bramble116'),body=target.querySelector('svg.traveler')||target;
  if(!rig||!box.width||!box.height)return;
  const pt=(el,x,y)=>{const r=el.getBoundingClientRect();return [r.left-box.left+r.width*x,r.top-box.top+r.height*y]};
- const a=pt(rig,.48,.68),b=pt(body,.5,.60),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,dir=dx<0?-1:1;
+ const heart=rig.querySelector('.pulse122'),tone=heart?.getAttribute?.('fill')&&rig.querySelector('stop[offset=".34"]')?.getAttribute('stop-color')
+ const a=heart?pt(heart,.5,.5):pt(rig,.48,.68),b=pt(body,.5,.60),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,dir=dx<0?-1:1;
  const rake=key==='thorn',half=Math.min(rake?45:38,Math.max(14,len*(rake?.30:.22))),edge=Math.max(1.8,Math.min(3.8,box.width*.0055));
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');if(!g)return;
  const d=Math.min(devicePixelRatio||1,2,Math.sqrt(900000/(box.width*box.height)));
@@ -13,6 +14,10 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
  canvas.width=Math.round(box.width*d);canvas.height=Math.round(box.height*d);g.scale(d,d);stage.append(canvas);
  const root=rig.querySelector('.edenTendril84'),tail=Math.max(335,222*pace),cl=x=>Math.min(1,Math.max(0,x)),out=t=>1-(1-t)**3;
  root?.animate?.([{transform:'none'},{transform:'rotate('+(-dir*19)+'deg) scaleY(.88)',offset:contactMS*.46/(contactMS+tail)},{transform:'rotate('+(dir*19)+'deg) scaleY(1.03)',offset:contactMS/(contactMS+tail)},{transform:'rotate('+(-dir*4)+'deg)',offset:.82},{transform:'none'}],{duration:(contactMS+tail)/pace,easing:'ease-in-out'});
+ const release=rake?.49:.39
+ if(heart){
+  heart.animate?.([{opacity:.25,scale:'.65'},{opacity:1,scale:'2.2',offset:release},{opacity:1,scale:'1.1',offset:.78},{opacity:.3,scale:'.75'}],{duration:contactMS/pace})
+ }
  const hold=60*pace/tail;
  const history=[];
  root?.querySelectorAll('.brambleStem116').forEach((el,i)=>{
@@ -31,18 +36,22 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
    const intensity=Math.sin(Math.PI*t)**.7,r=edge*(6.4-3.4*t);
    for(let i=0;i<2;i++){g.beginPath();g.strokeStyle='rgba(255,128,88,'+intensity*.9+')';g.lineWidth=edge*.65;g.arc(...b,r,Math.PI*(i+.12),Math.PI*(i+.85));g.stroke()}
   }
-  const delay=rake?.49:.39,extend=cl((t-delay)/(1-delay)),reach=q===null?(.075+extend**(rake?2.2:1.8)*.925):1-out(q),bend=q===null?.95-.75*extend: .20+q*.72;
+  if(heart&&q===null&&t<release){
+   const pos=pt(heart,.5,.5);a[0]=pos[0];a[1]=pos[1]
+  }
+  const vx=b[0]-a[0],vy=b[1]-a[1]
+  const delay=release,extend=cl((t-delay)/(1-delay)),reach=q===null?(.075+extend**(rake?2.2:1.8)*.925):1-out(q),bend=q===null?.95-.75*extend: .20+q*.72;
   const pts=[];
   for(let j=0;j<=22;j++){
    const u=j/22,s=u*reach,curve=Math.sin(u*Math.PI)*Math.sin((rake?3.3:4.8)*u-6.1*t+(q||0)*4)*half*bend+Math.sin(Math.PI*s)*half*.23;
-   pts.push([a[0]+dx*s-dy/len*curve,a[1]+dy*s+dx/len*curve]);
+   pts.push([a[0]+vx*s-vy/len*curve,a[1]+vy*s+vx/len*curve]);
   }
   // Keep a short history in real milliseconds so the fast lash stays readable.
   while(history.length&&now-history[0].stamp>88)history.shift();
   if(q===null||landed)for(const {path,stamp} of history){
    g.globalAlpha=.34*(1-(now-stamp)/88);
    g.beginPath();g.moveTo(...path[0]);for(let i=1;i<path.length;i++)g.lineTo(...path[i]);
-   g.strokeStyle=rake?'#ffbd62':'#a2ff79';g.lineWidth=edge*3;g.stroke()
+   g.strokeStyle=tone||(rake?'#ffbd62':'#a2ff79');g.lineWidth=edge*3;g.stroke()
   }
   if(q===null&&extend>.18){history.push({path:pts,stamp:now});if(history.length>4)history.shift()}
   g.globalAlpha=q===null?1:cl(1-Math.max(0,q-.65)/.35);
@@ -51,12 +60,12 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
   }
   if(reach>.2)for(let j=3;j<=20;j+=3){
    const [x,y]=pts[j],[u,v]=pts[j-1],ax=x-u,ay=y-v,n=Math.hypot(ax,ay)||1,k=edge*(2.6-j/24)*(j%2?1:-1);
-   g.fillStyle='#dcb893';g.beginPath();g.moveTo(x,y);g.lineTo(x-ay/n*k-ax/n*2,y+ax/n*k-ay/n*2);g.lineTo(u,v);g.closePath();g.fill()
+   g.fillStyle=tone||'#dcb893';g.beginPath();g.moveTo(x,y);g.lineTo(x-ay/n*k-ax/n*2,y+ax/n*k-ay/n*2);g.lineTo(u,v);g.closePath();g.fill()
   }
   if(q!==null&&landed){
    const radius=edge*(2+13*out(age));
    g.globalAlpha=cl(1-age*1.65);
-   g.beginPath();g.arc(...b,radius,0,Math.PI*2);g.strokeStyle=rake?'#ffb050':'#d9ff8e';g.lineWidth=edge*(1-age);g.stroke();
+   g.beginPath();g.arc(...b,radius,0,Math.PI*2);g.strokeStyle=tone||(rake?'#ffb050':'#d9ff8e');g.lineWidth=edge*(1-age);g.stroke();
    for(let k=0;k<8;k++){
     const theta=k*.7854+.34,spoke=radius*(k%2?.78:1.45);
     seg(b[0],b[1],b[0]+spoke*Math.cos(theta),b[1]+spoke*Math.sin(theta),'#fff6be',edge*.54)

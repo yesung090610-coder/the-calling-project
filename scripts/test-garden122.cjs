@@ -16,3 +16,18 @@ assert.equal(types.size,8)
 for(let i=1;i<=18;i++)assert.equal(fs.readFileSync('web/garden122-'+i+'.webp').toString('ascii',8,12),'WEBP')
 for(let i of [17,18])assert(c.serpent122('boss').includes('garden122-'+i+'.webp'))
 console.log('PASS 8 scenes, 30 stage/wave mappings, 8 plant sprites, 2 serpent forms and final recovery')
+{
+ let clones=0,removed=0,jaw=0
+ const node=()=>({dataset:{},classList:{add(){},contains:()=>true},style:{},append(){},removeAttribute(){},remove(){removed++},
+  setAttribute(k,v){assert(!/NaN|Infinity/.test(v));if(String(v).includes('412 284'))jaw++},
+  cloneNode(){clones++;return node()},querySelector:()=>node(),getBoundingClientRect:()=>({left:260,top:56,width:88,height:88})})
+ const env=vm.createContext({document:{createElementNS:node}})
+ vm.runInContext(fs.readFileSync('web/edenCine99.js','utf8'),env)
+ for(const kind of ['bite','coil']){
+  const fx=env.edenCineBody99(node(),node(),node(),[35,95],kind)
+  for(const t of [0,.52,.72,.94,1])fx.show(t,null)
+  for(const t of [0,.21,.44,.92])fx.show(1,t)
+  fx.close()
+ }
+ assert.equal(clones,2);assert.equal(removed,2);assert(jaw>0)
+}
