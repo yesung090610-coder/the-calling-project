@@ -196,3 +196,25 @@
 @media(prefers-reduced-motion:reduce) {
  #app .lobbyStage129 .lobbyFigure129,#app .lobbyStage129 .lobbyFigure129 * {animation:none;transition:none}
 }
+
+/* On short portrait phones the five companions plus the pilgrim use six
+   of seven grid tracks. Center the occupied tracks, then lower the shallow
+   formation into the open strip between the side actions and bottom nav. */
+@media (max-width:340px) and (max-height:650px) and (orientation:portrait) {
+ #app .lobbyStage129[data-lobby-count="5"] {--fall129:1px}
+ #app .lobbyStage129[data-lobby-count="5"] .heroLine {
+  width:calc(100% * 6.48 / 7.48);
+  grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.48fr) repeat(2,minmax(0,1fr));
+  translate:0 var(--drop129,min(25px,4.4dvh));
+ }
+ #app .lobbyStage129[data-lobby-count="5"] > .petArt {right:20%;bottom:clamp(64px,13dvh,84px)}
+}
+@media (max-width:340px) and (max-height:560px) and (orientation:portrait) {
+ #app .lobbyStage129[data-lobby-count="5"] {--drop129:clamp(0px,calc(18dvh - 62px),32px)}
+}
+@media (max-width:340px) and (max-height:500px) and (orientation:portrait) {
+ #app .lobbyStage129[data-lobby-count="5"] {--drop129:clamp(0px,calc(18dvh - 58px),32px)}
+ #app .lobbyStage129[data-lobby-count="5"] .heroLine button.lobbySeat129 > .lobbyName129 {
+  padding-block:1px;line-height:1;
+ }
+}
