@@ -34,7 +34,7 @@ function edenPhaseImpact128(stage,f,summary){
   stage.dataset.edenPhase128='roots';
  }
 }
-function edenPhaseReveal128(stage,pace,reduced){
+function edenPhaseReveal128(stage,pace,reduced,onSettled){
  if(!edenPhaseGarden128(stage))return false;
  if(stage.dataset.edenPhase128==='revealing'||stage.dataset.edenPhase128==='restoring')return true;
  stage.dataset.edenPhase128='revealing';
@@ -48,6 +48,7 @@ function edenPhaseReveal128(stage,pace,reduced){
  battleLater105(f,(reduced?850:1690)/pace,()=>{
   if(stage.dataset.edenPhase128==='revealing')stage.dataset.edenPhase128='dusk';
   title.remove();
+  onSettled?.();
  });
  return true;
 }
