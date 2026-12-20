@@ -178,13 +178,14 @@ function plantFx101(stage,source,target,key,pace){
  const kind=bud&&(bud.classList.contains('type14')?14:bud.classList.contains('type13')?13:12)
  const radius=bud?Math.max(6,bud.getBoundingClientRect().width*(kind===14?.215:.164)):0
  const volley=kind>=13&&bud.querySelector?.('.grow122')?.getScreenCTM?volley125(kind,bud,box,rain,canvas):null
+ volley?.start?.(hit/pace)
  const illustrated=kind===12&&bud.querySelector?.('.open124')
  if(illustrated) flowerCast124(bud,hit,tail,pace)
  let fired=false
  const sound=phase=>{try{edenSound95(key,phase,pace)}catch{}}
  sound('cast')
  let start=performance.now(),contact=null,id,closed=false,blocked=false
- const close=()=>{closed=true;cancelAnimationFrame(id);canvas.remove()}
+ const close=()=>{closed=true;cancelAnimationFrame(id);volley?.close?.();canvas.remove()}
  function frame(now){
   const age=contact===null?null:Math.max(0,(now-contact)*pace/tail)
   if(!stage.isConnected||art.isConnected===false||source.isConnected===false||canvas.isConnected===false||age>=1){close();return}
@@ -254,10 +255,12 @@ function flowerCast124(svg,hit,tail,pace){
 
 // Local SVG coordinates follow the bending stalk; released needles keep their origin.
 function volley125(kind,svg,box,rain,canvas){
- const heads=kind===13?[[21,69],[18,38],[47,28]]:[[28,66],[88,53],[50,31]]
  const starts=kind===13?[.21,.36,.51]:[.16,.27,.53]
+ const movie=kind===13&&typeof venomCast127==='function'?venomCast127(svg,starts):null
+ const heads=movie?.heads||(kind===13?[[21,69],[18,38],[47,28]]:[[28,66],[88,53],[50,31]])
  const fixed=[]
- return (g,t,radius)=>{
+ const emit=(g,t,radius)=>{
+  movie?.show(t)
   const m=svg.querySelector('.grow122').getScreenCTM()
   if(!m)return null
   const view=canvas?.getBoundingClientRect?.()||box;
@@ -266,9 +269,12 @@ function volley125(kind,svg,box,rain,canvas){
    const pt=[(x*m.a+y*m.c+m.e-view.left)*sx,(x*m.b+y*m.d+m.f-view.top)*sy]
    if(!fixed[i]&&t>=starts[i])fixed[i]=pt
    const phase=.34+t-starts[i]
-   if(phase>0&&phase<.82)bloom123(g,...pt,radius*(i===2?1:kind===13?.49:.38),phase,kind)
+   if(!movie&&phase>0&&phase<.82)bloom123(g,...pt,radius*(i===2?1:kind===13?.49:.38),phase,kind)
    return {src:fixed[i]||pt,delay:starts[i]}
   })
   return {ports,kind,count:rain?9:3}
  }
+ emit.start=movie?.start
+ emit.close=movie?.close
+ return emit
 }

@@ -38,7 +38,7 @@ function plant122(f,k){
  <g class="rest124">${original}</g>
  <image class="bud124" opacity="0" href="/bud124.webp" x="4" width="112" height="112" filter="url(#${id})"/>
  <image class="open124" opacity="0" href="/open124.webp" x="4" width="112" height="112" filter="url(#${id}-alpha)"/>
- </g>`:original
+ </g>`:type===13&&typeof venomRig127==="function"?venomRig127(id,original):original
  const core={9:[60,62,'#ffdf67'],10:[60,62,'#e582ff'],11:[63,61,'#ff443b'],12:[48,28,'#ffe474'],13:[47,28,'#e783ff'],14:[50,31,'#ff5d54'],15:[68,59,'#ffdc70'],16:[60,62,'#ffd46d']}[type]
  const [x,y,tint]=core
  const hot=`<circle cx="${x}" cy="${y}" r="10" class="pulse122" fill="url(#${id}-light)"/>`
