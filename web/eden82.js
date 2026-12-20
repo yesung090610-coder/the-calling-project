@@ -87,7 +87,7 @@ function edenArt82(f,k=0){
   const bark=Array.from({length:11},(_,i)=>{const x=18+i*6,y=77+Math.sin(i*.69)*6;return `<path d="M${x} ${y}q3-4 6-2" fill="none" stroke="#c0a16b" stroke-opacity=".65" stroke-width="1.15"/>`}).join('');
   art=`<g class="edenVine83"><path d="M47 75q-24 18-43 17M67 76q23 20 48 11M29 68q-19 10-25-3 5-9 10-2M89 65q12-3 15-15 2-8 8-4" fill="none" stroke="#364a31" stroke-linecap="round" stroke-width="3.2"/><path d="${br}" fill="none" stroke="#252b29" stroke-linecap="round" stroke-width="13"/><path d="${br}" fill="none" stroke="url(#${id}-bark)" stroke-linecap="round" stroke-width="10"/>${bark}<path d="M45 71q10 5 15-4m18-12q8 1 15-4M41 43q8-6 8-12" fill="none" stroke="#d7c594" stroke-width="2.4" stroke-opacity=".61"/>${leaf(44,42,-44,1.07)}${leaf(52,34,23,.75)}${leaf(82,58,-25,.67)}${leaf(95,44,45,.91)}${leaf(23,73,-61,.8)}${leaf(102,69,79,.69)}<circle cx="39" cy="49" r="2" fill="${ink}"/><circle cx="86" cy="55" r="1.5" fill="${ink}"/></g>`;
  }
- return `<svg class="edenArt82" viewBox="0 0 120 112" role="img" aria-label="${label}">${defs}<ellipse cx="60" cy="98" rx="51" ry="11" fill="#142521" opacity=".49"/>${art}</svg>`;
+ return `<svg class="edenArt82${serpent?'':' bramble116'}" viewBox="0 0 120 112" role="img" aria-label="${label}">${defs}<ellipse cx="60" cy="98" rx="51" ry="11" fill="#142521" opacity=".49"/>${art}</svg>`;
 }
 function edenSpark83(stage,unit,pace,kind){
  if(!unit?.isConnected||typeof unit.animate!=='function')return;

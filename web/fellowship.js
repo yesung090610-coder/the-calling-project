@@ -311,6 +311,7 @@ function act(i,skill=false,pair=-1,moses=null){
  row[0]+=damage-periodic;row[1]+=heal;row[2]+=f.summary.absorbed
  for(const tick of ailHits){const prior=f.field.stats[rosterAilOwner51[tick.ail46]??moses45]??=[0,0,0];prior[0]+=tick.damage}
  f.events=[...(f.events||[]).slice(-3),(f.turn+'T · '+f.log).slice(0,175)]
+ let plantExit;
  const advance43=preBoss43(f)&&!f.enemy&&!escortPower(f)
  if(advance43){
   const wave=f.siege43.wave+1
@@ -319,6 +320,7 @@ function act(i,skill=false,pair=-1,moses=null){
   f.log+=' · '+(wave===3?enemies[f.i][0]+' 등장':waveLabels43[wave]+' 진입')
  }
  if(beforeFinal44(f)&&f.front44.wave<3&&(!edenMinor106(f)||f.edenWaves107)&&!f.enemy&&!escortPower(f)){
+  if(eden82(f))plantExit=brambleCarry117(hits);
   setupFront44(f,f.front44.wave+1)
   f.summary.wave43=f.front44.wave
   f.log+=' · '+fightName(f)+' 등장'
@@ -328,16 +330,17 @@ function act(i,skill=false,pair=-1,moses=null){
   f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':'')
   if(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f))growPet()
  }
- go(8);turnEffects(f,move)
+ go(8);turnEffects(f,move,plantExit)
 }
 
-function turnEffects(f,move){
+function turnEffects(f,move,plantExit){
  const board=document.querySelector('.arena'),stage=board?.querySelector('.duel')
  if(!stage){announceOutcome39(f);return}
  const v=f.summary,{i,skill,burst,damage,hit,heal,exposed,mark}=v
+ const departing=plantExit?.length?brambleDepart117(stage,plantExit):null
  const actor=stage.querySelector('[data-unit="'+i+'"]'),target=stage.querySelector('[data-unit="'+exposed+'"]')
  const major=stage.querySelector('[data-enemy="0"]')||stage.querySelector('[data-enemy="'+move.edenAnchor+'"]')||stage.querySelector('[data-enemy]:not([hidden])')
- const foe=stage.querySelector('[data-enemy="'+mark+'"]')||major
+ const foe=departing?.get(mark)||stage.querySelector('[data-enemy="'+mark+'"]')||major
  if(!actor||!foe||!target||!major){announceOutcome39(f);return}
  // A skill can be fired from below the battlefield. Frame it before measuring actors.
  if(skill&&stage.getBoundingClientRect&&stage.scrollIntoView){
@@ -448,13 +451,13 @@ function turnEffects(f,move){
   for(const {k,damage,down,ail46} of v.hits??[]){
    const unit=stage.querySelector('[data-enemy="'+k+'"]')
    if(!unit||switched&&fronts44(f))continue
-   const pilot=!reduced&&unit.querySelector('.bramble116');
-   if(pilot){
+   const plant=!reduced&&unit.querySelector('.bramble116');
+   if(plant){
     if(!ail46)markHit(unit);
     if(damage>0&&(!ail46||down))brambleHit116(stage,unit,pace,down===true&&f.field.escorts[k-1]===0,actor)
    }else if(!ail46){markHit(unit);if(!(edenRig&&!k))shake(unit);if(!reduced&&eden82(f)){edenRecoil83(unit,pace,!k&&move.edenCut);if(k!==move.edenAnchor||!move.edenCut)edenSpark83(stage,unit,pace,!k?'rust':'leaf')}}
    number(unit,(ail46?ailDefs46[ail46][0]+' ':'')+'−'+damage,ail46?ailDefs46[ail46][6]:'#ffdc94',ail46?13:0)
-   if(!reduced&&down&&!switched&&!pilot&&!(edenRig&&!k))scatter19(unit,pace,!k)
+   if(!reduced&&down&&!switched&&!plant&&!(edenRig&&!k))scatter19(unit,pace,!k)
   }
   for(const {n,amount} of v.heals??[]){
    const unit=stage.querySelector('[data-unit="'+n+'"]')
@@ -463,6 +466,11 @@ function turnEffects(f,move){
   }
   if(v.charge49!=null)number(stage.querySelector('[data-unit="'+v.charge49+'"]'),'◆ 게이지 +1','#c7cbff',20)
   if(s.fx&&!skill&&!artKey)noteHz(196,.24)
+  if(departing)for(const ghost of departing.values()){
+   brambleHit116(stage,ghost,pace,true,actor);
+   ghost.animate([{opacity:1},{opacity:1,offset:.58},{opacity:0}],{duration:420/pace,fill:'forwards'});
+   later(450,()=>ghost.remove());
+  }
   if(switched&&!reduced){
    flash(fronts44(f)?frontCard44(f,pace):waveCard43(f,pace),'.waveCard43',930)
    later(360,()=>stage.classList.remove('arriving43'))
