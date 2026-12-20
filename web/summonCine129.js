@@ -118,7 +118,11 @@ function summonScene129(el,list,gear,demo=false,settled=false){
   if(focusFrom?.isConnected&&focusFrom!==document.body)focusFrom.focus({preventScroll:true});
  },options);
  el.addEventListener('cancel',e=>{if(owns()&&!ready){e.preventDefault();finish(true)}},options);
- el.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '||e.key==='Escape')&&owns())e.preventDefault()},options);
+ el.addEventListener('keydown',e=>{
+  if(!owns())return;
+  if(e.repeat&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();return;}
+  if(e.key==='Escape'&&!ready){e.preventDefault();finish(true);}
+ },options);
  button.addEventListener('click',()=>{if(!owns())return;ready?el.close():finish(true)},options);
  el.querySelector('.summonReplay129').addEventListener('click',()=>{if(owns()&&ready)summonScene129(el,list,gear,demo)},options);
  el.querySelector('.summonReturn129')?.addEventListener('click',()=>{if(owns()&&ready){el.close();summon25()}},options);
