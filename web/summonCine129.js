@@ -67,13 +67,13 @@ function summonSummary129(list,best,gear,demo,many,time){
 }
 function summonScene129(el,list,gear,demo=false,settled=false){
  if(!el||!Array.isArray(list)||!list.length)return;
- summonScenes129.get(el)?.stop();
+ const previous=summonScenes129.get(el);previous?.stop();
  const best=list.reduce((a,b)=>b.rank>a.rank?b:a),many=list.length>1,
   grade=summonGrade129(best.rank,gear),time=summonTime129(grade,many),
   reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, immediate=reduced||settled||document.hidden,
   titleId=el.id==='loot'?'summonLootTitle129':'momentTitle',
-  section=gear?'장비 소환':'동료 소환', focusFrom=document.activeElement;
- const cleanupLabel=el.getAttribute('aria-labelledby');
+  section=gear?'장비 소환':'동료 소환', focusFrom=previous?previous.focusFrom:document.activeElement;
+ const cleanupLabel=previous?previous.cleanupLabel:el.getAttribute('aria-labelledby');
  el.setAttribute('aria-labelledby',titleId);
  el.className='summonCine129';
  el.dataset.summonGrade129=grade;
@@ -96,7 +96,7 @@ function summonScene129(el,list,gear,demo=false,settled=false){
   more=el.querySelector('.summonMore129'),button=el.querySelector('.summonPrimary129'),status=el.querySelector('.summonAnnouncement129');
  const hooks=new AbortController(),options={signal:hooks.signal};
  let timer=0,ready=false;
- const lifetime={stop(){clearTimeout(timer);hooks.abort();if(summonScenes129.get(el)===lifetime)summonScenes129.delete(el)}};
+ const lifetime={focusFrom,cleanupLabel,stop(){clearTimeout(timer);hooks.abort();if(summonScenes129.get(el)===lifetime)summonScenes129.delete(el)}};
  summonScenes129.set(el,lifetime);
  const owns=()=>el.open&&summonScenes129.get(el)===lifetime&&el.querySelector('.summonPrimary129')===button;
  function finish(skip){

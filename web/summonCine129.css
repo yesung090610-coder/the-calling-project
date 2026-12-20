@@ -19,7 +19,7 @@
 :is(#moment,#loot).summonCine129 .summonHead129 h2{margin:4px 0 0;color:#ffeccd;font:850 clamp(21px,4.8vw,27px)/1.15 Georgia,Batang,serif;letter-spacing:-.025em;animation:none}
 .summonQuantity129,.summonCounts129 span{white-space:nowrap;padding:4px 8px;color:#f4dcaf;border:1px solid #b78f5466;border-radius:4px;background:#141a2b;font-variant-numeric:tabular-nums}
 :is(#moment,#loot).summonCine129 .summonContent129{
- position:relative;display:block;overflow:auto;overscroll-behavior:contain;min-width:0;min-height:0;
+ position:relative;display:block;overflow:auto;overscroll-behavior:contain;min-width:0;min-height:0;max-width:none;margin:0;padding:0;
  scrollbar-color:#90765b #141228;scrollbar-width:thin;touch-action:pan-y;
  background:linear-gradient(#0a1422c2,#1012268c 38%,#141223e6 89%),url(temple74.webp) center 47%/cover #11182a
 }
