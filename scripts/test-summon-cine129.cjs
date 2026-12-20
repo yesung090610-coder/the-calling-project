@@ -33,6 +33,60 @@ assert(markup.includes('말씀 +105')&&markup.includes('공용 조각 +3')&&mark
 assert(!ns.summonSummary129(rows,dup,false,true,true,ns.summonTime129('crown',true)).includes('말씀 +105'));
 for(const grade of ['quiet','etched','crown'])assert(ns.summonTime129(grade,true).end<=850);
 assert(!/\b(?:roll25|gearRoll26|draw26|giveItem|save|fetch|localStorage|cost26)\s*\(|Math\.random\s*\(/.test(source),'render must not grant, call RNG or save');
-assert(read('index.html').includes('summonCine129.js?v=129'));
+assert(read('index.html').includes('summonCine129.js?v=129b'));
 assert(read('summonCine129.css').includes('prefers-reduced-motion:'));
 console.log('PASS unchanged cost, guarantees, RNG, inventory, save and hall rules; 3 distinct art levels; truthful ledger; batch/preview and only transparent silhouettes.');
+
+// Exercise the actual paint/event handler with a controlled clock. Trusted
+// pointer/touch events are separately checked in the browser against real pulls.
+let at=1000, next=0, reduce=false, calls=new Map();
+const fakeDoc={hidden:false,body:{},activeElement:null,addEventListener(){}};
+function target(){
+ const handlers=new Map(), attrs=new Map();
+ return {hidden:false,open:false,isConnected:true,classList:{toggle(){},remove(){}},dataset:{},style:{setProperty(){},removeProperty(){}},
+  addEventListener(type,fn,o){handlers.set(type,{fn,o})},setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k),removeAttribute:k=>attrs.delete(k),replaceChildren(){},
+  focus(){fakeDoc.activeElement=this},dispatch(type,extra={}){
+   const event={defaultPrevented:false,preventDefault(){this.defaultPrevented=true},...extra}, handler=handlers.get(type);
+   if(handler&&!handler.o?.signal.aborted)handler.fn(event);
+   return event;
+  }};
+}
+function dialog(){
+ const el=target();
+ let nodes;
+ Object.defineProperty(el,'innerHTML',{set(){nodes=new Map();for(const sel of ['.summonContent129','.summonTheatre129','.summonResult129','.summonMore129','.summonPrimary129','.summonAnnouncement129','.summonReplay129','.summonReturn129'])nodes.set(sel,target())}});
+ el.querySelector=k=>nodes.get(k);
+ el.showModal=()=>{el.open=true};
+ el.close=()=>{el.open=false;el.dispatch('close')};
+ return el;
+}
+Object.assign(ns,{document:fakeDoc,matchMedia:()=>({matches:reduce}),performance:{now:()=>at},AbortController,
+ setTimeout:fn=>{const id=++next;calls.set(id,fn);return id},clearTimeout:id=>calls.delete(id),s:{fx:false},fusionRoute29:()=>''});
+const mouse={detail:1,pointerType:'mouse'},touch={detail:1,pointerType:'touch'},legacy={detail:1},keys={detail:0,pointerType:''},scene=()=>{
+ const d=dialog();ns.summonScene129(d,rows,false);return[d,d.querySelector('.summonPrimary129')];
+};
+for(const pointer of [mouse,touch,legacy]){
+ const [d,b]=scene(),start=at;
+ b.dispatch('pointerdown',pointer);b.dispatch('click',pointer);
+ assert.equal(d.dataset.summonState129,'results','skip must reveal immediately');
+ at+=42;b.dispatch('pointerdown',pointer);b.dispatch('click',pointer);
+ assert(d.open,'the second quick pointer tap must not dismiss the result');
+ at=start+420;b.dispatch('click',pointer);assert(!d.open,'a deliberate confirm after the grace must dismiss');
+}
+{
+ const [d,b]=scene();b.dispatch('pointerdown',touch);at+=80;[...calls.values()].at(-1)();
+ b.dispatch('click',touch);assert(d.open&&d.dataset.summonState129==='results','pointer started on Skip just before automatic reveal');
+ b.dispatch('click',keys);assert(!d.open,'keyboard confirm is not delayed by pointer guard');
+}
+{
+ const [d,b]=scene();const first=d.dispatch('keydown',{key:'Escape'});
+ assert(first.defaultPrevented&&d.dataset.summonState129==='results'&&d.open,'first deliberate Escape reveals');
+ assert(d.dispatch('keydown',{key:'Escape',repeat:true}).defaultPrevented,'held Escape cannot immediately dismiss');
+ assert(!d.dispatch('keydown',{key:'Escape',repeat:false}).defaultPrevented,'second deliberate Escape can dismiss normally');
+ const cancel=d.dispatch('cancel');if(!cancel.defaultPrevented)d.close();assert(!d.open);
+}
+{
+ reduce=true;const [d,b]=scene();assert.equal(d.dataset.summonState129,'results');b.dispatch('click',touch);
+ assert(!d.open,'reduced-motion result starts settled and can immediately be confirmed');
+}
+console.log('PASS rapid pointer/touch/legacy double-activation, timeout crossover, deliberate confirmation, Escape and reduced motion');

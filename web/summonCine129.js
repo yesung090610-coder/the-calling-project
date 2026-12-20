@@ -1,6 +1,7 @@
 // Presentation receives already-granted results. Replays, skip, animations
 // and the recap have no access to the roll or economy entry points.
 const summonScenes129=new WeakMap();
+const summonPointerGrace129=420;
 const summonMoney129=/^말씀 \+(\d+) · (중복 카드|공용 조각) \+(\d+)$/;
 const summonTone129=x=>/^#[0-9a-f]{6}$/i.test(x)?x:'#d9ba86';
 function summonGrade129(rank,gear){
@@ -100,7 +101,7 @@ function summonScene129(el,list,gear,demo=false,settled=false){
  const main=el.querySelector('.summonContent129'),theatre=el.querySelector('.summonTheatre129'),result=el.querySelector('.summonResult129'),
   more=el.querySelector('.summonMore129'),button=el.querySelector('.summonPrimary129'),status=el.querySelector('.summonAnnouncement129');
  const hooks=new AbortController(),options={signal:hooks.signal};
- let timer=0,ready=false;
+ let timer=0,ready=false,holdConfirmUntil=0;
  const lifetime={focusFrom,cleanupLabel,stop(){clearTimeout(timer);hooks.abort();if(summonScenes129.get(el)===lifetime)summonScenes129.delete(el)}};
  summonScenes129.set(el,lifetime);
  const owns=()=>el.open&&summonScenes129.get(el)===lifetime&&el.querySelector('.summonPrimary129')===button;
@@ -128,7 +129,21 @@ function summonScene129(el,list,gear,demo=false,settled=false){
   if(e.repeat&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();return;}
   if(e.key==='Escape'&&!ready){e.preventDefault();finish(true);}
  },options);
- button.addEventListener('click',()=>{if(!owns())return;ready?el.close():finish(true)},options);
+ // A second touch on Skip can arrive after that same focused button has
+ // become Confirm. Keep the result visible through this one rapid gesture.
+ // Also protect a touch that began on Skip just before the natural reveal.
+ button.addEventListener('pointerdown',()=>{
+  if(owns()&&!ready)holdConfirmUntil=performance.now()+summonPointerGrace129;
+ },options);
+ button.addEventListener('click',e=>{
+  if(!owns())return;
+  const pointer=e.detail>0||!!e.pointerType;
+  if(!ready){
+   if(pointer)holdConfirmUntil=performance.now()+summonPointerGrace129;
+   finish(true);return;
+  }
+  if(!pointer||performance.now()>=holdConfirmUntil)el.close();
+ },options);
  el.querySelector('.summonReplay129').addEventListener('click',()=>{if(owns()&&ready)summonScene129(el,list,gear,demo)},options);
  el.querySelector('.summonReturn129')?.addEventListener('click',()=>{if(owns()&&ready){el.close();summon25()}},options);
  el.querySelector('.fuseLink29')?.addEventListener('click',()=>{clearTimeout(timer)},options);
