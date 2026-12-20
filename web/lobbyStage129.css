@@ -1,0 +1,185 @@
+/* Jerusalem only. Make the characters stand on the painted terrace rather
+   than float above it; the collection, learning lobby, art and inputs stay as-is. */
+#app .lobbyStage129 {
+ --lobby-ink:#170f1d;
+ --lobby-gold:#edbf82;
+ --fall129:clamp(6px,1.25dvh,16px);
+ --label129:clamp(23px,3.8dvh,31px);
+ --seat129:clamp(97px,12vw,173px);
+ --lead129:clamp(126px,15vw,214px);
+ --stagePad129:clamp(8px,1.35vw,20px);
+ inset-inline:12%;
+}
+#app .lobbyStage129 .heroLine {
+ align-items:end;
+ gap:var(--stagePad129);
+}
+#app .lobbyStage129 .heroLine button.lobbySeat129 {
+ --foot129:5.4%;
+ --weight129:1;
+ flex:0 1 var(--seat129);
+ min-inline-size:0;
+ margin-block-end:calc(var(--depth129,0) * var(--fall129));
+ padding:0;
+ animation:none;
+ transform:none;
+ translate:none;
+ overflow:visible;
+ border-radius:8px 8px 4px 4px;
+}
+#app .lobbyStage129 .heroLine button.lobbyLead129 {
+ --foot129:8.8%;
+ --weight129:1.1;
+ flex:0 1 var(--lead129);
+}
+#app .lobbyStage129 .lobbySeat129[data-lobby-ally="5"] {--foot129:7.6%}
+#app .lobbyStage129 .lobbySeat129 > .lobbyFigure129 {
+ position:relative;
+ display:grid;
+ place-items:end center;
+ width:100%;
+ isolation:isolate;
+ pointer-events:none;
+}
+#app .lobbyStage129 .lobbyFigure129 > svg {
+ display:block;
+ margin:0;
+ inline-size:100%;
+ block-size:auto;
+ max-inline-size:none;
+ max-block-size:none;
+ animation:none;
+ transform:none;
+ translate:none;
+ filter:drop-shadow(0 2px 1px #140d16ae) drop-shadow(-.6px -.85px .65px #fabc8359);
+ position:relative;
+ z-index:1;
+}
+#app .lobbyStage129 .lobbyFigure129 svg :is(.held,.cape19) {animation:none}
+#app .lobbyStage129 .lobbyLead129 .lobbyFigure129 > svg {
+ filter:drop-shadow(0 2px 1px #100b18bd) drop-shadow(-.6px -1px .65px #ffdda882);
+}
+#app .lobbyStage129 .lobbyFigure129::before {
+ content:"";
+ position:absolute;
+ z-index:-1;
+ inset:7% -19% 2%;
+ opacity:.84;
+ background:radial-gradient(ellipse at 43% 42%,#201629ac 0%,#20162982 26%,#29192b41 46%,transparent 68%),
+            radial-gradient(ellipse at 47% 25%,#f6b76943 0%,#e9a15421 28%,transparent 64%);
+ pointer-events:none;
+}
+#app .lobbyStage129 .lobbyLead129 .lobbyFigure129::before {
+ inset:0 -21% 0;
+ background:radial-gradient(ellipse at 44% 44%,#221a2c91 0%,#221a2c51 35%,transparent 67%),
+            radial-gradient(ellipse at 47% 26%,#f8bf7250 0%,#e0a2562b 31%,transparent 64%);
+}
+#app .lobbyStage129 .lobbySeat129 .lobbyGround129 {
+ display:block;
+ position:absolute;
+ bottom:var(--foot129);
+ left:50%;
+ inline-size:80%;
+ block-size:clamp(13px,3.15vw,29px);
+ pointer-events:none;
+ transform:translate(-50%,62%);
+ z-index:0;
+ background:radial-gradient(ellipse at 59% 65%,#110d19bd 5%,#1a132498 31%,#26182c3e 51%,transparent 71%);
+}
+#app .lobbyStage129 .lobbyGround129::before,#app .lobbyStage129 .lobbyGround129::after {
+ content:"";
+ display:block;
+ position:absolute;
+ border-radius:50%;
+}
+#app .lobbyStage129 .lobbyGround129::before {
+ inset:10% 6% 23%;
+ background:radial-gradient(ellipse at 44% 38%,#a9825449 0%,#6755495f 37%,#261e2fb6 82%),
+            linear-gradient(163deg,#c0915ea6,#5c49467d 45%,#2d2436b5 80%);
+ box-shadow:inset 0 1px 0 #d6a4668c,0 1px 0 #583b40,0 3px 0 #1d17229e;
+}
+#app .lobbyStage129 .lobbyGround129::after {
+ inset:8% 26% 39% 24%;
+ background:radial-gradient(ellipse,#110f1be8 9%,#211925ab 39%,transparent 74%);
+}
+#app .lobbyStage129 .lobbyLead129 .lobbyGround129 {inline-size:88%;block-size:clamp(16px,4.1vw,33px)}
+#app .lobbyStage129 .lobbyLead129 .lobbyGround129::before {
+ box-shadow:inset 0 1px 0 #efbd7ebb,0 1px 0 #9b734c,0 3px 0 #332337,0 4px 12px #f3a95d2e;
+}
+#app .lobbyStage129 .heroLine .lobbyLead129::before {content:none}
+#app .lobbyStage129.halo20 .heroLine .lobbyLead129::after {
+ top:8%;
+ width:58%;
+ border:1px solid #f2cc84af;
+ box-shadow:0 0 9px #f8c25c74,inset 0 0 14px #efb76635;
+}
+#app .lobbyStage129 .heroLine button.lobbySeat129 > .lobbyName129 {
+ display:grid;
+ place-content:center;
+ position:relative;
+ min-inline-size:0;
+ max-inline-size:100%;
+ min-block-size:var(--label129);
+ margin-top:clamp(1px,.7vw,7px);
+ padding:3px min(6px,.65vw);
+ overflow:hidden;
+ overflow-wrap:anywhere;
+ white-space:normal;
+ text-overflow:clip;
+ text-align:center;
+ line-height:1.15;
+ border:0;
+ border-radius:2px;
+ color:#fff2de;
+ font:700 clamp(12px,1.12vw,15px)/1.15 system-ui,sans-serif;
+ text-shadow:0 1px 3px #0b080d;
+ background:linear-gradient(90deg,transparent 0%,#292032e8 12%,#17121de8 50%,#292032e8 88%,transparent 100%);
+ box-shadow:inset 0 -1px 0 #ad805480;
+}
+#app .lobbyStage129 .heroLine button.lobbyLead129 > .lobbyName129 {
+ color:#ffe4aa;
+ background:linear-gradient(90deg,transparent 0%,#463022ec 12%,#221924eb 50%,#463022ec 88%,transparent 100%);
+ box-shadow:inset 0 -1px 0 #d2a66da6;
+}
+#app .lobbyStage129 .heroLine .lobbySeat129:focus-visible {
+ outline:2px solid #ffe4a0;
+ outline-offset:2px;
+}
+#app .lobbyStage129 .heroLine .lobbySeat129:is(:active,:focus-visible) > .lobbyName129 {color:#fff1b5;box-shadow:inset 0 -2px 0 #f0c080}
+@media(hover:hover) {
+ #app .lobbyStage129 .heroLine .lobbySeat129:hover > .lobbyName129 {color:#fff1b5;box-shadow:inset 0 -2px 0 #f0c080}
+}
+@media(max-width:760px) {
+ #app .lobbyStage129 {
+  --stagePad129:1px;
+  --seat129:clamp(45px,15.6vw,106px);
+  --lead129:clamp(66px,23vw,133px);
+  --label129:25px;
+  --fall129:clamp(6px,1.35dvh,12px);
+  inset-inline:4%;
+ }
+ #app .lobbyStage129 .heroLine button.lobbySeat129 > .lobbyFigure129 {width:calc(100% + 12px)}
+ #app .lobbyStage129 .heroLine button.lobbyLead129 > .lobbyFigure129 {width:calc(100% + 8px)}
+ #app .lobbyStage129 .heroLine button.lobbyLead129:only-child {flex-basis:clamp(106px,35vw,148px)}
+ #app .lobbyStage129[data-lobby-count="1"] .lobbySeat129:not(.lobbyLead129) {flex-basis:clamp(64px,19vw,109px)}
+ #app .lobbyStage129 .lobbyFigure129::before {inset-inline:-5%}
+}
+@media(max-width:340px) {
+ #app .lobbyStage129 .heroLine button.lobbySeat129 > .lobbyName129 {font-size:11px;padding-inline:2px}
+}
+@media(max-height:560px) {
+ #app .lobbyStage129 {--seat129:min(13vw,24dvh);--lead129:min(20vw,30dvh);--label129:23px;--fall129:5px}
+ #app .lobbyStage129 .lobbyFigure129 > svg {max-block-size:31dvh}
+}
+@media(prefers-reduced-motion:no-preference) {
+ #app .lobbyStage129 .lobbyEntry129 .lobbyFigure129 {
+  animation:lobbyEntrance129 420ms cubic-bezier(.2,.75,.28,1) calc(var(--order129,0) * 30ms) backwards;
+ }
+ @keyframes lobbyEntrance129 {
+  from{opacity:.15;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+ }
+}
+@media(prefers-reduced-motion:reduce) {
+ #app .lobbyStage129 .lobbyFigure129,#app .lobbyStage129 .lobbyFigure129 * {animation:none;transition:none}
+}

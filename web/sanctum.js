@@ -59,7 +59,7 @@ function court20(){
  return `<div class="sanctum20">
  <div class="landscape20 ${light27()}27"><i class="temple24" style="--glow:${study24().level/4}"></i></div><div id="air19" aria-hidden="true">${weather19()}</div>
  <div class="name20"><small>✦　THE CALLING　✦</small><h1>예루살렘</h1><div class="strength27">덱 전투력　<b>${power27()}</b></div><div id="streak22">${lamps22()}</div></div>
- <div class="company20 ${progression().halo?"halo20":""}">${petArt()}${lobbyGroup()}</div>
+ <div class="company20 lobbyStage129 ${progression().halo?"halo20":""}" data-lobby-count="${journey().party.length}">${petArt()}${lobbyTerrace129()}</div>
  <aside id="speech27" hidden></aside><div class="left20 rail20">
  ${action(4,'퀘스트 <sup>'+doneCount()+'/'+activeCount()+'</sup>','onclick="openPage(0)"')}
  ${action(5,'묵상','popovertarget="verse20"')}
