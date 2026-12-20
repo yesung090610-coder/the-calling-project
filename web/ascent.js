@@ -77,6 +77,7 @@ function greet27(i,btn){
  if(!box)return viewSignature(i)
  box.hidden=false
  box.innerHTML=`<button onclick="this.parentElement.hidden=true" aria-label="닫기">×</button><b>${allies[i][0]}</b>　${linesComp19[i]} <button onclick="viewSignature(${i})">성장 →</button>`
+ if(btn.classList?.contains('lobbySeat129'))return;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)btn.animate([{translate:'0 0'},{translate:'0 -12px',rotate:'-3deg'},{translate:'0 0'}],{duration:450})
 }
 function light27(){

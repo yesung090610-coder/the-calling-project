@@ -191,3 +191,23 @@ function lobbyGroup(){
  return `<div class="heroLine">${group.slice(0,mid).map(button).join('')}<button class="playerStand" onclick="openPage(7)">${avatar()}<span>${esc(s.role||'순례자')}</span></button>${group.slice(mid).map(button).join('')}</div>
  <button class="partyEdit" onclick="openPage(12)">${group.length?'덱 편성':'동료 편성'} →</button>`
 }
+
+// Only the full-screen Jerusalem terrace uses this framing. Share the source
+// portraits and action handlers; never store an entry-animation flag in saves.
+let priorLobbyParty129;
+function lobbyTerrace129(){
+ const group=journey().party,mid=Math.ceil(group.length/2),slots=Math.max(1,mid),key=group.join('/');
+ const enter=priorLobbyParty129!==key;priorLobbyParty129=key;
+ const seat=(i,idx)=>{
+  const isPlayer=i===null,name=isPlayer?(s.role||'순례자'):allies[i][0];
+  const depth=isPlayer?0:Math.min(2,idx<mid?mid-idx:idx-mid);
+  const art=isPlayer?avatar():figure(i);
+  return `<button type="button" class="lobbySeat129 ${isPlayer?'playerStand lobbyLead129':'allyStand'}"
+   ${isPlayer?'onclick="openPage(7)"':'onclick="greet27('+i+',this)" data-lobby-ally="'+i+'"'}
+   aria-label="${esc(isPlayer?name+' · 내 캐릭터':name)}" style="--depth129:${depth};--order129:${idx};--column129:${isPlayer?slots+1:idx+1}">
+   <i class="lobbyFigure129" aria-hidden="true"><i class="lobbyGround129"></i>${art}</i>
+   <span class="lobbyName129">${esc(name)}</span></button>`
+ };
+ return `<div class="heroLine${enter?' lobbyEntry129':''}" role="group" aria-label="예루살렘 동료 편성" style="--slots129:${slots}">
+ ${group.slice(0,mid).map(seat).join('')}${seat(null,mid)}${group.slice(mid).map((i,n)=>seat(i,mid+n+1)).join('')}</div>`
+}
