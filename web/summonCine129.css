@@ -1,5 +1,6 @@
 /* Results dialog only. Existing hall, loot, painted card and character art
    retain their dimensions and interaction outside this presentation. */
+html:has(:is(#moment,#loot).summonCine129[open]){overflow:hidden}
 :is(#moment,#loot).summonCine129[open]{
  --base129:#0c1021;--gold129:#c9a36b;--cream129:#ffedcf;
  position:fixed;inset:0;margin:auto;z-index:auto;isolation:isolate;box-sizing:border-box;
@@ -65,6 +66,7 @@
 .summonCardCopy129 small{color:#ded4c7;font:600 11px/1.25 system-ui}
 .summonCardCopy129 :is(b,small){max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .summonCardCopy129 .summonRank129{font-size:10px;padding:2px 5px}
+.summonContent129:focus-visible{outline:2px solid #edd298;outline-offset:-3px}
 .summonAnnouncement129{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 :is(#moment,#loot).summonCine129 .summonActions129{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px clamp(10px,3.75vw,25px) max(10px,env(safe-area-inset-bottom));background:#141828;border-top:1px solid #ad8c5b56}
 .summonMore129{display:flex;gap:5px;flex-wrap:wrap}

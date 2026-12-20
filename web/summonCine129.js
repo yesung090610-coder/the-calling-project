@@ -83,10 +83,10 @@ function summonScene129(el,list,gear,demo=false,settled=false){
  el.style.setProperty('--summonbeat129',time.end+'ms');
  el.innerHTML='<header class="summonHead129"><div><span class="summonKicker129">'+(demo?'무료 미리보기 · 소모 및 지급 없음':'THE CALLING · 부르심의 성전')+
  '</span><h2 id="'+titleId+'">'+section+'</h2></div><span class="summonQuantity129">'+list.length+'회</span></header>'+
- '<main class="summonContent129"><div class="summonTheatre129" aria-hidden="true"'+(immediate?' hidden':'')+'>'+
+ '<div class="summonContent129" aria-label="소환 결과 목록" role="region"'+(many&&immediate?' tabindex="0"':'')+'><div class="summonTheatre129" aria-hidden="true"'+(immediate?' hidden':'')+'>'+
  '<div class="summonFog129"></div><div class="summonBeam129"></div>'+summonMarks129(grade,many)+
  '<div class="summonShadow129">'+(immediate?'':summonSilhouette129(best,gear,many))+'</div><div class="summonFloor129"></div></div>'+
- '<div class="summonResult129"'+(immediate?'':' inert aria-hidden="true"')+'>'+summonSummary129(list,best,gear,demo,many,time)+'</div></main>'+
+ '<div class="summonResult129"'+(immediate?'':' inert aria-hidden="true"')+'>'+summonSummary129(list,best,gear,demo,many,time)+'</div></div>'+
  '<p class="summonAnnouncement129" role="status"></p>'+
  '<footer class="summonActions129"><button type="button" class="summonPrimary129" autofocus>'+(immediate?'확인':'건너뛰기')+'</button>'+
  '<div class="summonMore129"'+(immediate?'':' hidden')+'>'+(demo||gear?'':fusionRoute29(list))+
@@ -104,7 +104,7 @@ function summonScene129(el,list,gear,demo=false,settled=false){
   clearTimeout(timer);ready=true;
   el.dataset.summonState129='results';el.classList.toggle('summonDirect129',skip);
   theatre.hidden=true;theatre.replaceChildren();
-  result.inert=false;result.removeAttribute('aria-hidden');more.hidden=false;button.textContent='확인';
+  result.inert=false;result.removeAttribute('aria-hidden');if(many)main.tabIndex=0;more.hidden=false;button.textContent='확인';
   status.textContent=many?section+' 결과 '+list.length+'개':summonLabel129(best.title).name+' · '+best.note;
  }
  el.addEventListener('close',()=>{
