@@ -146,3 +146,10 @@
 @media(max-width:540px){
  #app .stage56 .duel.crew25.edenFinalSix108 .enemy17>.edenUnitHud86{width:clamp(40px,12.5cqw,68px)}
 }
+
+@media(prefers-reduced-motion:no-preference){
+ #app .duel .edenThistle84 .edenFlower84>g{animation:breathe119 3.3s ease-in-out infinite alternate}
+ #app .duel .edenThistle84 .edenFlower84:nth-last-child(2)>g{animation-delay:-2s}
+ #app .duel .edenThistle84 .edenFlower84:last-child>g{animation-delay:-1s}
+ @keyframes breathe119{from{rotate:-4deg;scale:.96 1}to{rotate:5deg;scale:1.06 1.04}}
+}

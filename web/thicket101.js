@@ -92,17 +92,37 @@ function plantFrame101(g,w,h,src,dst,key,t,age){
    g.restore()
   }
  }else{
+  // Rose-colored petals converge for a single dart, a gold crown opens for rain.
+  if(!post&&t<.54){
+   const charge=clamp(t/.31)
+   g.save();g.globalAlpha*=clamp((.54-t)/.22)
+   for(let j=0;j<7;j++){
+    const theta=rain?-Math.PI*.5+(j-3)*.38:Math.atan2(b-y,a-x)+(j-3)*.12
+    const size=r*(rain?.24+.68*charge:1-.64*charge)
+    blade(x+Math.cos(theta)*size,y+Math.sin(theta)*size,theta,r*.29,r*.074,rain?'#ffd888':'#ef92ff')
+   }
+   flare(x,y,r*.55,charge);g.restore()
+  }
   const count=rain?9:1
   for(let i=0;i<count;i++){
-   const k=i-(count-1)/2,delay=.22+Math.abs(k)*.035
+   const k=i-(count-1)/2,delay=.34+Math.abs(k)*.024
    const z=clamp((t-delay)/(1-delay)),dx=a+k*r*.19-x,dy=b-y+Math.abs(k)*r*.11
-   const arc=rain?Math.max(0,Math.min(y,b)-h*.12)*(.92-.07*Math.abs(k)):r*.55
-   const point=u=>[x+dx*(rain?1-(1-u)**2:u),y+dy*u-arc*4*u*(1-u)]
+   const apex=Math.max(8,Math.min(y,b)*.16)+Math.abs(k)*r*.14
+   const point=u=>rain?[x+dx*u*u*(3-2*u),u<.48?apex+(y-apex)*(1-u/.48)**2:apex+(y+dy-apex)*((u-.48)/.52)**2]:[x+dx*u,y+dy*u-r*.34*Math.sin(Math.PI*u)]
    const tip=point(z),tail=point(Math.max(0,z-.15))
    if(z>0&&q<.46){
     g.save();g.globalAlpha*=1-q/.46
-    stroke([tail,tip],'#c55afb80',rain?4:9);stroke([tail,tip],'#ffeaff',1.5)
-    blade(...tip,Math.atan2(tip[1]-tail[1],tip[0]-tail[0]),r*(rain?.54:.96),r*(rain?.084:.14),color)
+    const path=Array.from({length:7},(_,m)=>point(Math.max(0,z-.21+m*.035)))
+    stroke(path,rain?'#ffc15d66':'#c55afb80',rain?5:10);stroke(path,'#ffeaff',1.5)
+    if(!rain){
+     g.save();g.translate(...tip);g.rotate(Math.atan2(tip[1]-tail[1],tip[0]-tail[0]))
+     for(let j of [-1,1]){
+      const coil=Array.from({length:13},(_,m)=>[-r*m*.105,j*r*.18*Math.sin(m*.65-z*17)])
+      stroke(coil,j>0?'#fff6c4':'#f8a2ff',1.8)
+     }
+     g.restore()
+    }
+    blade(...tip,Math.atan2(tip[1]-tail[1],tip[0]-tail[0]),r*(rain?.54:.96),r*(rain?.084:.1+.07*Math.abs(Math.cos(z*13))),rain?'#ffbd69':color)
     g.restore()
    }
   }
@@ -121,16 +141,29 @@ function plantFx101(stage,source,target,key,pace){
  const [,hit,tail]=plants101[key],box=stage.getBoundingClientRect(),w=box.width,h=box.height
  if(!w||!h)return
  const point=(el,f)=>{const b=el.getBoundingClientRect();return [b.left-box.left+b.width/2,b.top-box.top+b.height*f]}
- const src=point(source.querySelector('.edenArt82')||source,.39)
+ const flower=key==='dart'||key==='rain',rain=key==='rain'
+ const crown=flower&&source.querySelector('.edenThistle84 .edenFlower84:last-child')
+ const src=crown?point(crown,.36):point(source.querySelector('.edenArt82')||source,.39)
  const art=target.querySelector('svg.traveler')||target,dst=point(art,key==='vine'?.84:.55)
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
  if(!g)return
  const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(1000000/(w*h)))
  canvas.className='edenSkill93';canvas.setAttribute('aria-hidden','true')
  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);g.scale(ratio,ratio);stage.append(canvas)
- const flower=key==='dart'||key==='rain'
  const part=source.querySelector(flower?'.edenThistle84':'.edenTendril84')
- part?.animate?.([{transform:'none'},{transform:flower?'rotate(12deg) scaleY(.74)':'rotate(23deg) scaleY(.88)',offset:hit*.32/(hit+tail)},
+ if(flower&&part?.animate){
+  const sign=dst[0]<src[0]?-1:1
+  const launch=hit*.34/(hit+tail),duration=(hit+tail)/pace
+  part.animate([{transform:'none'},{transform:'scaleY(.82) rotate('+(-sign*8)+'deg)',offset:launch*.53},
+   {transform:rain?'scaleY(1.13)':'rotate('+sign*20+'deg)',offset:launch},
+   {transform:'rotate('+(-sign*6)+'deg)',offset:.52},{transform:'none'}],{duration,easing:'linear'})
+  part.querySelectorAll('.edenFlower84>g').forEach((el,i)=>{
+   const tilt=rain?(i===0?-26:i===1?26:0):sign*23
+   el.animate([{transform:'none'},{transform:'scale(.63,1.08)',offset:launch*.55},
+    {transform:'rotate('+tilt+'deg) scale(1.42,.93)',offset:launch},
+    {transform:'scale(.92,1.02)',offset:.63},{transform:'none'}],{duration,composite:'add'})
+  })
+ }else part?.animate?.([{transform:'none'},{transform:flower?'rotate(12deg) scaleY(.74)':'rotate(23deg) scaleY(.88)',offset:hit*.32/(hit+tail)},
   {transform:flower?'rotate(-13deg) scaleY(1.14)':'rotate(-26deg) scaleY(1.07)',offset:hit*.67/(hit+tail)},
   {transform:'rotate(5deg)',offset:.78},{transform:'none'}],{duration:(hit+tail)/pace,easing:'ease-in-out'})
  const sound=phase=>{try{edenSound95(key,phase,pace)}catch{}}
@@ -145,8 +178,9 @@ function plantFx101(stage,source,target,key,pace){
   id=requestAnimationFrame(frame)
  }
  id=requestAnimationFrame(frame)
- return ()=>{
+ return (landed=true)=>{
   if(closed||contact!==null)return
+  if(!landed){close();return}
   contact=performance.now();cancelAnimationFrame(id);frame(contact);sound('impact')
   const move={vine:'translate(3px,4px) scaleY(.91)',thorn:'translate(-12px,-3px) rotate(-10deg)',dart:'translate(-7px,0) rotate(-5deg)',rain:'translate(-3px,7px) rotate(5deg)'}[key]
   art.animate?.([{transform:'none'},{transform:move,offset:.16},{transform:move,offset:key==='vine'?.51:.23},{transform:'none'}],{duration:tail/pace,composite:'add'})

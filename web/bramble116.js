@@ -85,11 +85,12 @@ function brambleHit116(stage,unit,pace,down,attacker){
  const rig=unit.querySelector('.bramble116'),part=rig?.querySelector('.edenTendril84,.edenThistle84,.edenVine83,.edenSeed83');if(!part?.animate||rig.dataset.severed116)return;
  const flower=!!rig.querySelector('.edenThistle84,.edenSeed83');
  const dir=unit.getBoundingClientRect().left>(attacker?.getBoundingClientRect().left??0)?1:-1;
+ if(flower)petals119(rig,part,dir,down,pace);
  if(!down){
-  const stems=part.querySelectorAll('.brambleStem116,.edenFlower84');
-  stems.forEach((el,i)=>{el.style.transformOrigin='50% 82%';el.style.transformBox='view-box';
+  const stems=part.querySelectorAll('.brambleStem116,.edenFlower84>g');
+  stems.forEach((el,i)=>{el.style.transformOrigin='50% 82%';el.style.transformBox=flower?'fill-box':'view-box';
    const a=dir*((flower?7:9)+(i%3)*2)*(flower&&i%2?-1:1);
-   el.animate([{transform:'none'},{transform:'rotate('+a+'deg) scaleY(.95)',offset:.25},{transform:'rotate('+(-a*.4)+'deg)',offset:.65},{transform:'none'}],{duration:230/pace,delay:i*11/pace,easing:'ease-out'})});
+   el.animate([{transform:'none'},{transform:'rotate('+a+'deg) scaleY(.95)',offset:.25},{transform:'rotate('+(-a*.4)+'deg)',offset:.65},{transform:'none'}],{duration:230/pace,composite:'add',delay:i*11/pace,easing:'ease-out'})});
   part.animate([{transform:'none'},{transform:'rotate('+dir*5+'deg)',offset:.24},{transform:'none'}],{duration:270/pace});return;
  }
  rig.dataset.severed116='true';
@@ -116,6 +117,7 @@ function brambleHit116(stage,unit,pace,down,attacker){
   const clip=make('clipPath'),poly=make('polygon');clip.id=id+side;poly.setAttribute('points',cut+' '+ends);clip.append(poly);defs.append(clip)
  }
  const falling=make('g'),tip=part.cloneNode(true);tip.removeAttribute('class');tip.setAttribute('clip-path','url(#'+id+'tip)');
+ if(flower)tip.querySelectorAll('.edenFlower84>g').forEach((el,i)=>el.animate([{transform:'none'},{transform:'rotate('+(i===0?-64:58)+'deg) scale(.55,.38)',filter:'saturate(.18)'}],{duration:210/pace,fill:'forwards',composite:'add'}));
  falling.append(tip);part.parentNode.append(falling);part.setAttribute('clip-path','url(#'+id+'stump)');
  falling.style.transformOrigin='50% 62%';falling.style.transformBox='view-box';
  falling.animate([{transform:'none',opacity:1},{transform:'translate('+dir*4+'px,-6px) rotate('+dir*9+'deg)',offset:.25,opacity:1},{transform:'translate('+dir*(flower?8:12)+'px,18px) rotate('+dir*(flower?25:33)+'deg)',opacity:0}],{duration:410/pace,easing:'ease-in',fill:'forwards'});
@@ -156,4 +158,21 @@ function brambleDepart117(stage,rows){
   ghost.append(art);stage.append(ghost);ghosts.set(k,ghost)
  }
  return ghosts
+}
+
+// Loose petals live inside their original plant, including last-wave copies.
+function petals119(rig,part,dir,down,pace){
+ const heads=part.querySelectorAll('.edenFlower84>g')
+ if(down)heads.forEach((head,i)=>head.animate([{transform:'none'},{transform:'rotate('+(i===0?-58:52)+'deg) scale(.65,.42)',filter:'saturate(.23)'}],{duration:155/pace,fill:'forwards',composite:'add'}))
+ for(let j=0;j<(down?14:4);j++){
+  const el=document.createElementNS('http://www.w3.org/2000/svg','path')
+  const [x,y]=[[34,42],[89,37],[65,21]][j%3],dx=dir*(9+j%4*4)+Math.cos(j*2.4)*23
+  el.setAttribute('d','M'+x+' '+y+'q-7 -4 -2 -10q9 3 2 10')
+  el.setAttribute('fill',['#ffddff','#e878c3','#ad6aca'][j%3])
+  el.style.transformOrigin=x+'px '+y+'px';el.style.pointerEvents='none'
+  rig.append(el)
+  const anim=el.animate([{transform:'none'},{offset:.38,transform:'translate('+dx*.64+'px,'+(-9-j%5*4)+'px) rotate(95deg)',opacity:1},
+   {transform:'translate('+dx+'px,'+(down?44:19)+'px) rotate('+(225+j*29)+'deg)',opacity:0}],{duration:(down?410:270)/pace,fill:'forwards'})
+  anim.onfinish=()=>el.remove()
+ }
 }
