@@ -45,6 +45,7 @@ function openOutcome39(f,demo=false){
  ${demo?'':exhibition56?'<button onclick="this.closest(\'dialog\').close();rehearsal56()">다시 대결</button><button onclick="arenaExit56()">로비</button>':regionRun110(f)&&win?'<button onclick="returnRegion110()">스테이지 목록</button>':edenMinor106(f)&&win?'<button onclick="returnEdenStages106()">스테이지 목록</button>':next?'<button onclick="outcomeAction39(1)">다음 층</button>':!win?(storyRetry?'':'<button onclick="outcomeAction39(2)">덱 편성</button>')+'<button onclick="outcomeAction39(0)">나가기</button>':'<button onclick="outcomeAction39(0)">나가기</button>'}</div>
  </section>`
  el.showModal()
+ if(!demo&&win&&typeof edenStoryEnding130==="function")edenStoryEnding130(f);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  if(!s.fx)return
  if(reduce){noteHz(win?659:196,.18,.03);return}

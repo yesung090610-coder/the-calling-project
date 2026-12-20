@@ -1,0 +1,26 @@
+#edenStory130{--accent:#ebd899;--ink:#f2efde;box-sizing:border-box;width:min(29rem,calc(100vw - 22px));max-width:none;max-height:min(92dvh,43rem);overflow:auto;overscroll-behavior:contain;margin:auto;padding:0;background:#142620;color:var(--ink);border:1px solid #829b74;border-radius:14px;box-shadow:0 20px 85px #03130fd9;text-align:left}
+#edenStory130::backdrop{background:#081410cf}
+#edenStory130 article{position:relative;isolation:isolate;padding:0 clamp(16px,5vw,26px) 19px;overflow:hidden}
+#edenStory130 .edenVignette130{position:absolute;inset:0 0 auto;height:clamp(110px,22vh,156px);background:linear-gradient(0deg,#142620 0%,transparent 78%),linear-gradient(90deg,#17281ac4,transparent 75%),url(eden-map107.svg) 15% 78%/180% auto no-repeat;z-index:-1;animation:edenGlimpse130 .6s ease-out both}
+#edenStory130[data-stage="5"]{--accent:#f2cbb4}
+#edenStory130[data-stage="5"] .edenVignette130{background-position:center,center,58% 44%;filter:saturate(.66)}
+#edenStory130[data-stage="5"] .edenVignette130:after{content:"";position:absolute;inset:0;background:linear-gradient(151deg,transparent 41%,#0c261fbb 42%,transparent 44%,transparent 58%,#0e281e96 59%,transparent 61%);mask-image:linear-gradient(#000,transparent)}
+#edenStory130[data-stage="10"] .edenVignette130{background:#1e322c}
+#edenStory130 .edenVignette130 svg{height:100%;width:100%;object-fit:contain;display:block;margin-left:15%}
+#edenStory130[data-stage="10"] .edenVignette130:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#142620,transparent 72%),linear-gradient(90deg,#17281ac4,transparent 80%)}
+#edenStory130 header{padding:clamp(50px,12vh,79px) 0 12px;text-shadow:0 1px 5px #091913}
+#edenStory130 header span,#edenStory130 h3{font:600 .875rem/1.4 system-ui,sans-serif;color:var(--accent);margin:0}
+#edenStory130 h2{font:700 clamp(1.55rem,6vw,2.1rem)/1.22 Georgia,'Nanum Myeongjo',serif;letter-spacing:-.04em;color:#fff9df;margin:5px 0}
+#edenStory130 .edenPassage130,#edenStory130 .edenFable130{padding:10px 0 6px}
+#edenStory130 .edenFable130{border-top:1px solid #446052;margin-top:8px}
+#edenStory130 .edenFable130 h3{color:#b4d5bf}
+#edenStory130 p{color:var(--ink);font:400 1rem/1.58 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;margin:4px 0 0}
+#edenStory130 footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:14px}
+#edenStory130 button,.edenRecall130{min-height:44px;font-size:.9375rem;cursor:pointer}
+#edenStory130 button{border-radius:8px;padding:8px 16px;line-height:1.35;margin:0}
+#edenStory130 .edenSkip130{color:#dae8de;background:#21382e;border:1px solid #617b69}
+#edenStory130 .edenContinue130{color:#18221a;background:#e7cf91;border:1px solid #f3deaa;font-weight:700}
+#edenStory130 button:focus-visible,.edenRecall130:focus-visible{outline:3px solid #fff1ae;outline-offset:2px}
+.edenRecall130{margin:8px 0;color:#e0e9d9;border:1px solid #688570;background:#243d32}
+@keyframes edenGlimpse130{from{opacity:.55;transform:scale(1.025)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#edenStory130 *,#edenStory130::backdrop{animation:none!important;transition:none!important}}

@@ -136,7 +136,7 @@ function edenStageInfo107(n,p,f){
  const message=!status.accessible&&!status.resume?'1-'+(n-1)+'을 먼저 완료하면 길이 열려.':status.resume?'저장되어 있는 전투로 돌아가.':edenPlaces107[n-1];
  return '<div class="edenBrief107"><p><span>1-'+n+'</span><span>'+(old?'기존 편성':'Lv. '+edenLevelAt108(n))+'</span><span>'+status.label+'</span>'+(n===10?'<span>보스</span>':'')+'</p><h3>'+route.name+'</h3><p>'+message+'</p></div>'+
   '<div class="edenApproach107"><span>3웨이브'+(old?'':' · 전열 3 / 후열 3')+'</span><ol aria-label="출현 순서">'+groups.map((name,i)=>'<li><b>'+String(i+1)+'</b>'+name+'</li>').join('')+'</ol></div>'+
-  '<div class="edenEnter107"><span>입장 무료</span><button id="edenGo107" type="button" onclick="enterEdenStage106('+n+')"'+(status.enter?'':' disabled')+'>'+action+'</button></div>'+stagePrep112(0,n,p,f);
+  '<div class="edenEnter107"><span>입장 무료</span><button id="edenGo107" type="button" onclick="enterEdenStage106('+n+')"'+(status.enter?'':' disabled')+'>'+action+'</button></div>'+stagePrep112(0,n,p,f)+(typeof edenStoryReplayLink130==='function'?edenStoryReplayLink130(n,p,f):'');
 }
 function selectEdenNode107(n,focus=true){
  const map=document.getElementById('edenStages106');

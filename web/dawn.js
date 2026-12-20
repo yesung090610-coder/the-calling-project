@@ -116,6 +116,7 @@ const lines14=[
 ]
 function chapterIntro(i){
  const f=journey().fight
+ if(i===0&&typeof edenStoryEntry130==="function"&&edenStoryEntry130(f))return;
  if(regionMinor110(f)){const [place,a]=chapters[i];return showcase(allies[a][7],place+' · 스테이지 '+regionNum110(f.regionStage110),fightName(f),s.simple?figure(a):face22(i),'<p>'+regionLabels110(i,f.regionStage110).map(esc).join(' · ')+'</p>','전투 시작')}
  if(edenMinor106(f)){const a=edenPlan106(f.edenStage106);return showcase(allies[10][7],'에덴동산 · 1-'+f.edenStage106,a.name,s.simple?figure(10):face22(0),'<p>덤불과 엉겅퀴 세 진형을 모두 돌파해 길을 열어.</p>','전투 시작')}
  const [place,a,theme,,ref]=chapters[i]
