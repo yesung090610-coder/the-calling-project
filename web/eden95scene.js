@@ -228,7 +228,11 @@ function edenSound95(p,phase,pace){
   filter.connect(amp);amp.connect(out);src.start(at);src.stop(at+duration+.008);
   last=Math.max(last,delay+duration);
  }
- if(p==='rupture'){
+ if(p==='stemBreak'){
+  voice(true,3900,420,.14,.12,0,.015);
+  voice(false,241,71,.091,.15,.018,.024);
+  voice(true,2180,620,.085,.21,.079,.025);
+ }else if(p==='rupture'){
   voice(false,106,39,.13,.94,0,.31);
   voice(true,270,1740,.16,.99,.19,.48);
   voice(false,73,31,.17,.78,.74);
@@ -237,7 +241,7 @@ function edenSound95(p,phase,pace){
   const flower=p==='rain'||p==='dart',snap=p==='thorn';
   if(cast){
    voice(true,flower?540:170,flower?3900:1450,.11,flower?.31:.22,0,.69);
-   if(!flower)voice(false,125,58,.046,.16);
+   if(!flower){voice(false,125,58,.046,.16);voice(true,680,4900,.108,.165,snap?.255:.33,.76)}
    if(p==='rain')for(let j=0;j<3;j++)voice(true,4200,1100,.055,.26,.28+j*.07);
   }else{
    voice(true,flower?5100:2600,flower?620:160,.21,snap?.14:.24);
