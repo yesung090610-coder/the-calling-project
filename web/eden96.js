@@ -44,8 +44,8 @@ function corruption121(layer,stage,boss,pace){
  }).join('')
  layer.append(seed)
 }
-function edenPhaseReveal96(stage,boss,pace,reduced){
- if(typeof edenPhaseReveal128==='function'&&edenPhaseReveal128(stage,pace,reduced))return;
+function edenPhaseReveal96(stage,boss,pace,reduced,onSettled){
+ if(typeof edenPhaseReveal128==='function'&&edenPhaseReveal128(stage,pace,reduced,onSettled))return;
  if(stage.querySelector('.edenPhase96'))return;
  stage.classList.add('edenDusk96');
  const layer=document.createElement('aside');layer.className='edenPhase96'+(reduced?' edenStill96':'');
@@ -68,7 +68,7 @@ function edenPhaseReveal96(stage,boss,pace,reduced){
   boss?.querySelector('.edenRigJaw92')?.animate?.([{rotate:'0deg'},{rotate:'-29deg',offset:.42},{rotate:'-23deg',offset:.65},{rotate:'0deg'}],{duration:1570/pace});
   try{edenSound95('rupture','cast',pace)}catch{}
  }
- setTimeout(()=>layer.remove(),(reduced?960:1500)/pace);
+ setTimeout(()=>{layer.remove();onSettled?.();},(reduced?960:1500)/pace);
 }
 
 // Grow each fork from the same fissure, then leave the silhouette at the field edges.

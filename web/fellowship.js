@@ -487,12 +487,35 @@ function turnEffects(f,move,plantExit){
    cue34(board.querySelector('.aim32')||major,'#ffe095',[196,392,587],true)
   }
  })
+ // Reduced motion skips transitional movement, not the one readable phase
+ // status. Let its fight-owned removal release input instead of a zero timer.
+ const waitForPhaseTitle=reduced&&edenFinale&&v.entering;
+ const settleTurn=()=>{
+  if(!board.isConnected)return;
+  for(const el of stage.querySelectorAll('[data-enemy]'))if(+el.dataset.enemy&&!f.field.escorts[+el.dataset.enemy-1])el.hidden=true
+  if(skill&&!reduced){
+   actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')
+   if(burst&&!duo){
+    const sprite=actor.querySelector('svg.traveler')
+    if(sprite?.outerHTML)sprite.outerHTML=figure(i,false,bondLevel(i)===4,false,true)
+   }
+  }
+  if(!reduced&&!win){
+   if(f.hp&&move.ready&&f.field.hp[i]){
+    cue34(board.querySelector('[data-action34="'+i+'"] .magic25'),allies[i][7],[659,988])
+    number(actor,'스킬 준비','#fff29c')
+   }
+  }
+  if(edenKit93(f))edenSyncVenom96(stage,f,move);
+  board.removeAttribute('aria-busy')
+  if(win||!f.hp)announceOutcome39(f)
+ };
  const enemyKey=move.giant47&&!move.stopped?'g'+move.giant47:null
  const response=artKey?timing47[artKey][1]-90:impact+(skill?610:435)
  const edenDuration=edenV84(f)&&edenSwarm83(f)&&!move.stopped?edenContact101(f,move)+440:edenKit93(f)&&!move.edenCut&&!move.stopped&&edenFilm95[move.edenPattern84]?edenFilm95[move.edenPattern84].reduce((a,b)=>a+b)+120:0;
  if(!win&&!switched)later(response,()=>{
   if(v.entering){
-   if(edenKit93(f))edenPhaseReveal96(stage,major,pace,reduced);
+   if(edenKit93(f))edenPhaseReveal96(stage,major,pace,reduced,waitForPhaseTitle?settleTurn:undefined);
    else{flash(phase24(f),'.phase24',850);if(!eden82(f)&&(!dungeon26(f)||![1,2,5].includes(f.depth)))flash(villainAura40(f.i,pace,true),'.rivalAura40',1050);if(s.fx)chord24(f.i,true)}
   }
   if(!reduced&&!v.entering){
@@ -519,23 +542,5 @@ function turnEffects(f,move,plantExit){
   if(!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})
   })
  })
- later(Math.max(switched&&f.summary.wave43===3&&edenKit93(f)?impact+1820:0,impact+(win?980:move.special?1970:1430),!win&&!switched?response+(enemyKey?timing47[enemyKey][1]+80:Math.max(900,edenDuration,v.entering&&edenKit93(f)?1880:0)):0,artKey?timing47[artKey][1]:0),()=>{
-  for(const el of stage.querySelectorAll('[data-enemy]'))if(+el.dataset.enemy&&!f.field.escorts[+el.dataset.enemy-1])el.hidden=true
-  if(skill&&!reduced){
-   actor.classList.remove('caster28');aim.classList.remove('target28');sky?.classList.remove('charging28')
-   if(burst&&!duo){
-    const sprite=actor.querySelector('svg.traveler')
-    if(sprite?.outerHTML)sprite.outerHTML=figure(i,false,bondLevel(i)===4,false,true)
-   }
-  }
-  if(!reduced&&!win){
-   if(f.hp&&move.ready&&f.field.hp[i]){
-    cue34(board.querySelector('[data-action34="'+i+'"] .magic25'),allies[i][7],[659,988])
-    number(actor,'스킬 준비','#fff29c')
-   }
-  }
-  if(edenKit93(f))edenSyncVenom96(stage,f,move);
-  board.removeAttribute('aria-busy')
-  if(win||!f.hp)announceOutcome39(f)
- })
+ if(!waitForPhaseTitle)later(Math.max(switched&&f.summary.wave43===3&&edenKit93(f)?impact+1820:0,impact+(win?980:move.special?1970:1430),!win&&!switched?response+(enemyKey?timing47[enemyKey][1]+80:Math.max(900,edenDuration,v.entering&&edenKit93(f)?1880:0)):0,artKey?timing47[artKey][1]:0),settleTurn)
 }
