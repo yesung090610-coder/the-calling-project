@@ -1,0 +1,36 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+const read=n=>fs.readFileSync('web/'+n,'utf8'),base='ab9d0218a8271b2c4318d388dbb1a812c8ebd728';
+const fromBase=n=>execFileSync('git',['show',base+':web/'+n],{encoding:'utf8'});
+const pick=(s,k)=>{const a=s.indexOf('function '+k+'(');assert(a>=0,k);
+ const start=s.indexOf('{',a), one=s.indexOf('\n',start),last=s.indexOf('\n}',one);
+ return s[one-1]==='}'?s.slice(a,one):s.slice(a,last+2);
+};
+for(const [file,names] of [['app.js',['gearRoll26','save']],['depths.js',['roll25','cost26']],['lab.js',['giveItem']],['fusion.js',['duplicate29','settle29']],['summon74.js',['hall25','panel74']]])
+ for(const name of names)assert.equal(pick(read(file),name),pick(fromBase(file),name),name+' transaction or hall policy changed');
+assert.equal(pick(read('depths.js'),'draw26').replace('draw(true)','draw()').replace('summonScene129','vision28'),pick(fromBase('depths.js'),'draw26'));
+assert.equal(pick(read('app.js'),'draw').replace('draw(fromHall=false)','draw()').replace('revealLoot(n,k,fromHall)','revealLoot(n,k)'),pick(fromBase('app.js'),'draw'));
+const ns=vm.createContext({ranks:['일반','고급','희귀','영웅','전설','신화','초월'],tiers26:['R','SR','SSR','UR'],esc:x=>String(x).replaceAll('<','&lt;').replaceAll('&','&amp;'),figure:id=>id===5?'<svg><image href="opaque.webp"/></svg>':'<svg><path d="M0 0"/></svg>'});
+const source=read('summonCine129.js');vm.runInContext(source,ns);
+for(const [gear,e] of [[false,['quiet','etched','etched','crown']],[true,['quiet','quiet','etched','etched','etched','crown','crown']]])
+ for(const [rank,group] of e.entries())assert.equal(ns.summonGrade129(rank,gear),group);
+const fresh={title:'SSR · 다윗',i:5,rank:2,note:'새 동료',art:'<span class="hero24"></span>',tone:'#ffdd95'};
+const dup={title:'UR · 모세',i:13,rank:3,dup:true,note:'말씀 +15 · 중복 카드 +1',art:'<span class="hero24"></span>',tone:'#ff7955'};
+const wild={title:'SR · 사무엘',i:2,rank:1,dup:true,note:'말씀 +15 · 공용 조각 +1',art:'<span class="hero24"></span>',tone:'#8a54ff'};
+const rows=Object.freeze([fresh,dup,wild,dup,wild,fresh,fresh,dup,dup,wild].map(Object.freeze));
+const less=ns.summonRecap129(rows,false);
+assert.deepEqual(JSON.parse(JSON.stringify(less)),{ranks:[[3,4],[2,3],[1,3]],fresh:3,dup:7,words:105,card:4,wild:3});
+assert.equal(ns.summonSilhouette129(fresh,false,false).includes('summonFolio129'),true);
+assert.equal(ns.summonSilhouette129(dup,false,false).includes('<path'),true);
+assert.equal(ns.summonSilhouette129(dup,false,true).includes('summonFolio129'),true);
+const gear={title:'전설 · 새벽의 검',rank:4,note:'무기고에 추가',art:'<svg class="relic" viewBox="0 0 32 38"><path d="..."/></svg>',tone:'#ffbb55'};
+assert.equal(ns.summonSilhouette129(gear,true,false),gear.art);
+const markup=ns.summonSummary129(rows,dup,false,false,true,ns.summonTime129('crown',true));
+assert.equal((markup.match(/<li /g)||[]).length,10);
+assert.equal((markup.match(/summonLead129/g)||[]).length,4,'at this fixture same immutable test reference represents 4 identical drawn rows');
+assert(markup.includes('말씀 +105')&&markup.includes('공용 조각 +3')&&markup.includes('새 동료 3명'));
+assert(!ns.summonSummary129(rows,dup,false,true,true,ns.summonTime129('crown',true)).includes('말씀 +105'));
+for(const grade of ['quiet','etched','crown'])assert(ns.summonTime129(grade,true).end<=850);
+assert(!/\b(?:roll25|gearRoll26|draw26|giveItem|save|fetch|localStorage|cost26)\s*\(|Math\.random\s*\(/.test(source),'render must not grant, call RNG or save');
+assert(read('index.html').includes('summonCine129.js?v=129'));
+assert(read('summonCine129.css').includes('prefers-reduced-motion:'));
+console.log('PASS unchanged cost, guarantees, RNG, inventory, save and hall rules; 3 distinct art levels; truthful ledger; batch/preview and only transparent silhouettes.');
