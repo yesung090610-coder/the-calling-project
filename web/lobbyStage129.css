@@ -7,17 +7,22 @@
  --label129:clamp(23px,3.8dvh,31px);
  --seat129:clamp(97px,12vw,173px);
  --lead129:clamp(126px,15vw,214px);
- --stagePad129:clamp(8px,1.35vw,20px);
+ --stagePad129:clamp(4px,.65vw,10px);
  inset-inline:12%;
 }
 #app .lobbyStage129 .heroLine {
+ display:grid;
+ align-content:end;
  align-items:end;
+ justify-content:center;
+ width:min(100%,calc(2 * var(--slots129) * (var(--seat129) + var(--stagePad129)) + var(--lead129)));
+ grid-template-columns:repeat(var(--slots129),minmax(0,1fr)) minmax(0,1.45fr) repeat(var(--slots129),minmax(0,1fr));
  gap:var(--stagePad129);
 }
 #app .lobbyStage129 .heroLine button.lobbySeat129 {
  --foot129:5.4%;
- --weight129:1;
- flex:0 1 var(--seat129);
+ grid-column:var(--column129);
+ grid-row:1;
  min-inline-size:0;
  margin-block-end:calc(var(--depth129,0) * var(--fall129));
  padding:0;
@@ -29,8 +34,7 @@
 }
 #app .lobbyStage129 .heroLine button.lobbyLead129 {
  --foot129:8.8%;
- --weight129:1.1;
- flex:0 1 var(--lead129);
+
 }
 #app .lobbyStage129 .lobbySeat129[data-lobby-ally="5"] {--foot129:7.6%}
 #app .lobbyStage129 .lobbySeat129 > .lobbyFigure129 {
@@ -38,6 +42,8 @@
  display:grid;
  place-items:end center;
  width:100%;
+ justify-self:center;
+ font-style:normal;
  isolation:isolate;
  pointer-events:none;
 }
@@ -151,17 +157,21 @@
 }
 @media(max-width:760px) {
  #app .lobbyStage129 {
-  --stagePad129:1px;
+  --stagePad129:0px;
   --seat129:clamp(45px,15.6vw,106px);
-  --lead129:clamp(66px,23vw,133px);
+  --lead129:clamp(60px,20vw,132px);
   --label129:25px;
   --fall129:clamp(6px,1.35dvh,12px);
-  inset-inline:4%;
+  inset-inline:2%;
  }
- #app .lobbyStage129 .heroLine button.lobbySeat129 > .lobbyFigure129 {width:calc(100% + 12px)}
+ #app .lobbyStage129 .heroLine {
+  width:min(100%,calc(2 * var(--slots129) * var(--seat129) + var(--lead129)));
+  grid-template-columns:repeat(var(--slots129),minmax(0,1fr)) minmax(0,1.48fr) repeat(var(--slots129),minmax(0,1fr));
+ }
+ #app .lobbyStage129 .heroLine button.lobbySeat129 > .lobbyFigure129 {width:calc(100% + 16px)}
  #app .lobbyStage129 .heroLine button.lobbyLead129 > .lobbyFigure129 {width:calc(100% + 8px)}
- #app .lobbyStage129 .heroLine button.lobbyLead129:only-child {flex-basis:clamp(106px,35vw,148px)}
- #app .lobbyStage129[data-lobby-count="1"] .lobbySeat129:not(.lobbyLead129) {flex-basis:clamp(64px,19vw,109px)}
+ #app .lobbyStage129[data-lobby-count="0"] {--lead129:clamp(101px,34vw,148px)}
+ #app .lobbyStage129[data-lobby-count="1"] {--seat129:clamp(64px,19vw,109px);--lead129:clamp(74px,25vw,134px)}
  #app .lobbyStage129 .lobbyFigure129::before {inset-inline:-5%}
 }
 @media(max-width:340px) {
@@ -170,6 +180,9 @@
 @media(max-height:560px) {
  #app .lobbyStage129 {--seat129:min(13vw,24dvh);--lead129:min(20vw,30dvh);--label129:23px;--fall129:5px}
  #app .lobbyStage129 .lobbyFigure129 > svg {max-block-size:31dvh}
+}
+@media(max-height:560px) and (min-width:500px) {
+ #app .lobbyStage129 {inset-inline:clamp(48px,8vw,105px)}
 }
 @media(prefers-reduced-motion:no-preference) {
  #app .lobbyStage129 .lobbyEntry129 .lobbyFigure129 {
