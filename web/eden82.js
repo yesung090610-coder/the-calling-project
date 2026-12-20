@@ -43,9 +43,26 @@ function edenMarked82(f,k){return eden82(f)&&f.hp>0&&f.enemy>0&&(edenV84(f)?['ra
 function edenIntro82(){return '<div class="intel30"><strong>에덴동산 · 맡겨진 동산</strong><span>창 2:15 · 하나님은 사람에게 동산을 가꾸고 지키도록 맡기셨어.</span><span>창 3:1–7 · 여자는 뱀의 유혹을 받고 금지된 열매를 먹었어. 남자도 그 열매를 먹었어.</span><small>열매를 먹은 뒤의 동산을 무대로 삼았어. 가시덤불·엉겅퀴와의 전투, 에덴의 뱀과의 보스전은 게임 각색이야.</small></div>'}
 function edenScene82(f){const w=edenKitWave107(f);return '<svg class="edenScene82" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="edenWash82" x2="1" y2="1"><stop stop-color="'+['','#38654d','#324d56','#41364c'][w]+'" stop-opacity=".62"/><stop offset=".72" stop-color="#214b3d" stop-opacity=".1"/></linearGradient></defs><rect width="1000" height="400" fill="url(#edenWash82)"/><path d="M0 50Q150 130 253 0M1000 28Q876 118 797 0M0 17Q53 67 79 173" fill="none" stroke="#182e2a" stroke-width="9"/>'+Array.from({length:19},(_,i)=>{const x=i<10?i*22:1004-(i-10)*23,y=10+Math.sin(i*.43)*28;return '<path d="M'+x+' '+y+'q-14 9 -2 29q14-12 2-29" fill="'+(i%3?'#344b3b':'#5f8053')+'"/>'}).join('')+'<path d="M0 371Q198 325 385 360T1000 341" fill="none" stroke="#c1b774" stroke-opacity=".34" stroke-width="2"/></svg>'}
 // Canvas-space masks keep the uploaded art intact; only the exposed neck, jaw and tip are articulated.
+// Joint coordinates follow the 1024-square serpent drawing. Only the fork
+// outside the mouth is replaced, leaving the inside attached to the lower jaw.
+function serpentDetails120(){
+ return `<g class="iris120" aria-hidden="true">
+ <ellipse cx="326" cy="420" rx="11" ry="10" fill="#ff8325" stroke="#321510" stroke-width="2"/>
+ <ellipse cx="326" cy="420" rx="7.5" ry="9" fill="#ffdf69"/>
+ <g class="look120"><path d="M326 411 Q319 419 326 429 Q332 420 326 411" fill="#160e1e"/><circle cx="323" cy="416" r="2.3" fill="#fffce2"/></g></g>`
+}
+function tongue120(){
+ return `<g class="tongue120" aria-hidden="true">
+ <path d="M303 513 C280 525 261 501 235 530 Q216 551 188 544 Q220 559 244 539 Q236 551 232 580 Q245 573 254 547 C264 521 284 538 304 521Z" stroke="#330e1a" stroke-width="4" fill="#b63a38"/>
+ <path d="M300 516 Q258 511 244 530 L220 545 M244 530 L238 553" fill="none" stroke="#ff9270" stroke-width="3" stroke-linecap="round"/></g>`
+}
+function scales120(){
+ const chain=[[407,688,-54],[438,651,-34],[480,629,-24],[524,615,-18],[570,602,-19],[614,585,-26],[650,562,-39],[680,531,-55],[687,490,-84]]
+ return '<g class="coil120" aria-hidden="true">'+chain.map(([x,y,a],i)=>`<g transform="translate(${x} ${y}) rotate(${a})"><g class="plate120" style="--joint:${i}"><path d="M-22 0Q-7-15 19-9Q13 8 0 11Z" fill="#739454" stroke="#304734" stroke-width="3"/><path d="M-17 -2Q-6 -11 14 -8" fill="none" stroke="#fff6b5" stroke-width="4"/></g></g>`).join('')+'</g>'
+}
 function edenSerpentRig92(label){
  const id='eden-rig92',src='eden-serpent92.webp';
- const moving='M455 295 L537 326 Q518 397 430 446 L400 463 Q364 514 329 555 L266 574 L200 578 L186 535 Q206 495 245 488 L217 467 L207 423 Q232 379 330 379 Q397 378 418 357 Q439 333 455 295Z';
+ const moving='M455 295 L537 326 Q518 397 430 446 L400 463 Q364 514 329 555 L266 574 L179 595 L180 518 Q206 495 245 488 L217 467 L207 423 Q232 379 330 379 Q397 378 418 357 Q439 333 455 295Z';
  const neck='M454 285 L544 321 Q526 401 430 451 L394 461 L363 413 Q398 383 421 356 Q444 323 454 285Z';
  const head='M195 412 Q218 369 330 370 L418 373 L444 398 L433 448 L390 467 L362 473 L342 497 L271 498 L210 484Z';
  const jaw='M388 447 Q380 482 341 527 Q311 569 264 564 Q224 580 197 580 L181 551 Q201 506 253 499 L288 496 Q324 482 355 451Z';
@@ -57,15 +74,15 @@ function edenSerpentRig92(label){
  return `<svg class="edenArt82 edenSerpentRig92" viewBox="95 0 875 1024" role="img" aria-label="${label}"><defs>
  <mask id="${id}-base" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="white"/><path d="${moving} ${tail}" fill="black"/></mask>
  <mask id="${id}-mouth-top" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="white"/><path d="M389 448 Q380 479 339 518 Q302 564 265 564 L198 574 L181 547 Q206 505 261 503 L288 500 Q332 481 353 455Z" fill="black"/></mask>
- ${layer('neck',neck)}${layer('head',head)}${layer('jaw',jaw)}${layer('tail',tip)}</defs>
+ ${layer('coil','M415 702 Q430 641 536 608 Q657 576 688 515 Q685 581 584 624 Q455 659 437 736 Z')}${layer('neck',neck)}${layer('head',head)}${layer('jaw',jaw)}${layer('tail',tip)}</defs>
  <g mask="url(#${id}-base)" class="edenRigBase92">${raster}</g>
- ${edenScales99('trunk')}
+ <g class="breath120">${draw('coil','coilSkin120')}${scales120()}</g>${edenScales99('trunk')}
  ${draw('tail','edenRigTail92')}
  <g class="edenRigNeck92">${draw('neck','edenRigNeckSkin92')}${edenScales99('neck')}
  <g class="edenRigFace92">
  <path class="edenRigMouth92" d="M254 454 Q322 460 376 451 Q348 492 328 519 Q306 538 287 510 Q269 479 254 454Z" fill="#38191f"/>
- ${draw('jaw','edenRigJaw92')}<g mask="url(#${id}-mouth-top)">${draw('head','edenRigFaceSkin92')}</g>
- ${edenScales99('head')}${edenViperEye99()}<ellipse class="edenRigEye92" cx="326" cy="420" rx="5" ry="7" fill="#ffcc66" opacity="0"/>
+ <g class="edenRigJaw92"><g clip-path="url(#${id}-jaw)"><svg x="284" y="0" width="740" height="1024" viewBox="284 0 740 1024" overflow="hidden">${raster}</svg></g>${tongue120()}</g><g mask="url(#${id}-mouth-top)">${draw('head','edenRigFaceSkin92')}</g>
+ ${edenScales99('head')}${edenViperEye99()}<ellipse class="edenRigEye92" cx="326" cy="420" rx="5" ry="7" fill="#ffcc66" opacity="0"/>${serpentDetails120()}
  </g></g></svg>`;
 }
 function edenArt82(f,k=0){

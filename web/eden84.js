@@ -68,6 +68,14 @@ function edenPlant84(f,k,label){
  const art=rear?`<g class="edenThistle84"><path d="M54 91Q34 91 25 98M61 92Q78 90 95 98" fill="none" stroke="#293e36" stroke-width="7" stroke-linecap="round"/>${['M59 96Q59 73 64 56T65 25','M58 86Q38 72 34 53','M59 83Q78 70 88 48'].map(d=>`<g class="brambleStem116"><path d="${d}" fill="none" stroke="#293e36" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#${id}-stem)" stroke-width="4.5"/></g>`).join('')}${leaf(44,73,-59,.85)}${leaf(68,72,56,1.02)}${leaf(59,60,-30,.83)}${leaf(77,60,58,.64)}${bloom(34,49,.78,-23)}${bloom(89,44,.84,16)}${bloom(65+shift,29,1.08,shift*2)}</g>`:`<g class="edenBramble84" transform="translate(${shift} 0)"><path d="M68 91Q23 105 10 83m76 12q20-12 24-7" fill="none" stroke="#586743" stroke-width="4"/><g class="edenTendril84">${thorn}<path fill="${mark?'#ffdf98':'#d8aa74'}" stroke="#6e5037" d="m22 53-14-8 14 1m11 23-18-4 15-2m13-15-8-17 12 12m4 22 4-17 5 13m5-17 15-10-11 14m11 20 15-2-12 7m7-32 12-10-8 15m-31-8 1-13 6 10m-4 52 13-11-8 13"/><path d="M29 64l3-4m16 12 6-7m16 12 6-4m-11-23 2-7m-30 6 3-6m49 18 6-5" fill="none" stroke="#f3c99e" stroke-opacity=".7" stroke-width="1.45"/>${leaf(30,64,-62,.55)}${leaf(45,38,31,.72)}${leaf(80,59,54,.73)}${leaf(62,58,-30,.63)}</g></g>`;
  return `<svg class="edenArt82 bramble116 ${rear?'edenRearArt84':'edenFrontArt84'}" viewBox="0 0 120 112" role="img" aria-label="${label}"><defs>${defs}</defs><ellipse cx="60" cy="97" rx="50" ry="9" fill="#111c1a" opacity=".53"/>${art}</svg>`;
 }
+function serpentAim120(rig,target){
+ if(!target?.getBoundingClientRect)return
+ const r=rig.getBoundingClientRect(),t=target.getBoundingClientRect()
+ const dx=t.left+t.width*.5-(r.left+r.width*.264),dy=t.top+t.height*.44-(r.top+r.height*.41)
+ const distance=Math.hypot(dx,dy)||1
+ rig.style.setProperty('--sight-x',4*dx/distance+'px')
+ rig.style.setProperty('--sight-y',4*dy/distance+'px')
+}
 function edenEnding84(f){
  if(!edenV84(f)||f.enemy)return '';
  const wings=(x,flip)=>`<g transform="translate(${x} 0) scale(${flip} 1)"><path d="M6 89Q23 40 91 39Q82 56 47 73L79 67Q58 92 26 95L58 94Q41 108 27 106L15 138Z" fill="#8aaf94" stroke="#d4dfb2" stroke-width="2"/><path d="M13 92Q39 67 81 44M22 99Q46 83 74 71M24 107l30-10" fill="none" stroke="#fbeca8" stroke-opacity=".75" stroke-width="2"/><path d="M12 71Q29 70 33 93L30 144H-12l3-51Z" fill="#35465b" stroke="#9a9d91" stroke-width="2"/><path d="M-7 84Q8 100 28 88L24 104 8 114 -7 104Z" fill="#b6b18d"/><path d="M1 59Q12 44 21 60L18 76 10 81 2 75Z" fill="#d5ad88" stroke="#564e52" stroke-width="2"/><ellipse cx="10" cy="56" rx="16" ry="6" fill="none" stroke="#ebd895" stroke-width="2.5"/></g>`;
@@ -98,6 +106,7 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
  const rig=edenV84(f)&&f.front44?.wave===3&&!swarm&&(p==='bite'||coil||kit&&p==='fruit')&&(hit>0||m.edenImpactIds94?.length||m.edenGazed84)&&!m.edenCut?source?.querySelector('.edenSerpentRig92'):null;
  const recover=kit?(coil?575:p==='bite'?420:350):300;
  if(rig){
+  serpentAim120(rig,target);
   rig.style.setProperty('--serpent-warn-ms',at/pace+'ms');
   rig.style.setProperty('--serpent-strike-ms',recover/pace+'ms');
   rig.dataset.edenStyle95=kit?p:'';
@@ -124,6 +133,7 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
  later(at,()=>{contactFx?.();if(m.edenHitRows93){if(rig)rig.setAttribute('data-serpent-motion','strike');edenSkillContact93(stage,f,m,pace,shake);return;}if(m.edenGazed84)edenSpark83(stage,target,pace,'whisper');if(!hit)return;rig?.setAttribute('data-serpent-motion','strike');if(!m.edenGazed84)edenSpark83(stage,target,pace,gaze?'whisper':'rust');if(edenV84(f))edenLanded85(stage,target,f,m,hit,pace);else number(target,'−'+hit,'#ffa88a');shake(target);});
  if(rig)later(at+recover,()=>{
   rig.removeAttribute('data-serpent-motion');delete rig.dataset.edenStyle95;
+  rig.style.removeProperty('--sight-x');rig.style.removeProperty('--sight-y');
   rig.style.removeProperty('--serpent-warn-ms');
   rig.style.removeProperty('--serpent-strike-ms');
  });

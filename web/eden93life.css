@@ -19,3 +19,33 @@
  #app .edenSerpentRig92[data-serpent-life="death"] .edenRigNeck92{rotate:-20deg}
  #app .edenSerpentRig92[data-serpent-life="death"] .edenRigFace92{rotate:-15deg;translate:3px 12px}
 }
+
+/* Each motion owns a separate joint, preserving the authored attack clocks. */
+.edenSerpentRig92 .tongue120{transform-box:view-box;transform-origin:23.8% 50.5%}
+.edenSerpentRig92 .look120{transform:translate(var(--sight-x,-2px),var(--sight-y,0px))}
+.edenSerpentRig92 .iris120{filter:drop-shadow(0 0 5px #ffb32e)}
+.edenDusk96 .iris120 ellipse:first-child{fill:#f23c15}
+.edenDusk96 .iris120{filter:drop-shadow(0 0 10px #ff582e)}
+.edenSerpentRig92 .plate120{opacity:.24;transform-box:fill-box;transform-origin:center}
+.edenSerpentRig92[data-serpent-life=death] :is(.iris120,.tongue120,.coil120){opacity:0}
+.edenSerpentRig92[data-serpent-motion] .tongue120{transform:scale(.18,.46);opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .edenSerpentRig92:not([data-serpent-life]):not([data-serpent-motion]) .edenRigNeck92{animation:neck120 4.7s ease-in-out infinite}
+ .edenSerpentRig92:not([data-serpent-life]):not([data-serpent-motion]) .edenRigJaw92{animation:jaw120 4.7s ease-in-out infinite}
+ .edenSerpentRig92:not([data-serpent-life]):not([data-serpent-motion]) .tongue120{animation:taste120 3.8s ease-in-out infinite}
+ .edenSerpentRig92:not([data-serpent-motion]):not([data-serpent-life]) .look120{animation:scan120 5.6s ease-in-out infinite}
+ .edenSerpentRig92:not([data-serpent-life]) .plate120{animation:crest120 4.7s ease-in-out infinite;animation-delay:calc(-4s + var(--joint)*.13s)}
+ .edenSerpentRig92[data-serpent-motion=warn] .plate120{animation:tension120 calc(var(--serpent-warn-ms)*.6) ease-out both;animation-delay:calc(var(--serpent-warn-ms)*.045*var(--joint))}
+ .edenSerpentRig92[data-serpent-motion=warn] .iris120{animation:focus120 var(--serpent-warn-ms) ease-out both}
+ @keyframes neck120{0%,100%{transform:none}40%{transform:rotate(3deg) translateY(-4px)}78%{transform:rotate(-1.8deg)}}
+ @keyframes jaw120{0%,100%{rotate:0deg}46%{rotate:-4deg}81%{rotate:1deg}}
+ @keyframes taste120{0%,37%,60%,100%{transform:scale(.33,.5) rotate(8deg)}41%,51%{transform:scale(1.13,.93) rotate(-6deg)}46%,55%{transform:scale(.8,1.08) rotate(7deg)}}
+ @keyframes scan120{0%,34%,100%{transform:translate(-3px,1px)}38%,68%{transform:translate(-1px,-2px)}71%,90%{transform:translate(-4px,2px)}}
+ @keyframes crest120{0%,45%,100%{opacity:.13;transform:none}65%{opacity:.72;transform:translateY(-5px) rotate(-9deg) scale(1.1)}}
+ @keyframes tension120{from{opacity:.2}to{opacity:1;transform:translateY(-7px) rotate(-14deg) scale(1.2)}}
+ @keyframes focus120{0%,100%{filter:drop-shadow(0 0 8px #ff9735)}65%{filter:drop-shadow(0 0 21px #ff5d24) brightness(1.7)}}
+}
+@media(prefers-reduced-motion:no-preference){
+ .edenSerpentRig92:not([data-serpent-life]):not([data-serpent-motion]) .breath120{transform-box:fill-box;transform-origin:56% 55%;animation:coil120 4.7s ease-in-out infinite}
+ @keyframes coil120{0%,100%{transform:none}46%{transform:translate(-3px,-4px) scale(1.012,1.042)}82%{transform:translateY(2px)}}
+}
