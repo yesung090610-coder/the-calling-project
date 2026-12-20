@@ -50,12 +50,16 @@ function plant122(f,k){
 }
 // Preserve the existing neck, jaw, eye, tail and attack hooks. The new
 // drawing is square and aligned across both phases.
-function serpent122(label){
- const parts={
+function serpentParts122(){
+ return {
   head:'M200 87H382L516 192 451 291 406 308 342 347 200 365Z',
   jaw:'M255 460V359L321 354 352 310 400 280 448 268 460 450Z',
   tail:'M382 960L525 884 600 883 728 872 790 876 830 955 383 1000Z'
  }
+}
+function serpent122(label){
+ const parts=serpentParts122()
+ if(typeof prepareSerpent127==='function')prepareSerpent127()
  const img='<image width="1024" height="1024" href="/garden122-17.webp"/><image class="fallen122" width="1024" height="1024" href="/garden122-18.webp"/>'
  const part=k=>`<g clip-path="url(#serpent122-${k})">${img}</g>`
  return `<svg class="edenArt82 edenSerpentRig92 serpent122" viewBox="0 0 1024 1024" role="img" aria-label="${label}">

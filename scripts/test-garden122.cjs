@@ -19,7 +19,7 @@ console.log('PASS 8 scenes, 30 stage/wave mappings, 8 plant sprites, 2 serpent f
 {
  let clones=0,removed=0,jaw=0
  const node=()=>({dataset:{},classList:{add(){},contains:()=>true},style:{},append(){},removeAttribute(){},remove(){removed++},
-  setAttribute(k,v){assert(!/NaN|Infinity/.test(v));if(String(v).includes('412 284'))jaw++},
+  setAttribute(k,v){assert(!/NaN|Infinity/.test(v));if(/(412 284|373 459)/.test(String(v)))jaw++},
   cloneNode(){clones++;return node()},querySelector:()=>node(),getBoundingClientRect:()=>({left:260,top:56,width:88,height:88})})
  const env=vm.createContext({document:{createElementNS:node}})
  vm.runInContext(fs.readFileSync('web/edenCine99.js','utf8'),env)
@@ -29,7 +29,7 @@ console.log('PASS 8 scenes, 30 stage/wave mappings, 8 plant sprites, 2 serpent f
   for(const t of [0,.21,.44,.92])fx.show(1,t)
   fx.close()
  }
- assert.equal(clones,2);assert.equal(removed,2);assert(jaw>0)
+ assert.equal(clones,0);assert.equal(removed,2);assert(jaw>0)
 }
 vm.runInContext(fs.readFileSync('web/thicket101.js','utf8'),c)
 for(const n of [1,4,7]){

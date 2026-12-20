@@ -60,6 +60,48 @@ function edenStrikeHead102(node,dark){
  </g>`;
  return head;
 }
+// Only real joint pixels enter the moving layer. Cross-SVG clip paths are not
+// reliable during compositing; make already-masked textures once for each form.
+const serpentCuts127={head:[200,87,316,278],jaw:[255,268,205,192],tail:[382,872,448,128]};
+const serpentTiles127={};
+function prepareSerpent127(){
+ if(typeof Image!=='function'||typeof Path2D!=='function'||typeof serpentParts122!=='function')return;
+ const paths=serpentParts122();
+ for(const form of [17,18]){
+  if(serpentTiles127[form])continue;
+  const tiles=serpentTiles127[form]={},image=new Image();
+  image.onload=()=>{
+   for(const [key,[x,y,w,h]] of Object.entries(serpentCuts127)){
+    try{
+     const tile=document.createElement('canvas');tile.width=w;tile.height=h;
+     const g=tile.getContext('2d');if(!g)continue;
+     g.translate(-x,-y);g.clip(new Path2D(paths[key]));
+     g.drawImage(image,x,y,w,h,x,y,w,h);
+     tiles[key]=tile.toDataURL('image/png');
+    }catch{} // Fall back to anatomical vectors, never to the full illustration.
+   }
+  };
+  image.src='/garden122-'+form+'.webp';
+ }
+}
+function strikePart127(node,kind,dark){
+ const cut=serpentTiles127[dark?18:17],part=node('g');
+ const set=(el,attrs)=>{for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el};
+ const tile=key=>{const [x,y,width,height]=serpentCuts127[key];return set(node('image'),{x,y,width,height,href:cut[key]})};
+ if(kind==='bite'&&cut?.head&&cut?.jaw){
+  const jaw=set(node('g'),{class:'edenRigJaw92'});jaw.append(tile('jaw'));part.append(jaw,tile('head'));
+  part.append(set(node('ellipse'),{cx:357,cy:246,rx:8,ry:9,fill:dark?'#e6782e':'#ffcf42'}),set(node('path'),{d:'M357 237q-5 8 0 18q5 -9 0 -18',fill:'#24150e'}),set(node('circle'),{cx:354,cy:242,r:2.2,fill:'#fff4bb'}));return part;
+ }
+ if(kind==='coil'&&cut?.tail){part.append(tile('tail'));return part;}
+ if(kind==='bite'){
+  // Position the old local vector jaw over the same contact pivot.
+  const v=edenStrikeHead102(node,dark);v.setAttribute('transform','translate(105 -148)');part.append(v);
+ }else{
+  part.append(set(node('path'),{d:'M830 912C737 870 676 884 607 914C570 930 562 948 524 966C590 969 623 943 678 936C738 928 770 922 830 924Z',fill:dark?'#665647':'#708550',stroke:dark?'#392c34':'#263c28','stroke-width':8}));
+  part.append(set(node('path'),{d:'M793 914Q682 895 569 952',fill:'none',stroke:dark?'#c19472':'#adba76','stroke-width':5}));
+ }
+ return part;
+}
 function edenCineBody99(stage,source,rig,to,kind){
  if(!rig||!['bite','coil'].includes(kind))return null;
  const rect=rig.getBoundingClientRect(),b=stage.getBoundingClientRect();
@@ -68,17 +110,19 @@ function edenCineBody99(stage,source,rig,to,kind){
  const fresh=rig.classList?.contains("serpent122"),view=fresh?1024:875;
  const scale=Math.min(rect.width/view,rect.height/1024), ox=rect.left-b.left+(rect.width-view*scale)/2-(fresh?0:95)*scale,oy=rect.top-b.top+(rect.height-1024*scale)/2;
  const world=(x,y)=>[ox+x*scale,oy+y*scale], root=fresh?(kind==='bite'?world(475,192):world(793,904)):kind==='bite'?world(503,309):world(639,935),rest=fresh?(kind==='bite'?world(330,301):world(524,966)):kind==='bite'?world(330,453):world(524,966);
- const bite=kind==='bite',orig=rig.querySelector(bite?'.edenRigFace92':'.edenRigTail92');if(!orig)return null;
+ const bite=kind==='bite';
+ if(fresh)prepareSerpent127();
+ const orig=fresh||bite?null:rig.querySelector('.edenRigTail92');if(!fresh&&!bite&&!orig)return null;
  const wrap=node('svg');wrap.classList.add('edenLash99');wrap.setAttribute('viewBox','0 0 '+b.width+' '+b.height);wrap.dataset.lash99=kind;wrap.setAttribute('aria-hidden','true');
  const path=(cl,col,lw)=>{let el=node('path');el.setAttribute('class',cl);el.setAttribute('fill','none');el.setAttribute('stroke',col);el.setAttribute('stroke-width',String(lw));el.setAttribute('stroke-linecap','round');wrap.append(el);return el};
  const dark=stage.classList.contains('edenDusk96'),thick=Math.max(3.2,Math.min(b.width*.038,scale*(bite?82:66))), hull=path('edenSpine99','#192b20',thick*1.13), belly=path('edenBelly99',dark?'#665e4e':'#8c8753',thick*.98),back=path('edenBack99',dark?'#403d4a':'#4f7044',thick*.76),keel=path('edenKeel99',dark?'#b58b69':'#98ad70',thick*.25);
  const marks=node('g');wrap.append(marks);
  const flecks=Array.from({length:24},()=>{const q=node('path');q.setAttribute('fill','none');q.setAttribute('stroke',dark?'#e9ba7f':'#d2cc91');q.setAttribute('stroke-width',Math.max(.72,thick*.051));marks.append(q);return q});
- const pivot=node('g'),face=node('g');pivot.append(face);const copy=bite&&!fresh?edenStrikeHead102(node,dark):orig.cloneNode(true);copy.removeAttribute('class');face.append(copy);wrap.append(pivot);
+ const pivot=node('g'),face=node('g');pivot.append(face);const copy=fresh?strikePart127(node,kind,dark):bite?edenStrikeHead102(node,dark):orig.cloneNode(true);copy.removeAttribute('class');face.append(copy);wrap.append(pivot);
 
  wrap.style.visibility='hidden';stage.append(wrap);
  const fwd=to[0]<=root[0]?-1:1;
- const target=bite?[to[0]-fwd*Math.min(scale*40,15),to[1]]:[root[0]+fwd*Math.min(b.width*.27,scale*560),root[1]+Math.min(4,b.height*.014)];
+ const target=bite?(fresh?to:[to[0]-fwd*Math.min(scale*40,15),to[1]]):[root[0]+fwd*Math.min(b.width*.27,scale*560),root[1]+Math.min(4,b.height*.014)];
  const s=edenClamp99, mix=(a,c,t)=>a+(c-a)*t, bez=(v,a,c,d,t)=>Math.pow(1-t,3)*v+3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*c+t*t*t*d;
  function show(t,age){
   const start=bite?.61:.38,post=age!=null;
@@ -94,18 +138,21 @@ function edenCineBody99(stage,source,rig,to,kind){
   const dx=tip[0]-root[0],dy=tip[1]-root[1], reach=Math.abs(dx);
   const load=fresh&&bite?Math.sin(Math.PI*u)*(post?.45:1):0
   const c1=[root[0]+fwd*(Math.min(reach*.3,scale*185)-load*thick*2.4),root[1]-thick*((bite?2.1:1.45)+load*.82)],c2=[tip[0]-fwd*reach*(bite?.20:.28),tip[1]+(bite?1.56:-.88)*thick-arc*air*.26];
-  const d=(off=0)=>'M'+root[0]+' '+(root[1]+off)+'C'+c1[0]+' '+(c1[1]+off)+' '+c2[0]+' '+(c2[1]+off)+' '+tip[0]+' '+(tip[1]+off);
+  const degrees=bite?(-fwd*edenClamp99(dy/Math.max(25,reach)*-30,-17,16)):(-arc*39+(post?l*9:0));
+  const k=scale*(bite?1+(fresh?.12:.23)*u:1+.22*u),radians=degrees*Math.PI/180;
+  // Finish the neck beneath the cheek instead of drawing across the fang.
+  const end=fresh&&bite?[tip[0]+k*(93*Math.cos(radians)-32*Math.sin(radians)),tip[1]+k*(93*Math.sin(radians)+32*Math.cos(radians))]:tip;
+  const d=(off=0)=>'M'+root[0]+' '+(root[1]+off)+'C'+c1[0]+' '+(c1[1]+off)+' '+c2[0]+' '+(c2[1]+off)+' '+end[0]+' '+(end[1]+off);
   hull.setAttribute('d',d());belly.setAttribute('d',d(thick*.04));back.setAttribute('d',d(-thick*.085));keel.setAttribute('d',d(-thick*.15));keel.setAttribute('opacity','.4');
   const count=Math.min(flecks.length,Math.max(8,Math.floor(reach/(thick*.40))+1));
   for(let i=0;i<flecks.length;i++){const q=flecks[i];if(i>=count){q.setAttribute('d','');continue;}
-   const z=(i+.5)/count,px=bez(root[0],c1[0],c2[0],tip[0],z),py=bez(root[1],c1[1],c2[1],tip[1],z);
+   const z=(i+.5)/count,px=bez(root[0],c1[0],c2[0],end[0],z),py=bez(root[1],c1[1],c2[1],end[1],z);
    q.setAttribute('fill',i%3?(dark?'#584f4c':'#687e4e'):(dark?'#78624f':'#7c945c'));q.setAttribute('d','M'+(px-thick*.22)+' '+(py-thick*.21)+'q'+(thick*.17)+' '+(-thick*.18)+' '+(thick*.40)+' '+(-thick*.07)+'q'+(-thick*.05)+' '+(thick*.26)+' '+(-thick*.22)+' '+(thick*.25));
   }
-  const degrees=bite?(-fwd*edenClamp99(dy/Math.max(25,reach)*-30,-17,16)):(-arc*39+(post?l*9:0)),k=scale*(bite?1+.23*u:1+.22*u);
   pivot.setAttribute('transform','translate('+tip.join(' ')+') rotate('+degrees+') scale('+k+')');
-  face.setAttribute('transform',bite?(fresh?'translate(-330 -301)':'translate(-330 -453)'):'translate(-524 -966)');
+  face.setAttribute('transform',bite?(fresh?'translate(-337 -344)':'translate(-330 -453)'):'translate(-524 -966)');
   if(bite){const jaw=copy.querySelector('.edenRigJaw92');if(jaw){
-    if(fresh)jaw.setAttribute('transform','rotate('+(post?15*l:-12*l)+' 412 284)')
+    if(fresh&&serpentTiles127[dark?18:17]?.jaw)jaw.setAttribute('transform','rotate('+(post?15*l:-12*l)+' 412 284)')
     else jaw.setAttribute('transform','rotate('+(post?23*l:-16*l)+' 373 459)')
    }}
  }
