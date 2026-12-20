@@ -43,7 +43,7 @@ function plant122(f,k){
  const [x,y,tint]=core
  const hot=`<circle cx="${x}" cy="${y}" r="10" class="pulse122" fill="url(#${id}-light)"/>`
  const anchor=rear?`<g class="edenFlower84"><g><circle cx="${x}" cy="${y}" r="5" fill="transparent"/></g></g>`:''
- return `<svg class="edenArt82 bramble116 plant122 type${type} ${rear?'edenRearArt84':'edenFrontArt84'}" viewBox="0 0 120 112" role="img" aria-label="${name}"><title>${name}</title>
+ return `<svg data-form="${type}" class="edenArt82 bramble116 plant122 type${type} ${rear?'edenRearArt84':'edenFrontArt84'}" viewBox="0 0 120 112" role="img" aria-label="${name}"><title>${name}</title>
  <defs><filter id="${id}" color-interpolation-filters="sRGB">${key}</filter><radialGradient id="${id}-light"><stop stop-color="#fff9d1"/><stop offset=".34" stop-color="${tint}" stop-opacity=".75"/><stop offset="1" stop-color="${tint}" stop-opacity="0"/></radialGradient></defs>
  <ellipse cx="60" cy="99" rx="42" ry="6" fill="#15111b" opacity=".43"/>
  <g class="${rear?'edenThistle84':'edenTendril84'}"><g class="grow122">${art}${hot}</g>${anchor}</g></svg>`

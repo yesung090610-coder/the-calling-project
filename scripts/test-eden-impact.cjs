@@ -11,7 +11,7 @@ for(const pace of [1,2]) for(const pattern of ['bite','coil','fruit']){
  const rect=(left,top,width,height)=>({left,top,width,height});
  const stage={isConnected:true,getBoundingClientRect:()=>rect(5,9,374,315),append(el){phases.push(el);el.isConnected=true},contains(el){return !el.foreign}};
  const unit=(x,visible=true)=>({getBoundingClientRect:()=>rect(x,74,visible?65:0,128)});
- const u=unit(72),v=unit(119),source=unit(266),targets=[u,v,u,unit(199,false),{...u,hidden:true},{...u,foreign:true}];
+ const u=unit(72),v=unit(119),source={...unit(266),querySelector:()=>({...unit(266),classList:{contains:()=>true}})},targets=[u,v,u,unit(199,false),{...u,hidden:true},{...u,foreign:true}];
  const env=vm.createContext({window:{devicePixelRatio:3},s:{fx:true},noteHz:(...a)=>audio.push(a),matchMedia:()=>({matches:reduced}),performance:{now:()=>now},requestAnimationFrame:fn=>(q.set(++n,fn),n),cancelAnimationFrame:id=>q.delete(id),document:{createElement:tag=>({tag,dataset:{},getContext:()=>graphics,setAttribute(){},remove(){this.isConnected=false;}})}});
  vm.runInContext(code,env);
  const render=t=>{now=t;const frames=[...q];q.clear();for(const [,f] of frames)f(t)};

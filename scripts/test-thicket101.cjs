@@ -16,7 +16,7 @@ for(const [width,height] of [[360,270],[844,275],[1280,650]])for(const pace of [
   vm.runInContext(code,ctx)
   const args=[stage,unit(width-75),unit(20),key,pace]
   if(key==='rain'||key==='dart'){
-   const bud={...unit(width-70),classList:{contains:name=>name==='type'+(width===360?12:width===844?13:14)}}
+   const bud={...unit(width-70),querySelector:k=>k===".grow122"?{getScreenCTM:()=>({a:.7,b:.1,c:-.1,d:.7,e:width-75,f:60})}:null,classList:{contains:name=>name==='type'+(width===360?12:width===844?13:14)}}
    args[1].querySelector=q=>q.includes('edenFlower84')||q==='.plant122'?bud:null
   }
   const strike=ctx.plantFx101(...args)

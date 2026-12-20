@@ -149,6 +149,7 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
    if(cinematic)edenStage95(g,w,h,from,marks,pattern,t,null,dusk);
    if(pattern==="bite"||!cinematic){if(!lash||fruit)(coil?coilLead:fruit?fruitLead:biteLead)(t);}
    lash?.show(t,null);
+   if(rig?.classList?.contains("serpent122"))omen125(g,marks,pattern,t,dusk,size);
   }else{
    const age=(now-contact)*speed;
    if(age>=end){close();return;}
@@ -171,4 +172,27 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
    else{noteHz(160,.13,.038);noteHz(109,.18,.021);}
   }
  };
+}
+
+// Narrowing brackets on affected units. Progress comes from the combat contact clock.
+function omen125(g,marks,pattern,t,dusk,size){
+ const ink=dusk?'#ff725a':pattern==='fruit'?'#efadff':pattern==='coil'?'#ffcb74':'#cbff80'
+ for(const [x,y] of marks){
+  const r=(.38+.38*(1-t)**2)*size
+  g.save();g.translate(x,y);g.globalAlpha=Math.min(1,t*6)
+  for(const side of [-1,1]){
+   g.save();g.scale(side,1)
+   g.beginPath()
+   if(pattern==='bite'){
+    g.moveTo(r,-r*.65);g.quadraticCurveTo(r*.36,-r*.7,r*.18,r*.2);g.lineTo(r*.58,-r*.33)
+   }else if(pattern==='coil'){
+    g.moveTo(r*1.35,0);g.lineTo(r*.79,-r*.27);g.lineTo(r,.08*r);g.lineTo(r*.65,.24*r)
+   }else{
+    g.moveTo(0,-r);g.quadraticCurveTo(r*1.3,-r*.32,0,r);g.quadraticCurveTo(r*.85,-r*.32,0,-r)
+   }
+   g.closePath();g.lineWidth=2;g.strokeStyle='#26142d';g.stroke();g.fillStyle=ink;g.fill();g.restore()
+  }
+  g.beginPath();g.arc(0,0,r*1.14,-Math.PI/2,Math.PI*(2*t-.5))
+  g.lineWidth=1.7;g.strokeStyle=ink;g.stroke();g.restore()
+ }
 }

@@ -1,12 +1,12 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const code=fs.readFileSync(__dirname+'/../web/bramble116.js','utf8')
-for(const pace of [1,2])for(const key of ['vine','thorn'])for(const hit of [true,false])for(const width of [360,1280]){
+for(const form of [9,10,11,15,16])for(const pace of [1,2])for(const key of ['vine','thorn'])for(const hit of [true,false])for(const width of [360,1280]){
  let now=0,frame,removed=false,leaves=0,reduce=false
  const sounds=[],effects=[],box=x=>({left:x,top:50,width:width*.12,height:100})
  const ctx=new Proxy({quadraticCurveTo(){leaves++}},{get:(o,k)=>o[k]||((...v)=>assert(v.every(Number.isFinite)))})
  const canvas={isConnected:true,dataset:{},getContext:()=>ctx,setAttribute(){},remove(){removed=true}}
  const stage={isConnected:true,getBoundingClientRect:()=>({...box(0),width,height:300}),append(){}}
- const rig={getBoundingClientRect:()=>box(width*.7),querySelector:()=>null}
+ const rig={dataset:{form},getBoundingClientRect:()=>box(width*.7),querySelector:()=>null}
  const target={getBoundingClientRect:()=>box(width*.2),querySelector:()=>null,animate(k,o){effects.push([k,o])}}
  const env={performance:{now:()=>now},devicePixelRatio:2,document:{createElement:()=>canvas},matchMedia:()=>({matches:reduce}),requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){},edenSound95:(p,s)=>sounds.push(s)}
  vm.runInNewContext(code,env)

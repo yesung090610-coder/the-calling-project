@@ -7,6 +7,7 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
  const pt=(el,x,y)=>{const r=el.getBoundingClientRect();return [r.left-box.left+r.width*x,r.top-box.top+r.height*y]};
  const heart=rig.querySelector('.pulse122'),tone=heart?.getAttribute?.('fill')&&rig.querySelector('stop[offset=".34"]')?.getAttribute('stop-color')
  const a=heart?pt(heart,.5,.5):pt(rig,.48,.68),b=pt(body,.5,.60),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,dir=dx<0?-1:1;
+ const form=Number(rig.dataset?.form)
  const rake=key==='thorn',half=Math.min(rake?45:38,Math.max(14,len*(rake?.30:.22))),edge=Math.max(1.8,Math.min(3.8,box.width*.0055));
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');if(!g)return;
  const d=Math.min(devicePixelRatio||1,2,Math.sqrt(900000/(box.width*box.height)));
@@ -45,6 +46,20 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
   for(let j=0;j<=22;j++){
    const u=j/22,s=u*reach,curve=Math.sin(u*Math.PI)*Math.sin((rake?3.3:4.8)*u-6.1*t+(q||0)*4)*half*bend+Math.sin(Math.PI*s)*half*.23;
    pts.push([a[0]+vx*s-vy/len*curve,a[1]+vy*s+vx/len*curve]);
+  }
+  if((form===10||form===11||form===16)&&reach>.16){
+   // Side barbs unfold behind the leading point, closing on the same target.
+   for(const side of [-1,1]){
+    const fork=form===11?7:form===16?12:15
+    let prev=pts[fork]
+    for(let j=fork+1;j<=22;j++){
+     const v=(j-fork)/(22-fork),w=side*half*Math.sin(v*Math.PI)*reach*(form===11?.94:.58)
+     const tip=[pts[j][0]-vy/len*w,pts[j][1]+vx/len*w]
+     seg(...prev,...tip,'#281724',edge*1.75)
+     seg(...prev,...tip,tone||'#efc563',edge*(1.24-.85*v))
+     prev=tip
+    }
+   }
   }
   // Keep a short history in real milliseconds so the fast lash stays readable.
   while(history.length&&now-history[0].stamp>88)history.shift();
@@ -94,6 +109,13 @@ function brambleHit116(stage,unit,pace,down,attacker){
  const rig=unit.querySelector('.bramble116'),part=rig?.querySelector('.edenTendril84,.edenThistle84,.edenVine83,.edenSeed83');if(!part?.animate||rig.dataset.severed116)return;
  const flower=!!rig.querySelector('.edenThistle84,.edenSeed83');
  const dir=unit.getBoundingClientRect().left>(attacker?.getBoundingClientRect().left??0)?1:-1;
+ const form=Number(rig.dataset.form)
+ if(form){
+  const glow=rig.querySelector('.pulse122')
+  glow?.animate?.([{opacity:1,scale:'1.75'},{opacity:.2,scale:'.64',offset:.62},{opacity:down?0:.8,scale:down?'0':'1'}],{duration:(down?250:185)/pace,fill:down?'forwards':'none'})
+  const root=rig.querySelector('.grow122')
+  root?.animate?.([{filter:'brightness(1.8)'},{filter:'brightness(1)',offset:.32},{filter:down?'saturate(.12) brightness(.55)':'none'}],{duration:(down?385:200)/pace,fill:down?'forwards':'none'})
+ }
  if(flower)petals119(rig,part,dir,down,pace);
  if(!down){
   const stems=part.querySelectorAll('.brambleStem116,.edenFlower84>g');
@@ -113,7 +135,7 @@ function brambleHit116(stage,unit,pace,down,attacker){
   for(let j=0;j<10;j++){
    const chip=make('path'),x=27+j*7,y=63+j%3,theta=j*2.4;
    chip.setAttribute('d',j%2?'M-5 0 Q0 -5 5 0 Q0 4 -5 0':'M-3 -1 L5 -2 L1 2 Z');
-   chip.setAttribute('fill',['#a1d861','#ebc281','#629d47'][j%3]);chip.setAttribute('transform','translate('+x+' '+y+')');
+   chip.setAttribute('fill',(form===11?['#ff695b','#c74644','#ebab63']:form===10?['#ae65cf','#b5ed52','#704690']:['#a1d861','#ebc281','#629d47'])[j%3]);chip.setAttribute('transform','translate('+x+' '+y+')');
    const group=make('g');group.append(chip);rig.append(group);
    group.style.transformOrigin=x+'px '+y+'px';
    const dx=dir*8+Math.cos(theta)*23;
@@ -126,6 +148,11 @@ function brambleHit116(stage,unit,pace,down,attacker){
   const clip=make('clipPath'),poly=make('polygon');clip.id=id+side;poly.setAttribute('points',cut+' '+ends);clip.append(poly);defs.append(clip)
  }
  const falling=make('g'),tip=part.cloneNode(true);tip.removeAttribute('class');tip.setAttribute('clip-path','url(#'+id+'tip)');
+ if(form){
+  // The stump keeps the source clip/filter definitions alive.
+  tip.querySelector?.('defs')?.remove()
+  tip.querySelector?.('.grow122')?.animate?.([{filter:'brightness(1.7)'},{filter:'brightness(1)',offset:.24},{filter:'saturate(.1) brightness(.5)'}],{duration:410/pace,fill:'forwards'})
+ }
  if(flower)tip.querySelectorAll('.edenFlower84>g').forEach((el,i)=>el.animate([{transform:'none'},{transform:'rotate('+(i===0?-64:58)+'deg) scale(.55,.38)',filter:'saturate(.18)'}],{duration:210/pace,fill:'forwards',composite:'add'}));
  falling.append(tip);part.parentNode.append(falling);part.setAttribute('clip-path','url(#'+id+'stump)');
  falling.style.transformOrigin='50% 62%';falling.style.transformBox='view-box';
@@ -171,13 +198,15 @@ function brambleDepart117(stage,rows){
 
 // Loose petals live inside their original plant, including last-wave copies.
 function petals119(rig,part,dir,down,pace){
+ const form=Number(rig.dataset?.form)
+ const centers={12:[[48,28]],13:[[47,28],[18,38],[21,69]],14:[[50,31],[28,66],[88,53]]}[form]||[[34,42],[89,37],[65,21]]
  const heads=part.querySelectorAll('.edenFlower84>g')
  if(down)heads.forEach((head,i)=>head.animate([{transform:'none'},{transform:'rotate('+(i===0?-58:52)+'deg) scale(.65,.42)',filter:'saturate(.23)'}],{duration:155/pace,fill:'forwards',composite:'add'}))
  for(let j=0;j<(down?14:4);j++){
   const el=document.createElementNS('http://www.w3.org/2000/svg','path')
-  const [x,y]=[[34,42],[89,37],[65,21]][j%3],dx=dir*(9+j%4*4)+Math.cos(j*2.4)*23
+  const [x,y]=centers[j%centers.length],dx=dir*(9+j%4*4)+Math.cos(j*2.4)*23
   el.setAttribute('d','M'+x+' '+y+'q-7 -4 -2 -10q9 3 2 10')
-  el.setAttribute('fill',['#ffddff','#e878c3','#ad6aca'][j%3])
+  el.setAttribute('fill',(form===14?['#ff755f','#c4355b','#68223d']:form===13?['#efa6ff','#af5cce','#c6ff78']:['#ffddff','#e878c3','#ad6aca'])[j%3])
   el.style.transformOrigin=x+'px '+y+'px';el.style.pointerEvents='none'
   rig.append(el)
   const anim=el.animate([{transform:'none'},{offset:.38,transform:'translate('+dx*.64+'px,'+(-9-j%5*4)+'px) rotate(95deg)',opacity:1},

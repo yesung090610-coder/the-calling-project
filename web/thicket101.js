@@ -4,11 +4,11 @@ const plants101={
  dart:['엉겅퀴 가시탄',430,310],rain:['가시비',710,420]
 }
 function plantKey101(m){return m.edenCut?'thorn':m.edenPattern84}
-function plantFrame101(g,w,h,src,dst,key,t,age){
+function plantFrame101(g,w,h,src,dst,key,t,age,fan){
  const [x,y]=src,[a,b]=dst,post=age!==null,q=post?age:0
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>1-(1-clamp(x))**3
  const r=Math.min(h*.16,w*.097,78),twine=key==='vine',rain=key==='rain',shot=rain||key==='dart'
- const color=shot?'#ef95ff':twine?'#badb50':'#ff9b53',dark=shot?'#401540':'#22231c'
+ const color=fan?(fan.kind===13?'#bcff66':'#ff4248'):shot?'#ef95ff':twine?'#badb50':'#ff9b53',dark=shot?'#401540':'#22231c'
  const stroke=(pts,c,d,fill=false)=>{
   g.beginPath();for(let i=0;i<pts.length;i++)g[i?'lineTo':'moveTo'](...pts[i])
   if(fill){g.closePath();g.fillStyle=c;g.fill()}
@@ -93,7 +93,7 @@ function plantFrame101(g,w,h,src,dst,key,t,age){
   }
  }else{
   // Rose-colored petals converge for a single dart, a gold crown opens for rain.
-  if(!post&&t<.54){
+  if(!fan&&!post&&t<.54){
    const charge=clamp(t/.31)
    g.save();g.globalAlpha*=clamp((.54-t)/.22)
    for(let j=0;j<7;j++){
@@ -103,9 +103,11 @@ function plantFrame101(g,w,h,src,dst,key,t,age){
    }
    flare(x,y,r*.55,charge);g.restore()
   }
-  const count=rain?9:1
+  const count=fan?fan.count:rain?9:1
   for(let i=0;i<count;i++){
-   const k=i-(count-1)/2,delay=.34+Math.abs(k)*.024
+   const port=fan?.ports[i%3],k=i-(count-1)/2
+   const [x,y]=port?port.src:src
+   const delay=port?port.delay+Math.floor(i/3)*.036:.34+Math.abs(k)*.024
    const z=clamp((t-delay)/(1-delay)),dx=a+k*r*.19-x,dy=b-y+Math.abs(k)*r*.11
    const apex=Math.max(8,Math.min(y,b)*.16)+Math.abs(k)*r*.14
    const point=u=>rain?[x+dx*u*u*(3-2*u),u<.48?apex+(y-apex)*(1-u/.48)**2:apex+(y+dy-apex)*((u-.48)/.52)**2]:[x+dx*u,y+dy*u-r*.34*Math.sin(Math.PI*u)]
@@ -113,7 +115,7 @@ function plantFrame101(g,w,h,src,dst,key,t,age){
    if(z>0&&q<.46){
     g.save();g.globalAlpha*=1-q/.46
     const path=Array.from({length:7},(_,m)=>point(Math.max(0,z-.21+m*.035)))
-    stroke(path,rain?'#ffc15d66':'#c55afb80',rain?5:10);stroke(path,'#ffeaff',1.5)
+    stroke(path,fan?color+'70':rain?'#ffc15d66':'#c55afb80',rain?5:10);stroke(path,'#ffeaff',1.5)
     if(!rain){
      g.save();g.translate(...tip);g.rotate(Math.atan2(tip[1]-tail[1],tip[0]-tail[0]))
      for(let j of [-1,1]){
@@ -122,7 +124,7 @@ function plantFrame101(g,w,h,src,dst,key,t,age){
      }
      g.restore()
     }
-    blade(...tip,Math.atan2(tip[1]-tail[1],tip[0]-tail[0]),r*(rain?.54:.96),r*(rain?.084:.1+.07*Math.abs(Math.cos(z*13))),rain?'#ffbd69':color)
+    blade(...tip,Math.atan2(tip[1]-tail[1],tip[0]-tail[0]),r*(fan&&fan.kind===14&&i%3===2?1.14:rain?.54:fan?.68:.96),r*(rain?.084:.1+.07*Math.abs(Math.cos(z*13))),fan?color:rain?'#ffbd69':color)
     g.restore()
    }
   }
@@ -169,6 +171,7 @@ function plantFx101(stage,source,target,key,pace){
  const bud=crown&&source.querySelector('.plant122')
  const kind=bud&&(bud.classList.contains('type14')?14:bud.classList.contains('type13')?13:12)
  const radius=bud?Math.max(6,bud.getBoundingClientRect().width*(kind===14?.215:.164)):0
+ const volley=kind>=13&&bud.querySelector?.('.grow122')?.getScreenCTM?volley125(kind,bud,box,rain):null
  const illustrated=kind===12&&bud.querySelector?.('.open124')
  if(illustrated) flowerCast124(bud,hit,tail,pace)
  let fired=false
@@ -181,12 +184,12 @@ function plantFx101(stage,source,target,key,pace){
   if(!stage.isConnected||age>=1||age===null&&(now-start)*pace>hit+220){close();return}
   g.clearRect(0,0,w,h)
   const progress=age===null?Math.min(.998,Math.max(0,(now-start)*pace/hit)):1
-  if(bud&&progress<.86){
+  if(bud&&!volley&&progress<.86){
    const [cx,cy]=point(crown,.5)
    if(!fired){src[0]=cx;src[1]=cy;fired=progress>=.34}
    if(!illustrated)bloom123(g,cx,cy,radius,progress,kind)
   }
-  plantFrame101(g,w,h,src,dst,key,progress,age)
+  plantFrame101(g,w,h,src,dst,key,progress,age,volley?.(g,progress,radius))
   id=requestAnimationFrame(frame)
  }
  id=requestAnimationFrame(frame)
@@ -239,5 +242,24 @@ function flowerCast124(svg,hit,tail,pace){
  const poses={rest124:[1,0,0,0,0,1,1],bud124:[0,1,1,0,0,0,0],open124:[0,0,0,1,1,0,0]}
  for(const [name,values] of Object.entries(poses)){
   svg.querySelector('.'+name)?.animate?.(values.map((opacity,i)=>({opacity,offset:timeline[i]/timeline.at(-1)})),{duration:(hit+tail)/pace})
+ }
+}
+
+// Local SVG coordinates follow the bending stalk; released needles keep their origin.
+function volley125(kind,svg,box,rain){
+ const heads=kind===13?[[21,69],[18,38],[47,28]]:[[28,66],[88,53],[50,31]]
+ const starts=kind===13?[.21,.36,.51]:[.16,.27,.53]
+ const fixed=[]
+ return (g,t,radius)=>{
+  const m=svg.querySelector('.grow122').getScreenCTM()
+  if(!m)return null
+  const ports=heads.map(([x,y],i)=>{
+   const pt=[x*m.a+y*m.c+m.e-box.left,x*m.b+y*m.d+m.f-box.top]
+   if(!fixed[i]&&t>=starts[i])fixed[i]=pt
+   const phase=.34+t-starts[i]
+   if(phase>0&&phase<.82)bloom123(g,...pt,radius*(i===2?1:kind===13?.49:.38),phase,kind)
+   return {src:fixed[i]||pt,delay:starts[i]}
+  })
+  return {ports,kind,count:rain?9:3}
  }
 }
