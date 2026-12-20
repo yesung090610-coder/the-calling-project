@@ -169,6 +169,8 @@ function plantFx101(stage,source,target,key,pace){
  const bud=crown&&source.querySelector('.plant122')
  const kind=bud&&(bud.classList.contains('type14')?14:bud.classList.contains('type13')?13:12)
  const radius=bud?Math.max(6,bud.getBoundingClientRect().width*(kind===14?.215:.164)):0
+ const illustrated=kind===12&&bud.querySelector?.('.open124')
+ if(illustrated) flowerCast124(bud,hit,tail,pace)
  let fired=false
  const sound=phase=>{try{edenSound95(key,phase,pace)}catch{}}
  sound('cast')
@@ -182,7 +184,7 @@ function plantFx101(stage,source,target,key,pace){
   if(bud&&progress<.86){
    const [cx,cy]=point(crown,.5)
    if(!fired){src[0]=cx;src[1]=cy;fired=progress>=.34}
-   bloom123(g,cx,cy,radius,progress,kind)
+   if(!illustrated)bloom123(g,cx,cy,radius,progress,kind)
   }
   plantFrame101(g,w,h,src,dst,key,progress,age)
   id=requestAnimationFrame(frame)
@@ -229,4 +231,13 @@ function bloom123(g,x,y,r,t,kind){
  const aura=g.createRadialGradient(0,0,0,0,0,r*.84)
  aura.addColorStop(0,'white');aura.addColorStop(.32,light);aura.addColorStop(1,light+'00')
  g.fillStyle=aura;g.fillRect(-r,-r,2*r,2*r);g.restore()
+}
+
+// The release is the same .34 used by plantFrame101. No timers survive an arena exit.
+function flowerCast124(svg,hit,tail,pace){
+ const timeline=[0,.09,.25,.34,.65,1,1+tail/hit]
+ const poses={rest124:[1,0,0,0,0,1,1],bud124:[0,1,1,0,0,0,0],open124:[0,0,0,1,1,0,0]}
+ for(const [name,values] of Object.entries(poses)){
+  svg.querySelector('.'+name)?.animate?.(values.map((opacity,i)=>({opacity,offset:timeline[i]/timeline.at(-1)})),{duration:(hit+tail)/pace})
+ }
 }

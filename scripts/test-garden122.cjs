@@ -31,3 +31,15 @@ console.log('PASS 8 scenes, 30 stage/wave mappings, 8 plant sprites, 2 serpent f
  }
  assert.equal(clones,2);assert.equal(removed,2);assert(jaw>0)
 }
+vm.runInContext(fs.readFileSync('web/thicket101.js','utf8'),c)
+for(const n of [1,4,7]){
+ const sprite=c.plant122({edenStage106:n,front44:{wave:1}},4)
+ for(const asset of ['bud124','open124'])assert.equal(sprite.includes('/'+asset+'.webp'),n===1)
+}
+for(const pace of [1,2])for(const [hit,tail] of [[430,310],[710,420]]){
+ const seq={}
+ c.flowerCast124({querySelector:name=>({animate:(frames,opts)=>{seq[name]=frames;assert.equal(opts.duration,(hit+tail)/pace)}})},hit,tail,pace)
+ const open=seq['.open124'][3]
+ assert.equal(open.opacity,1);assert(Math.abs(open.offset*(hit+tail)-.34*hit)<.01)
+ for(let i=0;i<7;i++)assert.equal(Object.values(seq).reduce((sum,k)=>sum+k[i].opacity,0),1)
+}

@@ -27,7 +27,18 @@ function plant122(f,k){
  const white=type===12||type===16
  // Key the near-white matte of the two supplied opaque sprites in the renderer.
  const key=white?`<feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -2.4 -2.4 -2.4 6.85 0"/>`:'<feComponentTransfer><feFuncA type="linear" slope="1.28" intercept="-.24"/></feComponentTransfer>'
- const art=`<image href="/garden122-${type}.webp" x="4" y="0" width="112" height="112" filter="url(#${id})"/>`
+ const original=`<image href="/garden122-${type}.webp" x="4" y="0" width="112" height="112" filter="url(#${id})"/>`
+ // Keep the exact rooted sprite below the calyx throughout the cast.
+ const art=type===12?`<defs>
+ <clipPath id="${id}-stem"><path d="M4 49H61L65 45H70L77 36H116V112H4Z"/></clipPath>
+ <clipPath id="${id}-head"><path d="M4 0H116V36H77L70 45H65L61 49H4Z"/></clipPath>
+ <filter id="${id}-alpha"><feComponentTransfer><feFuncA type="linear" slope="1.28" intercept="-.24"/></feComponentTransfer></filter></defs>
+ <g clip-path="url(#${id}-stem)">${original}</g>
+ <g clip-path="url(#${id}-head)">
+ <g class="rest124">${original}</g>
+ <image class="bud124" opacity="0" href="/bud124.webp" x="4" width="112" height="112" filter="url(#${id})"/>
+ <image class="open124" opacity="0" href="/open124.webp" x="4" width="112" height="112" filter="url(#${id}-alpha)"/>
+ </g>`:original
  const core={9:[60,62,'#ffdf67'],10:[60,62,'#e582ff'],11:[63,61,'#ff443b'],12:[48,28,'#ffe474'],13:[47,28,'#e783ff'],14:[50,31,'#ff5d54'],15:[68,59,'#ffdc70'],16:[60,62,'#ffd46d']}[type]
  const [x,y,tint]=core
  const hot=`<circle cx="${x}" cy="${y}" r="10" class="pulse122" fill="url(#${id}-light)"/>`
