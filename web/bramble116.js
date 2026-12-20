@@ -1,12 +1,28 @@
 // Visual adapter for Eden's plant units only. Combat owns every contact,
 // ailment, damage number and KO. No independent battle clock or enduring particle engine.
+// Aim at painted armor in the moving SVG joint, not the sprite viewport's empty
+// space. Canvas-space conversion happens against the current board/canvas rect.
+function plantContactPoint127(art,view,w,h,fallbackY=.60){
+ const marker=art.querySelector?.('.edenAimPoint127'),base=marker||art;
+ const m=base.getScreenCTM?.(),vb=art.viewBox?.baseVal;
+ let x,y;
+ if(m&&(marker||vb?.width>0)){
+  const px=marker?marker.cx.baseVal.value:vb.x+vb.width*.5;
+  const py=marker?marker.cy.baseVal.value:vb.y+vb.height*.50;
+  x=m.a*px+m.c*py+m.e;y=m.b*px+m.d*py+m.f;
+ }
+ if(!Number.isFinite(x)||!Number.isFinite(y)){
+  const box=art.getBoundingClientRect();x=box.left+box.width*.5;y=box.top+box.height*fallbackY;
+ }
+ return [(x-view.left)*w/(view.width||w),(y-view.top)*h/(view.height||h)];
+}
 function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
  if(!stage||!source||!target||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const box=stage.getBoundingClientRect(),rig=source.querySelector('.bramble116'),body=target.querySelector('svg.traveler')||target;
  if(!rig||!box.width||!box.height)return;
  const pt=(el,x,y,v)=>{const r=el.getBoundingClientRect();return [(r.left+r.width*x-v.left)*box.width/(v.width||box.width),(r.top+r.height*y-v.top)*box.height/(v.height||box.height)]};
  const heart=rig.querySelector('.pulse122'),tone=heart?.getAttribute?.('fill')&&rig.querySelector('stop[offset=".34"]')?.getAttribute('stop-color')
- const a=heart?pt(heart,.5,.5,box):pt(rig,.48,.68,box),b=pt(body,.5,.60,box),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,dir=dx<0?-1:1;
+ const a=heart?pt(heart,.5,.5,box):pt(rig,.48,.68,box),b=plantContactPoint127(body,box,box.width,box.height),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,dir=dx<0?-1:1;
  const form=Number(rig.dataset?.form)
  const rake=key==='thorn',half=Math.min(rake?45:38,Math.max(14,len*(rake?.30:.22))),edge=Math.max(1.8,Math.min(3.8,box.width*.0055));
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');if(!g)return;
@@ -19,36 +35,38 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
  if(heart){
   heart.animate?.([{opacity:.25,scale:'.65'},{opacity:1,scale:'2.2',offset:release},{opacity:1,scale:'1.1',offset:.78},{opacity:.3,scale:'.75'}],{duration:contactMS/pace})
  }
- const hold=60*pace/tail;
+ const hold=84*pace/tail;
  const history=[];
  root?.querySelectorAll('.brambleStem116').forEach((el,i)=>{
   el.style.transformOrigin='50% 85%';el.style.transformBox='view-box';
   el.animate?.([0,-6,4,-3,0].map(a=>({transform:'rotate('+a*(i%2?1:-1)+'deg)'})),{duration:contactMS*.55/pace,delay:i*7});
  });
- let start=performance.now(),land=null,landed=false,id,done=false;
+ let start=performance.now(),land=null,blocked=false,id,done=false;
  const end=()=>{done=true;cancelAnimationFrame(id);canvas.remove()};
  const seg=(x,y,u,v,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()};
  function frame(now){
-  const age=land===null?null:(now-land)*pace/tail, q=age===null?null:landed?cl((age-hold)/(1-hold)):age, t=land===null?Math.min(.999,Math.max(0,(now-start)*pace/contactMS)):1;
-  if(!stage.isConnected||body.isConnected===false||rig.isConnected===false||!canvas.isConnected||q!==null&&q>=1||q===null&&(now-start)*pace>contactMS+450){end();return}
+  const age=land===null?null:(now-land)*pace/tail, q=age===null?null:cl((age-hold)/(1-hold)), t=land===null?Math.min(.999,Math.max(0,(now-start)*pace/contactMS)):1;
+  // A delayed Chrome frame must not dismiss an effect before the combat event.
+  if(!stage.isConnected||body.isConnected===false||rig.isConnected===false||!canvas.isConnected||q!==null&&q>=1){end();return}
   g.clearRect(0,0,box.width,box.height);g.save();g.lineJoin=g.lineCap='round';
+  // Keep the visible leading edge attached through the follow-through as the
+  // companion recoils; the next frame after contact must not jump back into air.
+  if(q===null||q===0){
+   const view=canvas.getBoundingClientRect?.()||stage.getBoundingClientRect();
+   const from=heart?pt(heart,.5,.5,view):pt(rig,.48,.68,view);
+   const to=plantContactPoint127(body,view,box.width,box.height);
+   a[0]=from[0];a[1]=from[1];b[0]=to[0];b[1]=to[1];
+  }
   if(q===null){
-   // A closing pair of ember-red arcs warns only the real target. No screen flash.
    const intensity=Math.sin(Math.PI*t)**.7,r=edge*(6.4-3.4*t);
    for(let i=0;i<2;i++){g.beginPath();g.strokeStyle='rgba(255,128,88,'+intensity*.9+')';g.lineWidth=edge*.65;g.arc(...b,r,Math.PI*(i+.12),Math.PI*(i+.85));g.stroke()}
   }
-  // Both actors can still be returning from their authored moves. Track their
-  // present positions through contact; thereafter retain the actual hit point.
-  if(q===null||age===0){
-   const view=stage.getBoundingClientRect(),from=heart?pt(heart,.5,.5,view):pt(rig,.48,.68,view),to=pt(body,.5,.60,view);
-   a[0]=from[0];a[1]=from[1];b[0]=to[0];b[1]=to[1];
-  }
-  const vx=b[0]-a[0],vy=b[1]-a[1]
-  const delay=release,extend=cl((t-delay)/(1-delay)),reach=q===null?(.075+extend**(rake?2.2:1.8)*.925):1-out(q),bend=q===null?.95-.75*extend: .20+q*.72;
+  const vx=b[0]-a[0],vy=b[1]-a[1],distance=Math.hypot(vx,vy)||1;
+  const extend=cl((t-release)/(1-release)),reach=q===null?(.075+extend**(rake?1.48:1.32)*.925):1-out(q),bend=q===null?.95-.75*extend:.20+q*.72;
   const pts=[];
   for(let j=0;j<=22;j++){
    const u=j/22,s=u*reach,curve=Math.sin(u*Math.PI)*Math.sin((rake?3.3:4.8)*u-6.1*t+(q||0)*4)*half*bend+Math.sin(Math.PI*s)*half*.23;
-   pts.push([a[0]+vx*s-vy/len*curve,a[1]+vy*s+vx/len*curve]);
+   pts.push([a[0]+vx*s-vy/distance*curve,a[1]+vy*s+vx/distance*curve]);
   }
   if((form===10||form===11||form===16)&&reach>.16){
    // Side barbs unfold behind the leading point, closing on the same target.
@@ -57,7 +75,7 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
     let prev=pts[fork]
     for(let j=fork+1;j<=22;j++){
      const v=(j-fork)/(22-fork),w=side*half*Math.sin(v*Math.PI)*reach*(form===11?.94:.58)
-     const tip=[pts[j][0]-vy/len*w,pts[j][1]+vx/len*w]
+     const tip=[pts[j][0]-vy/distance*w,pts[j][1]+vx/distance*w]
      seg(...prev,...tip,'#281724',edge*1.75)
      seg(...prev,...tip,tone||'#efc563',edge*(1.24-.85*v))
      prev=tip
@@ -66,7 +84,7 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
   }
   // Keep a short history in real milliseconds so the fast lash stays readable.
   while(history.length&&now-history[0].stamp>88)history.shift();
-  if(q===null||landed)for(const {path,stamp} of history){
+  for(const {path,stamp} of history){
    g.globalAlpha=.34*(1-(now-stamp)/88);
    g.beginPath();g.moveTo(...path[0]);for(let i=1;i<path.length;i++)g.lineTo(...path[i]);
    g.strokeStyle=tone||(rake?'#ffbd62':'#a2ff79');g.lineWidth=edge*3;g.stroke()
@@ -80,16 +98,24 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
    const [x,y]=pts[j],[u,v]=pts[j-1],ax=x-u,ay=y-v,n=Math.hypot(ax,ay)||1,k=edge*(2.6-j/24)*(j%2?1:-1);
    g.fillStyle=tone||'#dcb893';g.beginPath();g.moveTo(x,y);g.lineTo(x-ay/n*k-ax/n*2,y+ax/n*k-ay/n*2);g.lineTo(u,v);g.closePath();g.fill()
   }
-  if(q!==null&&landed){
-   const radius=edge*(2+13*out(age));
+  // The lit leading thorn is readable at phone size; the sprite, path and stamp
+  // all meet at the same torso point even if armor absorbs every HP of damage.
+  if(reach>.36){
+   const [x,y]=pts.at(-1),[u,v]=pts.at(-2),d=Math.hypot(x-u,y-v)||1;
+   g.strokeStyle=rake?'#ffd2a0':'#dce899';g.lineWidth=edge*1.38;
+   g.beginPath();g.moveTo(x-(x-u)/d*edge*3.2,y-(y-v)/d*edge*3.2);g.lineTo(x,y);g.stroke();
+  }
+  if(q!==null){
+   const radius=edge*(2.2+(blocked?7:13)*out(age)),glow=blocked?'#a7e4ff':tone||(rake?'#ffb050':'#d9ff8e');
    g.globalAlpha=cl(1-age*1.65);
-   g.beginPath();g.arc(...b,radius,0,Math.PI*2);g.strokeStyle=tone||(rake?'#ffb050':'#d9ff8e');g.lineWidth=edge*(1-age);g.stroke();
+   g.beginPath();g.arc(...b,radius,0,Math.PI*2);g.strokeStyle=glow;g.lineWidth=edge*(1-age);g.stroke();
+   if(age<hold){g.fillStyle=blocked?'#dff8ff':'#fff4bd';g.fillRect(b[0]-edge*.65,b[1]-edge*.65,edge*1.3,edge*1.3)}
    for(let k=0;k<8;k++){
     const theta=k*.7854+.34,spoke=radius*(k%2?.78:1.45);
-    seg(b[0],b[1],b[0]+spoke*Math.cos(theta),b[1]+spoke*Math.sin(theta),'#fff6be',edge*.54)
+    seg(b[0],b[1],b[0]+spoke*Math.cos(theta),b[1]+spoke*Math.sin(theta),blocked?'#bcecff':'#fff6be',edge*.54)
    }
    g.globalAlpha=cl(1-age);
-   for(let k=0;k<6;k++){
+   for(let k=0;k<(blocked?3:6);k++){
     const angle=k*2.4,r=edge*(4+out(age)*(10+2*k));
     g.save();g.translate(b[0]+Math.cos(angle)*r,b[1]+Math.sin(angle)*r+age*age*edge*9);g.rotate(angle+age*5);
     g.fillStyle=k%2?'#c0e661':'#579942';g.beginPath();g.moveTo(-edge*2,0);g.quadraticCurveTo(0,-edge*2,edge*2,0);g.quadraticCurveTo(0,edge*2,-edge*2,0);g.fill();g.restore()
@@ -101,11 +127,11 @@ function brambleLash116(stage,source,target,pace,contactMS,key='vine'){
   g.restore();id=requestAnimationFrame(frame);
  }
  id=requestAnimationFrame(frame);try{edenSound95(key,'cast',pace)}catch{}
- return hit=>{if(done||land!==null)return;land=performance.now();landed=!!hit;cancelAnimationFrame(id);frame(land);
-  if(!landed)return;
+ return hit=>{if(done||land!==null||!stage.isConnected||!canvas.isConnected)return false;
+  land=performance.now();blocked=!hit;cancelAnimationFrame(id);frame(land);
   try{edenSound95(key,'impact',pace)}catch{}
-  const n=Math.min(13,Math.max(5,box.width*.015)),push='translate('+dir*n+'px,'+Math.max(-4,Math.min(4,dy/len*n))+'px) rotate('+dir*4+'deg)';
-  body.animate?.([{transform:'none'},{transform:push,offset:.06},{transform:push,offset:hold},{transform:'rotate('+(-dir*1.8)+'deg)',offset:.69},{transform:'none'}],{duration:tail/pace,composite:'add',easing:'linear'})
+  const n=Math.min(13,Math.max(5,box.width*.015))*(blocked?.32:1),push='translate('+dir*n+'px,'+Math.max(-4,Math.min(4,dy/len*n))+'px) rotate('+dir*(blocked?1.5:4)+'deg)';
+  body.animate?.([{transform:'none'},{transform:push,offset:.06},{transform:push,offset:hold},{transform:'rotate('+(-dir*1.8)+'deg)',offset:.69},{transform:'none'}],{duration:tail/pace,composite:'add',easing:'linear'});return true
  }
 }
 function brambleHit116(stage,unit,pace,down,attacker){

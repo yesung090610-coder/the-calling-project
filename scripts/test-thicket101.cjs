@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
-const code=fs.readFileSync(__dirname+'/../web/thicket101.js','utf8')
+const code=['bramble116','thicket101'].map(f=>fs.readFileSync(__dirname+'/../web/'+f+'.js','utf8')).join('\n')
 for(const [width,height] of [[360,270],[844,275],[1280,650]])for(const pace of [1,2]){
  const signatures=new Set()
  for(const [key,at] of Object.entries({vine:490,thorn:415,dart:430,rain:710})){

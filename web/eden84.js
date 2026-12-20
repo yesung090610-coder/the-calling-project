@@ -102,8 +102,8 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
   const melee=cast&&(cast.key==='vine'||cast.key==='thorn');
   const strike=who&&(melee?brambleLash116(stage,who,target,pace,at,cast.key):plantFx101(stage,who,target,cast.key,pace));
   later(at,()=>{
-   strike?.(hit>0);
-   if(!hit)return;
+   const contacted=strike?.(hit>0);
+   if(!hit){if(contacted)edenLanded85(stage,target,f,m,0,pace,0,true);return}
    edenLanded85(stage,target,f,m,hit,pace);
    if(!melee)shake(target);
   });

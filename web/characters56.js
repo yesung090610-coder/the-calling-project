@@ -244,7 +244,7 @@ const companionArt56=(() => {
   const feet=move('translate('+(narrow?8:i===5?-3:0)+' 0)',legLeft)+move('translate('+(narrow?-6:0)+' 0)',legRight)
   const weaponArm=move('rotate('+(i===0?-6:woman?-19:elder?-10:i===5?12:i===14?8:i===26?-12:0)+' 71 54)',arm)
   const torso=strong?move('translate(-9 0) scale(1.14 1)',chest+detail+sash+backArm+scarf):chest+detail+sash+backArm+scarf
-  const body=joint('body56',weaponArm+torso+head)
+  const body=joint('body56','<circle class="edenAimPoint127" cx="60" cy="64" r="1" fill="none" stroke="none" pointer-events="none"/>'+weaponArm+torso+head)
   return cape+mane+feet+skirt+pleats81+trim+armorSkirt+body
  }
  return function render(i,mini,awake,star){

@@ -62,18 +62,21 @@ function edenTimeline85(board,v,f){
  for(const i of new Set([...heals.keys(),v.exposed,...losses.keys()]))edenShowHp85(at('a'+i),f.field.hp[i]+lost(i)-(heals.get(i)||0));
  return ()=>{for(const k of todo.keys())edenShowHp85(at('e'+k),k?f.field.escorts[k-1]:f.enemy);for(const i of heals.keys())edenShowHp85(at('a'+i),f.field.hp[i]+lost(i));};
 }
-function edenLanded85(stage,target,f,m,hit,pace,venom=0){
- if(!hit)return;
+function edenLanded85(stage,target,f,m,hit,pace,venom=0,blocked=false){
+ if(!hit&&!blocked)return;
  const board=stage.closest('.arena');if(!board)return;
- const id=target.dataset.unit,card=board.querySelector(`[data-health85="a${id}"]`);edenShowHp85(card,f.field.hp[id]);
- card?.querySelector('.edenHpTrack87')?.animate?.([{filter:'brightness(1.62)'},{filter:'brightness(1)'}],{duration:410/pace});
+ if(hit){
+  const id=target.dataset.unit,card=board.querySelector(`[data-health85="a${id}"]`);edenShowHp85(card,f.field.hp[id]);
+  card?.querySelector('.edenHpTrack87')?.animate?.([{filter:'brightness(1.62)'},{filter:'brightness(1)'}],{duration:410/pace});
+ }
  const a=stage.getBoundingClientRect(),b=target.getBoundingClientRect();
  const text=(n,poison,dy)=>{
-  if(!n)return;
-  const stamp=document.createElement('span');stamp.className='edenContact85'+(poison?' venomTick96':'');stamp.setAttribute('aria-hidden','true');stamp.textContent=(poison?'독 ':'')+'−'+n+' HP';stage.append(stamp);
+  if(!n&&!blocked)return;
+  const stamp=document.createElement('span');stamp.className='edenContact85'+(poison?' venomTick96':blocked?' plantGuard127':'');
+  stamp.setAttribute('aria-hidden','true');stamp.textContent=blocked?'막음':(poison?'독 ':'')+'−'+n+' HP';stage.append(stamp);
   stamp.style.left=Math.max(36,Math.min(a.width-36,b.left+b.width/2-a.left))+'px';stamp.style.top=Math.max(12,b.top+b.height*.38-a.top+dy)+'px';
   stamp.animate?.([{transform:'translate(-50%,0) scale(.93)',opacity:.95},{transform:'translate(-50%,-9px) scale(1.05)',opacity:1,offset:.28},{transform:'translate(-50%,-14px)',opacity:0}],{duration:660/pace,fill:'both'});setTimeout(()=>stamp.remove(),665/pace);
  };
- text(hit-venom,false,0);text(venom,true,hit===venom?0:-24);
+ text(hit-venom,false,0);if(venom)text(venom,true,hit===venom?0:-24);
  if(venom)edenVenomPulse96(stage,target,pace);
 }

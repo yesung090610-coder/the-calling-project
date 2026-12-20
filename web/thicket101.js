@@ -4,11 +4,11 @@ const plants101={
  dart:['엉겅퀴 가시탄',430,310],rain:['가시비',710,420]
 }
 function plantKey101(m){return m.edenCut?'thorn':m.edenPattern84}
-function plantFrame101(g,w,h,src,dst,key,t,age,fan){
+function plantFrame101(g,w,h,src,dst,key,t,age,fan,blocked=false){
  const [x,y]=src,[a,b]=dst,post=age!==null,q=post?age:0
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>1-(1-clamp(x))**3
  const r=Math.min(h*.16,w*.097,78),twine=key==='vine',rain=key==='rain',shot=rain||key==='dart'
- const color=fan?(fan.kind===13?'#bcff66':'#ff4248'):shot?'#ef95ff':twine?'#badb50':'#ff9b53',dark=shot?'#401540':'#22231c'
+ const color=blocked&&post?'#9dddf8':fan?(fan.kind===13?'#bcff66':'#ff4248'):shot?'#ef95ff':twine?'#badb50':'#ff9b53',dark=shot?'#401540':'#22231c'
  const stroke=(pts,c,d,fill=false)=>{
   g.beginPath();for(let i=0;i<pts.length;i++)g[i?'lineTo':'moveTo'](...pts[i])
   if(fill){g.closePath();g.fillStyle=c;g.fill()}
@@ -130,8 +130,12 @@ function plantFrame101(g,w,h,src,dst,key,t,age,fan){
   }
  }
  if(post){
-  flare(a,b,r*(.72+q),Math.max(0,1-3*q))
-  for(let i=0;i<18;i++){
+  flare(a,b,r*((blocked?.52:.72)+q),Math.max(0,1-3*q))
+  if(q<.27){
+   g.beginPath();g.strokeStyle=blocked?'#cfedff':'#fff4be';g.lineWidth=Math.max(1.4,r*.065);
+   g.arc(a,b,Math.max(2.6,r*(blocked?.16:.22)*(1+1.8*q)),0,Math.PI*2);g.stroke();
+  }
+  for(let i=0;i<(blocked?7:18);i++){
    const angle=i*2.4,rad=r*(.48+i%5*.28)*ease(q)
    blade(a+Math.cos(angle)*rad,b+Math.sin(angle)*rad*.78+r*q*q*.64,angle+q*2,r*(1-q)*(.15+i%3*.08),r*.055*(1-q),i%3?color:'#fff2ac')
   }
@@ -146,7 +150,9 @@ function plantFx101(stage,source,target,key,pace){
  const flower=key==='dart'||key==='rain',rain=key==='rain'
  const crown=flower&&source.querySelector('.edenThistle84 .edenFlower84:last-child')
  const src=crown?point(crown,.36):point(source.querySelector('.edenArt82')||source,.39)
- const art=target.querySelector('svg.traveler')||target,dst=point(art,key==='vine'?.84:.55)
+ const art=target.querySelector('svg.traveler')||target;
+ const aim=view=>plantContactPoint127(art,view,w,h,.55);
+ const dst=aim(box);
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
  if(!g)return
  const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(1000000/(w*h)))
@@ -171,18 +177,18 @@ function plantFx101(stage,source,target,key,pace){
  const bud=crown&&source.querySelector('.plant122')
  const kind=bud&&(bud.classList.contains('type14')?14:bud.classList.contains('type13')?13:12)
  const radius=bud?Math.max(6,bud.getBoundingClientRect().width*(kind===14?.215:.164)):0
- const volley=kind>=13&&bud.querySelector?.('.grow122')?.getScreenCTM?volley125(kind,bud,box,rain):null
+ const volley=kind>=13&&bud.querySelector?.('.grow122')?.getScreenCTM?volley125(kind,bud,box,rain,canvas):null
  const illustrated=kind===12&&bud.querySelector?.('.open124')
  if(illustrated) flowerCast124(bud,hit,tail,pace)
  let fired=false
  const sound=phase=>{try{edenSound95(key,phase,pace)}catch{}}
  sound('cast')
- let start=performance.now(),contact=null,id,closed=false
+ let start=performance.now(),contact=null,id,closed=false,blocked=false
  const close=()=>{closed=true;cancelAnimationFrame(id);canvas.remove()}
  function frame(now){
   const age=contact===null?null:Math.max(0,(now-contact)*pace/tail)
-  if(!stage.isConnected||age>=1||age===null&&(now-start)*pace>hit+220){close();return}
-  if(age===null||age===0){const live=point(art,key==='vine'?.84:.55);dst[0]=live[0];dst[1]=live[1]}
+  if(!stage.isConnected||art.isConnected===false||source.isConnected===false||canvas.isConnected===false||age>=1){close();return}
+  if(age===null||age<.23){const live=aim(canvas.getBoundingClientRect?.()||stage.getBoundingClientRect());dst[0]=live[0];dst[1]=live[1]}
   g.clearRect(0,0,w,h)
   const progress=age===null?Math.min(.998,Math.max(0,(now-start)*pace/hit)):1
   if(bud&&!volley&&progress<.86){
@@ -190,16 +196,15 @@ function plantFx101(stage,source,target,key,pace){
    if(!fired){src[0]=cx;src[1]=cy;fired=progress>=.34}
    if(!illustrated)bloom123(g,cx,cy,radius,progress,kind)
   }
-  plantFrame101(g,w,h,src,dst,key,progress,age,volley?.(g,progress,radius))
+  plantFrame101(g,w,h,src,dst,key,progress,age,volley?.(g,progress,radius),blocked)
   id=requestAnimationFrame(frame)
  }
  id=requestAnimationFrame(frame)
  return (landed=true)=>{
-  if(closed||contact!==null)return
-  if(!landed){close();return}
-  contact=performance.now();cancelAnimationFrame(id);frame(contact);sound('impact')
+  if(closed||contact!==null||!stage.isConnected||art.isConnected===false)return false
+  blocked=!landed;contact=performance.now();cancelAnimationFrame(id);frame(contact);sound('impact')
   const move={vine:'translate(3px,4px) scaleY(.91)',thorn:'translate(-12px,-3px) rotate(-10deg)',dart:'translate(-7px,0) rotate(-5deg)',rain:'translate(-3px,7px) rotate(5deg)'}[key]
-  art.animate?.([{transform:'none'},{transform:move,offset:.16},{transform:move,offset:key==='vine'?.51:.23},{transform:'none'}],{duration:tail/pace,composite:'add'})
+  art.animate?.([{transform:'none'},{transform:blocked?'translateX(-2px)':move,offset:.16},{transform:blocked?'translateX(-2px)':move,offset:key==='vine'?.51:.23},{transform:'none'}],{duration:tail/pace,composite:'add'});return true
  }
 }
 function plantPreview101(key){
@@ -248,15 +253,17 @@ function flowerCast124(svg,hit,tail,pace){
 }
 
 // Local SVG coordinates follow the bending stalk; released needles keep their origin.
-function volley125(kind,svg,box,rain){
+function volley125(kind,svg,box,rain,canvas){
  const heads=kind===13?[[21,69],[18,38],[47,28]]:[[28,66],[88,53],[50,31]]
  const starts=kind===13?[.21,.36,.51]:[.16,.27,.53]
  const fixed=[]
  return (g,t,radius)=>{
   const m=svg.querySelector('.grow122').getScreenCTM()
   if(!m)return null
+  const view=canvas?.getBoundingClientRect?.()||box;
+  const sx=box.width&&view.width?box.width/view.width:1,sy=box.height&&view.height?box.height/view.height:1;
   const ports=heads.map(([x,y],i)=>{
-   const pt=[x*m.a+y*m.c+m.e-box.left,x*m.b+y*m.d+m.f-box.top]
+   const pt=[(x*m.a+y*m.c+m.e-view.left)*sx,(x*m.b+y*m.d+m.f-view.top)*sy]
    if(!fixed[i]&&t>=starts[i])fixed[i]=pt
    const phase=.34+t-starts[i]
    if(phase>0&&phase<.82)bloom123(g,...pt,radius*(i===2?1:kind===13?.49:.38),phase,kind)

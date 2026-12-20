@@ -16,9 +16,9 @@ for(const form of [9,10,11,15,16])for(const pace of [1,2])for(const key of ['vin
  for(;now<at/pace;now+=16)frame(now)
  contact(hit);contact(true)
  for(let j=0;j<30&&!removed;j++)frame(now+=16)
- assert(removed);assert.equal(leaves>0,hit);assert.equal(effects.length,+hit)
- assert.deepEqual(sounds,hit?['cast','impact']:['cast'])
- if(hit)assert.equal(effects[0][0][2].offset*effects[0][1].duration,60)
+ assert(removed);assert(leaves>0);assert.equal(effects.length,1)
+ assert.deepEqual(sounds,['cast','impact'])
+ assert(Math.abs(effects[0][0][2].offset*effects[0][1].duration-84)<.0001)
  reduce=true;assert.equal(start(),undefined)
 }
-console.log('PASS: lash + rake, 1x/2x, phone/desktop, misses, cleanup, reduced motion')
+console.log('PASS: lash + rake, 1x/2x, phone/desktop, guard contact, cleanup, reduced motion')

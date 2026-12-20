@@ -12,6 +12,7 @@ function prophet71(awake){
  <g class="trailLeg56"><path d="M37 89L57 91 44 121 49 128Q33 133 22 128L32 115Z" fill="#492836"/><path d="M33 113L44 117M27 122L37 126" stroke="#da9750"/></g>
  <g class="plantLeg56"><path d="M60 91L79 90 84 118Q102 124 97 130H72L69 118Z" fill="#4d2931"/><path d="M70 117L82 114M76 125L89 121" stroke="#e3a85a"/></g>
  <g class="body56">
+  <circle class="edenAimPoint127" cx="61" cy="65" r="1" fill="none" stroke="none" pointer-events="none"/>
   <path d="M46 50L73 49 83 74 76 84 92 115 63 121 54 109 47 121 21 114 42 81 35 64Z" fill="#d8bba0"/>
   <path d="M58 66L75 65 70 87 83 114 67 116 57 95 47 114 34 111 53 79Z" fill="#fff6d8" stroke="none"/>
   <path d="M56 81L41 117 29 114 48 77M68 80L75 116 82 115 75 77" fill="#173e54" stroke="#ecb35d"/>
