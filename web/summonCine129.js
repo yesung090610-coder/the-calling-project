@@ -101,7 +101,7 @@ function summonScene129(el,list,gear,demo=false,settled=false){
  const main=el.querySelector('.summonContent129'),theatre=el.querySelector('.summonTheatre129'),result=el.querySelector('.summonResult129'),
   more=el.querySelector('.summonMore129'),button=el.querySelector('.summonPrimary129'),status=el.querySelector('.summonAnnouncement129');
  const hooks=new AbortController(),options={signal:hooks.signal};
- let timer=0,ready=false,holdConfirmUntil=0;
+ let timer=0,ready=false,holdConfirmUntil=0,pressedOnSkip=null;
  const lifetime={focusFrom,cleanupLabel,stop(){clearTimeout(timer);hooks.abort();if(summonScenes129.get(el)===lifetime)summonScenes129.delete(el)}};
  summonScenes129.set(el,lifetime);
  const owns=()=>el.open&&summonScenes129.get(el)===lifetime&&el.querySelector('.summonPrimary129')===button;
@@ -129,16 +129,22 @@ function summonScene129(el,list,gear,demo=false,settled=false){
   if(e.repeat&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();return;}
   if(e.key==='Escape'&&!ready){e.preventDefault();finish(true);}
  },options);
- // A second touch on Skip can arrive after that same focused button has
- // become Confirm. Keep the result visible through this one rapid gesture.
- // Also protect a touch that began on Skip just before the natural reveal.
- button.addEventListener('pointerdown',()=>{
-  if(owns()&&!ready)holdConfirmUntil=performance.now()+summonPointerGrace129;
+ // The same button becomes Confirm when the film ends. Consume a press
+ // that began on Skip even if it was held across that natural transition.
+ // The brief grace starts on release, not on pointerdown.
+ button.addEventListener('pointerdown',e=>{
+  if(owns()&&e.isPrimary!==false)pressedOnSkip=ready?null:{id:e.pointerId};
+ },options);
+ button.addEventListener('pointercancel',e=>{
+  if(pressedOnSkip&&e.pointerId===pressedOnSkip.id)pressedOnSkip=null;
  },options);
  button.addEventListener('click',e=>{
   if(!owns())return;
   const pointer=e.detail>0||!!e.pointerType;
-  if(!ready){
+  // Legacy browsers report a MouseEvent rather than a PointerEvent for click.
+  const fromSkip=pointer&&pressedOnSkip&&(e.pointerId==null||e.pointerId<0||e.pointerId===pressedOnSkip.id);
+  if(fromSkip)pressedOnSkip=null;
+  if(!ready||fromSkip){
    if(pointer)holdConfirmUntil=performance.now()+summonPointerGrace129;
    finish(true);return;
   }

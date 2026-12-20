@@ -33,7 +33,7 @@ assert(markup.includes('말씀 +105')&&markup.includes('공용 조각 +3')&&mark
 assert(!ns.summonSummary129(rows,dup,false,true,true,ns.summonTime129('crown',true)).includes('말씀 +105'));
 for(const grade of ['quiet','etched','crown'])assert(ns.summonTime129(grade,true).end<=850);
 assert(!/\b(?:roll25|gearRoll26|draw26|giveItem|save|fetch|localStorage|cost26)\s*\(|Math\.random\s*\(/.test(source),'render must not grant, call RNG or save');
-assert(read('index.html').includes('summonCine129.js?v=129b'));
+assert(read('index.html').includes('summonCine129.js?v=129c'));
 assert(read('summonCine129.css').includes('prefers-reduced-motion:'));
 console.log('PASS unchanged cost, guarantees, RNG, inventory, save and hall rules; 3 distinct art levels; truthful ledger; batch/preview and only transparent silhouettes.');
 
@@ -62,7 +62,7 @@ function dialog(){
 }
 Object.assign(ns,{document:fakeDoc,matchMedia:()=>({matches:reduce}),performance:{now:()=>at},AbortController,
  setTimeout:fn=>{const id=++next;calls.set(id,fn);return id},clearTimeout:id=>calls.delete(id),s:{fx:false},fusionRoute29:()=>''});
-const mouse={detail:1,pointerType:'mouse'},touch={detail:1,pointerType:'touch'},legacy={detail:1},keys={detail:0,pointerType:''},scene=()=>{
+const mouse={detail:1,pointerType:'mouse',pointerId:1,isPrimary:true},touch={detail:1,pointerType:'touch',pointerId:19,isPrimary:true},legacy={detail:1},keys={detail:0,pointerType:''},scene=()=>{
  const d=dialog();ns.summonScene129(d,rows,false);return[d,d.querySelector('.summonPrimary129')];
 };
 for(const pointer of [mouse,touch,legacy]){
@@ -73,9 +73,27 @@ for(const pointer of [mouse,touch,legacy]){
  assert(d.open,'the second quick pointer tap must not dismiss the result');
  at=start+420;b.dispatch('click',pointer);assert(!d.open,'a deliberate confirm after the grace must dismiss');
 }
+for(const pointer of [mouse,touch]){
+ const [d,b]=scene();b.dispatch('pointerdown',pointer);at+=350;[...calls.values()].at(-1)();at+=750;
+ b.dispatch('click',pointer);
+ assert(d.open&&d.dataset.summonState129==='results','sustained pointer began on Skip before natural reveal');
+ at+=90;b.dispatch('pointerdown',pointer);b.dispatch('click',pointer);assert(d.open,'new fast activation immediately after long release is still guarded');
+ at+=340;b.dispatch('pointerdown',pointer);b.dispatch('click',pointer);assert(!d.open,'fresh intentional confirm after held gesture');
+}
 {
- const [d,b]=scene();b.dispatch('pointerdown',touch);at+=80;[...calls.values()].at(-1)();
- b.dispatch('click',touch);assert(d.open&&d.dataset.summonState129==='results','pointer started on Skip just before automatic reveal');
+ const [d,b]=scene();b.dispatch('pointerdown',touch);at+=550;[...calls.values()].at(-1)();
+ b.dispatch('pointercancel',touch);b.dispatch('pointerdown',touch);b.dispatch('click',touch);
+ assert(!d.open,'cancelled Skip cannot swallow a fresh confirmation');
+}
+{
+ const [d,b]=scene();b.dispatch('pointerdown',mouse);at+=550;[...calls.values()].at(-1)();
+ b.dispatch('pointerdown',mouse);b.dispatch('click',mouse);
+ assert(!d.open,'a fresh press after an abandoned Skip can confirm immediately');
+}
+{
+ const [d,b]=scene();b.dispatch('pointerdown',touch);at+=900;[...calls.values()].at(-1)();
+ b.dispatch('click',legacy);
+ assert(d.open&&d.dataset.summonState129==='results','legacy click without pointer ID consumes a held Skip');
  b.dispatch('click',keys);assert(!d.open,'keyboard confirm is not delayed by pointer guard');
 }
 {
