@@ -15,7 +15,7 @@
 .edenFissures128 path{stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .edenFaultHalo128{stroke:#a33032;stroke-width:2.35;opacity:.34}
 .edenFaultCore128{stroke:url(#edenFaultInk128);stroke-width:.82}
-#app .duel>.edenPhaseTitle128{position:absolute;inset:14% auto auto 50%;z-index:5;translate:-50% 0;pointer-events:none;white-space:nowrap;min-width:min(58%,290px);text-align:center;padding:5px 18px 8px;margin:0;border:0;border-block:1px solid #d0a16b8c;border-radius:0;color:#ffebcc;background:linear-gradient(90deg,transparent,#210e1de9 15% 85%,transparent);box-shadow:none}
+#app .duel>.edenPhaseTitle128{position:absolute;inset:auto auto 6% 50%;z-index:3;translate:-50% 0;pointer-events:none;white-space:nowrap;min-width:min(58%,290px);text-align:center;padding:5px 18px 8px;margin:0;border:0;border-block:1px solid #d0a16b8c;border-radius:0;color:#ffebcc;background:linear-gradient(90deg,transparent,#210e1de9 15% 85%,transparent);box-shadow:none}
 #app .edenPhaseTitle128 small{display:block;font:650 clamp(9px,1.7cqw,12px)/1.35 system-ui;letter-spacing:.095em;color:#dcaf8d;margin-bottom:1px}
 #app .edenPhaseTitle128 strong{font:800 clamp(15px,4.15cqw,26px)/1.12 Georgia,"Noto Serif KR",serif;color:#ffebca;text-shadow:0 2px 4px #210b19}
 #app .duel.edenDusk96 .serpent122 .edenIris128{fill:#f65229}

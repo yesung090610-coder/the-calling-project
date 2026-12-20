@@ -45,6 +45,9 @@ function edenPhaseReveal128(stage,pace,reduced){
  // Continue using the same phase sting, same response beat and reduced rule.
  if(!reduced){try{edenSound95('rupture','cast',pace)}catch{}}
  const f=battleFight105();
- battleLater105(f,(reduced?850:1690)/pace,()=>{title.remove();});
+ battleLater105(f,(reduced?850:1690)/pace,()=>{
+  if(stage.dataset.edenPhase128==='revealing')stage.dataset.edenPhase128='dusk';
+  title.remove();
+ });
  return true;
 }
