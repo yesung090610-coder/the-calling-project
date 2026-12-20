@@ -64,9 +64,10 @@ function edenPlant84(f,k,label){
  const bloom=(x,y,s,r)=>`<g class="edenFlower84" transform="translate(${x} ${y}) scale(${s})"><g transform="rotate(${r})"><path d="M-11 4l-8-4 6-1-3-9 5 3 0-10 4 5 3-11 3 7 5-9 1 8 6-5-1 9 7-3-3 7 6 1-7 8Z" fill="url(#${id}-bloom)" stroke="#54385e" stroke-width="1.3"/><path d="m-13 0 4 9 10 6 10-5 4-10-6 5 0-5-5 4-3-2-4 3-5-5-1 4Z" fill="url(#${id}-stem)" stroke="#324e43" stroke-width="1.2"/><path d="m-7-10 2 8m4-15 1 11m5-13-1 10m7-6-3 9m-8 10v6m5-5-2 7" stroke="#f7c9f5" stroke-opacity=".7" stroke-width="1.15" fill="none"/></g></g>`;
  const shift=(k%3-1)*4;
  const thornBranches=['M48 91Q27 72 24 53T8 30','M57 92Q33 73 40 48T32 18','M64 90Q49 70 64 49T59 16','M67 92Q70 69 89 63T105 38','M66 93Q46 78 62 70T85 36','M61 95Q80 80 102 86'];
- const thorn=thornBranches.map((d,j)=>`<path d="${d}" fill="none" stroke="#293130" stroke-width="${j%2?10:8}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#${id}-twig)" stroke-width="${j%2?7:5}" stroke-linecap="round"/>`).join('');
+ const pilot=w===1&&!rear&&k>=1&&k<=3;
+ const thorn=thornBranches.map((d,j)=>`${pilot?'<g class="brambleStem116">':''}<path d="${d}" fill="none" stroke="#293130" stroke-width="${j%2?10:8}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#${id}-twig)" stroke-width="${j%2?7:5}" stroke-linecap="round"/>${pilot?'</g>':''}`).join('');
  const art=rear?`<g class="edenThistle84"><path d="M59 96Q59 73 64 56T65 25M58 86Q38 72 34 53M59 83Q78 70 88 48M54 91Q34 91 25 98M61 92Q78 90 95 98" fill="none" stroke="#293e36" stroke-width="7" stroke-linecap="round"/><path d="M59 96Q59 73 64 56T65 25M58 86Q38 72 34 53M59 83Q78 70 88 48" fill="none" stroke="url(#${id}-stem)" stroke-width="4.5"/>${leaf(44,73,-59,.85)}${leaf(68,72,56,1.02)}${leaf(59,60,-30,.83)}${leaf(77,60,58,.64)}${bloom(34,49,.78,-23)}${bloom(89,44,.84,16)}${bloom(65+shift,29,1.08,shift*2)}</g>`:`<g class="edenBramble84" transform="translate(${shift} 0)"><path d="M68 91Q23 105 10 83m76 12q20-12 24-7" fill="none" stroke="#586743" stroke-width="4"/><g class="edenTendril84">${thorn}<path fill="${mark?'#ffdf98':'#d8aa74'}" stroke="#6e5037" d="m22 53-14-8 14 1m11 23-18-4 15-2m13-15-8-17 12 12m4 22 4-17 5 13m5-17 15-10-11 14m11 20 15-2-12 7m7-32 12-10-8 15m-31-8 1-13 6 10m-4 52 13-11-8 13"/><path d="M29 64l3-4m16 12 6-7m16 12 6-4m-11-23 2-7m-30 6 3-6m49 18 6-5" fill="none" stroke="#f3c99e" stroke-opacity=".7" stroke-width="1.45"/>${leaf(30,64,-62,.55)}${leaf(45,38,31,.72)}${leaf(80,59,54,.73)}${leaf(62,58,-30,.63)}</g></g>`;
- return `<svg class="edenArt82 ${rear?'edenRearArt84':'edenFrontArt84'}" viewBox="0 0 120 112" role="img" aria-label="${label}"><defs>${defs}</defs><ellipse cx="60" cy="97" rx="50" ry="9" fill="#111c1a" opacity=".53"/>${art}</svg>`;
+ return `<svg class="edenArt82 ${rear?'edenRearArt84':pilot?'edenFrontArt84 bramble116':'edenFrontArt84'}" viewBox="0 0 120 112" role="img" aria-label="${label}"><defs>${defs}</defs><ellipse cx="60" cy="97" rx="50" ry="9" fill="#111c1a" opacity=".53"/>${art}</svg>`;
 }
 function edenEnding84(f){
  if(!edenV84(f)||f.enemy)return '';
@@ -80,12 +81,14 @@ function edenMotion84(stage,major,target,f,m,pace,later,hit,number,shake){
  const kit=edenKit93(f)&&!m.edenCut;
  const at=edenContact101(f,m);
  if(swarm){
-  const key=plantKey101(m),strike=plantFx101(stage,source,target,key,pace);
+  const key=plantKey101(m),pilot=key==='vine'&&!!source?.querySelector('.bramble116');
+  const living=pilot&&!f.field.escorts[Number(source.dataset.enemy)-1]?[1,2,3].filter(k=>f.field.escorts[k-1]>0).map(k=>stage.querySelector('[data-enemy="'+k+'"]')).find(el=>el?.querySelector('.bramble116')):source;
+  const strike=pilot?brambleLash116(stage,living,target,pace,at):plantFx101(stage,source,target,key,pace);
   later(at,()=>{
-   strike?.();
+   strike?.(hit>0);
    if(!hit)return;
    edenLanded85(stage,target,f,m,hit,pace);
-   shake(target);
+   if(!pilot)shake(target);
   });
   return;
  }

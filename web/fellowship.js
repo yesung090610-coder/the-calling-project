@@ -448,9 +448,13 @@ function turnEffects(f,move){
   for(const {k,damage,down,ail46} of v.hits??[]){
    const unit=stage.querySelector('[data-enemy="'+k+'"]')
    if(!unit||switched&&fronts44(f))continue
-   if(!ail46){markHit(unit);if(!(edenRig&&!k))shake(unit);if(!reduced&&eden82(f)){edenRecoil83(unit,pace,!k&&move.edenCut);if(k!==move.edenAnchor||!move.edenCut)edenSpark83(stage,unit,pace,!k?'rust':'leaf')}}
+   const pilot=!reduced&&unit.querySelector('.bramble116');
+   if(pilot){
+    if(!ail46)markHit(unit);
+    if(damage>0&&(!ail46||down))brambleHit116(stage,unit,pace,down===true&&f.field.escorts[k-1]===0,actor)
+   }else if(!ail46){markHit(unit);if(!(edenRig&&!k))shake(unit);if(!reduced&&eden82(f)){edenRecoil83(unit,pace,!k&&move.edenCut);if(k!==move.edenAnchor||!move.edenCut)edenSpark83(stage,unit,pace,!k?'rust':'leaf')}}
    number(unit,(ail46?ailDefs46[ail46][0]+' ':'')+'−'+damage,ail46?ailDefs46[ail46][6]:'#ffdc94',ail46?13:0)
-   if(!reduced&&down&&!switched&&!(edenRig&&!k))scatter19(unit,pace,!k)
+   if(!reduced&&down&&!switched&&!pilot&&!(edenRig&&!k))scatter19(unit,pace,!k)
   }
   for(const {n,amount} of v.heals??[]){
    const unit=stage.querySelector('[data-unit="'+n+'"]')

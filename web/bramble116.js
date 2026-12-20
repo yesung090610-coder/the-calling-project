@@ -1,0 +1,79 @@
+// Visual adapter for Eden's first front-line bramble species only. Combat owns every contact,
+// ailment, damage number and KO. No independent battle clock or enduring particle engine.
+function brambleLash116(stage,source,target,pace,contactMS){
+ if(!stage||!source||!target||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const box=stage.getBoundingClientRect(),rig=source.querySelector('.bramble116'),body=target.querySelector('svg.traveler')||target;
+ if(!rig||!box.width||!box.height)return;
+ const pt=(el,x,y)=>{const r=el.getBoundingClientRect();return [r.left-box.left+r.width*x,r.top-box.top+r.height*y]};
+ const a=pt(rig,.48,.68),b=pt(body,.5,.60),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,dir=dx<0?-1:1;
+ const half=Math.min(38,Math.max(14,len*.22)),edge=Math.max(1.8,Math.min(3.8,box.width*.0055));
+ const canvas=document.createElement('canvas'),g=canvas.getContext('2d');if(!g)return;
+ const d=Math.min(devicePixelRatio||1,2,Math.sqrt(900000/(box.width*box.height)));
+ canvas.className='edenSkill93';canvas.dataset.bramble116='lash';canvas.setAttribute('aria-hidden','true');
+ canvas.width=Math.round(box.width*d);canvas.height=Math.round(box.height*d);g.scale(d,d);stage.append(canvas);
+ const root=rig.querySelector('.edenTendril84'),tail=335,cl=x=>Math.min(1,Math.max(0,x)),out=t=>1-(1-t)**3;
+ root?.animate?.([{transform:'none'},{transform:'rotate('+(-dir*19)+'deg) scaleY(.88)',offset:contactMS*.46/(contactMS+tail)},{transform:'rotate('+(dir*19)+'deg) scaleY(1.03)',offset:contactMS/(contactMS+tail)},{transform:'rotate('+(-dir*4)+'deg)',offset:.82},{transform:'none'}],{duration:(contactMS+tail)/pace,easing:'ease-in-out'});
+ let start=performance.now(),land=null,landed=false,id,done=false;
+ const end=()=>{done=true;cancelAnimationFrame(id);canvas.remove()};
+ const seg=(x,y,u,v,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()};
+ function frame(now){
+  const q=land===null?null:(now-land)*pace/tail, t=land===null?Math.min(.999,Math.max(0,(now-start)*pace/contactMS)):1;
+  if(!stage.isConnected||!canvas.isConnected||q!==null&&q>=1||q===null&&(now-start)*pace>contactMS+450){end();return}
+  g.clearRect(0,0,box.width,box.height);g.save();g.lineJoin=g.lineCap='round';
+  if(q===null){
+   // A closing pair of ember-red arcs warns only the real target. No screen flash.
+   const intensity=Math.sin(Math.PI*t)**.7,r=edge*(6.4-3.4*t);
+   for(let i=0;i<2;i++){g.beginPath();g.strokeStyle='rgba(255,128,88,'+intensity*.9+')';g.lineWidth=edge*.65;g.arc(...b,r,Math.PI*(i+.12),Math.PI*(i+.85));g.stroke()}
+  }
+  const extend=cl((t-.39)/.61),reach=q===null?(.075+extend**1.8*.925):1-out(cl((q-.18)/.82)),bend=q===null?.95-.75*extend: .20+q*.72;
+  const pts=[];
+  for(let j=0;j<=22;j++){
+   const u=j/22,s=u*reach,curve=Math.sin(u*Math.PI)*Math.sin(4.8*u-6.1*t+(q||0)*4)*half*bend+Math.sin(Math.PI*s)*half*.23;
+   pts.push([a[0]+dx*s-dy/len*curve,a[1]+dy*s+dx/len*curve]);
+  }
+  g.globalAlpha=q===null?1:cl(1-Math.max(0,q-.65)/.35);
+  for(const [col,k,shift] of [['#29271d',2.35,0],['#846344',1.65,0],['#d0ab75',.44,-.36]]){
+   for(let j=1;j<pts.length;j++){const [x,y]=pts[j-1],[u,v]=pts[j],w=edge*(1.65-j/22*1.28);seg(x,y+w*shift,u,v+w*shift,col,w*k)}
+  }
+  if(reach>.2)for(let j=3;j<=20;j+=3){
+   const [x,y]=pts[j],[u,v]=pts[j-1],ax=x-u,ay=y-v,n=Math.hypot(ax,ay)||1,k=edge*(2.6-j/24)*(j%2?1:-1);
+   g.fillStyle='#dcb893';g.beginPath();g.moveTo(x,y);g.lineTo(x-ay/n*k-ax/n*2,y+ax/n*k-ay/n*2);g.lineTo(u,v);g.closePath();g.fill()
+  }
+  if(q!==null&&landed){
+   g.globalAlpha=cl(1-q*1.3);
+   for(let j=0;j<7;j++){const ang=(j-3)*.48,rad=edge*(2+(j%3+3)*out(q)*2.45),x=b[0]+dir*Math.cos(ang)*rad,y=b[1]+Math.sin(ang)*rad+q*q*6;
+    seg(x,y,x+dir*Math.cos(ang)*edge*(1-q)*2.2,y+Math.sin(ang)*edge*(1-q)*2.2,j%2?'#e7b783':'#b1bb79',edge*.7)}
+  }
+  g.restore();id=requestAnimationFrame(frame);
+ }
+ id=requestAnimationFrame(frame);try{edenSound95('vine','cast',pace)}catch{}
+ return hit=>{if(done||land!==null)return;land=performance.now();landed=!!hit;cancelAnimationFrame(id);frame(land);
+  if(!landed)return;
+  try{edenSound95('vine','impact',pace)}catch{}
+  const n=Math.min(8,Math.max(3,box.width*.013)),push='translate('+dir*n+'px,'+Math.max(-4,Math.min(4,dy/len*n))+'px) rotate('+dir*4+'deg)';
+  body.animate?.([{transform:'none'},{transform:push,offset:.14},{transform:push,offset:.27},{transform:'rotate('+(-dir*1.8)+'deg)',offset:.69},{transform:'none'}],{duration:tail/pace,composite:'add',easing:'ease-out'})
+ }
+}
+function brambleHit116(stage,unit,pace,down,attacker){
+ const rig=unit.querySelector('.bramble116'),part=rig?.querySelector('.edenTendril84');if(!part||rig.dataset.severed116)return;
+ const dir=unit.getBoundingClientRect().left>attacker.getBoundingClientRect().left?1:-1;
+ if(!down){
+  const stems=part.querySelectorAll('.brambleStem116');
+  stems.forEach((el,i)=>{el.style.transformOrigin='50% 82%';el.style.transformBox='view-box';
+   const a=dir*(9+(i%3)*2);
+   el.animate([{transform:'none'},{transform:'rotate('+a+'deg) scaleY(.95)',offset:.25},{transform:'rotate('+(-a*.4)+'deg)',offset:.65},{transform:'none'}],{duration:230/pace,delay:i*11/pace,easing:'ease-out'})});
+  part.animate([{transform:'none'},{transform:'rotate('+dir*5+'deg)',offset:.24},{transform:'none'}],{duration:270/pace});return;
+ }
+ rig.dataset.severed116='true';
+ // Split the actual existing artwork along an irregular fracture. The root remains in place.
+ const svg='http://www.w3.org/2000/svg',make=k=>document.createElementNS(svg,k),defs=rig.querySelector('defs'),id='vineCut116-'+unit.dataset.enemy;
+ const cut='0,65 18,68 33,60 46,68 61,61 73,67 91,59 105,66 120,63';
+ for(const [side,ends] of [['tip','120,-4 0,-4'],['stump','120,114 0,114']]){
+  const clip=make('clipPath'),poly=make('polygon');clip.id=id+side;poly.setAttribute('points',cut+' '+ends);clip.append(poly);defs.append(clip)
+ }
+ const falling=make('g'),tip=part.cloneNode(true);tip.removeAttribute('class');tip.setAttribute('clip-path','url(#'+id+'tip)');
+ falling.append(tip);part.parentNode.append(falling);part.setAttribute('clip-path','url(#'+id+'stump)');
+ falling.style.transformOrigin='50% 62%';falling.style.transformBox='view-box';
+ falling.animate([{transform:'none',opacity:1},{transform:'translate('+dir*4+'px,-6px) rotate('+dir*9+'deg)',offset:.25,opacity:1},{transform:'translate('+dir*12+'px,18px) rotate('+dir*33+'deg)',opacity:0}],{duration:410/pace,easing:'ease-in',fill:'forwards'});
+ part.animate([{transform:'scaleY(1)'},{transform:'scaleY(.89)',offset:.35},{transform:'scaleY(.94)'}],{duration:360/pace,fill:'forwards'});
+}
