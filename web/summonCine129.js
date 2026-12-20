@@ -8,7 +8,7 @@ function summonGrade129(rank,gear){
 }
 function summonTime129(grade,many){
  const end=grade==='crown'?835:grade==='etched'?725:620;
- return {end,spread:many?26:0,after:many?325:195};
+ return {end,spread:many?26:0};
 }
 function summonRecap129(list,gear){
  const ranks=new Map(),totals={fresh:0,dup:0,words:0,card:0,wild:0};
@@ -59,11 +59,11 @@ function summonSummary129(list,best,gear,demo,many,time){
   sum.fresh&&'새 동료 '+sum.fresh+'명',sum.dup&&'중복 '+sum.dup+'장',
   sum.words&&'말씀 +'+sum.words,sum.card&&'중복 카드 +'+sum.card,sum.wild&&'공용 조각 +'+sum.wild
  ].filter(Boolean).join(' · ');
- const grading=gear?ranks:tiers26;
+ const grading=gear?ranks:tiers26,lead=list.indexOf(best);
  return '<section class="summonBatch129" aria-label="소환 결과"><div class="summonLedger129"><div><h3>'+list.length+'회 소환 결과</h3>'+
  (ledger?'<p>'+esc(ledger)+'</p>':'')+'</div><div class="summonCounts129" aria-label="등급별 수량">'+
  sum.ranks.map(([k,n])=>'<span>'+esc(grading[k])+' <b>'+n+'</b></span>').join('')+'</div></div>'+
- '<ol class="summonCards129">'+list.map((r,n)=>summonCard129(r,n,r===best,gear,time.spread)).join('')+'</ol></section>';
+ '<ol class="summonCards129">'+list.map((r,n)=>summonCard129(r,n,n===lead,gear,time.spread)).join('')+'</ol></section>';
 }
 function summonScene129(el,list,gear,demo=false,settled=false){
  if(!el||!Array.isArray(list)||!list.length)return;

@@ -78,6 +78,7 @@ html:has(:is(#moment,#loot).summonCine129[open]){overflow:hidden}
 :is(#moment,#loot).summonCine129 .summonActions129 button.summonPrimary129{color:#2d1d18;border-color:#ffe4a6;background:linear-gradient(#ffe7ac,#d1a363)}
 :is(#moment,#loot).summonCine129 .summonActions129 button:focus-visible{outline:2px solid #fff8d7;outline-offset:2px}
 :is(#moment,#loot).summonCine129 .summonActions129 button:hover{border-color:#fff0bd}
+@media(min-width:621px){:is(#moment,#loot).summonCine129[open]{height:fit-content}}
 @media(max-width:620px){
  :is(#moment,#loot).summonCine129[open]{width:calc(100vw - 14px);max-height:calc(100dvh - 14px)}
  .summonCards129{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}

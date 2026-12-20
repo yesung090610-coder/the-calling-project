@@ -26,7 +26,7 @@ const gear={title:'전설 · 새벽의 검',rank:4,note:'무기고에 추가',ar
 assert.equal(ns.summonSilhouette129(gear,true,false),gear.art);
 const markup=ns.summonSummary129(rows,dup,false,false,true,ns.summonTime129('crown',true));
 assert.equal((markup.match(/<li /g)||[]).length,10);
-assert.equal((markup.match(/summonLead129/g)||[]).length,4,'at this fixture same immutable test reference represents 4 identical drawn rows');
+assert.equal((markup.match(/summonLead129/g)||[]).length,1,'equal top rows use a single lead frame');
 assert(markup.includes('말씀 +105')&&markup.includes('공용 조각 +3')&&markup.includes('새 동료 3명'));
 assert(!ns.summonSummary129(rows,dup,false,true,true,ns.summonTime129('crown',true)).includes('말씀 +105'));
 for(const grade of ['quiet','etched','crown'])assert(ns.summonTime129(grade,true).end<=850);
