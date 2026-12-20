@@ -45,7 +45,8 @@ function panel74(n){
 }
 function example74(i){
  const rank=tier26(i)
- summonScene129(byId('moment'),[{title:tiers26[rank]+' · '+allies[i][0],i,rank,art:cardArt24(i),tone:tints26[rank],note:'동료 예시'}],false,true)
+ const render=typeof summonScene129==='function'?summonScene129:vision28;
+ render(byId('moment'),[{title:tiers26[rank]+' · '+allies[i][0],i,rank,art:cardArt24(i),tone:tints26[rank],note:'동료 예시'}],false,true)
 }
 
 // Use the same wave field as Exodus. The summon clock opens the path before revealing Moses.

@@ -7,7 +7,7 @@ const pick=(s,k)=>{const a=s.indexOf('function '+k+'(');assert(a>=0,k);
 };
 for(const [file,names] of [['app.js',['gearRoll26','save']],['depths.js',['roll25','cost26']],['lab.js',['giveItem']],['fusion.js',['duplicate29','settle29']],['summon74.js',['hall25','panel74']]])
  for(const name of names)assert.equal(pick(read(file),name),pick(fromBase(file),name),name+' transaction or hall policy changed');
-assert.equal(pick(read('depths.js'),'draw26').replace('draw(true)','draw()').replace('summonScene129','vision28'),pick(fromBase('depths.js'),'draw26'));
+assert.equal(pick(read('depths.js'),'draw26').replace('draw(true)','draw()').replace(" const render=typeof summonScene129==='function'?summonScene129:vision28;\n render("," vision28("),pick(fromBase('depths.js'),'draw26'));
 assert.equal(pick(read('app.js'),'draw').replace('draw(fromHall=false)','draw()').replace('revealLoot(n,k,fromHall)','revealLoot(n,k)'),pick(fromBase('app.js'),'draw'));
 const ns=vm.createContext({ranks:['일반','고급','희귀','영웅','전설','신화','초월'],tiers26:['R','SR','SSR','UR'],esc:x=>String(x).replaceAll('<','&lt;').replaceAll('&','&amp;'),figure:id=>id===5?'<svg><image href="opaque.webp"/></svg>':'<svg><path d="M0 0"/></svg>'});
 const source=read('summonCine129.js');vm.runInContext(source,ns);

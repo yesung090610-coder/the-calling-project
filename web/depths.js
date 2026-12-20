@@ -152,7 +152,8 @@ function draw26(type,n,label){
   return {title:tiers26[rank]+' · '+allies[i][0],art:cardArt24(i),rank,tone:tints26[rank],note:dup?(stars26(i)===6?'말씀 +15 · 공용 조각 +1':'말씀 +15 · 중복 카드 +1'):'새 동료',i,dup}
  })
  go(tab)
- summonScene129(byId('moment'),results,!!type)
+ const render=typeof summonScene129==='function'?summonScene129:vision28;
+ render(byId('moment'),results,!!type)
 }
 function goals26(n,m,prizes){
  const l=ledger25(),p=progression()

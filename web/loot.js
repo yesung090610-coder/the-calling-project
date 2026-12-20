@@ -29,6 +29,6 @@ function chestArt(){
 }
 function revealLoot(name,k,fromHall=false){
  const result=[{title:name,rank:k,art:relic(name),tone:colors[k],note:'무기고에 추가'}];
- if(fromHall)return summonScene129(loot,result,true);
+ if(fromHall&&typeof summonScene129==='function')return summonScene129(loot,result,true);
  vision28(loot,result,true);
 }

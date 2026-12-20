@@ -15,7 +15,8 @@ function previewDraw28(gear=false){
   const i=[7,3,8,6,5,4,19,10,18,13][j],rank=tier26(i)
   return {title:tiers26[rank]+' · '+allies[i][0],i,rank,art:cardArt24(i),tone:tints26[rank],note:'동료 예시'}
  })
- summonScene129(byId('moment'),list,gear,true)
+ const render=typeof summonScene129==='function'?summonScene129:vision28;
+ render(byId('moment'),list,gear,true)
 }
 function vision28(el,list,gear,demo=false,settled=false){
  const best=list.reduce((a,b)=>a.rank>b.rank?a:b),many=list.length>1,peak=best.rank===(gear?6:3),high=best.rank>=(gear?4:2)
