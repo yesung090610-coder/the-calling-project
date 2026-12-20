@@ -1,0 +1,84 @@
+/* Isolated by renderer, so cleared/open colours and standard node selection
+   never override the ruby. Only transform and opacity are animated. */
+#edenStages106 .bossSeal115,#regionStages110 .bossSeal115{
+ --seal-scale:1.15;--seal-aura:.56;--seal-ring:.62;
+ position:relative;isolation:isolate;overflow:visible;transform:scale(var(--seal-scale));
+ background:none;border-color:transparent;color:#fff1d5;
+ text-shadow:0 1px 2px #240819,0 1px #460d16;
+ transition:transform .2s ease;cursor:pointer;
+}
+#edenStages106 .bossSeal115::after,#regionStages110 .bossSeal115::after{
+ content:"";position:absolute;z-index:-1;inset:1px -1px 0;
+ background:transparent url('bossSeal115.svg') center/100% 100% no-repeat;
+ border:0;border-radius:0;transform:none;box-shadow:none;pointer-events:none;
+ filter:drop-shadow(0 2px 1px #281322aa);transition:filter .2s ease;
+}
+#edenStages106 .bossSeal115::before,#regionStages110 .bossSeal115::before{
+ content:"";position:absolute;z-index:-2;inset:2% -10%;transform:none;border:0;
+ border-radius:50%;background:radial-gradient(ellipse,#ff673e80 12%,#e42e376e 44%,#bb173521 65%,transparent 76%);
+ box-shadow:none;pointer-events:none;animation:sealPulse115 2s ease-in-out infinite;
+}
+#edenStages106 .bossSeal115>span:first-of-type,#regionStages110 .bossSeal115>b{
+ font:900 clamp(.95rem,1.5vw,1.2rem)/1.1 Georgia,'Times New Roman',serif;
+ color:#fff2d3;letter-spacing:.01em;font-variant-numeric:lining-nums tabular-nums;
+}
+#edenStages106 .bossSeal115.edenLocked107,#regionStages110 .bossSeal115.locked110{--seal-aura:.38;--seal-ring:.39}
+#edenStages106 .bossSeal115[aria-pressed=true]::after,#regionStages110 .bossSeal115[aria-pressed=true]::after{
+ filter:drop-shadow(0 1px 0 #ffe8a6) drop-shadow(0 -1px 0 #ffe8a6) drop-shadow(0 0 3px #deb664);
+}
+.bossSeal115 .sealBadge115{
+ position:absolute;z-index:2;bottom:calc(100% - 2px);left:50%;margin:0;translate:-50% 0;
+ padding:2px 6px;display:inline-flex;align-items:center;justify-content:center;gap:3px;
+ font:800 10px/1.15 Georgia,'Times New Roman',serif;letter-spacing:.08em;color:#ffe19a;white-space:nowrap;
+ background:linear-gradient(160deg,#982c39,#671828 40%,#38101b);border:1px solid #edc474;
+ border-radius:6px 2px;box-shadow:inset 0 0 0 1px #531e22,inset 0 2px 1px #c7654d77,0 2px 2px #30162299;
+ text-shadow:0 1px #4b1420;pointer-events:none;animation:sealFloat115 2.8s ease-in-out infinite;
+}
+.sealBadge115 svg{width:13px;height:13px;flex:none;display:block}
+.bossSeal115 .sealAtmos115{display:block;position:absolute;inset:0;z-index:-2;pointer-events:none}
+.sealAtmos115::before{content:"";position:absolute;inset:-1px 1px 0;border:1px solid #f24e49;border-radius:50%;animation:sealWave115 2s ease-out infinite}
+.sealAtmos115>i{position:absolute;width:3px;height:3px;background:#ffbe73;border-radius:70% 35%;box-shadow:0 0 3px #ff5b44;left:6%;top:53%;animation:sealEmber115 2.8s ease-out infinite}
+.sealAtmos115>i:nth-child(2){left:92%;top:65%;animation-delay:-1.7s;--drift:3px}
+.sealAtmos115>i:nth-child(3){left:74%;top:22%;width:2px;height:2px;animation-delay:-.85s;--drift:2px}
+#edenStages106 .bossSeal115 .edenPilgrim107{left:6%;bottom:calc(100% - 2px);width:25px;height:31px;translate:-75% 0}
+#edenStages106 .bossSeal115 .edenLock107,#edenStages106 .bossSeal115 .edenCheck107{z-index:1;bottom:-.24rem}
+#edenStages106 .bossSeal115 .stageBadge112{top:calc(100% + 6px)}
+/* Regional grids have no floating map space. Set the badge on the top lip
+   rather than on the previous stage's score. No grid metrics are changed. */
+#regionStages110 .regionRoute110 .bossSeal115{
+ border:1px solid transparent;background:none;box-shadow:none;border-radius:9px;
+}
+#regionStages110 .bossSeal115::after{inset:7px 3px -2px}
+#regionStages110 .bossSeal115 .sealBadge115{bottom:auto;top:-2px;padding:1px 6px}
+#regionStages110 .bossSeal115>b{align-self:end;position:relative;top:5px}
+#regionStages110 .bossSeal115>.stageBadge112{position:relative;top:3px;color:#ffe9b9}
+#regionStages110 .bossSeal115>span:last-child{font-size:.73rem;align-self:start;color:#f4d6bc;line-height:1.2}
+#edenStages106 .bossSeal115:focus-visible,#regionStages110 .bossSeal115:focus-visible{outline:2px solid #fff2b9;outline-offset:1px}
+@media(hover:hover) and (pointer:fine){
+ #edenStages106 .bossSeal115:hover,#regionStages110 .bossSeal115:hover{--seal-scale:1.18}
+ #edenStages106 .bossSeal115:hover::after,#regionStages110 .bossSeal115:hover::after{filter:brightness(1.14) drop-shadow(0 1px 2px #daa458)}
+}
+@keyframes sealPulse115{0%,100%{opacity:calc(var(--seal-aura) * .65);transform:scale(1.08)}50%{opacity:var(--seal-aura);transform:scale(1.3)}}
+@keyframes sealWave115{0%{opacity:0;transform:scale(.92)}18%{opacity:var(--seal-ring)}100%{opacity:0;transform:scale(1.24)}}
+@keyframes sealEmber115{0%,100%{opacity:0}18%{opacity:.9}92%{opacity:0}from{transform:translate(0,1px) scale(.65)}to{transform:translate(var(--drift,-3px),-17px) scale(.35)}}
+@keyframes sealFloat115{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.8px)}}
+@media(prefers-reduced-motion:reduce){
+ .bossSeal115,.bossSeal115::after{transition:none!important}
+ .bossSeal115::before,.sealAtmos115::before,.sealAtmos115>i,.bossSeal115 .sealBadge115{animation:none!important}
+ .sealAtmos115::before,.sealAtmos115>i{opacity:0}
+ #edenStages106 .bossSeal115::before,#regionStages110 .bossSeal115::before{opacity:.4}
+ #edenStages106 .bossSeal115:hover,#regionStages110 .bossSeal115:hover{--seal-scale:1.15}
+}
+/* Reserve separate vertical lanes inside the original grid cell, including
+   five-column phone layouts. Absolute ink must not introduce a new grid track. */
+#regionStages110 .regionRoute110 .bossSeal115{
+ height:100%;min-height:64px;grid-template-columns:minmax(0,1fr);padding:0
+}
+#regionStages110 .bossSeal115>b,#regionStages110 .bossSeal115>.stageBadge112,#regionStages110 .bossSeal115>span:last-child{
+ position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;margin:0;
+}
+#regionStages110 .bossSeal115>b{top:calc(15px + 8%);line-height:1}
+#regionStages110 .bossSeal115>.stageBadge112{top:54%;font-size:clamp(.64rem,1vw,.8rem);gap:.12em;line-height:1}
+#regionStages110 .bossSeal115>.stageBadge112>span{font-size:inherit;line-height:1}
+#regionStages110 .bossSeal115>span:last-child{top:75%;line-height:1}
+#regionStages110 .bossSeal115 .sealBadge115{padding-inline:4px;gap:2px;top:0}

@@ -59,8 +59,8 @@ function openRegion110(i){
  el.dataset.region=String(i);
  el.innerHTML='<header class="regionHero110" style="'+vista22(i)+'"><div><small>스토리 · '+(i+1)+'장</small><h2 id="regionTitle110">'+esc(name)+'</h2><p>'+esc(chapters[i][4])+'</p></div><button type="button" aria-label="스테이지 지도 닫기" onclick="this.closest(&quot;dialog&quot;).close()">닫기</button></header>'+
  '<div class="regionRoute110"><div class="regionTrack110"><h3>스테이지 선택</h3><span>완료 '+clear+' / 10</span></div><ol aria-label="'+esc(name)+' 10개 스테이지">'+Array.from({length:10},(_,k)=>{
- const n=k+1,b=regionState110(i,n,p,f),now=n===current&&b.allowed&&!b.cleared;
- return '<li><button type="button" data-node110="'+n+'" class="'+(b.cleared?'cleared110':!b.allowed?'locked110':'open110')+'" aria-controls="regionPanel110" aria-pressed="false"'+(now?' aria-current="step"':'')+' aria-label="스테이지 '+regionNum110(n)+(n===10?' 최종전':'')+' · '+b.label+' · 별 '+countStars37(bestStage112(i,n,p))+'/3" onclick="selectRegion110('+i+','+n+')" onkeydown="regionKey110(event,'+i+','+n+')"><b>'+regionNum110(n)+'</b>'+stageBadge112(bestStage112(i,n,p))+'<span>'+(n===10?'최종전':b.label)+'</span></button></li>';
+ const n=k+1,b=regionState110(i,n,p,f),boss=mapBoss115(i,n),now=n===current&&b.allowed&&!b.cleared;
+ return '<li><button type="button" data-node110="'+n+'" class="'+(boss?'bossSeal115 ':'')+(b.cleared?'cleared110':!b.allowed?'locked110':'open110')+'" aria-controls="regionPanel110" aria-pressed="false"'+(now?' aria-current="step"':'')+' aria-label="스테이지 '+regionNum110(n)+(boss?' 보스 최종전':'')+' · '+b.label+' · 별 '+countStars37(bestStage112(i,n,p))+'/3" onclick="selectRegion110('+i+','+n+')" onkeydown="regionKey110(event,'+i+','+n+')">'+(boss?bossInsignia115():'')+'<b>'+regionNum110(n)+'</b>'+stageBadge112(bestStage112(i,n,p))+'<span>'+b.label+'</span></button></li>';
  }).join('')+'</ol></div><div id="regionPanel110"></div>';
  el.showModal();selectRegion110(i,current,true);
 }
