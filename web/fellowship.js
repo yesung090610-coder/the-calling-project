@@ -341,6 +341,8 @@ function turnEffects(f,move,plantExit){
  const board=document.querySelector('.arena'),stage=board?.querySelector('.duel')
  if(!stage){announceOutcome39(f);return}
  const v=f.summary,{i,skill,burst,damage,hit,heal,exposed,mark}=v
+ const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const edenFinale=typeof edenPhasePrepare128==='function'&&edenPhasePrepare128(stage,f,v,pace);
  const departing=plantExit?.length?brambleDepart117(stage,plantExit):null
  const actor=stage.querySelector('[data-unit="'+i+'"]'),target=stage.querySelector('[data-unit="'+exposed+'"]')
  const major=stage.querySelector('[data-enemy="0"]')||stage.querySelector('[data-enemy="'+move.edenAnchor+'"]')||stage.querySelector('[data-enemy]:not([hidden])')
@@ -356,7 +358,6 @@ function turnEffects(f,move,plantExit){
   }
  }
  const switched=!!v.wave43
- const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const timelines85=edenV84(f)&&!reduced?edenTimeline85(board,v,f):null
  if(!reduced&&edenKit93(f)){
   edenSyncVenom96(stage,f,move,true);
@@ -432,6 +433,7 @@ function turnEffects(f,move,plantExit){
   if(v.land)flash(landFlash22(f),'.flash22',960)
  })
  later(impact,()=>{
+  if(edenFinale)edenPhaseImpact128(stage,f,v);
   timelines85?.()
   const edenRig=major.querySelector('.edenSerpentRig92');
   if(switched&&f.summary.wave43===3)edenLife93(edenRig,'enter',pace);

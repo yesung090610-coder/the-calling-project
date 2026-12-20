@@ -45,6 +45,7 @@ function corruption121(layer,stage,boss,pace){
  layer.append(seed)
 }
 function edenPhaseReveal96(stage,boss,pace,reduced){
+ if(typeof edenPhaseReveal128==='function'&&edenPhaseReveal128(stage,pace,reduced))return;
  if(stage.querySelector('.edenPhase96'))return;
  stage.classList.add('edenDusk96');
  const layer=document.createElement('aside');layer.className='edenPhase96'+(reduced?' edenStill96':'');

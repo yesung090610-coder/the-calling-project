@@ -1,0 +1,45 @@
+/* Tree light stays behind the units and HUD. All geometry is in its own artwork
+   coordinate space instead of viewport pixels so rotation/camera keep it planted. */
+#app .duel:has(.garden122[data-eden-finale128])>.edenAmbient96{display:none}
+#app .garden122[data-eden-finale128] .night122{transition:opacity calc(720ms * var(--tempo128,1)) cubic-bezier(.24,.64,.28,1)}
+#app .garden122[data-eden-finale128]::before,#app .garden122[data-eden-finale128]::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0}
+#app .garden122[data-eden-finale128]::before{z-index:1;background:radial-gradient(ellipse at 54% 48%,transparent 26%,#0b0c1c4f 100%),linear-gradient(110deg,#15112d4a,#20182325 66%,#280e2049);transition:opacity calc(590ms * var(--tempo128,1)) ease}
+#app .garden122[data-eden-finale128]::after{z-index:2;background:radial-gradient(ellipse at 31% 32%,#ffe4ad38,transparent 66%);transition:opacity calc(860ms * var(--tempo128,1)) ease}
+#app .duel[data-eden-phase128=roots] .garden122 .night122{opacity:.53}
+#app .duel:is([data-eden-phase128=roots],.edenDusk96):not([data-eden-phase128=restoring]) .garden122[data-eden-finale128]::before{opacity:.84}
+#app .garden122[data-eden-finale128].restored122::after{opacity:1}
+#app .duel[data-eden-phase128=restoring] .garden122 .night122{opacity:0}
+#app .garden122[data-eden-finale128].restored122 .dawn122{transition:opacity calc(890ms * var(--tempo128,1)) cubic-bezier(.24,.59,.35,1)}
+#app .garden122[data-eden-finale128]>.edenFissures128{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity calc(420ms * var(--tempo128,1)) ease}
+#app .duel:is([data-eden-phase128=roots],.edenDusk96):not([data-eden-phase128=restoring]) .garden122:not(.restored122)>.edenFissures128{opacity:.88}
+.edenFissures128 path{stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.edenFaultHalo128{stroke:#a33032;stroke-width:2.35;opacity:.34}
+.edenFaultCore128{stroke:url(#edenFaultInk128);stroke-width:.82}
+#app .duel>.edenPhaseTitle128{position:absolute;inset:14% auto auto 50%;z-index:5;translate:-50% 0;pointer-events:none;white-space:nowrap;min-width:min(58%,290px);text-align:center;padding:5px 18px 8px;margin:0;border:0;border-block:1px solid #d0a16b8c;border-radius:0;color:#ffebcc;background:linear-gradient(90deg,transparent,#210e1de9 15% 85%,transparent);box-shadow:none}
+#app .edenPhaseTitle128 small{display:block;font:650 clamp(9px,1.7cqw,12px)/1.35 system-ui;letter-spacing:.095em;color:#dcaf8d;margin-bottom:1px}
+#app .edenPhaseTitle128 strong{font:800 clamp(15px,4.15cqw,26px)/1.12 Georgia,"Noto Serif KR",serif;color:#ffebca;text-shadow:0 2px 4px #210b19}
+#app .duel.edenDusk96 .serpent122 .edenIris128{fill:#f65229}
+
+@media (prefers-reduced-motion: no-preference){
+ #app .duel:is([data-eden-phase128=roots],[data-eden-phase128=revealing]) .edenFissures128 path{stroke-dasharray:1;animation:edenDrawRoot128 calc((510ms + var(--fork128)*21ms) * var(--tempo128,1)) cubic-bezier(.24,.63,.35,1) both}
+ /* Keep the direction: tree roots → eyes → jaws and throat → coils → tail.
+    Independent joint cutouts are already aligned in both authored atlases. */
+ #app .duel[data-eden-phase128=revealing] .serpent122 .edenIris128{animation:edenEyeCoal128 calc(370ms * var(--tempo128,1)) ease-out both}
+ #app .duel[data-eden-phase128=revealing] .serpent122 .fallen122{transition:none}
+ #app .duel[data-eden-phase128=revealing] .serpent122 .edenRigNeck92 .fallen122{animation:edenPartCoal128 calc(285ms * var(--tempo128,1)) calc(180ms * var(--tempo128,1)) ease-in-out both}
+ #app .duel[data-eden-phase128=revealing] .serpent122 .edenCoalEdge128{animation:edenCoalSweep128 calc(830ms * var(--tempo128,1)) calc(245ms * var(--tempo128,1)) cubic-bezier(.29,.14,.27,.93) both}
+ #app .duel[data-eden-phase128=revealing] .serpent122 .edenRigTail92 .fallen122{animation:edenPartCoal128 calc(295ms * var(--tempo128,1)) calc(940ms * var(--tempo128,1)) ease-in-out both}
+ #app .duel[data-eden-phase128=revealing] .serpent122:not([data-serpent-motion]):not([data-serpent-life]) :is(.edenRigFace92,.edenRigTail92){animation:none}
+ #app .duel[data-eden-phase128=revealing] .edenPhaseTitle128{animation:edenTitle128 calc(1370ms * var(--tempo128,1)) calc(270ms * var(--tempo128,1)) both}
+ #app .duel[data-eden-phase128=restoring] .garden122.restored122 .dawn122{animation:edenDawn128 calc(920ms * var(--tempo128,1)) ease-out both}
+ @keyframes edenDrawRoot128{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ @keyframes edenEyeCoal128{from{fill:#ffcf42}38%{fill:#ffd092;filter:drop-shadow(0 0 8px #ff5821)}to{fill:#f65229;filter:drop-shadow(0 0 3px #ff602e)}}
+ @keyframes edenPartCoal128{from{opacity:0}to{opacity:1}}
+ @keyframes edenCoalSweep128{from{transform:translateY(-1170px)}to{transform:translateY(0)}}
+ @keyframes edenTitle128{0%{opacity:0}18%,66%{opacity:1}100%{opacity:0}}
+ @keyframes edenDawn128{from{opacity:0}40%{opacity:.33}to{opacity:1}}
+}
+@media (prefers-reduced-motion: reduce){
+ #app .garden122[data-eden-finale128]::before,#app .garden122[data-eden-finale128]::after,#app .garden122[data-eden-finale128]>.edenFissures128,#app .garden122[data-eden-finale128] :is(.dawn122,.night122){transition:none}
+ #app .garden122[data-eden-finale128] .motes122{display:none}
+}
