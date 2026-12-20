@@ -76,6 +76,7 @@ function edenSerpentRig92(label){
  <mask id="${id}-mouth-top" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="white"/><path d="M389 448 Q380 479 339 518 Q302 564 265 564 L198 574 L181 547 Q206 505 261 503 L288 500 Q332 481 353 455Z" fill="black"/></mask>
  ${layer('coil','M415 702 Q430 641 536 608 Q657 576 688 515 Q685 581 584 624 Q455 659 437 736 Z')}${layer('neck',neck)}${layer('head',head)}${layer('jaw',jaw)}${layer('tail',tip)}</defs>
  <g mask="url(#${id}-base)" class="edenRigBase92">${raster}</g>
+ <g class="scar121" aria-hidden="true"><circle cx="425" cy="170" r="19" fill="#cc2432" fill-opacity=".48" stroke="#ffaf68" stroke-width="3"/><path d="M418 154l9 12 -7 5 12 14" fill="none" stroke="#fff0ac" stroke-width="4"/></g>
  <g class="breath120">${draw('coil','coilSkin120')}${scales120()}</g>${edenScales99('trunk')}
  ${draw('tail','edenRigTail92')}
  <g class="edenRigNeck92">${draw('neck','edenRigNeckSkin92')}${edenScales99('neck')}

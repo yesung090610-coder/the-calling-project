@@ -1,5 +1,10 @@
 // Eden's three set-pieces share the same contact clock as the battle, not three copies of an impact ring.
 const edenFilm95={bite:[680,560],coil:[1070,920],fruit:[1470,1030]};
+// Center of the apple above the neck, accounting for xMidYMid meet.
+function apple121(rect,stage){
+ const z=Math.min(rect.width/875,rect.height/1024)
+ return [rect.left-stage.left+rect.width/2+(425-532.5)*z,rect.top-stage.top+rect.height/2+(170-512)*z]
+}
 function edenStage95(g,w,h,from,marks,p,shot,age,dusk=false){
  const c=x=>Math.max(0,Math.min(1,x)), mix=(a,b,t)=>a+(b-a)*t,e=x=>1-(1-c(x))**3;
  const rnd=(i,k)=>{const n=Math.sin(i*79.83+k*41.73)*43758.5453;return n-Math.floor(n);};
@@ -16,6 +21,32 @@ function edenStage95(g,w,h,from,marks,p,shot,age,dusk=false){
  const arc=(x,y,rx,ry,s0,s1,col,px)=>{
   g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,s0,s1);g.strokeStyle=col;g.lineWidth=px;g.stroke();
  };
+ // Warnings share the same marks as damage. A canceled cast never starts a second clock.
+ if(!on&&!f){
+  const charge=c(t*4),fade=charge*(1-c((t-.77)/.23))
+  for(const [x,y] of marks){
+   const r=s*(b?.55-.28*e(t):.58)
+   for(const side of [-1,1]){
+    const ang=side===1?0:Math.PI
+    arc(x,y,r,r*(b?.62:.26),ang-1.14,ang+1.14,rgba(b?'191,255,103':'255,184,91',fade),2)
+    if(b){
+     const u=x+side*r*.48,v=y-r*(1.22-.87*t)
+     ray([[u-side*r*.19,v-r*.49],[u+side*r*.19,v-r*.5],[u,v]],rgba('57,61,24',fade),1,rgba('255,250,195',fade))
+    }
+   }
+  }
+ }
+ if(!b&&!f&&on){
+  for(const [x,y] of marks)for(let j=0;j<5;j++){
+   const theta=j*1.257+.24,span=s*(.28+e(t*3)*.67)
+   const fault=Array.from({length:6},(_,k)=>{
+    const u=k/5,drift=(rnd(j*11+k,2)-.5)*.55
+    return [x+Math.cos(theta+drift)*u*span,y+Math.sin(theta+drift)*u*span*.39]
+   })
+   ray(fault,rgba('40,21,18',a),s*.06)
+   ray(fault,rgba(dusk?'255,84,44':'255,206,104',a),s*.019)
+  }
+ }
  // In the second phase the same thorn roots answer the sweep and temptation.
  if(dusk&&!b){
   for(const [n,[x,y]] of marks.entries()){
@@ -51,6 +82,14 @@ function edenStage95(g,w,h,from,marks,p,shot,age,dusk=false){
    ray([pts[i-1],pts[i]],rgba('162,198,86',ratio*spread*.42),Math.max(.1,span*.25));
   }
   if(on){
+   for(const side of [-1,1]){
+    const u=w0+side*s*.14
+    fog(u,h0,s*.17,s*.23,[[0,rgba('28,60,17',a)],[.51,rgba('178,255,52',a)],[1,rgba('145,226,61',0)]])
+    for(let j=0;j<5;j++){
+     const theta=j*1.75,dist=s*(.16+.43*e(t*2.5)),px=u+side*dist*Math.abs(Math.cos(theta)),py=h0+dist*Math.sin(theta)+s*t*t*.58
+     arc(px,py,s*(.025+.006*j),s*.047,0,Math.PI*2,rgba('204,255,95',a),1.7)
+    }
+   }
    const shock=e(c(t*3)),kick=1-c(t*2.7);
    fog(w0,h0,s*(.4+shock*1.58),s*(.45+shock*.63),[[0,rgba('252,255,215',kick*.59)],[.32,rgba('172,225,89',a*.35)],[1,rgba('91,139,37',0)]]);
    for(let k=0;k<9;k++){
@@ -155,6 +194,22 @@ function edenStage95(g,w,h,from,marks,p,shot,age,dusk=false){
   ray(line,rgba(j===1?gold:rose,.9*power),s*(j===1?.022:.013));
   const [x,y]=line[40];
   fog(x,y,s*.18,s*.18,[[0,rgba(gold,power)],[1,rgba(rose,0)]]);
+ }
+ // A single fruit travels with the ribbons, then fractures into their petals.
+ const [fx,fy]=stream(on?1:reach,1),size=s*.235*power*(on?1-e(t*3):1)
+ if(size>.1){
+  g.save();g.translate(fx,fy);g.scale(size,size);g.rotate(-.26+.45*Math.sin(shot*6))
+  const skin=g.createRadialGradient(-.42,-.49,.08,0,0,1.15)
+  skin.addColorStop(0,'#fff5b1');skin.addColorStop(.29,'#ff6442');skin.addColorStop(.72,'#c71938');skin.addColorStop(1,'#4b0825')
+  g.beginPath();g.moveTo(0,-.7)
+  for(const j of [1,-1]){
+   if(j===1)g.bezierCurveTo(1.45,-1.42,1.1,1.19,0,.86)
+   else g.bezierCurveTo(-1.1,1.19,-1.45,-1.42,0,-.7)
+  }
+  g.fillStyle=skin;g.fill();g.strokeStyle='#ffda8e';g.lineWidth=.08;g.stroke()
+  ray([[0,-.62],[.18,-1.25]],'#50251d',.13)
+  ray([[.06,-.83],[-.65,-1.38],[-.12,-1.32]],'#ffdc74',.05,'#84933b')
+  g.restore()
  }
  const bind=e((time-.52)/.48), glow=power*bind;
  fog(w0,h0,s,s*1.2,[[0,rgba(gold,glow*(on?.95*(1-e(t*3)):.15))],[.4,rgba(rose,.31*glow)],[1,rgba(wine,0)]]);

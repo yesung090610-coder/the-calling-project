@@ -28,6 +28,22 @@ function edenVenomPulse96(stage,target,pace){
  puff.innerHTML='<b></b>'+Array.from({length:7},(_,i)=>'<i style="--n:'+i+';--x:'+((i%2?1:-1)*(4+i*3))+'px;--size:'+(3+i%4)+'px"></i>').join('');
  stage.append(puff);setTimeout(()=>puff.remove(),580/pace);
 }
+function corruption121(layer,stage,boss,pace){
+ const art=boss?.querySelector('.edenSerpentRig92')?.getBoundingClientRect()
+ if(!art?.width||!art.height||typeof apple121!=='function')return
+ const box=stage.getBoundingClientRect(),[x,y]=apple121(art,box)
+ const radius=Math.hypot(Math.max(x,box.width-x),Math.max(y,box.height-y))
+ const seed=document.createElement('div')
+ seed.className='seed121'
+ seed.style.left=x+'px';seed.style.top=y+'px'
+ seed.style.setProperty('--reach121',radius+'px')
+ seed.style.setProperty('--beat121',1500/pace+'ms')
+ seed.innerHTML='<i></i><b></b>'+Array.from({length:16},(_,i)=>{
+  const a=(i*.618%1)*Math.PI*2,d=radius*(.18+.056*(i%9))
+  return '<span style="--x121:'+Math.round(Math.cos(a)*d)+'px;--y121:'+Math.round(Math.sin(a)*d)+'px;--spin121:'+(i*77+110)+'deg;--wait121:'+(115+i*21)/pace+'ms"></span>'
+ }).join('')
+ layer.append(seed)
+}
 function edenPhaseReveal96(stage,boss,pace,reduced){
  if(stage.querySelector('.edenPhase96'))return;
  stage.classList.add('edenDusk96');
@@ -38,6 +54,7 @@ function edenPhaseReveal96(stage,boss,pace,reduced){
  layer.querySelector('.edenPhaseName96')?.remove();
  stage.append(layer);edenSlate99(stage,'phase',pace,reduced);
  if(!reduced){
+  corruption121(layer,stage,boss,pace);
   const ambient=stage.querySelector('.edenAmbient96');
   ambient?.animate?.([{opacity:0},{opacity:1,offset:.34},{opacity:.62,offset:.43},{opacity:1}],{duration:1300/pace});
   for(const [i,path] of Array.from(ambient?.querySelectorAll('path')||[]).entries()){
