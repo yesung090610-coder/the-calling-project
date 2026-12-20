@@ -1,7 +1,7 @@
 // Presentation receives already-granted results. Replays, skip, animations
 // and the recap have no access to the roll or economy entry points.
 const summonScenes129=new WeakMap();
-const summonPointerGrace129=420;
+const summonPointerGrace129=420,summonPointerSlop129=24,summonRevealGrace129=170;
 const summonMoney129=/^말씀 \+(\d+) · (중복 카드|공용 조각) \+(\d+)$/;
 const summonTone129=x=>/^#[0-9a-f]{6}$/i.test(x)?x:'#d9ba86';
 function summonGrade129(rank,gear){
@@ -101,13 +101,20 @@ function summonScene129(el,list,gear,demo=false,settled=false){
  const main=el.querySelector('.summonContent129'),theatre=el.querySelector('.summonTheatre129'),result=el.querySelector('.summonResult129'),
   more=el.querySelector('.summonMore129'),button=el.querySelector('.summonPrimary129'),status=el.querySelector('.summonAnnouncement129');
  const hooks=new AbortController(),options={signal:hooks.signal};
- let timer=0,ready=false,holdConfirmUntil=0,pressedOnSkip=null;
+ let timer=0,ready=false,skipPoint=null,formerSkip=null,pressedOnSkip=null;
  const lifetime={focusFrom,cleanupLabel,stop(){clearTimeout(timer);hooks.abort();if(summonScenes129.get(el)===lifetime)summonScenes129.delete(el)}};
  summonScenes129.set(el,lifetime);
  const owns=()=>el.open&&summonScenes129.get(el)===lifetime&&el.querySelector('.summonPrimary129')===button;
  function finish(skip){
   if(!owns()||ready)return;
-  clearTimeout(timer);ready=true;
+  clearTimeout(timer);
+  // The final painted film frame may still be under a finger when the
+  // automatic reveal moves the footer. Protect that exact old hit area.
+  if(!skip){
+   const {left,top,right,bottom,width,height}=button.getBoundingClientRect();
+   if(width>0&&height>0)formerSkip={left,top,right,bottom,until:performance.now()+summonRevealGrace129};
+  }
+  ready=true;
   el.dataset.summonState129='results';el.classList.toggle('summonDirect129',skip);
   theatre.hidden=true;theatre.replaceChildren();
   result.inert=false;result.removeAttribute('aria-hidden');if(many)main.tabIndex=0;more.hidden=false;button.textContent='확인';
@@ -129,26 +136,35 @@ function summonScene129(el,list,gear,demo=false,settled=false){
   if(e.repeat&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();return;}
   if(e.key==='Escape'&&!ready){e.preventDefault();finish(true);}
  },options);
- // The same button becomes Confirm when the film ends. Consume a press
- // that began on Skip even if it was held across that natural transition.
- // The brief grace starts on release, not on pointerdown.
- button.addEventListener('pointerdown',e=>{
-  if(owns()&&e.isPrimary!==false)pressedOnSkip=ready?null:{id:e.pointerId};
- },options);
- button.addEventListener('pointercancel',e=>{
+ // The result footer can wrap and expose a different action under the
+ // same pointer. Contain the original gesture within this owned dialog.
+ const captured={signal:hooks.signal,capture:true};
+ const isPointer=e=>e.detail>0||!!e.pointerType;
+ function rememberPointer(e){skipPoint={x:e.clientX,y:e.clientY,until:performance.now()+summonPointerGrace129}}
+ el.addEventListener('pointerdown',e=>{
+  if(owns()&&e.isPrimary!==false)pressedOnSkip=!ready&&button.contains(e.target)?{id:e.pointerId}:null;
+ },captured);
+ el.addEventListener('pointercancel',e=>{
   if(pressedOnSkip&&e.pointerId===pressedOnSkip.id)pressedOnSkip=null;
- },options);
+ },captured);
+ el.addEventListener('click',e=>{
+  if(!owns()||!ready||!isPointer(e))return;
+  // Older browsers may report a MouseEvent without pointerId.
+  const fromSkip=pressedOnSkip&&(e.pointerId==null||e.pointerId<0||e.pointerId===pressedOnSkip.id);
+  const now=performance.now(),x=e.clientX,y=e.clientY;
+  const closeToOrigin=skipPoint&&now<skipPoint.until&&Math.hypot(x-skipPoint.x,y-skipPoint.y)<=summonPointerSlop129;
+  const atFormerSkip=formerSkip&&now<formerSkip.until&&x>=formerSkip.left&&x<=formerSkip.right&&y>=formerSkip.top&&y<=formerSkip.bottom;
+  if(fromSkip)pressedOnSkip=null;
+  if(fromSkip||atFormerSkip&&!closeToOrigin)rememberPointer(e);
+  if(fromSkip||closeToOrigin||atFormerSkip){e.preventDefault();e.stopImmediatePropagation();}
+ },captured);
  button.addEventListener('click',e=>{
   if(!owns())return;
-  const pointer=e.detail>0||!!e.pointerType;
-  // Legacy browsers report a MouseEvent rather than a PointerEvent for click.
-  const fromSkip=pointer&&pressedOnSkip&&(e.pointerId==null||e.pointerId<0||e.pointerId===pressedOnSkip.id);
-  if(fromSkip)pressedOnSkip=null;
-  if(!ready||fromSkip){
-   if(pointer)holdConfirmUntil=performance.now()+summonPointerGrace129;
+  if(!ready){
+   if(isPointer(e)){pressedOnSkip=null;rememberPointer(e);}
    finish(true);return;
   }
-  if(!pointer||performance.now()>=holdConfirmUntil)el.close();
+  el.close();
  },options);
  el.querySelector('.summonReplay129').addEventListener('click',()=>{if(owns()&&ready)summonScene129(el,list,gear,demo)},options);
  el.querySelector('.summonReturn129')?.addEventListener('click',()=>{if(owns()&&ready){el.close();summon25()}},options);
