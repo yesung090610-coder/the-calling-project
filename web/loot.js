@@ -27,6 +27,8 @@ function chestArt(){
  <path fill="#ffecc1" d="M13 7l4 4-4 3 2-3zm22 0-4 4 4 3-2-3z"/>
  </g></svg>`
 }
-function revealLoot(name,k){
- vision28(loot,[{title:name,rank:k,art:relic(name),tone:colors[k],note:'무기고에 추가'}],true)
+function revealLoot(name,k,fromHall=false){
+ const result=[{title:name,rank:k,art:relic(name),tone:colors[k],note:'무기고에 추가'}];
+ if(fromHall)return summonScene129(loot,result,true);
+ vision28(loot,result,true);
 }

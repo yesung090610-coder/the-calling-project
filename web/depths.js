@@ -142,7 +142,7 @@ function draw26(type,n,label){
  if(label!==c.label||s.g<c.gold)return summon25()
  l.rare=(l.rare||0)-c.rare;l.friend=(l.friend||0)-c.friend;s.box-=c.ticket;s.g-=c.gold
  el.close()
- if(type&&n===1){draw();return}
+ if(type&&n===1){draw(true);return}
  const results=Array.from({length:n},(_,pos)=>{
   if(type){
    const [name,k]=gearRoll26()
@@ -152,7 +152,7 @@ function draw26(type,n,label){
   return {title:tiers26[rank]+' · '+allies[i][0],art:cardArt24(i),rank,tone:tints26[rank],note:dup?(stars26(i)===6?'말씀 +15 · 공용 조각 +1':'말씀 +15 · 중복 카드 +1'):'새 동료',i,dup}
  })
  go(tab)
- vision28(byId('moment'),results,!!type)
+ summonScene129(byId('moment'),results,!!type)
 }
 function goals26(n,m,prizes){
  const l=ledger25(),p=progression()

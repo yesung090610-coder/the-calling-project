@@ -1,0 +1,99 @@
+/* Results dialog only. Existing hall, loot, painted card and character art
+   retain their dimensions and interaction outside this presentation. */
+:is(#moment,#loot).summonCine129[open]{
+ --base129:#0c1021;--gold129:#c9a36b;--cream129:#ffedcf;
+ position:fixed;inset:0;margin:auto;z-index:auto;isolation:isolate;box-sizing:border-box;
+ width:min(920px,calc(100vw - 26px));max-width:none;max-height:calc(100dvh - 26px);height:auto;
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+ padding:0;text-align:left;color:var(--cream129);border:1px solid #997741;border-radius:11px;
+ background:#101322;box-shadow:0 0 0 3px #101524,0 18px 72px #040711c4,inset 0 1px #dfbc6a69;
+ animation:none;letter-spacing:normal;font:600 14px/1.35 system-ui,sans-serif
+}
+:is(#moment,#loot).summonCine129::backdrop{background:#070a16e6}
+:is(#moment,#loot).summonCine129 [hidden]{display:none!important}
+:is(#moment,#loot).summonCine129 .summonHead129{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px clamp(15px,4vw,30px);
+ background:linear-gradient(115deg,#1d2539,#141726 54%,#211b28);border-bottom:1px solid #c0a26c50;min-width:0
+}
+.summonKicker129{display:block;color:#e1c49b;letter-spacing:.095em;font:650 clamp(10px,2.85vw,12px)/1.25 system-ui}
+:is(#moment,#loot).summonCine129 .summonHead129 h2{margin:4px 0 0;color:#ffeccd;font:850 clamp(21px,4.8vw,27px)/1.15 Georgia,Batang,serif;letter-spacing:-.025em;animation:none}
+.summonQuantity129,.summonCounts129 span{white-space:nowrap;padding:4px 8px;color:#f4dcaf;border:1px solid #b78f5466;border-radius:4px;background:#141a2b;font-variant-numeric:tabular-nums}
+:is(#moment,#loot).summonCine129 .summonContent129{
+ position:relative;display:block;overflow:auto;overscroll-behavior:contain;min-width:0;min-height:0;
+ scrollbar-color:#90765b #141228;scrollbar-width:thin;touch-action:pan-y;
+ background:linear-gradient(#0a1422c2,#1012268c 38%,#141223e6 89%),url(temple74.webp) center 47%/cover #11182a
+}
+.summonTheatre129,.summonSingle129{position:relative;isolation:isolate;min-height:clamp(255px,54dvh,465px);display:grid;align-content:center;justify-items:center;overflow:hidden}
+.summonTheatre129>*{position:absolute;pointer-events:none}
+.summonFog129{z-index:-1;inset:0;background:radial-gradient(ellipse at 50% 49%,color-mix(in srgb,var(--summontone129),transparent 61%),transparent 54%),radial-gradient(ellipse at 50% 88%,#5b4768a0,transparent 47%);opacity:.25}
+.summonBeam129{left:28%;right:28%;top:-18%;bottom:14%;opacity:0;background:linear-gradient(175deg,transparent,color-mix(in srgb,var(--summontone129),transparent 38%) 55%,transparent 88%);clip-path:polygon(46% 0,54% 0,92% 91%,50% 100%,8% 91%)}
+.summonFloor129{width:min(57%,405px);height:13%;bottom:14%;left:50%;translate:-50% 0;border-radius:50%;background:radial-gradient(ellipse,#ffddb35a,transparent 75%);opacity:0}
+.summonEtch129{left:50%;top:50%;translate:-50% -47%;width:min(92%,490px);height:min(100%,415px);opacity:.73;stroke:var(--summontone129);stroke-linejoin:round}
+.summonArch129{stroke-width:.8;stroke-opacity:.64}.summonMetal129{fill:var(--summontone129);stroke-width:.75;stroke-opacity:.9;fill-opacity:.66}
+.summonTrace129{stroke-width:1;stroke-opacity:.43}.summonCrown129{stroke:#ffe0a5;stroke-width:1.35;stroke-opacity:.75}
+.summonShadow129{width:min(166px,31vw,33dvh);height:min(183px,36dvh);left:50%;top:53%;translate:-50% -50%;display:grid;place-items:center;opacity:0;color:var(--summontone129)}
+.summonShadow129>svg{display:block;width:100%;height:100%;max-width:100%;filter:brightness(.13) drop-shadow(0 0 7px var(--summontone129));animation:none}
+.summonShadow129>.summonFolio129{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--summontone129),transparent 42%))}
+[data-summon-grade129=crown] .summonFog129{background:radial-gradient(ellipse at 50% 48%,#fdc67972,transparent 61%),radial-gradient(ellipse at 50% 85%,#653e4e87,transparent 57%)}
+[data-summon-state129=film] .summonResult129{display:none}
+.summonResult129{min-width:0}
+:is(#moment,#loot).summonCine129 :is(.summonSingle129,.summonBatch129){margin:0;border:0;border-radius:0;background:none;box-shadow:none}
+:is(#moment,#loot).summonCine129 .summonSingle129{
+ padding:clamp(21px,5dvh,46px) clamp(20px,6%,52px) clamp(20px,5dvh,46px);
+ gap:17px;text-align:center;background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--summontone129),transparent 72%),transparent 61%);
+}
+.summonDisplay129{position:relative;width:min(155px,44vw,29dvh);display:grid;place-items:center}
+.summonDisplay129>.hero24{width:100%;border-radius:4px;outline:1px solid #d5b67a;outline-offset:4px}
+.summonDisplay129>svg.relic{width:88%;height:auto;display:block;filter:drop-shadow(0 0 19px color-mix(in srgb,var(--summontone129),transparent 61%));animation:none}
+.summonPrize129 h3,.summonLedger129 h3{margin:5px 0;color:var(--cream129);font:850 clamp(20px,5vw,32px)/1.16 Georgia,Batang,serif;overflow-wrap:anywhere;word-break:keep-all}
+.summonPrize129 p,.summonLedger129 p{color:#e5d9c8;margin:4px 0 0;line-height:1.36;font-size:13px;overflow-wrap:anywhere;word-break:keep-all}
+.summonRank129{display:inline-block;font:750 11px/1.15 system-ui;letter-spacing:.08em;color:var(--cardtone129,var(--summontone129));border:1px solid color-mix(in srgb,var(--cardtone129,var(--summontone129)),transparent 52%);border-radius:3px;padding:3px 6px;background:#161728}
+:is(#moment,#loot).summonCine129 .summonBatch129{padding:clamp(11px,2.65dvh,23px) clamp(11px,3.15vw,25px) 17px}
+.summonLedger129{display:flex;align-items:flex-start;justify-content:space-between;gap:7px 14px;flex-wrap:wrap;margin:0 0 12px}
+.summonLedger129 h3{font-size:clamp(19px,4.8vw,25px);margin:0 0 5px}
+.summonCounts129{display:flex;gap:4px;flex-wrap:wrap;color:#f6e4c8;font-size:11px}
+.summonCounts129 span{padding:3px 6px}
+.summonCounts129 b{color:#fff6de}
+.summonCards129{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.summonCard129{display:grid;justify-items:center;align-content:start;min-width:0;gap:7px;padding:9px 7px;border:1px solid color-mix(in srgb,var(--cardtone129),#282837 62%);border-radius:6px;background:linear-gradient(#22253bea,#121626);text-align:center;box-shadow:inset 0 1px #ffffea1a}
+.summonCard129.summonLead129{border-color:color-mix(in srgb,var(--cardtone129),#987d56 25%);background:linear-gradient(#312c42,#1a1a30);box-shadow:inset 0 1px #fff9cb40,0 0 13px color-mix(in srgb,var(--cardtone129),transparent 86%)}
+.summonCardArt129{display:grid;align-items:center;justify-items:center;width:min(100%,67px);aspect-ratio:3/4}
+.summonCardArt129>.hero24{width:100%;border-radius:3px}
+.summonCardArt129>svg.relic{width:88%;height:auto;display:block;filter:drop-shadow(0 2px 6px #0008);animation:none}
+.summonCardCopy129{min-width:0;display:grid;justify-items:center;gap:4px;width:100%}
+.summonCardCopy129 b{color:#fff0d5;font-size:clamp(12px,1.8vw,14px);line-height:1.27}
+.summonCardCopy129 small{color:#ded4c7;font:600 11px/1.25 system-ui}
+.summonCardCopy129 :is(b,small){max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.summonCardCopy129 .summonRank129{font-size:10px;padding:2px 5px}
+.summonAnnouncement129{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+:is(#moment,#loot).summonCine129 .summonActions129{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px clamp(10px,3.75vw,25px) max(10px,env(safe-area-inset-bottom));background:#141828;border-top:1px solid #ad8c5b56}
+.summonMore129{display:flex;gap:5px;flex-wrap:wrap}
+:is(#moment,#loot).summonCine129 .summonActions129 button{
+ min-width:0;width:auto;min-height:44px;margin:0;padding:6px clamp(9px,2.6vw,17px);box-sizing:border-box;white-space:nowrap;
+ border:1px solid #a88753;border-radius:5px;color:#f3dcc0;background:linear-gradient(#2d334a,#202637);
+ box-shadow:inset 0 1px #ffd99433;font:750 clamp(12px,3.15vw,14px)/1.2 system-ui,sans-serif;touch-action:manipulation;cursor:pointer
+}
+:is(#moment,#loot).summonCine129 .summonActions129 button.summonPrimary129{color:#2d1d18;border-color:#ffe4a6;background:linear-gradient(#ffe7ac,#d1a363)}
+:is(#moment,#loot).summonCine129 .summonActions129 button:focus-visible{outline:2px solid #fff8d7;outline-offset:2px}
+:is(#moment,#loot).summonCine129 .summonActions129 button:hover{border-color:#fff0bd}
+@media(max-width:620px){
+ :is(#moment,#loot).summonCine129[open]{width:calc(100vw - 14px);max-height:calc(100dvh - 14px)}
+ .summonCards129{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .summonCard129{display:grid;grid-template-columns:minmax(26px,43px) minmax(0,1fr);gap:6px;align-items:center;justify-items:stretch;padding:6px;text-align:left;min-height:69px}
+ .summonCardCopy129{justify-items:start;gap:3px}
+ .summonCardCopy129 small{font-size:10px}
+}
+@media(max-height:520px){.summonTheatre129,.summonSingle129{min-height:213px}.summonDisplay129{width:min(104px,31dvh)}}
+@media(prefers-reduced-motion:no-preference){
+ [data-summon-state129=film] .summonFog129{animation:summonLight129 var(--summonbeat129) both}
+ [data-summon-state129=film] .summonBeam129{animation:summonBeam129 var(--summonbeat129) both}
+ [data-summon-state129=film] .summonShadow129{animation:summonVeil129 var(--summonbeat129) cubic-bezier(.16,.66,.35,1) both}
+ [data-summon-state129=film] .summonFloor129{animation:summonFoot129 var(--summonbeat129) both}
+ :is(#moment,#loot).summonCine129:not(.summonDirect129)[data-summon-state129=results] .summonCard129{animation:summonLand129 .18s calc(var(--order129)*var(--spread129)) both}
+ :is(#moment,#loot).summonCine129:not(.summonDirect129)[data-summon-state129=results] .summonDisplay129{animation:summonLand129 .19s ease-out both}
+ @keyframes summonLight129{0%{opacity:.25}48%{opacity:.86}100%{opacity:.58}}
+ @keyframes summonBeam129{0%{opacity:0;transform:scaleX(.28)}34%{opacity:.48}70%{opacity:.7;transform:scaleX(.78)}100%{opacity:.26;transform:scaleX(1)}}
+ @keyframes summonVeil129{0%,23%{opacity:0;transform:translateY(9px) scale(.91)}68%,100%{opacity:1;transform:none}}
+ @keyframes summonFoot129{0%,16%{opacity:0}72%,100%{opacity:.86}}
+ @keyframes summonLand129{from{opacity:.38;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
