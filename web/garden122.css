@@ -38,3 +38,11 @@
  @keyframes pulse122{from{opacity:.15;scale:.72}to{opacity:.9;scale:1.12}}
 }
 @media(prefers-reduced-motion:reduce){#app .garden122 img,.fallen122{transition:none}.restored122~.foe0{visibility:hidden}}
+
+/* Let the authored strike/impact take priority on phones. Pause only ambient
+   specks and foliage breath, retaining their phase for a smooth idle resume. */
+@media (max-width:620px), (max-height:500px) and (pointer:coarse){
+ #app .arena[aria-busy="true"] .duel:has(>.garden122) :is(.garden122 .motes122 i,.plant122 .grow122){
+  animation-play-state:paused
+ }
+}

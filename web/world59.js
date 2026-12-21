@@ -535,7 +535,9 @@ function battlefield59(){
  let place='',last=0
  function tick(){
   const plate=document.querySelector('.realm20 .depthStage52 .stage56 .stagePlate52')
-  if(!plate||document.hidden)return
+  // Eden's illustrated garden replaces this plate; CSS hides the legacy
+  // layer, but a hidden canvas still receives GL draws unless we skip here.
+  if(!plate||document.hidden||plate.parentElement?.querySelector('.garden122'))return
   const key=plate.closest('.stage56').dataset.place
   if(!images[key]){const im=images[key]=new Image();im.src=theatres56.find(a=>a[0]===key)[2]}
   const im=images[key]
