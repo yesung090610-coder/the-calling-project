@@ -7,13 +7,15 @@ const parts140={
  arm:'724,560 797,447 967,362 1057,349 1057,463 944,506 903,698 735,680',
  staff:'1034,4 1254,4 1254,1239 1059,1239 1059,322'
 }
+parts140.free=parts140.arm
 const pose140={
- mantle:'translate(48 48) rotate(-31) scale(.071 .095) translate(-925 -760)',
+ mantle:'translate(48 48) rotate(-38) scale(.068 .095) translate(-925 -760)',
  body:'translate(24 29) scale(.13)',
- staff:'translate(104 64) scale(.108 .101) translate(-1091 -592)',
- arm:'translate(104 64) rotate(49) scale(.136) translate(-1016 -408)',
- beard:'translate(78 34) rotate(-27) scale(.097) translate(-734 -363)',
- head:'translate(-24 3) scale(.122)'
+ free:'translate(44 57) rotate(-103) scale(-.12 .107) translate(-806 -550)',
+ staff:'translate(97 65) scale(.108 .101) translate(-1091 -592)',
+ arm:'translate(97 65) rotate(54) scale(.121) translate(-1016 -408)',
+ beard:'translate(66 45) rotate(-48) scale(.079) translate(-734 -363)',
+ head:'translate(55 35) rotate(19) scale(.103) translate(-725 -226)'
 }
 function prophet71(awake){
  const id='moses140-'+(++prophetSerial140)+'-'
@@ -23,10 +25,11 @@ function prophet71(awake){
  <g class="body56">
  <g class="mantle71">${part('mantle')}</g>
  ${part('body')}
+ <g class="backArm56">${part('free')}</g>
  <circle class="edenAimPoint127" cx="61" cy="65" r="1" fill="none" pointer-events="none"/>
  <g class="leadArm56"><g class="elbow71">
  <g class="rod71">${part('staff')}
- <circle class="spark71" cx="103" cy="18" r="1.35" fill-opacity=".5" fill="${awake?'#fffad8':'#63fffa'}" stroke="#b9ffff" stroke-width=".45"/></g>
+ <circle class="spark71" cx="96" cy="19" r="1.35" fill-opacity=".5" fill="${awake?'#fffad8':'#63fffa'}" stroke="#b9ffff" stroke-width=".45"/></g>
  ${part('arm')}
  </g></g>
  <g class="head56">
@@ -37,7 +40,7 @@ function prophet71(awake){
 function staff71(actor,kind,hit,pace){
  const rig=actor.querySelector?.('.prophet71')
  if(!rig)return
- const angle=[38,-19,12][kind],raise=[-18,-47,-36][kind],beat=[.72,.46,.63][kind]
+ const angle=[-5,-14,-4][kind],raise=[-18,-47,-36][kind],beat=[.72,.46,.63][kind]
  const jewel=rig.querySelector('.spark71')
  jewel?.animate?.([{opacity:0},{opacity:1,strokeWidth:1.8,offset:beat},{opacity:.3,offset:.8},{opacity:1,strokeWidth:1}],{duration:hit/pace})
  const timing={duration:(hit+510)/pace}
@@ -45,8 +48,9 @@ function staff71(actor,kind,hit,pace){
   ['body56','translate(-3px,3px) rotate(-5deg)','translateX(3px) rotate(4deg)'],
   ['leadArm56','rotate('+raise+'deg)','rotate(8deg)'],
   ['beard140','rotate(7deg)','rotate(-11deg)'],
+  ["backArm56","rotate(9deg)","rotate(-6deg)"],
   ['rod71','rotate('+[9,35,24][kind]+'deg)','rotate('+angle+'deg)'],
-  ['head56','rotate(-9deg)','rotate(6deg)'],
+  ['head56','rotate(-5deg)','rotate(3deg)'],
   ['mantle71','rotate(-5deg)','rotate(13deg)'],
  ]){
   const cue=hit/(hit+510)
