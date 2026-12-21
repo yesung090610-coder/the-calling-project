@@ -1,6 +1,7 @@
 // A single Eden 1-1 attack presentation owns launch and contact. It does not
 // calculate damage or change meters. The existing act() runs when it lands.
 const mosesFlights157=new WeakMap(),mosesRelease157=220;
+const mosesFlightTime171=d=>boundWind157(530+Math.hypot(d[0],d[1])*.53,580,790);
 const boundWind157=(x,l,h)=>Math.min(h,Math.max(l,x));
 function mosesWindEligible157(f){
  return (typeof mosesBattleEnabled144!=='undefined'&&mosesBattleEnabled144.has(f))||f?.mode==='story'&&f.chapter===0&&f.edenStage106===1;
@@ -36,19 +37,22 @@ function mosesWindGraphic157(){
  node.setAttribute('aria-hidden','true');
  node.setAttribute('viewBox','-64 -23 90 46');
  node.setAttribute('focusable','false');
- node.innerHTML=`<g fill="none" stroke-linecap="round">
+ // Painted helices recede into the wake; the visible eye has no fill.
+ node.innerHTML=`<g fill="none" stroke-linecap="round" stroke-linejoin="round">
   <g class="windWake158">
-   <path stroke="#327f78" opacity=".48" stroke-width="6" d="M-76 3Q-38-22-12 5T8-9"/>
-   <path stroke="#a9f8e2" stroke-width="3" d="M-83 5C-46-22-35 15-16 11S-15-13 2-16M-64 13C-28 3-32-22 0-18"/>
-   <path stroke="#fcfff1" stroke-width="1.4" d="M-74 6C-39-15-30 26-10 11M-48-14Q-37-19-17-9M-91 0L-81-4"/>
-   <g class="leaves159" fill="#d2e878" stroke="#568645"><path d="M-60-9q5-8 10-5q-4 6-10 5M-33 15q8-2 10 4q-7 1-10-4"/></g>
+   <path stroke="#146e76" opacity=".58" stroke-width="5.5" d="M-79 7C-65 5-56-13-44-13S-32 12-18 13Q-9 13-4 3M-53 15q17 5 30-12"/>
+   <path stroke="#69c9c6" opacity=".9" stroke-width="2.4" d="M-84 2C-72 4-62 10-49 9S-36-15-21-15q12 0 18 15M-67-10C-54-15-50-1-43 5"/>
+   <path stroke="#c9fbec" stroke-width="2.2" d="M-75 7c11 1 21-18 30-18 11 0 12 19 26 22Q-9 9-6-1M-50 13Q-36 18-24 3M-81 1l4 1"/>
+   <path stroke="#fffae7" stroke-width="1.1" d="M-60-8q13-10 23 8M-40 6q12 12 20 7M-25-13l5-.6"/>
+   <g class="leaves159" fill="#c4e5bc" stroke="#5d9a80" stroke-width=".9"><path d="M-57-7q5-7 9-4q-5 5-9 4M-32 13q6-1 8 4q-5 0-8-4"/></g>
   </g>
-  <g transform="scale(.69 1)">
+  <g transform="scale(.72 1)">
    <g class="windTurn158">
-    <path stroke="#357971" stroke-width="5" opacity=".65" d="M-19 8C-30-17 11-30 17-6M20 0C23 21-9 29-16 10"/>
-    <path stroke="#ddfff5" stroke-width="3" d="M-20 8C-25-13 5-26 16-10M21 0C21 20-5 27-15 10"/>
-    <path stroke="#92ffe9" stroke-width="2" d="M-13-3Q-5-20 10-9M13 4Q4 19-9 10"/>
-    <path stroke="#fffde8" d="M-22-6Q-18-20-3-22M9 21Q19 19 24 6"/>
+    <path stroke="#2c6b71" opacity=".78" stroke-width="5.3" d="M-17 11C-30-7-9-27 9-20Q20-18 20-5M21 1C23 21 0 27-14 15"/>
+    <path stroke="#7fe4d9" stroke-width="3.2" d="M-19 10C-27-4-12-23 4-20M18-11C28 2 13 22-1 20Q-8 20-12 16"/>
+    <path stroke="#e3fff2" stroke-width="2.3" d="M-18-6Q-10-25 7-18M18-8Q22 3 13 12Q5 20-7 15"/>
+    <path stroke="#64b8ba" stroke-width="1.7" d="M-11-4Q-6-15 5-10M11 6Q4 16-5 10"/>
+    <path stroke="#fff9da" stroke-width="1.3" d="M-24 0q0-10 11-15M3 23q13-2 19-14"/>
    </g>
   </g></g>`;
  return node;
@@ -60,7 +64,7 @@ function beginMosesWind157(f,resolve){
  if(!stage?.isConnected||!actor||!foe||foe.hidden)return false;
  const anchors=mosesWindAnchor157(stage,actor,foe);
  if(!anchors||!anchors.flat().every(Number.isFinite))return false;
- const pace=fastMode?2:1,flight=boundWind157(400+Math.hypot(anchors[1][0]-anchors[0][0],anchors[1][1]-anchors[0][1])*.48,425,620);
+ const pace=fastMode?2:1,flight=mosesFlightTime171([anchors[1][0]-anchors[0][0],anchors[1][1]-anchors[0][1]]);
  const node=mosesWindGraphic157(),scope=battleScope105(f);
  const turn=f.turn,p={frame:0,board,node,scope,contact:null};
  mosesFlights157.set(f,p);
@@ -91,18 +95,19 @@ function beginMosesWind157(f,resolve){
   if(!battleCurrent105(f)||!board.isConnected||!foe.isConnected||foe.hidden||f.turn!==turn||targetIndex(f)!==mark||!canAim32(f,mark)){stopMosesWind157(f);return}
   if(battleExitPending105||document.hidden){last=now;p.frame=requestAnimationFrame(frame);return}
   elapsed+=boundWind157(now-last,0,70)*pace;last=now;
-  node.style.setProperty('--spin159',elapsed*.98+'deg');
+  // Read the moving anchors before changing any presentation styles.
   const points=mosesWindAnchor157(stage,actor,foe)||anchors;
   const [a,b]=points,size=boundWind157(stage.clientWidth/478,.62,1);
+  node.style.setProperty('--spin159',elapsed*.69+'deg');
   if(elapsed<mosesRelease157){
    paint(a,Math.atan2(b[1]-a[1],b[0]-a[0]),(.22+.49*(elapsed/mosesRelease157)**2)*size,boundWind157((elapsed-74)/90,0,.87));
   }else{
    if(!origin){origin=a;node.dataset.phase157='flight';elapsed=mosesRelease157;}
-   const progress=boundWind157((elapsed-mosesRelease157)/flight,0,1),t=progress*(.62+.38*progress),pos=mosesWindPoint157(origin,b,t);
+   const progress=boundWind157((elapsed-mosesRelease157)/flight,0,1),t=progress*(.83+.17*progress),pos=mosesWindPoint157(origin,b,t);
    const forward=mosesWindPoint157(origin,b,Math.min(1,t+.015));
    const backwards=mosesWindPoint157(origin,b,Math.max(0,t-.015));
    const angle=Math.atan2(forward[1]-backwards[1],forward[0]-backwards[0]);
-   paint(pos,angle,size*(.71+.45*Math.sin(t*1.85)),1);
+   paint(pos,angle,size*(.76+.36*Math.sin(t*1.85)),1);
    node.style.setProperty('--wake158',String(boundWind157(t*5,.08,1)));
    node.dataset.progress157=t.toFixed(3);
    if(t>=1){land();return}

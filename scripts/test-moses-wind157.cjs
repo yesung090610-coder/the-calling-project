@@ -26,6 +26,7 @@ function fixture({pace=1,reduced=false,stageNo=1,gap=168}={}){
 }
 for(const pace of [1,2]){
  const f=fixture({pace});assert(f.act());assert(!f.act(),'Double attack while pending')
+ assert(+f.node.dataset.flight157>=580&&+f.node.dataset.flight157<=790);
  assert.equal(f.motion,1);assert.equal(f.status['aria-busy'],'true')
  while(f.node.dataset.phase157!=='flight')f.step()
  assert(f.now>=220/pace&&f.now<=220/pace+16)

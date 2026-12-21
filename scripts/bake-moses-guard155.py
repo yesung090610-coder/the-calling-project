@@ -75,12 +75,12 @@ for ms in times:
         r,p=world(i);setworld(i,euler(0,pull*3*v,2*pull*c)*r)
     limb(26,25,24,wrist(ms),np.array([.69,1.13,-.02-.1*v]))
     base=original[68][0]; desired=aim(base.apply([0,1,0]),crook(ms))*base
-    r=desired*q0[68].inv();setworld(24,wrist_release(r,world(24)[1]-world(25)[1],desired.apply([0,1,0])))
-    # Tuck the right palm close at ready; retract and drop slightly at impact.
-    # Drive it from the torso, preserving the off-arm's elbow flex.
-    limb(50,49,48,[-.193-.095*a,1.24-.066*a,.252-.088*a],np.array([-.52,1.13,-.12]))
-    r=euler(11,-9-8*a,9+6*a)*original[48][0]
-    setworld(48,wrist_release(r,world(48)[1]-world(49)[1],amount=.63))
+    r=desired*q0[68].inv();setworld(24,wrist_release(r,world(24)[1]-world(25)[1],desired.apply([0,1,0]),amount=.96,limit=70))
+    # Natural free hand at the outer waist; it gives a small counter-torque
+    # instead of being pinned to the chest. The wrist follows the forearm.
+    limb(50,49,48,[-.233-.072*a,1.162-.038*a,.182-.047*a],np.array([-.49,1.12,-.16]))
+    r=euler(7,-6-12*a,2+3*a)*original[48][0]
+    setworld(48,wrist_release(r,world(48)[1]-world(49)[1],amount=.78))
     lag=float(coil(max(0,ms-35)))-v
     q[69]=q0[69]*euler(4*lag,3*v,1*lag);q[70]=q0[70]*euler(-6*lag,2*v,-2*lag)
     for store,i in zip(tracks,joints):

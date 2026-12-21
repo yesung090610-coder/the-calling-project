@@ -96,6 +96,11 @@ function snakeFloor158(stage,actor,target,opts={}){
  <path fill="#fff4c1" stroke="none" d="M6 0L8 0L7 3Z"/>
  <path stroke="#c8e981" fill="none" d="M-6-2L-2-5L5-4"/>
  <circle cx="2" cy="-2.7" r="1.9" fill="#ffcd48"/><path d="M2-4V-1.4"/><circle cx="1.35" cy="-3.4" r=".53" stroke="none" fill="white"/></g></g>
+ <g class="floorRod171" aria-hidden="true" opacity="0" fill="none" stroke-linecap="round">
+  <path class="shade171" stroke="#291c23" stroke-width="4.4" opacity=".64"/>
+  <path class="turn171" stroke="#ffc974" stroke-width="2"/>
+  <path class="grain171" stroke="#fff5c7" stroke-width=".85"/>
+ </g>
  <path class="dust" stroke="#ffe4a2" fill="none" stroke-linecap="round" d="M-5 0L-14 -4M-3 -2L-6 -10M4 -2L11 -9M6 0L16 -2"/> `;
  const parts=new Map(),get=s=>{if(!parts.has(s))parts.set(s,svg.querySelector("."+s));return parts.get(s)},skin=get('snakeSkin158'),links=get('links').children;
  const set=(el,key,value)=>el.setAttribute(key,value);
@@ -196,6 +201,21 @@ function snakeFloor158(stage,actor,target,opts={}){
    if(!arrived)to=snakeTarget158(stage,target);
    set(dust,'transform','translate('+from.join(' ')+') scale('+(puff*1.7)+')');
   }
+  // Rare pole-to-living handoffs follow the same projected rod, not a
+  // second prop or a target-anchored sprite. Only the seam is painted over it.
+  const floorSign=get('floorRod171'),atFloor=t>=.84&&t<1.18,atRecall=t>=1.65&&t<1.90;
+  if(from&&(atFloor||atRecall)){
+   const a=from,b=stagePoint158(stage,cue.butt);
+   const u=atFloor?lim((t-.84)/.34):1-lim((t-1.65)/.25);
+   const m=(k,lift=0)=>[(a[0]+(b[0]-a[0])*k).toFixed(1),(a[1]+(b[1]-a[1])*k+lift).toFixed(1)].join(' ');
+   const crest=ease(u),n=[lim(crest-.16),lim(crest+.09)];
+   const axis=Math.max(2,Math.min(8,w*.013));
+   set(get('shade171'),'d','M'+m(0,axis*.48)+'L'+m(1,axis*.48));
+   set(get('turn171'),'d','M'+m(n[0])+'Q'+m(crest,-axis*.25)+' '+m(n[1]));
+   set(get('grain171'),'d','M'+m(lim(crest-.035),-axis*.28)+'L'+m(lim(crest+.06),-axis*.44));
+   set(floorSign,'opacity',(atFloor?.86:.57)*(1-ease((u-.57)/.43)));
+   if(atFloor)svg.dataset.ground171=t.toFixed(3);
+  }else set(floorSign,'opacity',0);
   if(from&&to&&t>=.90&&t<1.84&&!cue.rod){
    const pose=!arrived&&t>=1.58?1.58:t,base=stagePoint158(stage,cue.butt)
    if(rig&&rendered!==pose){

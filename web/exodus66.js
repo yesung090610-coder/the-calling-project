@@ -238,6 +238,19 @@ function waterGround158(g,point,age,size){
   g.strokeStyle='#aaf7ff';g.lineWidth=1.8;g.beginPath();g.moveTo(x+s*spread*.31,y);
   g.quadraticCurveTo(x+s*spread*.56,y-spread*.47,x+s*spread*.87,y-spread*.31);g.stroke();
  }
+ // A brief, grounded bead and two restrained sprays precede the walls.
+ // Keep them on the staff butt, never on a generic screen-space center.
+ if(u<.58){
+  const force=(1-u/.58)**2;g.globalAlpha=force*.94;
+  g.fillStyle='#e3fbff';g.beginPath();g.ellipse(x,y,Math.max(1.1,size*.011),
+   Math.max(.75,size*.0041),-.09,0,6.2832);g.fill();
+  const v=u/.58;
+  for(let i=0;i<6;i++){
+   const sign=i%2?1:-1,dx=sign*(4+(i>>1)*3+v*(4+(i>>1)*6)),dy=(4+(i>>1)*2.3)*Math.sin(Math.PI*v*.86);
+   g.globalAlpha=force*(i<4?.77:.55);g.strokeStyle=i%3?'#abf3fe':'#fff6ce';g.lineWidth=i<2?1.3:.9;
+   g.beginPath();g.moveTo(x+dx*.68,y-dy*.85);g.quadraticCurveTo(x+dx*.89,y-dy-1.6,x+dx,y-dy);g.stroke();
+  }
+ }
  g.restore();
 }
 // Two curling wave fronts converge on the selected enemy at the damage frame.

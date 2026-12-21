@@ -1,10 +1,10 @@
-/* Compact hollow wind ring and short wake; no canvas, blur or new asset. */
+/* Hollow wind eye and helical wake; no canvas, blur or new asset. */
 #app .duel > .mosesWind157 {
  position:absolute;left:0;top:0;width:90px;height:46px;max-width:none;max-height:none;
  z-index:6;overflow:visible;transform-origin:0 0;pointer-events:none;opacity:0;
 }
 .mosesWind157[data-phase157="ready"] .windWake158 {visibility:hidden}
-.windWake158 {transform-box:fill-box;transform-origin:right center;scale:var(--wake158,1) 1;opacity:.86}
+.windWake158 {transform-box:fill-box;transform-origin:right center;scale:var(--wake158,1) 1;opacity:.88}
 .windTurn158 {transform-origin:center;transform-box:fill-box;rotate:var(--spin159,0deg)}
 #app .duel>.windImpact158 {
  position:absolute;width:35px;height:23px;border:2px solid #d8ffef;border-radius:50%;
