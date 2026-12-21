@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 // Use the shipping pose interpreter, skipping only the browser texture decoder.
 let source=fs.readFileSync('web/mosesLite143.js','utf8').replaceAll('export ','')
 source=source.slice(0,source.indexOf(' const u=URL.create'))+' const tex={}\n'+source.slice(source.indexOf(' const prim=[]'))
-source=source.replace('return {get tip(){return tip},draw','return {pose,world,get tip(){return tip},draw')
+source=source.replace('return {dispose,get tip(){return tip},draw','return {pose,world,dispose,get tip(){return tip},draw')
 const rig=Function('fetch',source+';return {load,renderer}')(async()=>new Response(fs.readFileSync('web/mosesCast143.glb')))
 const data=await rig.load(''),r=rig.renderer(data,{getContext(){}})
 const xyz=i=>Array.from(r.world[i].slice(12,15))
@@ -20,3 +20,20 @@ for(const [name,clip] of Object.entries(data.clips)){
  console.log(name,max,travel)
  assert(max<.003&&travel>.1)
 }
+// Force the non-WebGL path and check real raster output for each impact.
+globalThis.devicePixelRatio=1
+data.tex={width:2,height:2,data:new Uint8Array(16).fill(190)}
+let pixels
+const ctx={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:img=>pixels=img.data}
+const canvas={clientWidth:128,clientHeight:132,dataset:{},getContext:()=>ctx}
+const soft=rig.renderer(data,canvas,true)
+for(const [name,hit] of Object.entries({Moses_Staff:1.58,Moses_Sea:2.85,Moses_Plague:2.32})){
+ assert(soft.draw(data.clips[name],hit,-.64,.115))
+ assert.equal(canvas.dataset.renderer144,'skinned-glb')
+ const alpha=pixels.filter((_,i)=>i%4===3)
+ assert(alpha.filter(a=>a===196).length>75)
+ assert(alpha.filter(a=>a===255).length>500)
+ assert(soft.tip.x>0&&soft.tip.x<128&&soft.tip.y>0&&soft.tip.y<132)
+}
+soft.dispose()
+console.log('PASS software silhouettes, filled mesh and crook projection')

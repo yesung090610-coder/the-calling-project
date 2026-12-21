@@ -1,7 +1,5 @@
-// Software preview for browsers without WebGL2. Private format contract: this single
-// self-contained, validated Moses GLB, rotation clips, RGB textures and rigid staff.
-// A capped orthographic z-buffer, not an image sequence. No full scene engine, no
-// remote decoders; only the selected preview owns a canvas and animation loop.
+// Battle and preview share one skinned GLB, animation clock and orthographic camera.
+// WebGL2 skinning and contour pass with a bounded software rasterizer on context loss.
 const unit=[0,0,0,1],zero=[0,0,0],one=[1,1,1],saturate=(a,l,h)=>Math.max(l,Math.min(h,a))
 let assetPromise
 function mul(o,a,b){for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
@@ -40,7 +38,7 @@ async function load(src){
  const prim=[]
  for(let i=0;i<g.nodes.length;i++){const nd=g.nodes[i];if(nd.mesh==null)continue
   for(const p of g.meshes[nd.mesh].primitives){const a=p.attributes,m=g.materials[p.material].pbrMetallicRoughness,cl=(m.baseColorFactor||[1,1,1]).slice(0,3).map(f=>Math.round(255*Math.pow(f,1/2.2)))
-   prim.push({node:i,pos:attr(a.POSITION),uv:a.TEXCOORD_0==null?null:attr(a.TEXCOORD_0),joints:a.JOINTS_0==null?null:attr(a.JOINTS_0),weights:a.WEIGHTS_0==null?null:attr(a.WEIGHTS_0),indices:attr(p.indices),cl})
+   prim.push({node:i,pos:attr(a.POSITION),norm:attr(a.NORMAL),uv:a.TEXCOORD_0==null?null:attr(a.TEXCOORD_0),joints:a.JOINTS_0==null?null:attr(a.JOINTS_0),weights:a.WEIGHTS_0==null?null:attr(a.WEIGHTS_0),indices:attr(p.indices),cl})
   }
  }
  const skin=g.skins[0],ib=attr(skin.inverseBindMatrices),clips={}
@@ -50,9 +48,164 @@ async function load(src){
  return {g,prim,ib,skin,clips,tex}
 }
 const mat=()=>new Float32Array(16)
+// Same matrices and camera as the software path, including the rigid staff.
+const skinVS152=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec2 uv;
+layout(location=3) in vec4 joints;
+layout(location=4) in vec4 weights;
+layout(std140) uniform Rig {mat4 bones[72];};
+uniform mat4 prop;
+uniform bool body;
+uniform vec4 angle,screen;
+out vec3 N;
+out vec2 texUV;
+vec3 view(vec3 v){
+ float z=v.x*angle.x+v.z*angle.y;
+ return vec3(v.x*angle.y-v.z*angle.x,v.y*angle.w-z*angle.z,z*angle.w+v.y*angle.z);
+}
+void main(){
+ mat4 skin=prop;
+ if(body){
+  ivec4 j=ivec4(joints);
+  skin=bones[j.x]*weights.x+bones[j.y]*weights.y+bones[j.z]*weights.z+bones[j.w]*weights.w;
+ }
+ vec3 p=view((skin*vec4(pos,1.)).xyz-vec3(.04,1.19,0.));
+ gl_Position=vec4(p.xy*screen.xy+screen.zw,-p.z*.25,1.);
+ N=view(mat3(skin)*normal);
+ texUV=uv;
+}`
+const paintFS152=`#version 300 es
+precision highp float;
+in vec3 N;
+in vec2 texUV;
+uniform sampler2D albedo;
+uniform vec3 wood;
+uniform bool body;
+out vec4 color;
+void main(){
+ vec3 n=normalize(N);
+ vec3 base=body?texture(albedo,texUV).rgb:wood;
+ float l=dot(n,normalize(vec3(.42,.76,.54)));
+ float w=max(.045,.55*fwidth(l));
+ float halfLight=smoothstep(-.18-w,-.18+w,l);
+ float sun=smoothstep(.47-w,.47+w,l);
+ vec3 tint=mix(vec3(.70,.66,.78),vec3(.97,.94,.97),halfLight);
+ tint=mix(tint,vec3(1.12,1.075,1.015),sun);
+ float rim=smoothstep(.54,.90,1.-abs(n.z))*smoothstep(-.27,.64,n.y+.42*n.x);
+ float gray=dot(base,vec3(.299,.587,.114));
+ vec3 paint=mix(vec3(gray),base,1.12)*tint+vec3(.045,.032,.028);
+ color=vec4(paint+vec3(1.,.78,.43)*rim*(body?.33:.48),1.);
+}`
+const edgeVS152=`#version 300 es
+out vec2 coord;
+void main(){
+ coord=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+ gl_Position=vec4(coord*2.-1.,0.,1.);
+}`
+const edgeFS152=`#version 300 es
+precision highp float;
+uniform sampler2D scene;
+uniform vec2 stepSize;
+in vec2 coord;
+out vec4 color;
+void main(){
+ vec4 p=texture(scene,coord);
+ float cover=p.a;
+ for(int i=0;i<8;i++){
+  float a=float(i)*.78539816;
+  cover=max(cover,texture(scene,coord+stepSize*vec2(cos(a),sin(a))).a);
+ }
+ // MSAA resolves against transparent black. Keep output premultiplied.
+ float ink=max(0.,cover-p.a)*.92;
+ color=vec4(p.rgb+ink*vec3(.155,.080,.090),p.a+ink);
+}`
+function toon152(data){
+ const surface=document.createElement('canvas')
+ const gl=surface.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,depth:true})
+ if(!gl)return null
+ const dispose=()=>gl.getExtension('WEBGL_lose_context')?.loseContext()
+ try{
+  function program(vs,fs){
+   const p=gl.createProgram()
+   for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+    const shader=gl.createShader(type)
+    gl.shaderSource(shader,src);gl.compileShader(shader)
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
+    gl.attachShader(p,shader);gl.deleteShader(shader)
+   }
+   gl.linkProgram(p)
+   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
+   return p
+  }
+  const model=program(skinVS152,paintFS152),edge=program(edgeVS152,edgeFS152)
+  const u=Object.fromEntries(['prop','body','wood','angle','screen'].map(k=>[k,gl.getUniformLocation(model,k)]))
+  const step=gl.getUniformLocation(edge,'stepSize')
+  const palette=new Float32Array(72*16),ubo=gl.createBuffer()
+  gl.bindBuffer(gl.UNIFORM_BUFFER,ubo);gl.bufferData(gl.UNIFORM_BUFFER,palette.byteLength,gl.DYNAMIC_DRAW)
+  gl.uniformBlockBinding(model,gl.getUniformBlockIndex(model,'Rig'),0)
+  gl.bindBufferBase(gl.UNIFORM_BUFFER,0,ubo)
+  const T=gl.TEXTURE_2D
+  function texture(){
+   const t=gl.createTexture();gl.bindTexture(T,t)
+   for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(T,k,gl.CLAMP_TO_EDGE)
+   gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+   return t
+  }
+  const scene=texture(),skin=texture()
+  gl.texImage2D(T,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,data.tex)
+  gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+  const batches=data.prim.map(p=>{
+   const vao=gl.createVertexArray();gl.bindVertexArray(vao)
+   function attr(id,n,a){
+    if(!a)return
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER,a instanceof Float32Array?a:Float32Array.from(a),gl.STATIC_DRAW)
+    gl.enableVertexAttribArray(id);gl.vertexAttribPointer(id,n,gl.FLOAT,false,0,0)
+   }
+   attr(0,3,p.pos);attr(1,3,p.norm);attr(2,2,p.uv);attr(3,4,p.joints);attr(4,4,p.weights)
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer())
+   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,p.indices,gl.STATIC_DRAW)
+   return {vao,p,type:[0,gl.UNSIGNED_BYTE,gl.UNSIGNED_SHORT,0,gl.UNSIGNED_INT][p.indices.BYTES_PER_ELEMENT],wood:p.cl.map(c=>c/255)}
+  })
+  gl.bindVertexArray(null)
+  if(gl.getError()!==gl.NO_ERROR)throw Error('Moses GPU upload')
+  let firstDraw=true
+  return {dispose,draw(ctx,w,h,radius,world,jmat,sy,cy,sp,cp,zscale,cx,midY){
+   if(gl.isContextLost())throw Error('Moses context lost')
+   if(surface.width!==w||surface.height!==h){
+    surface.width=w;surface.height=h
+    gl.bindTexture(T,scene);gl.texImage2D(T,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+   }
+   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+   gl.enable(gl.DEPTH_TEST);gl.useProgram(model)
+   gl.uniform4f(u.angle,sy,cy,sp,cp);gl.uniform4f(u.screen,2*zscale/w,2*zscale/h,2*cx/w-1,1-2*midY/h)
+   for(let i=0;i<jmat.length;i++)palette.set(jmat[i],16*i)
+   gl.bindBuffer(gl.UNIFORM_BUFFER,ubo);gl.bufferSubData(gl.UNIFORM_BUFFER,0,palette)
+   gl.bindTexture(T,skin)
+   for(const {vao,p,type,wood} of batches){
+    gl.bindVertexArray(vao);gl.uniform1i(u.body,p.joints?1:0)
+    gl.uniformMatrix4fv(u.prop,false,world[p.node]);gl.uniform3fv(u.wood,wood)
+    gl.drawElements(gl.TRIANGLES,p.indices.length,type,0)
+   }
+   gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST)
+   gl.bindTexture(T,scene);gl.copyTexSubImage2D(T,0,0,0,0,0,w,h)
+   gl.useProgram(edge);gl.uniform2f(step,radius/w,radius/h);gl.drawArrays(gl.TRIANGLES,0,3)
+   if(firstDraw&&gl.getError()!==gl.NO_ERROR)throw Error('Moses GPU draw')
+   firstDraw=false
+   ctx.clearRect(0,0,w,h);ctx.drawImage(surface,0,0)
+  }}
+ }catch(err){dispose();throw err}
+}
+
 function renderer(data,canvas,battle=false){
  const {g,prim,skin,ib,tex}=data,ctx=canvas.getContext('2d',{alpha:true}),world=g.nodes.map(mat),local=g.nodes.map(mat),jmat=skin.joints.map(mat),points=prim.map(p=>new Float32Array(p.pos.length))
  const rest=g.nodes.map(n=>new Float32Array(n.rotation||unit)),qr=rest.map(v=>v.slice()),iby=skin.joints.map((_,i)=>ib.subarray(i*16,i*16+16))
+ let gpu=null
+ try{if(typeof document!=='undefined')gpu=toon152(data)}catch{}
+ const dispose=()=>{gpu?.dispose();gpu=null}
  let rgba,depth,width=0,height=0,tip={x:0,y:0}
  const offset=new Float32Array(3)
  function pose(clip,t){
@@ -73,13 +226,36 @@ function renderer(data,canvas,battle=false){
   for(const i of g.scenes[g.scene||0].nodes)walk(i,null)
   for(let i=0;i<skin.joints.length;i++)mul(jmat[i],world[skin.joints[i]],iby[i])
  }
- return {get tip(){return tip},draw(clip,t,yaw,pitch){
+ return {dispose,get tip(){return tip},draw(clip,t,yaw,pitch){
   const cssw=canvas.clientWidth,cssh=canvas.clientHeight;if(!cssw||!cssh)return false
-  const dpr=battle?Math.min(1.65,devicePixelRatio||1,185/cssw,190/cssh):Math.min(1.45,devicePixelRatio||1,360/cssw,440/cssh)
+  const dpr=gpu?(battle?Math.min(2,Math.max(1.5,devicePixelRatio),330/cssw,340/cssh):Math.min(2,Math.max(1.5,devicePixelRatio),640/cssw,720/cssh)):battle?Math.min(1.65,Math.max(1.4,devicePixelRatio||1),185/cssw,190/cssh):Math.min(1.45,devicePixelRatio||1,360/cssw,440/cssh)
   const w=Math.max(2,Math.round(cssw*dpr)),h=Math.max(2,Math.round(cssh*dpr))
-  if(w!==width||h!==height){canvas.width=width=w;canvas.height=height=h;rgba=ctx.createImageData(w,h);depth=new Float32Array(w*h)}
-  const out=rgba.data,tx=tex.data,tw=tex.width,th=tex.height;out.fill(0);depth.fill(-Infinity);pose(clip,t)
+  if(w!==width||h!==height){canvas.width=width=w;canvas.height=height=h;rgba=depth=null}
+  pose(clip,t)
   const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),zscale=battle?Math.min(h/2.66,w/2.18):Math.min(h/2.64,w/2.46),cx=w*(battle?.46:.45),midY=h*(battle?.525:.52)
+  if(gpu){
+   try{
+    gpu.draw(ctx,w,h,Math.max(1,dpr*(battle?.88:1.18)),world,jmat,sy,cy,sp,cp,zscale,cx,midY)
+    // Project the same three crook vertices as the software renderer.
+    const staff=prim[1],M=world[staff.node],v=staff.pos
+    let px=0,py=0
+    for(const i of [570,573,603]){
+     const x=v[i],y=v[i+1],z=v[i+2]
+     const dx=M[0]*x+M[4]*y+M[8]*z+M[12]-.04
+     const dy=M[1]*x+M[5]*y+M[9]*z+M[13]-1.19
+     const Z=M[2]*x+M[6]*y+M[10]*z+M[14]
+     px+=cx+(dx*cy-Z*sy)*zscale
+     py+=midY-(dy*cp-(dx*sy+Z*cy)*sp)*zscale
+    }
+    tip={x:px/(3*dpr),y:py/(3*dpr)}
+    canvas.dataset.renderer144='webgl2-toon'
+    return true
+   }catch{dispose()}
+  }
+  if(canvas.dataset)canvas.dataset.renderer144='skinned-glb'
+  if(!rgba){rgba=ctx.createImageData(w,h);depth=new Float32Array(w*h)}
+  const out=rgba.data,tx=tex.data,tw=tex.width,th=tex.height
+  out.fill(0);depth.fill(-Infinity)
   for(let pi=0;pi<prim.length;pi++){const p=prim[pi],pj=points[pi],a=p.pos,js=p.joints,ws=p.weights,wm=world[p.node]
    for(let j=0,q=0;j<a.length;j+=3,q+=4){
     const x=a[j],y=a[j+1],z=a[j+2];let X=0,Y=0,Z=0
@@ -98,7 +274,7 @@ function renderer(data,canvas,battle=false){
     let u0=0,v0=0,ub=0,vb=0,uc=0,vc=0
     if(uv){const i=2*ix[k],j=2*ix[k+1],z=2*ix[k+2];u0=uv[i];v0=uv[i+1];ub=uv[j]-u0;vb=uv[j+1]-v0;uc=uv[z]-u0;vc=uv[z+1]-v0}
     const nx=aby*acz-abz*acy,ny=abz*acx-abx*acz,nz=det,face=nz<0?-1:1,norm=Math.sqrt(nx*nx+ny*ny+nz*nz)||1
-    const lit=.815+.225*Math.max(0,face*(-.25*nx-.6*ny+.72*nz)/norm)
+    const shade=face*(.42*nx-.76*ny+.54*nz)/norm,lit=shade<-.18?.74:shade<.47?.99:1.12
     for(let yy=top;yy<=bot;yy++){let b=(left+.5-ax)*b1+(yy+.5-ay)*b2,c=(left+.5-ax)*c1+(yy+.5-ay)*c2
      for(let xx=left;xx<=right;xx++,b+=b1,c+=c1){if(b<0||c<0||b+c>1)continue;const at=yy*w+xx,Z=az+b*abz+c*acz;if(Z<depth[at])continue;depth[at]=Z;const d=at*4
       if(uv){const su=saturate((u0+b*ub+c*uc)*(tw-1),0,tw-1.001),sv=saturate((v0+b*vb+c*vc)*(th-1),0,th-1.001),tu=su|0,tv=sv|0,fx=su-tu,fy=sv-tv,pix=(tv*tw+tu)*4,down=pix+tw*4
@@ -107,7 +283,16 @@ function renderer(data,canvas,battle=false){
      }
     }
    }
-  }ctx.putImageData(rgba,0,0);return true
+  }
+  // One physical pixel of ink on the low-power path. Test depth so that
+  // newly added outline pixels never become seeds for more ink.
+  for(let i=w+1;i<depth.length-w-1;i++){
+   if(depth[i]!==-Infinity||i%w===0||i%w===w-1)continue
+   if(depth[i-1]===-Infinity&&depth[i+1]===-Infinity&&depth[i-w]===-Infinity&&depth[i+w]===-Infinity)continue
+   const k=4*i
+   out[k]=42;out[k+1]=21;out[k+2]=24;out[k+3]=196
+  }
+  ctx.putImageData(rgba,0,0);return true
  }}
 }
 function getMoses143(){
@@ -130,12 +315,12 @@ export async function lightActor(host,clipName,pace,reduced,ready,fail){
  canvas.onpointerup=canvas.onpointercancel=()=>{drag=null}
  canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();yaw+=e.key==='ArrowRight'?.20:-.20;touch()}
  const ro=new ResizeObserver(touch);ro.observe(host);canvas.dataset.clip=clipName;canvas.dataset.duration=String(clip.end);canvas.dataset.pace=String(pace)
- const ctl={get tip(){return render.tip},canvas,dispose(){closed=true;ro.disconnect();cancelAnimationFrame(id);canvas.remove()}}
+ const ctl={get tip(){return render.tip},canvas,dispose(){closed=true;render.dispose();ro.disconnect();cancelAnimationFrame(id);canvas.remove()}}
  if(!render.draw(clip,0,yaw,pitch)){ctl.dispose();throw Error('zero canvas')}
  ready(ctl);id=requestAnimationFrame(draw);return ctl
 }
 
-// A single battle-sized CPU surface per active fight. It draws only on mount,
+// A single battle-sized surface per active fight. It draws only on mount,
  // resize, or its visible casting frames; there is no idle/battle background loop.
 export async function mosesBattleFactory144(){
  const data=await getMoses143(),idle=data.clips.Moses_Staff
@@ -176,7 +361,7 @@ export async function mosesBattleFactory144(){
     }
     raf=requestAnimationFrame(frame)
    },
-   dispose(){reset();document.removeEventListener('visibilitychange',visible);slot?.remove();slot=null}
+   dispose(){reset();render.dispose();document.removeEventListener('visibilitychange',visible);slot?.remove();slot=null}
   }
  }
 }

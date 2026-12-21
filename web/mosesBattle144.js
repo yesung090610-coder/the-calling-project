@@ -68,7 +68,7 @@ function failMosesMode146(f,text='3D를 불러오지 못했어. 기존 2D로 전
  mosesBattleEnabled144.delete(f);unmountMoses146(f);refreshMosesMode146(f)
 }
 function importMosesMode146(){
- const version='./mosesLite143.js?v=151'
+ const version='./mosesLite143.js?v=152'
  return import(mosesModuleRetry146?version+'&retry='+mosesModuleRetry146:version).catch(err=>{mosesModuleRetry146++;throw err})
 }
 function beginMosesLoad146(f,q){
@@ -127,8 +127,8 @@ function syncMosesBattle144(f,duringTurn=false){
   a.ctl.mount(slot);actor.append(slot)
   let measured=0
   const fit=()=>{const svg=actor.querySelector('svg.traveler');if(!latest()||!svg)return
-   const h=svg.clientHeight||svg.getBoundingClientRect().height
-   if(!h||h===measured)return
+   const h=actor.clientHeight||svg.clientHeight||svg.getBoundingClientRect().height
+   if(h<8||h===measured)return
    const scale=1.15, height=h*1.43*scale
    slot.style.height=height+'px';slot.style.width=h*1.39*scale+'px'
    slot.style.top=(h*1.025-height)+'px'
@@ -137,7 +137,7 @@ function syncMosesBattle144(f,duringTurn=false){
   actor.tip143=()=>{const r=a.ctl.canvas.getBoundingClientRect(),p=a.ctl.tip;return r.width?{left:r.left+p.x*r.width/a.ctl.canvas.clientWidth,top:r.top+p.y*r.height/a.ctl.canvas.clientHeight,width:1,height:1}:null}
   const resized=()=>{try{fit()}catch{fallback()}}
   fit()
-  if(typeof ResizeObserver==='function'){a.observer=new ResizeObserver(resized);a.observer.observe(sprite)}
+  if(typeof ResizeObserver==='function'){a.observer=new ResizeObserver(resized);a.observer.observe(actor)}
   else{window.addEventListener('resize',resized);a.observer={disconnect:()=>window.removeEventListener('resize',resized)}}
   if(!measured)a.layoutTimer=setTimeout(()=>{resized();if(!measured)fallback()},450)
  }catch{fallback()}
