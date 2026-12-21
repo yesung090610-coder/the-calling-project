@@ -5,9 +5,7 @@
 }
 .mosesWind157[data-phase157="ready"] .windWake158 {visibility:hidden}
 .windWake158 {transform-box:fill-box;transform-origin:right center;scale:var(--wake158,1) 1;opacity:.86}
-.windTurn158 {transform-origin:center;transform-box:fill-box;animation:windSpin158 .62s linear infinite}
-.mosesWind157[data-pace157="2"] .windTurn158 {animation-duration:.36s}
-@keyframes windSpin158 {to{rotate:1turn}}
+.windTurn158 {transform-origin:center;transform-box:fill-box;rotate:var(--spin159,0deg)}
 #app .duel>.windImpact158 {
  position:absolute;width:35px;height:23px;border:2px solid #d8ffef;border-radius:50%;
  box-shadow:0 0 0 1px #347d67,inset 0 0 0 2px #a2eac6a6;z-index:7;pointer-events:none;
@@ -15,5 +13,11 @@
 }
 @keyframes windBurst158 {
  0%{opacity:1;transform:scale(.32) rotate(-16deg)}
- 60%{opacity:.72} 100%{opacity:0;transform:scale(1.21) rotate(18deg)}
+ 60%{opacity:.72} 100%{opacity:0;transform:scale(1.85) rotate(18deg)}
 }
+.leaves159{transform-box:fill-box;transform-origin:center;rotate:calc(var(--spin159) * -.35)}
+.windImpact158::before,.windImpact158::after{
+ content:"";position:absolute;inset:3px -5px;border:2px solid transparent;
+ border-top-color:#fffde6;border-bottom-color:#80eedc;border-radius:50%;transform:rotate(-46deg)
+}
+.windImpact158::after{transform:rotate(54deg) scale(.8);inset:-4px}

@@ -49,24 +49,61 @@ function beginMosesSnake158(f,resolve){
 function snakeFloor158(stage,actor,target,opts={}){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
  svg.setAttribute('class','staffSnake158');svg.setAttribute('aria-hidden','true');
- svg.innerHTML='<g class="snakeSkin158"><path class="snakeShadow158" fill="none" stroke="#142d1f" opacity=".58" stroke-width="8.3" stroke-linecap="round"/><path class="snakeBody158" fill="none" stroke="#31553b" stroke-width="6.8" stroke-linecap="round"/><path class="snakeScales158" fill="none" stroke="#8fd580" stroke-width="3.4" stroke-linecap="round"/><path class="snakeShine158" fill="none" stroke="#d5ed8b" stroke-width=".82" stroke-linecap="round"/><g class="snakeHead158"><path fill="#81b267" stroke="#294c33" stroke-width="1.45" d="M-7 0Q-4-6 7-3.4L12-.5 8 3.4Q0 6-7 1Z"/><circle fill="#f6d983" cx="5.5" cy="-1.75" r="1.25"/><path d="M5.5-2.7v1.85" stroke="#253829" stroke-width=".85"/></g></g><ellipse class="staffRecall158" rx="9" ry="4" fill="none" stroke="#e2f2aa" stroke-width="2"/>';
- const skin=svg.querySelector('.snakeSkin158'),shadow=svg.querySelector('.snakeShadow158'),body=svg.querySelector('.snakeBody158'),scales=svg.querySelector('.snakeScales158'),shine=svg.querySelector('.snakeShine158'),head=svg.querySelector('.snakeHead158'),recall=svg.querySelector('.staffRecall158');
+ // Keep both ends registered to the projected prop. The front of the
+ // colour change travels down the body, then reverses during recall.
+ const count=28;
+ svg.innerHTML=`<g class="snakeSkin158">
+ <path class="ground" fill="none" stroke="#261918" stroke-linecap="round" opacity=".36"/>
+ <g class="links">${'<path stroke-linecap="round" fill="none"/>'.repeat(count)}</g>
+ <path class="glint" fill="none" stroke="#ffea92" stroke-dasharray="3 4" opacity=".85"/>
+ <g class="face" stroke="#183326" stroke-linejoin="round">
+ <path class="tongue" fill="none" stroke="#ed7462" d="M6 1L16 1L20 -1M16 1L20 3"/>
+ <g class="jaw"><path fill="#f5cb79" d="M-5 0Q1 6 10 1L6 0Z"/><path fill="#8a3632" d="M-4 0L9 0Q5 3-4 0"/></g>
+ <path fill="#488c53" d="M-8 2Q-7-8 1-6L10-3L11 0L1 0Q-4 4-8 2Z"/>
+ <path fill="#fff4c1" stroke="none" d="M6 0L8 0L7 3Z"/>
+ <path stroke="#c8e981" fill="none" d="M-6-2L-2-5L5-4"/>
+ <circle cx="2" cy="-2.7" r="1.9" fill="#ffcd48"/><path d="M2-4V-1.4"/></g></g>
+ <path class="dust" stroke="#ffe4a2" fill="none" stroke-linecap="round" d="M-5 0L-14 -4M-3 -2L-6 -10M4 -2L11 -9M6 0L16 -2"/> `;
+ const parts=new Map(),get=s=>{if(!parts.has(s))parts.set(s,svg.querySelector("."+s));return parts.get(s)},skin=get('snakeSkin158'),links=get('links').children;
+ const set=(el,key,value)=>el.setAttribute(key,value);
+ function paint(t,tip,butt,to){
+  const [sx,sy]=tip,dx=to[0]-sx,dy=to[1]-sy;
+  const size=lim(stage.clientWidth/760,.68,1.55),len=lim(Math.hypot(butt[0]-sx,butt[1]-sy),49*size,110*size);
+  const rise=ease((t-.93)/.23),strike=ease((t-1.38)/.20),back=ease((t-1.62)/.205);
+  const live=rise*(1-back),travel=(.62*ease((t-1.09)/.28)+.38*strike)*(1-back);
+  const lift=live*(1-strike)*size*(15+13*ease((t-1.29)/.09));
+  const points=[],ground=[];
+  for(let i=0;i<=count;i++){
+   const u=i/count,coil=Math.sin(Math.PI*u);
+   const wave=Math.sin(9*u+22*(t-.93))*coil*(.14+.09*(1-strike))*len;
+   const x=sx+(butt[0]-sx)*u*(1-live)+dx*travel-len*u*live;
+   const y=sy+(butt[1]-sy)*u*(1-live)+dy*travel+wave*live;
+   ground.push([x,y+3*size]);
+   points.push([x,y-lift*(1-u)**3]);
+  }
+  const str=p=>'M'+p.map(v=>v.map(a=>a.toFixed(1)).join(' ')).join('L');
+  set(get('ground'),'d',str(ground));set(get('ground'),'stroke-width',7*size);
+  for(let i=0;i<count;i++){
+   const u=i/count,k=ease((t-.90-u*.125)/.085)*(1-ease((t-1.66+u*.05)/.17));
+   const link=links[count-i-1],p=points[i],q=points[i+1];
+   set(link,'d',str([p,q]));
+   set(link,'stroke-width',size*(3.5+k*(5+2*Math.sin(u*Math.PI)-7*u**3)));
+   set(link,'stroke','rgb('+[137,81,42].map((a,j)=>Math.round(a+(([44,111,65][j]+(i%3===0?24:0))-a)*k)).join(',')+')');
+  }
+  set(get('glint'),'d',str(points.map(([x,y])=>[x,y-2*size*live])));
+  set(get('glint'),'stroke-width',size*(.45+live));
+  const open=ease((t-1.32)/.12)*(1-ease((t-1.54)/.04));
+  const tilt=-18*live*(1-strike)+Math.atan2(dy,Math.abs(dx))*57*strike;
+  set(get('face'),'transform','translate('+points[0].join(' ')+') rotate('+tilt+') scale('+size*ease((t-.91)/.12)*(1-ease((t-1.68)/.145))+')');
+  set(get('jaw'),'transform','rotate('+open*42+' -5 0)');
+  set(get('tongue'),'opacity',t>1.13&&t<1.32?1:0);
+  skin.style.opacity='1';
+ }
  stage.append(svg);opts.add?.(svg);
  let raf=0,from=null,to=null,arrived=false,done=false,known=false,last=-1,frozen=0;
  const gone=()=>{if(done)return;done=true;cancelAnimationFrame(raf);svg.remove();opts.remove?.(svg)};
  const lim=(a,l=0,h=1)=>Math.max(l,Math.min(h,a));
  const ease=x=>{x=lim(x);return x*x*(3-2*x)};
- function paint(x,y,dx,dy,pathLen,phase,alpha){
-  const L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,N=8;
-  const pts=Array.from({length:N},(_,i)=>{
-   const u=i/(N-1),v=Math.sin(i*1.07+phase)*Math.sin(u*Math.PI)*Math.min(6,pathLen*.13);
-   return [x-ux*pathLen*u-uy*v,y-uy*pathLen*u+ux*v];
-  });
-  const str=(off=0)=>pts.map(([a,b],i)=>(i?'L':'M')+a.toFixed(1)+' '+(b+off).toFixed(1)).join('');
-  shadow.setAttribute('d',str(3.4));body.setAttribute('d',str());scales.setAttribute('d',str(-.7));shine.setAttribute('d',str(-1.5));
-  head.setAttribute('transform','translate('+x+' '+y+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')');
-  skin.style.opacity=String(alpha);
- }
  function tick(){
   if(done||!stage.isConnected||stage.closest('dialog:not([open])')||opts.valid&&!opts.valid()){gone();return}
   if(opts.paused?.()){raf=requestAnimationFrame(tick);return}
@@ -78,36 +115,25 @@ function snakeFloor158(stage,actor,target,opts={}){
   if(t===last){if(++frozen===50&&!arrived){opts.fallback?.();gone();return}}else{last=t;frozen=0}
   const w=stage.clientWidth,h=stage.clientHeight;
   const view='0 0 '+w+' '+h;if(svg.getAttribute('viewBox')!==view)svg.setAttribute('viewBox',view);
-  if(t>=.84&&t<1.84&&!arrived){
-   const floor=stagePoint158(stage,cue.tip);
-   // Follow the same single model through floor/transform; once moving the
-   // projected source stays unchanged while a living target can resize/move.
-   if(!from||t<.94)from=floor;
-   to=snakeTarget158(stage,target);
+  const dust=get('dust'),puff=lim((t-.84)/.22);
+  dust.style.opacity=String(t>=.84?1-puff:0);
+  if(t>=.84&&t<1.84){
+   from=stagePoint158(stage,cue.tip);
+   if(!arrived)to=snakeTarget158(stage,target);
+   set(dust,'transform','translate('+from.join(' ')+') scale('+(puff*1.7)+')');
   }
-  if(from&&to&&t>=.90&&t<1.71&&!cue.rod){
-   const u=lim((t-.94)/.64),dx=to[0]-from[0],dy=to[1]-from[1];
-   const wave=Math.sin(u*Math.PI)*Math.sin(u*Math.PI*2.5)*Math.min(10,Math.hypot(dx,dy)*.095);
-   const x=from[0]+dx*u,y=from[1]+dy*u+wave;
-   // During uncoil the snake consumes the rod rather than appearing beside it.
-   paint(x,y,dx,dy,Math.min(30,Math.hypot(dx,dy)*Math.max(.11,u*.56))*ease((t-.90)/.11),t*21,t>1.58?1-ease((t-1.58)/.13):ease((t-.9)/.076));
-   svg.dataset.phase158=t<.99?'uncoil':'slither';
-  }else{skin.style.opacity='0';svg.dataset.phase158=t<.90?'rod-drop':t>=1.84?'rod-return':'recall'}
+  if(from&&to&&t>=.90&&t<1.84&&!cue.rod){
+   paint(!arrived&&t>=1.58?1.58:t,from,stagePoint158(stage,cue.butt),to);
+   svg.dataset.phase158=t<1.09?'uncoil':t<1.38?'slither':t<1.58?'strike':'recall';
+  }else{skin.style.opacity='0';svg.dataset.phase158=t<.90?'rod-drop':'rod-return'}
   if(t>=1.58&&!arrived){
    arrived=true;
    svg.dataset.phase158='contact';svg.dataset.impact158=t.toFixed(3);
    const next=opts.arrive?.();
    if(next){
     stage=next.stage;actor=next.actor;stage.append(svg);
-    // The cue at arrival has done the only damage-bearing action. Any remaining
-    // trace is wind/recall light, never another attacker or another prop.
    }
   }
-  if(from&&to&&arrived&&t>=1.65&&t<1.84){
-   const u=ease((t-1.65)/.19),x=to[0]+(from[0]-to[0])*u,y=to[1]+(from[1]-to[1])*u;
-   recall.setAttribute('cx',x);recall.setAttribute('cy',y);
-   recall.style.opacity=String(Math.sin(u*Math.PI)*.66)
-  }else recall.style.opacity='0';
   if(t>=2.237||known&&t===0&&arrived){gone();return}
   raf=requestAnimationFrame(tick);
  }

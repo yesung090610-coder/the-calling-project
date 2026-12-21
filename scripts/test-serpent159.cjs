@@ -1,0 +1,31 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
+for(const pace of [1,2])for(const width of [375,844,1197]){
+ let next,t=0,hits=0,removed=false,paused=false
+ const part=()=>({style:{},dataset:{},setAttribute(k,v){this[k]=String(v)},getAttribute(k){return this[k]}})
+ const parts={'.links':{children:Array.from({length:28},part)}}
+ const svg={...part(),querySelector:s=>parts[s]??=part(),remove(){removed=true}}
+ const context=vm.createContext({document:{createElementNS:()=>svg},requestAnimationFrame:fn=>next=fn,cancelAnimationFrame(){}})
+ vm.runInContext(fs.readFileSync('web/mosesCues158.js','utf8'),context)
+ const stage={clientWidth:width,clientHeight:300,isConnected:true,closest:()=>null,append(){},getBoundingClientRect:()=>({left:0,top:0,width,height:300})}
+ const actor={cue158:()=>({t,rod:t<.90||t>=1.84,tip:{x:120,y:160},butt:{x:56,y:164}})}
+ const target={querySelector:()=>null,getBoundingClientRect:()=>({left:width-90,top:60,width:40,height:100})}
+ context.snakeFloor158(stage,actor,target,{paused:()=>paused,arrive(){
+  assert(t>=1.58);hits++
+  assert(parts['.face'].transform.startsWith('translate('+(width-70)+' 149)'))
+  assert.equal(parts['.jaw'].transform,'rotate(0 -5 0)')
+  return {stage,actor}
+ }})
+ const phases=new Set()
+ for(let i=0;i<=Math.ceil(2.24*30/pace);i++){
+  t=i*pace/30
+  if(t>=1.58&&!hits){paused=true;next();assert.equal(hits,0);paused=false}
+  next();phases.add(svg.dataset.phase158)
+  if(t>=.9&&t<1.84){
+   assert.equal(parts['.snakeSkin158'].style.opacity,'1')
+   for(const link of parts['.links'].children)assert(!/NaN|Infinity/.test(link.d))
+  }else assert.equal(parts['.snakeSkin158'].style.opacity,'0')
+ }
+ assert.equal(hits,1);assert(removed)
+ for(const phase of ['uncoil','slither','strike','contact','recall','rod-return'])assert(phases.has(phase))
+}
+console.log('PASS 28 segments, bite coordinates, pause, one hit, recall and cleanup at 1x/2x')
