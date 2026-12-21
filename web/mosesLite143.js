@@ -310,7 +310,7 @@ function renderer(data,canvas,battle=false){
  }}
 }
 function getMoses143(){
- if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=156').catch(e=>{assetPromise=null;throw e})
+ if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=157').catch(e=>{assetPromise=null;throw e})
  return assetPromise
 }
 export async function lightActor(host,clipName,pace,reduced,ready,fail){
@@ -369,11 +369,11 @@ export async function mosesBattleFactory144(){
      raf=0;if(!canvas.isConnected||document.hidden){reset();return}
      const elapsed=Math.min(end,(now-start)*pace)
      // Show the keyed contact once if a 2× frame steps over it, without increasing the frame budget.
-     const cross=opt.basic&&!contactDrawn&&elapsed>=opt.impact
+     const cross=(opt.basic||name==='Moses_Plague')&&!contactDrawn&&elapsed>=opt.impact
      if(now-last>=1000/30-1||elapsed>=end||cross){
       last=now
       if(cross)contactDrawn=true
-      t=opt.basic?(cross?.175:elapsed<=opt.impact?.175*saturate(elapsed/opt.impact,0,1):.175+.210*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):opt.assist?(elapsed<=opt.impact?1.58*saturate(elapsed/opt.impact,0,1):1.58+(clip.end-1.58)*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):elapsed/1000
+      t=opt.basic?(cross?.175:elapsed<=opt.impact?.175*saturate(elapsed/opt.impact,0,1):.175+.210*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):opt.assist?(elapsed<=opt.impact?1.58*saturate(elapsed/opt.impact,0,1):1.58+(clip.end-1.58)*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):(cross?opt.impact:elapsed)/1000
       try{paint()}catch{reset();opt.fail?.();return}
      }
      if(elapsed<end)raf=requestAnimationFrame(frame)

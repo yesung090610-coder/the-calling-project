@@ -1,0 +1,6 @@
+/* A lightweight, noninteractive glyph. No fullscreen canvas, texture or blur. */
+#app .duel > .mosesWind157 {
+ position:absolute;left:0;top:0;width:77px;height:46px;max-width:none;max-height:none;
+ z-index:6;overflow:visible;transform-origin:0 0;pointer-events:none;opacity:0;
+}
+#app .duel > .mosesWind157[data-phase157="ready"] > :is(path:nth-child(-n+4)) {visibility:hidden}

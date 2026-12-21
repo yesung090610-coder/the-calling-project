@@ -38,6 +38,7 @@ function battlePulse105(source,node,ms){
  battleLater105(f,ms,()=>{scope.nodes.delete(node);node.remove();});
 }
 function stopBattle105(f){
+ if(typeof stopMosesWind157==='function')stopMosesWind157(f);
  if(typeof stopMosesBattle144==='function')stopMosesBattle144(f);
  const scope=battleScopes105.get(f);
  if(scope){

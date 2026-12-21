@@ -139,6 +139,8 @@ function act(i,skill=false,pair=-1,moses=null){
  const j=journey(),f=j.fight
  if(lockedTab||battleExitPending105||!f||!f.hp||!f.enemy||!j.party.includes(i)||!standing(i)||document.querySelector('.arena[aria-busy="true"]'))return
  if(order26(f)[0]!==i)return
+ const windPace157=i===13&&!skill&&typeof mosesWindImpact157==='function'?mosesWindImpact157(f):0
+ if(i===13&&!skill&&pair===-1&&moses==null&&!windPace157&&typeof beginMosesWind157==='function'&&beginMosesWind157(f,()=>act(i,skill,pair,moses)))return
  const mosesWasStanding144=!!f.field.hp[13]
  const duo=duos27[pair]
  if(pair!==-1&&(!skill||!duo||duoActor27(f,pair)!==i))return
@@ -336,14 +338,14 @@ function act(i,skill=false,pair=-1,moses=null){
   if(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f))growPet()
  }
  if(typeof redrawEdenTurn146!=='function'||!redrawEdenTurn146(f))go(8)
- turnEffects(f,move,plantExit,mosesWasStanding144)
+ turnEffects(f,move,plantExit,mosesWasStanding144,windPace157)
 }
 
-function turnEffects(f,move,plantExit,mosesWasStanding144=false){
+function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0){
  const board=document.querySelector('.arena'),stage=board?.querySelector('.duel')
  if(!stage){announceOutcome39(f);return}
  const v=f.summary,{i,skill,burst,damage,hit,heal,exposed,mark}=v
- const pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const pace=windPace157||(fastMode?2:1),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const edenFinale=typeof edenPhasePrepare128==='function'&&edenPhasePrepare128(stage,f,v,pace);
  const departing=plantExit?.length?brambleDepart117(stage,plantExit):null
  const actor=stage.querySelector('[data-unit="'+i+'"]'),target=stage.querySelector('[data-unit="'+exposed+'"]')
@@ -367,7 +369,7 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false){
  }
  const duo=duos27[v.pair]
  const [windup,travel]=spellTime40[signatures40[i][1]],mKind=v.moses45,artKey=v.trio47
- const lead=duo?1320:skill?windup+(burst?500:0):0,impact=artKey?timing47[artKey][0]:mKind==null?lead+(skill?(duo?497:travel):175):mosesTiming45[mKind][1],win=!f.enemy
+ const lead=duo?1320:skill?windup+(burst?500:0):0,impact=windPace157?0:artKey?timing47[artKey][0]:mKind==null?lead+(skill?(duo?497:travel):175):mosesTiming45[mKind][1],win=!f.enemy
  const later=(ms,fn)=>battleLater105(f,reduced?0:ms/pace,()=>{if(board.isConnected)fn()})
  const flash=(html,selector,duration)=>{
   if(reduced)return
@@ -388,13 +390,13 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false){
  }}
  board.setAttribute('aria-busy','true')
  if(typeof syncMosesBattle144==='function')syncMosesBattle144(f,mosesWasStanding144)
- if(i===13&&typeof castMosesBattle144==='function')castMosesBattle144(f,actor,foe,mKind,skill,impact,pace,reduced)
+ if(!windPace157&&i===13&&typeof castMosesBattle144==='function')castMosesBattle144(f,actor,foe,mKind,skill,impact,pace,reduced)
  if(switched&&!reduced)stage.classList.add('arriving43')
  const spellId=duo?duo[0]:i
  const receiver=heal?(stage.querySelector('[data-unit="'+(v.heals?.[0]?.n??v.patient)+'"]')||actor):actor
  const aim=damage?foe:receiver
  if(typeof cameraStage52==='function')cameraStage52(stage,aim,impact,pace,reduced,{skill,actor,final:win,sea:mKind===1})
- if(!reduced)flourish57(stage,actor,aim,v,impact,pace)
+ if(!reduced&&!windPace157)flourish57(stage,actor,aim,v,impact,pace)
  const sky=stage.querySelector('.warSky20')
  if(skill&&!reduced&&mKind==null&&!artKey){
   sky?.style.setProperty('--cast28',(lead+1040)/pace+'ms')
@@ -428,9 +430,9 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false){
   }
   later(lead-windup,()=>pose40(actor,i,burst,pace))
  }
- if(!reduced&&mKind==null&&typeof poseHero56==='function')poseHero56(actor,i,impact,pace,{skill,burst,assist:!damage})
- if(!reduced&&!artKey&&mKind==null&&typeof launchImpact56==='function')launchImpact56(stage,actor,aim,{i,hit:impact,pace,skill,awake:burst,support:!damage,win})
- if(!skill&&!reduced&&!artKey){swing27(actor,foe,i,pace,false,impact);
+ if(!reduced&&!windPace157&&mKind==null&&typeof poseHero56==='function')poseHero56(actor,i,impact,pace,{skill,burst,assist:!damage})
+ if(!reduced&&!windPace157&&!artKey&&mKind==null&&typeof launchImpact56==='function')launchImpact56(stage,actor,aim,{i,hit:impact,pace,skill,awake:burst,support:!damage,win})
+ if(!windPace157&&!skill&&!reduced&&!artKey){swing27(actor,foe,i,pace,false,impact);
   // The skinned Moses transfers weight around two planted feet. Do not also slide his DOM wrapper to the enemy.
   if(!(i===13&&actor.classList?.contains('mosesBattleReady144')))impact19(stage,actor,foe,pace,win,true,impact)}
  later(lead,()=>{
