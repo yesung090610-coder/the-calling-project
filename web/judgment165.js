@@ -16,8 +16,9 @@ function judgment165(kind,k,pace,reduced){
  try{low=localStorage.getItem('sea66')==='low'}catch{}
  const scene=dark?'dark':'hail'
  const sky=cut&&loadArt165(scene+'Sky'),moses=cut&&loadArt165(scene+'Moses'),sheet=!dark&&loadArt165('ice')
+ const mist=dark&&loadArt165('smoke',166)
  const effects=dark?[]:['trail','crater','smoke','fire'].map(name=>loadArt165(name,166))
- return {effects,sky,moses,sheet,dark,cut,skip,low,hit,pace,end:hit+900,clock:{
+ return {mist,effects,sky,moses,sheet,dark,cut,skip,low,hit,pace,end:hit+900,clock:{
   clipMs(ms){const t=ms*pace;return t<hit?t*2320/hit:Math.min(3220,2320+t-hit)}
  }}
 }
@@ -191,35 +192,100 @@ function drawJudgment165(host,actor,c,plan){
    g.rotate(a+p*9);crystal(i%2?5:1,r);g.restore()
   }
  }
+ // Shadow only the artwork; keep the HUD and score lanes readable.
+ const shadows=[]
+ if(dark){
+  const foes=Array.from(host.querySelectorAll?.('.enemy17[data-enemy]:not([hidden]),.sampleTarget40')||[])
+   .map(node=>({art:node.firstElementChild,x:node.getBoundingClientRect().left}))
+   .sort((a,b)=>b.x-a.x)
+  foes.forEach(({art},i)=>{
+   const delay=1730-skip+720*i/Math.max(1,foes.length-1),span=hit+360-delay
+   const anim=art?.animate?.([
+    {filter:'brightness(1)',offset:0},
+    {filter:'brightness(.05) saturate(0) drop-shadow(0 0 2px #c4a2ff)',offset:190/span},
+    {filter:'brightness(.02)',offset:(hit-delay)/span},
+    {filter:'brightness(2.4) sepia(.6)',offset:(hit-delay+75)/span},
+    {filter:'brightness(1)',offset:1}
+   ],{duration:span/pace,delay:delay/pace})
+   if(anim)shadows.push(anim)
+  })
+ }
  function eclipse(t,d,opening=false){
-  const x=w*.68,y=h*.23,r=u*.127,phase=cut?ease((t-320)/1350):ease((t-1670)/1130)
-  g.save();g.globalAlpha*=opening||cut?1:ease((t-1440)/350)
-  glow(x,y,r*2.65,'#ffb45fe8')
-  for(let i=0;i<(low?36:104);i++){
-   const a=i*2.4+t*.00008,l=r*(1.13+rand(i)*.61+.12*Math.sin(i+t/170))
-   line(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l,'#ffcc7529',1.2)
+  const x=w*.68,y=h*.23,r=u*.127,phase=cut?ease((t-320)/1740):ease((t-1300)/1430)
+  const pull=ease((t-1540)/1320),black=ease((t-2730)/200)*(1-ease((t-3110)/90))
+  g.save();g.globalAlpha*=opening?1:ease((t-1120)/400)
+  if(plan.mist?.naturalWidth){
+   const count=low?7:16
+   for(let j=0;j<count;j++){
+    const a=j*2.4+t*(.00038+rand(j)*.00032)+pull*.68
+    const radius=r*(1.65+rand(j+19)*2.25-pull*.59),size=r*(2.1+rand(j+32)*1.7)
+    g.save();g.globalAlpha*=.46
+    g.translate(x+Math.cos(a)*radius*1.42,y+Math.sin(a)*radius*.83)
+    g.rotate(a+1.32);g.drawImage(plan.mist,-size*.62,-size*.33,size*1.24,size*.66);g.restore()
+   }
   }
-  for(let j=0;j<17;j++){
-   const a=j*tau/17+t*.00015
-   glow(x+r*Math.cos(a),y+r*Math.sin(a),r*(.38+rand(j)*.43),'#ffbd533e')
+  if(!opening&&d<0){
+   // Golden motes follow curved paths into the corona, accelerating near totality.
+   for(let i=0;i<(low?26:76);i++){
+    const q=((t+rand(i)*1080)%1080)/1080
+    const a=i*2.4+q*q*1.86+pull*.77
+    const radius=r+u*(1-q*q)*(.36+rand(i+1)*1.03)*(1-pull*.91)
+    const X=x+Math.cos(a)*radius,Y=y+Math.sin(a)*radius*.74
+    const length=u*(.007+.056*q)
+    g.save();g.globalAlpha*=Math.sin(q*Math.PI)
+    line(X,Y,X+length*Math.cos(a-.72),Y+length*Math.sin(a-.72),'#ffda8eb0',u*.003)
+    disk(X,Y,u*(.002+.003*rand(i)),'#fff2bf');g.restore()
+   }
   }
-  disk(x,y,r*1.034,'#ffdd97')
-  g.save();g.clip();disk(x+r*2.1*(1-phase),y,r,'#060710');g.restore()
-  glow(x-r*.73,y-r*.69,r*.47,'#fff4c6da')
+  g.globalAlpha*=1-ease((d+45)/205)
+  glow(x,y,r*3.25,'#ffad44cf')
+  for(let j=0;j<(low?24:68);j++){
+   const a=j*2.4+t*.00034,l=r*(1.06+rand(j)*.78+.1*Math.sin(j+t/175))
+   line(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l,'#ffcc753a',1.2)
+   if(j%3===0)glow(x+r*Math.cos(a),y+r*Math.sin(a),r*(.38+rand(j)*.48),'#ffb8426a')
+  }
+  disk(x,y,r*1.032,'#ffdf99')
+  g.save();g.clip();disk(x+r*2.1*(1-phase),y,r,'#03040b');g.restore()
+  const diamond=1-ease((phase-.94)/.06)
+  glow(x-r*.72,y-r*.69,r*(.24+.54*diamond),'#fff4c6ed')
   g.restore()
-  if(d<-60)return
-  const open=ease((d+60)/210),l=u*.39*open
-  glow(bx,by,u*.55,'#ffb242ac')
-  bolt(bx,by-l,bx,by+l,17,'#ffefbc',u*(.005+.014*open))
-  for(let i=0;i<12;i++){
-   const a=i*tau/12,L=l*(.3+rand(i))
-   bolt(bx,by,bx+Math.cos(a)*L,by+Math.sin(a)*L,i,'#ffca72',1.3)
+  if(opening)return
+  if(black){
+   g.save();g.globalAlpha=black;g.fillStyle='#010107';g.fillRect(0,0,w,h);g.restore()
   }
-  glow(bx,by,u*.21,'#fff8dcff')
+  if(d<-90)return
+  // Collapse into a hairline, then open the sky at the damage frame.
+  const flash=1-ease(d/310),burst=ease(d/240)
+  g.save();g.globalAlpha*=ease((d+90)/88)
+  const flare=g.createLinearGradient(bx-u*.48,0,bx+u*.48,0)
+  for(const [at,color] of [[0,'#ffa32300'],[.44,'#ffc4543a'],[.5,'#fffcd2ec'],[.56,'#ffc4543a'],[1,'#ffa32300']])flare.addColorStop(at,color)
+  g.save();g.globalAlpha*=flash;g.fillStyle=flare;g.fillRect(0,0,w,h);g.restore()
+  g.save();g.globalAlpha*=1-ease(d/460)
+  bolt(x,y,bx,by,71,'#fff1b4',u*(.004+.013*flash))
+  bolt(bx,by,bx-.08*u,h,61,'#ffdf87',u*.007)
+  g.restore()
+  if(d>=0){
+   glow(bx,by,u*(.2+.54*flash),'#ffb538dc')
+   for(let i=0;i<(low?9:17);i++){
+    const a=i*2.4,L=u*(.17+.54*rand(i))*(.22+.78*burst)
+    const X=bx+Math.cos(a)*L,Y=by+Math.sin(a)*L
+    g.save();g.globalAlpha*=1-ease((d-90)/385)
+    bolt(bx,by,X,Y,i,'#ffe497',u*(.002+.004*rand(i+2)));g.restore()
+   }
+   for(let i=0;i<(low?16:50);i++){
+    const a=i*2.4,L=u*(.14+rand(i)*.8)*(1-Math.exp(-d/250)),size=u*(.004+.018*rand(i+40))
+    g.save();g.translate(bx+Math.cos(a)*L,by+Math.sin(a)*L+.21*u*(d/800)**2)
+    g.rotate(a+d*.003);g.fillStyle=i%3?'#ffc451':'#fffce2'
+    g.beginPath();g.moveTo(-size,0);g.lineTo(0,-size*.32);g.lineTo(size,0);g.lineTo(0,size*.32);g.fill();g.restore()
+   }
+   glow(bx,by,u*(.1+.25*flash),'#ffffeaff')
+  }
+  g.restore()
  }
  function frame(now){
   const elapsed=Math.max(0,(now-start)*pace),t=elapsed+skip,d=elapsed-hit
   if(elapsed>=end||!g.canvas.isConnected||host.closest?.('dialog:not([open])')){
+   for(const anim of shadows)anim.cancel()
    root?.remove();g.canvas.remove();return
   }
   requestAnimationFrame(frame)
@@ -254,7 +320,7 @@ function drawJudgment165(host,actor,c,plan){
   g.fillStyle=sky;g.fillRect(0,0,w,h)
   if(dark){
    const front=w*(1.2-1.6*ease((t-1560)/1320)),veil=g.createLinearGradient(front,0,front+w*.4,0)
-   veil.addColorStop(0,'#03051500');veil.addColorStop(1,'#030515e8')
+   veil.addColorStop(0,'#03051500');veil.addColorStop(1,'#030515a1')
    g.fillStyle=veil;g.fillRect(0,0,w,h)
    for(let i=0;i<(low?4:10);i++)glow(w*(1.4+rand(i)-t/1800),h*rand(i+17),u*.53,'#60648a32')
    eclipse(t,d)
