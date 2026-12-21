@@ -28,6 +28,13 @@ def unit(v):return np.array(v)/np.linalg.norm(v)
 def aim(a,b):
     a,b=unit(a),unit(b);return R.from_quat([*np.cross(a,b),1+a@b])
 def euler(x=0,y=0,z=0):return R.from_euler('xyz',[x,y,z],degrees=True)
+def wrist_release(r, fore, axis=None, amount=.82, limit=49):
+    y=r.apply([0,1,0]);fore=unit(fore)
+    if axis is None:return R.from_rotvec(amount*aim(y,fore).as_rotvec())*r
+    axis=unit(axis);u=y-axis*(axis@y);v=fore-axis*(axis@fore)
+    if np.linalg.norm(v)<.06:return r
+    turn=np.arctan2(axis@np.cross(u,v),u@v)*amount
+    return R.from_rotvec(axis*np.clip(turn,-np.deg2rad(limit),np.deg2rad(limit)))*r
 def setworld(i,r):q[i]=world(par[i])[0].inv()*r
 def limb(i,j,k,end,pole):
     """Use the hand/ankle as a world goal, with an anatomical elbow/knee pole."""
@@ -50,17 +57,17 @@ wrist=cur([[.39,1.25,.30],[.42,1.36,.25],[.43,1.52,.19],[.39,1.48,.24],
 crook=cur([[.08,.93,.36],[-.02,.985,.12],[-.11,.94,-.32],[-.06,.98,-.165],[.17,.34,.925],
            [.17,.34,.925],[.10,.53,.84],[.02,.88,.45],[.08,.93,.36]])
 joints=[65,59,58,57,64,63,62,54,53,52,3,2,27,26,25,24,51,50,49,48,69,70]
-times=sorted(set(keys+list(range(0,386,10))))
+times=sorted(set(keys+list(range(0,386,5))))
 tracks=[[] for _ in range(len(joints)+1)]
 for ms in times:
     q=q0.copy();tr=t0.copy();v=float(coil(ms));a=float(hand(ms));c=float(lower(ms))
-    tr[65]=t0[65]+np.array([.004-.022*v,-.062-.024*c,.009+.049*v])
-    setworld(65,euler(3+2*v,9+10*v,-1.5*v)*original[65][0])
+    tr[65]=t0[65]+np.array([.004-.047*v,-.066-.053*c,.009+.106*v])
+    setworld(65,euler(3+5*v,9+16*v,-3*v)*original[65][0])
     for i,x,z in [(59,.033,.106),(64,-.036,-.108)]:
         target=original[i-2][1]+[x,0,z]
         limb(i,i-1,i-2,target,target+np.array([x*1.3,.35,.46]))
         setworld(i-2,euler(0,14 if i==59 else -6,0)*original[i-2][0])
-    for i,dx,dy,dz in [(54,3+2*v,-4+9*v,1-3*v),(53,0,2+6*v,0),(52,-1,1+5*v,-1)]:
+    for i,dx,dy,dz in [(54,3+3*v,-4+12*v,1-4*v),(53,0,2+7*v,0),(52,-1,1+6*v,-1)]:
         r,p=world(i);setworld(i,euler(dx,dy,dz)*r)
     # Keep the eyes on the enemies while the shoulders turn through the stroke.
     setworld(2,euler(3-.8*v,13+3*v,-2+1.5*v)*original[2][0])
@@ -68,9 +75,12 @@ for ms in times:
         r,p=world(i);setworld(i,euler(0,pull*3*v,2*pull*c)*r)
     limb(26,25,24,wrist(ms),np.array([.69,1.13,-.02-.1*v]))
     base=original[68][0]; desired=aim(base.apply([0,1,0]),crook(ms))*base
-    setworld(24,desired*q0[68].inv())
-    limb(50,49,48,[-.20-.065*a,1.25+.035*c,.265-.085*a],np.array([-.57,1.08,-.10]))
-    setworld(48,euler(1,-12-8*a,8+5*a)*original[48][0])
+    r=desired*q0[68].inv();setworld(24,wrist_release(r,world(24)[1]-world(25)[1],desired.apply([0,1,0])))
+    # Tuck the right palm close at ready; retract and drop slightly at impact.
+    # Drive it from the torso, preserving the off-arm's elbow flex.
+    limb(50,49,48,[-.193-.095*a,1.24-.066*a,.252-.088*a],np.array([-.52,1.13,-.12]))
+    r=euler(11,-9-8*a,9+6*a)*original[48][0]
+    setworld(48,wrist_release(r,world(48)[1]-world(49)[1],amount=.63))
     lag=float(coil(max(0,ms-35)))-v
     q[69]=q0[69]*euler(4*lag,3*v,1*lag);q[70]=q0[70]*euler(-6*lag,2*v,-2*lag)
     for store,i in zip(tracks,joints):

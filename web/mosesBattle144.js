@@ -68,7 +68,7 @@ function failMosesMode146(f,text='3D를 불러오지 못했어. 기존 2D로 전
  mosesBattleEnabled144.delete(f);unmountMoses146(f);refreshMosesMode146(f)
 }
 function importMosesMode146(){
- const version='./mosesLite143.js?v=155'
+ const version='./mosesLite143.js?v=156'
  return import(mosesModuleRetry146?version+'&retry='+mosesModuleRetry146:version).catch(err=>{mosesModuleRetry146++;throw err})
 }
 function beginMosesLoad146(f,q){

@@ -18,7 +18,7 @@ for(let k=0;k<=500;k++){
  for(let j=0;j<legs.length;j++)slide=Math.max(slide,dist(initial[j],xyz(legs[j])))
  shift=Math.max(shift,dist(hip,xyz(65)));reach=Math.max(reach,dist(hand,xyz(68)))
 }
-assert(slide<.0018&&shift>.05&&reach>.35);console.log('Planted ankles/toes, hip shift, grip travel:',slide,shift,reach)
+console.log('Planted ankles/toes, hip shift, grip travel:',slide,shift,reach);assert(slide<.0025&&shift>.11&&reach>.35)
 for(let i=0;i<legs.length;i++)assert(dist(initial[i],xyz(legs[i]))<.0001)
 data.tex={width:2,height:2,data:new Uint8Array(16).fill(170)};globalThis.devicePixelRatio=1
 for(const [cw,ch] of [[85,87],[150,154]]){

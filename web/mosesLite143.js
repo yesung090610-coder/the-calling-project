@@ -208,7 +208,7 @@ function renderer(data,canvas,battle=false){
  const dispose=()=>{gpu?.dispose();gpu=null}
  let rgba,depth,width=0,height=0,tip={x:0,y:0}
  const offset=new Float32Array(3)
- function pose(clip,t){
+ function pose(clip,t,guard,blend){
   let moved=-1
   for(let i=0;i<qr.length;i++)qr[i].set(rest[i])
   for(const tr of clip.tracks){
@@ -222,17 +222,31 @@ function renderer(data,canvas,battle=false){
    let q=qr[tr.node],sg=dot<0?-1:1,nm=0;for(let c=0;c<4;c++){const x=(1-s)*tr.q[4*k+c]+sg*s*tr.q[4*j+c];q[c]=x;nm+=x*x}
    nm=Math.sqrt(nm)||1;for(let c=0;c<4;c++)q[c]/=nm
   }
+  // Both render paths use the same local pose. These short transitions begin
+  // and end on the battle guard, not on the gallery clip's frontal rest.
+  if(guard&&blend>0)for(const tr of guard.tracks){
+   if(tr.move){
+    moved=tr.node
+    for(let c=0;c<3;c++)offset[c]+=(tr.q[c]-offset[c])*blend
+   }else{
+    const q=qr[tr.node];let dot=0,nm=0
+    for(let c=0;c<4;c++)dot+=q[c]*tr.q[c]
+    for(let c=0;c<4;c++){q[c]=q[c]*(1-blend)+(dot<0?-1:1)*tr.q[c]*blend;nm+=q[c]*q[c]}
+    nm=Math.sqrt(nm)||1
+    for(let c=0;c<4;c++)q[c]/=nm
+   }
+  }
   function walk(i,parent){const nd=g.nodes[i],l=local[i],w=world[i];compose(l,i===moved?offset:nd.translation||zero,qr[i],nd.scale||one);if(parent)mul(w,parent,l);else w.set(l);for(const ch of nd.children||[])walk(ch,w)}
   for(const i of g.scenes[g.scene||0].nodes)walk(i,null)
   for(let i=0;i<skin.joints.length;i++)mul(jmat[i],world[skin.joints[i]],iby[i])
  }
- return {dispose,get tip(){return tip},draw(clip,t,yaw,pitch,grounded=false){
+ return {dispose,get tip(){return tip},draw(clip,t,yaw,pitch,grounded=0,guard=null){
   const cssw=canvas.clientWidth,cssh=canvas.clientHeight;if(!cssw||!cssh)return false
   const dpr=gpu?(battle?Math.min(2,Math.max(1.5,devicePixelRatio),330/cssw,340/cssh):Math.min(2,Math.max(1.5,devicePixelRatio),640/cssw,720/cssh)):battle?Math.min(1.65,Math.max(1.4,devicePixelRatio||1),185/cssw,190/cssh):Math.min(1.45,devicePixelRatio||1,360/cssw,440/cssh)
   const w=Math.max(2,Math.round(cssw*dpr)),h=Math.max(2,Math.round(cssh*dpr))
   if(w!==width||h!==height){canvas.width=width=w;canvas.height=height=h;rgba=depth=null}
-  pose(clip,t)
-  const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),zscale=battle?Math.min(h/2.66,w/2.18):Math.min(h/2.64,w/2.46),cx=w*(battle?.46:.45),midY=h*(grounded?.514:battle?.525:.52)
+  pose(clip,t,guard,grounded)
+  const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),zscale=battle?Math.min(h/2.66,w/2.18):Math.min(h/2.64,w/2.46),cx=w*(battle?.46:.45),midY=h*(battle?.525-.011*grounded:.52)
   if(gpu){
    try{
     gpu.draw(ctx,w,h,Math.max(1,dpr*(battle?.88:1.18)),world,jmat,sy,cy,sp,cp,zscale,cx,midY)
@@ -296,7 +310,7 @@ function renderer(data,canvas,battle=false){
  }}
 }
 function getMoses143(){
- if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=151').catch(e=>{assetPromise=null;throw e})
+ if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=156').catch(e=>{assetPromise=null;throw e})
  return assetPromise
 }
 export async function lightActor(host,clipName,pace,reduced,ready,fail){
@@ -323,15 +337,16 @@ export async function lightActor(host,clipName,pace,reduced,ready,fail){
 // A single battle-sized surface per active fight. It draws only on mount,
  // resize, or its visible casting frames; there is no idle/battle background loop.
 export async function mosesBattleFactory144(){
- const [data,guard]=await Promise.all([getMoses143(),import('./mosesGuard155.js?v=155')]); const idle=guard.makeGuard155()
+ const [data,guard]=await Promise.all([getMoses143(),import('./mosesGuard155.js?v=156')]); const idle=guard.makeGuard155()
  return ()=>{
   const canvas=document.createElement('canvas');canvas.dataset.renderer144='skinned-glb'
   const render=renderer(data,canvas,true)
   let slot,raf=0,clip=idle,t=0,last=0,measured=0,sum=0,peak=0
   const paint=()=>{
    const before=performance.now()
-   // Guard and basic share the same planted camera; skill clips retain their own v154 framing.
-   if(!render.draw(clip,t,clip===idle?-1.20:-.64,clip===idle?.28:.115,clip===idle))return false
+   const e=clip===idle?0:saturate(Math.min(t/.31,(clip.end-t)/.43),0,1)
+   const blend=1-e*e*(3-2*e)
+   if(!render.draw(clip,t,-.64-.56*blend,.115+.165*blend,blend,clip===idle?null:idle))return false
    const elapsed=performance.now()-before;measured++;sum+=elapsed;peak=Math.max(peak,elapsed)
    canvas.dataset.frame144=t.toFixed(3);canvas.dataset.renderMean144=(sum/measured).toFixed(2);canvas.dataset.renderMax144=peak.toFixed(2);canvas.dataset.frames144=String(measured)
    return true

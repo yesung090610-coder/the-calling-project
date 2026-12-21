@@ -140,7 +140,10 @@ function partSea66(host,actor,target,c,pace){
   {clipPath:'inset(0 0)',opacity:1,offset:.238},{clipPath:'inset(0 100% 0 0)',opacity:0,offset:.32},{opacity:0}])
  const recoil=motion(target,[{offset:.791,filter:'brightness(1)',rotate:'0deg'},{offset:.81,filter:'brightness(3)',rotate:'12deg'},
   {offset:.85,filter:'brightness(1.8)',rotate:'12deg'},{offset:.96,filter:'brightness(1)',rotate:'0deg'}])
- const cast=motion(actor,[{rotate:'0deg'},{rotate:'-9deg',offset:.26},{rotate:'6deg',filter:'brightness(1.7)',offset:.33},{rotate:'0deg',filter:'brightness(1)',offset:.57}])
+ // The legacy sprite rocks about its center. The rig already articulates its
+ // spine and arms, so only the brightness cue applies to the active 3D actor.
+ const planted=actor.classList?.contains('mosesBattleReady144')||!!actor.tip143
+ const cast=motion(actor,[{rotate:'0deg'},{rotate:planted?'0deg':'-9deg',offset:.26},{rotate:planted?'0deg':'6deg',filter:'brightness(1.7)',offset:.33},{rotate:'0deg',filter:'brightness(1)',offset:.57}])
  let stop=()=>{}
  try{stop=surfSound66(pace)}catch{}
  const started=performance.now()
