@@ -21,7 +21,14 @@ function sides18(){
  const host=document.getElementById('sides18')
  if(!host)return
  const wrap=document.getElementById("wings18");wrap.setAttribute("aria-expanded",String(railOpen18));wrap.textContent=tab===8&&journey().fight?"파티 · 적 정보와 전투 기록":"상태 · 빠른 이동"
- const j=journey(),f=tab===8?j.fight:null,p=progression()
+ const j=journey(),f=tab===8?j.fight:null
+ // The cinematic battle rail is display:none while collapsed at all
+ // widths. Don't regenerate its separate SVG portraits and enemy art.
+ if(f&&!s.simple&&edenV84(f)&&!railOpen18){
+  if(host.firstChild)host.replaceChildren()
+  return
+ }
+ const p=progression()
  const slot=(image,name,detail,amount,max,tone='#81e8c2')=>`<div class="row18" style="--tone:${tone}">${image}<div><b>${name}</b><span>${detail}</span>${max?`<progress max="${max}" value="${amount}"></progress>`:''}</div></div>`
  const group=j.party.map(i=>{
   const hp=f?.field?.hp[i]
@@ -64,7 +71,8 @@ function sideTime18(){
 let railOpen18=false
 function toggleSides18(){
  railOpen18=!railOpen18
- document.getElementById('wings18').setAttribute('aria-expanded',String(railOpen18))
+ if(tab===8&&!s.simple&&edenV84(journey().fight))sides18()
+ else document.getElementById('wings18').setAttribute('aria-expanded',String(railOpen18))
 }
 let smithId=0
 function etch18(i,k,p,hue){

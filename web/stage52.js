@@ -10,7 +10,9 @@ function toggleStage52(button){
  perspective52=!perspective52
  board.classList.toggle('depthStage52',perspective52)
  const stage=board.querySelector('.duel')
- if(stage){
+ // The Eden garden already supplies the scenery; do not wrap it as a
+ // legacy plate or move the camera onto invisible elements.
+ if(stage&&!stage.querySelector('.garden122')){
   const plate=stage.querySelector('.stagePlate52')
   if(perspective52&&!plate){
    const background=stage.firstElementChild

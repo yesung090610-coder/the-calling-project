@@ -14,7 +14,9 @@ function pickTarget(k){
  if(!Number.isInteger(k)||k<0||!f?.field||!f.enemy||!f.hp||!canAim32(f,k)||document.querySelector('.arena[aria-busy="true"]'))return
  const last=document.activeElement,keyboard=edenV84(f)&&last?.matches?.('button:focus-visible'),inList=keyboard&&!!last.closest?.('.aim32')
  f.field.mark=k;manualAim38={fight:f,k}
- const y=window.scrollY;go(8);window.scrollTo(0,y)
+ const y=window.scrollY
+ if(typeof redrawEdenTurn146!=='function'||!redrawEdenTurn146(f))go(8)
+ if(window.scrollY!==y)window.scrollTo(0,y)
  if(keyboard)document.querySelector(inList?'.aim32 [data-aim32="'+k+'"]':'.duel [data-enemy="'+k+'"] button.aim17')?.focus?.({preventScroll:true})
  cue34(document.querySelector('.duel .foe'+k),'#ffc467',[440,660])
  cue34(document.querySelector('.aim32 [aria-pressed=true]'),'#ffe597',[])
@@ -77,6 +79,10 @@ function arena(){
  const f=journey().fight,end=!f.hp||!f.enemy
  const threat=frontTarget(f),escort=escortPower(f),scene=terrain56(f)
  const bgm=!end&&eden82(f)&&(exhibition56||s.simple)?bgmButton101('edenMusic101','','♪'):''
+ const hasGarden=!s.simple&&edenV84(f)&&fronts44(f)
+ // The illustrated garden covers the old sky completely. Its perspective
+ // plate, floor SVG, mist and generic weather are already display:none.
+ // Omit their markup rather than rebuilding invisible layers every turn.
  const stageDepth=typeof stageClass52==='function',title=!f.enemy?'VICTORY':!f.hp?'DEFEAT':fightName(f)
  return `<section style="--land:${sceneTone(f)}" class="arena stage17 bronze43 ${stageDepth?stageClass52():''} ${dungeon26(f)&&!f.turn?'entry26':''} ${isBoss(f)?'king24':''} ${secondPhase(f)?'secondPhase':''} ${fastMode?'accelerate':''} ${f.awake?'awakened':''}">
  <header class="head17">${s.simple?'':`<button class="home56" onclick="arenaExit56()" aria-label="예루살렘 로비">${icon20('back')}</button>`}<div><small>${exhibition56?'전장 체험':region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${exhibition56&&!end&&!eden82(f)?theatres56[scene][1]:title}</h2></div>
@@ -87,7 +93,7 @@ function arena(){
  ${isBoss(f)&&!edenV84(f)?bossBar27(f)+(end||eden82(f)?'':giant47(f)?giantCue47(f):telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="stage56" data-place="${theatres56[scene][0]}">
  <div class="duel crew25 ${edenV84(f)?'edenBoard85':''} ${edenSwarm83(f)?'edenSwarm83':''} ${eden82(f)&&!edenSwarm83(f)&&f.front44.wave===3?'edenFinal83':''} ${edenDusk96(f)?'edenDusk96':''} ${edenFinalSix108(f)?'edenFinalSix108':''} ${f.field.escorts.length>2?'line30':''} size${journey().party.length}">
- ${stageDepth?stageScenery52(f):bronzeSky43(f)}${frontVfx44(f)}${edenKit93(f)?'<i class="edenAmbient96" aria-hidden="true">'+edenRoots103()+'</i>':''}${s.simple?"":weather56(scene)}${partyField(f,end)}
+ ${hasGarden?'':stageDepth?stageScenery52(f):bronzeSky43(f)}${frontVfx44(f)}${edenKit93(f)?'<i class="edenAmbient96" aria-hidden="true">'+edenRoots103()+'</i>':''}${s.simple||hasGarden?"":weather56(scene)}${partyField(f,end)}
 
  ${dungeon26(f)&&!f.turn?'<aside class="intro26"><small>'+depths26[f.depth][1]+'</small><b>'+region(f)+'</b>'+fightName(f)+'</aside>':''}
  <strong>${end?'✦':`<span>지금 ${allies[chosenActor43(f)][0]} · 반격</span> ${metric('danger',forecast35(f))} <span>${threat==null?'':allies[threat][0]}</span>`}</strong>

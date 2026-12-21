@@ -335,7 +335,8 @@ function act(i,skill=false,pair=-1,moses=null){
   f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':'')
   if(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f))growPet()
  }
- go(8);turnEffects(f,move,plantExit,mosesWasStanding144)
+ if(typeof redrawEdenTurn146!=='function'||!redrawEdenTurn146(f))go(8)
+ turnEffects(f,move,plantExit,mosesWasStanding144)
 }
 
 function turnEffects(f,move,plantExit,mosesWasStanding144=false){
