@@ -44,6 +44,10 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
   picture(t);requestAnimationFrame(frame)
  }
  const svg=actor.querySelector('svg'),prop=svg?.querySelector('.held,.rivalProp40'),cloth=svg?.querySelector('.cape19')
+ if(key[0]==='5'&&svg?.classList?.contains('david133')){
+  scene.hand133=svg.querySelector('.fist133');scene.layer133=layer
+  drawArm133(svg,key,hit,end,pace)
+ }
  const dir=scene.b.x>=scene.a.x?1:-1,offset=hit/end
  const opts={duration:end/pace,easing:'linear'}
  const customPose=key[0]==='r'?identities52[key]?.pose:null
@@ -93,11 +97,13 @@ function davidFrame47(c,key,ms,hit,end){
  const {g,a,b,w,h,awake,marked}=c,heavy=key==='5c',low=key==='5a'
  const t=ms/end,release=hit*(heavy?.67:.56),impact=clamp45((ms-hit)/(end-hit))
  if(heavy&&marked&&b.head!=null)b.y=b.head
- const sx=a.x+w*.026,start=a.y-h*.13
+ if(c.hand133&&ms<hit)sling133(c,ms,release,key)
+ const [sx,start]=c.throw133||[a.x+w*.026,a.y-h*.13]
  const path=u=>[mix47(sx,b.x,u),mix47(start,b.y,u)-Math.sin(u*Math.PI)*h*(heavy?.25:.13)]
  if(ms<hit){
   const pre=clamp45(ms/release),size=heavy?26:low?11:19
   if(pre<1){
+   if(c.hand133)return
    const rot=pre*(heavy?17:10),points=Array.from({length:18},(_,i)=>{
     const v=rot-i*.16
     return [sx+Math.cos(v)*size*pre,start+Math.sin(v)*size*.58]

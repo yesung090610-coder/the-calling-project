@@ -86,6 +86,7 @@ function sigArt(i){
 }
 function figure(i,mini=false,awake=bondLevel(i)===4,preview=false,battle=false){
  awake=awake||!preview&&stars26(i)===6
+ if(i===5&&battle&&!mini&&!s.simple&&typeof david133==="function")return david133(awake)
  // Keep the original compact icons and David illustration in collection views.
  if(!s.simple&&(battle||!mini&&i!==5)&&typeof companionArt56==='function')return companionArt56(i,mini,awake,stars26(i))
  if(i===5)return davidPortrait52(mini,awake,stars26(i))
