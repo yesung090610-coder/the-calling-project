@@ -46,7 +46,7 @@ function rehearsal56(){
   const box=byId('skillRoom40')
   box.className='skillRoom40 mosesRoom45 showSea66'
   box.innerHTML='<div class="sample40 cover66"><button class="gold" id="skillTitle40" onclick="watchMoses45(1)">갈라진 홍해 · 재생</button></div><footer><button onclick="this.closest(\'dialog\').close()">전장 체험</button></footer>'
-  if(exhibition56[0]==='67')box.innerHTML=box.innerHTML.replace('watchMoses45(1)','watchMoses45(2,6)').replace('갈라진 홍해','우박과 불')+picker67()
+  if(exhibition56[0]==='67')box.innerHTML=box.innerHTML.replace('cover66','cover66 plague139').replace('watchMoses45(1)','watchMoses45(2,6)').replace('갈라진 홍해','우박과 불')+picker67()
   if(exhibition56[0]==='68')box.innerHTML=`<div class="sample40 cover66 king68"><nav><button class="gold" id="skillTitle40" onclick="watchTrio47(0,1)">생명을 택한 판결</button><button onclick="watchTrio47(0,0)">듣는 마음</button><button onclick="watchTrio47(0,2)">왕홀의 일격</button></nav></div><footer><button onclick="this.closest('dialog').close()">전장 체험</button></footer>`
   box.showModal()
  }

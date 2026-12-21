@@ -111,9 +111,9 @@ function signs67(host,actor,target,c,k,pace,timing){
  host.append(root)
  const tone=k===10?'#71ffb8':calamities45[k][1]
  const title=document.createElement('div')
- title.className='omen67';title.style.fontSize=Math.min(h*.123,w*.047)+'px'
+ title.className='cut66 moses139 '+(k===10?'serpent139':'plague139');title.style.fontSize=Math.min(h*.123,w*.047)+'px'
  title.style.setProperty('--aura',tone)
- title.innerHTML='<small>'+(k===10?'EXODUS　04':('EXODUS　·　'+['I','II','III','IV','V','VI','VII','VIII','IX','X'][k]))+'</small><b>'+(k===10?mosesName45(0,aw):calamities45[k][0])+'</b>'
+ title.innerHTML='<div><small>MOSES　✦　'+(k===10?'EXODUS 04':'열 가지 재앙 · '+(k+1))+'</small><strong>'+(k===10?mosesName45(0,aw):calamities45[k][0])+'</strong><span>'+(k===10?'출애굽기 4장':'출애굽기 7–12장')+'</span></div>'
  root.append(title)
  const cam=host.animate?.([{scale:'1'},{scale:'1.045',offset:.57},{scale:'1.092',offset:.714},{scale:'1.092',offset:.75},{scale:'1.04',translate:'-.65% .8%',offset:.79},{scale:'1.02',translate:'.42% -.5%',offset:.83},{scale:'1',translate:'0 0'}],{duration:hit*1.4/pace})
  const strike=target.animate?.([{offset:.713,filter:'brightness(1)'},{offset:.73,filter:'brightness(3)',rotate:'9deg'},{offset:.78,filter:'brightness(2)',rotate:'9deg'},{filter:'brightness(1)',rotate:'0deg'}],{duration:hit*1.4/pace})
@@ -134,7 +134,7 @@ function signs67(host,actor,target,c,k,pace,timing){
    root.remove();g.canvas.remove();cam?.cancel();strike?.cancel();stop?.();return
   }
   title.style.opacity=smooth45(t/.14)*(1-smooth45((t-.33)/.19))
-  title.style.translate=(smooth45(t/.22)*4-4)+'% 0'
+  title.style.clipPath='inset('+((1-smooth45(t/.13))*49)+'% '+(smooth45((t-.38)/.14)*100)+'% 0 0)'
   g.clearRect(0,0,w,h);g.save()
   const fade=1-smooth45((t-1.04)/.33),grow=smooth45((t-.17)/.56),rush=smooth45((t-.73)/.27)
   g.globalAlpha=fade

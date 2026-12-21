@@ -50,3 +50,14 @@
  #app .stage56 .mosesBtns45 .action45{padding:2px;min-height:33px;line-height:1.1;font-size:12px}
  #app .stage56 .mosesBtns45 .action45 small{font-size:10px}
 }
+.sea66 .cut66.moses139,#skillRoom40 .sample40.cover66{
+ background:linear-gradient(90deg,transparent 35%,#04101c66 60%,#03091899),var(--scene139,url(moses139.webp)) 26% 38%/cover no-repeat,#081626;
+}
+.sea66 .moses139.serpent139{--scene139:url(serpent139.webp)}
+.sea66 .moses139.plague139{--scene139:url(plague139.webp)}
+.sea66 .moses139>div{width:44%;text-wrap:balance}
+.sea66 .moses139 span:before{margin:.42em auto;background:linear-gradient(90deg,transparent,var(--aura,#90eeff),transparent)}
+@media(max-width:600px){
+ #app .duel>.sea66 .moses139 :is(small,span),#skillRoom40 .sea66 .moses139 :is(small,span){font-size:max(.36em,9px);letter-spacing:.03em}
+}
+#skillRoom40 .sample40.cover66.plague139{--scene139:url(plague139.webp)}

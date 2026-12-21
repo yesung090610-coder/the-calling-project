@@ -120,7 +120,7 @@ function partSea66(host,actor,target,c,pace){
  const gpu=low?null:(ocean66??=surface66())
  const root=document.createElement('div');root.className='sea66'
  root.setAttribute('aria-hidden','true')
- const cut=document.createElement('div');cut.className='cut66'
+ const cut=document.createElement('div');cut.className='cut66 moses139'
  cut.style.fontSize=Math.min(w*.052,h*.16)+'px'
  cut.innerHTML='<div><small>MOSES　·　EXODUS 14</small><strong>'+(aw?'바다의 심판':'갈라진 홍해')+'</strong><span>모세　✦　출애굽기 14:21</span></div>'
  if(gpu){

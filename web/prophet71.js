@@ -7,6 +7,8 @@ function prophet71(awake){
   <path d="M55 47Q29 46 22 71T1 111L19 109 10 119Q44 118 63 104L78 52Z" fill="#76152c"/>
   <path d="M47 53Q33 63 27 83T7 108Q28 103 39 83L24 110Q42 105 54 79" fill="#c82932" stroke="none"/>
   <g class="ink81" stroke="none"><path d="M13 103Q34 80 31 67Q33 88 13 103M22 112L42 88 34 107Z" fill="#f35639"/><path d="M36 105L49 73 41 93 29 105Z" fill="#451633"/></g>
+  <path d="M43 57Q32 67 28 90L12 107Q32 101 41 83L30 109Q48 101 52 76Z" fill="#550e2a" stroke="none"/>
+  <path d="M37 71Q29 101 9 109M21 115Q43 108 48 93" fill="none" stroke="#ff884b" stroke-width="1"/>
   <path d="M4 110L19 107M16 116Q34 114 48 106" stroke="#ffc875" fill="none"/>
  </g>
  <g class="trailLeg56"><path d="M37 89L57 91 44 121 49 128Q33 133 22 128L32 115Z" fill="#492836"/><path d="M33 113L44 117M27 122L37 126" stroke="#da9750"/></g>
@@ -30,6 +32,13 @@ function prophet71(awake){
   </g>
   <path d="M39 43Q23 49 26 65L43 69 65 58 80 69 86 53Q73 42 39 43Z" fill="#bb2532"/>
   <path d="M27 62L41 66 61 55 80 66" stroke="#ffc76b" fill="none"/>
+  <g stroke="#ffcf69" stroke-width="1" fill="#9b2832">
+   <path d="M27 59Q42 67 60 52M29 64Q46 72 61 58" fill="none"/>
+   <path d="M30 60l3-2 3 4-4 1zM38 62l3-3 3 3-3 3zM46 61l2-4 4 1-2 4z" fill="#ffe6a0"/>
+   <circle cx="37" cy="55" r="6" fill="#a3551f"/><path d="M37 50l4 5-4 5-4-5Z" fill="${accent}"/>
+   <path d="M37 51l-2 4h2Z" fill="#fff" stroke="none"/>
+   <path d="M44 91l3 4-5 3-1-4ZM72 90l4 3-1 5-4-4ZM33 110l3-2 2 4-3 2ZM76 110l3-3 2 4-3 2Z" fill="#ffdb86"/>
+  </g>
   <g class="leadArm56">
    <path d="M74 53Q85 48 89 60L92 69 102 61 108 79 88 86Q76 83 72 67Z" fill="#fae6bd"/>
    <path d="M90 65L96 82 105 78 100 60Z" fill="#215269" stroke="#ffc065"/>
@@ -38,6 +47,9 @@ function prophet71(awake){
     <path d="M101 123L105 39Q91 26 102 15L110 13" fill="none" stroke="#ffd16a" stroke-width="2.5"/>
     <path d="M98 37L112 36 109 45 101 45Z" fill="#ffc653"/>
     <path d="M109 18L115 26 109 34 104 27Z" fill="${accent}" stroke="#fff2b8"/>
+    <path d="M109 18L109 27 104 27Z" fill="#e0ffff" stroke="none"/>
+    <path d="M109 27L115 26 109 34Z" fill="#047891" stroke="none"/>
+    <path d="M98 38L110 41 101 44M101 85L107 82M101 109L106 105M102 119L105 115" stroke="#ffde79" stroke-width="1.35" fill="none"/>
     <circle class="spark71" cx="109" cy="26" r="8" stroke="${accent}" fill="none"/>
     <path d="M100 51L109 49M100 55L109 53M99 93L107 91M99 97L107 95" stroke="#ffce7b"/>
    </g><path d="M97 65Q98 57 103 61L110 60Q115 64 111 72L106 76 98 74Z" fill="#e99b66"/>
@@ -65,6 +77,11 @@ function prophet71(awake){
    <path d="M35 32L29 25 39 20Q33 12 48 10L44 4 58 6Q79 0 89 20L76 15 81 22 64 16 67 21 53 18 47 32 46 23Z" fill="#ede9df"/>
    <path d="M36 19Q46 9 64 10M46 16Q61 7 77 13M28 44L38 37" stroke="#fffbdc" stroke-width="3" fill="none"/>
    <g class="ink81" stroke="none"><path d="M39 19Q48 11 57 11L46 17 57 15 48 20Z M58 7Q77 5 83 16L75 12 76 15Z M32 49L43 41 36 51Z" fill="#b6a6b2"/><path d="M54 10L65 6 72 9 65 8Z M27 48L39 39 32 47Z" fill="#fffdf1"/></g>
+   <g stroke="none">
+    <path d="M51 15Q27 22 12 13Q17 22 35 26L16 32Q33 34 43 28L25 44Q46 35 51 15" fill="#b2a2a7" stroke="#422a36" stroke-width="1.2"/>
+    <path d="M15 16Q25 26 48 17Q34 28 15 16M20 31Q39 28 43 24Q37 32 20 31M33 39L44 28 42 33Z" fill="#fff3db"/>
+    <path d="M47 15Q67 1 83 16Q69 8 62 13L66 9Z M55 51Q63 55 63 62L59 56ZM69 51Q76 55 79 64L74 58Z" fill="#fffef6"/>
+   </g>
    <path d="M37 22Q56 12 82 20L82 23Q64 17 38 26Z" fill="#cc873b" stroke="#784028" stroke-width="1"/>
    <path d="M65 19L70 13 75 20 70 25Z" stroke="#ffdb78" fill="${accent}"/>
   </g>
