@@ -320,6 +320,13 @@ function renderer(data,canvas,battle=false){
   ctx.putImageData(rgba,0,0);return true
  },get butt(){return butt},get staffVisible(){return visibleStaff}}
 }
+// Baked animation inputs are Float32, while an authored effect clock ends
+// on an integral millisecond. Snap only that numerical sliver to the same
+// terminal sample so the model does not keep repainting after contact.
+function mappedClipMs143(ms,end,clock){
+ const whole=Math.round(end)
+ return clock&&Math.abs(end-whole)<.001&&ms>=whole?end:Math.min(end,ms)
+}
 const groundedKeys171=name=>name==='Moses_Staff'?[840,1840]:name==='Moses_Sea'?[1080]:[]
 function getMoses143(){
  if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=171').catch(e=>{assetPromise=null;throw e})
@@ -331,7 +338,7 @@ export async function lightActor(host,clipName,pace,reduced,ready,fail,clock=nul
  const canvas=document.createElement('canvas');canvas.className='mosesGL143';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','모세 3D 모형, 좌우 방향키나 드래그로 회전');canvas.tabIndex=0;host.append(canvas)
  const render=renderer(data,canvas),start=performance.now();let yaw=-.64,pitch=.115,id=0,last=-Infinity,t=0,dirty=true,closed=false,grounded=0
  const keys=groundedKeys171(clipName)
- function draw(ms){if(closed||!canvas.isConnected)return;const next=reduced?0:Math.min(clip.end,(clock?clock.clipMs(ms-start):(ms-start)*pace)/1000),change=next!==t
+ function draw(ms){if(closed||!canvas.isConnected)return;const next=reduced?0:mappedClipMs143(clock?clock.clipMs(ms-start):(ms-start)*pace,clip.end*1000,clock)/1000,change=next!==t
   const key=keys[grounded];const mark=key&&next*1000>=key;
   if((dirty||change)&&(mark||next===clip.end||ms-last>1000/30-1)){try{
    t=mark?key/1000:next;if(render.draw(clip,t,yaw,pitch)){
@@ -401,7 +408,7 @@ export async function mosesBattleFactory144(){
      }
      if(document.hidden){reset();return}
      played+=saturate(now-previous,0,70);previous=now
-     const elapsed=Math.min(end,opt.clock?opt.clock.clipMs(opt.paused?played:now-start):(opt.paused?played:now-start)*pace)
+     const elapsed=mappedClipMs143(opt.clock?opt.clock.clipMs(opt.paused?played:now-start):(opt.paused?played:now-start)*pace,end,opt.clock)
      // Show the keyed contact once if a 2× frame steps over it, without increasing the frame budget.
      const cross=(opt.basic||name==='Moses_Plague'||name==='Moses_Staff'&&!opt.assist)&&!contactDrawn&&elapsed>=opt.impact
      const staffKey=keys[handover158]&&elapsed>=keys[handover158]?keys[handover158++]:0
