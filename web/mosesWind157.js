@@ -3,7 +3,7 @@
 const mosesFlights157=new WeakMap(),mosesRelease157=220;
 const boundWind157=(x,l,h)=>Math.min(h,Math.max(l,x));
 function mosesWindEligible157(f){
- return f?.mode==='story'&&f.chapter===0&&f.edenStage106===1;
+ return (typeof mosesBattleEnabled144!=='undefined'&&mosesBattleEnabled144.has(f))||f?.mode==='story'&&f.chapter===0&&f.edenStage106===1;
 }
 function mosesWindImpact157(f){return mosesFlights157.get(f)?.contact?.pace||0}
 function stopMosesWind157(f){

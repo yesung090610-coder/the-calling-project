@@ -9,7 +9,7 @@ const ailDefs46={
  quarry47:['약점 표식',3,0,0,false,0,'#ffd894'],
  decree47:['판결',2,0,18,true,0,'#f2c2e8'],
  counsel47:['책망',2,0,25,false,0,'#eadac1'],
- bite:['출혈',3,2,0,false,0,'#ffb0ad'],
+ bite:['중독',3,2,0,false,0,'#acfa77'],
  soak:['젖음',1,0,0,false,20,'#abe8ff'],
  taint:['탁혈',2,0,20,false,0,'#ffb3b9'],
  scatter:['진형 붕괴',1,0,35,false,0,'#acf0a6'],

@@ -52,7 +52,15 @@ function snakeFloor158(stage,actor,target,opts={}){
  // Keep both ends registered to the projected prop. The front of the
  // colour change travels down the body, then reverses during recall.
  const count=28;
- svg.innerHTML=`<g class="snakeSkin158">
+ svg.innerHTML=`<g class="biteCut160" opacity="0">
+ <image href="serpent139.webp" width="640" height="164" preserveAspectRatio="xMidYMid slice"/>
+ <path d="M316 0H640V164H268Z" fill="#081a20" opacity=".82"/>
+ <path d="M316 0L268 164" stroke="#cbe499" stroke-width="2"/>
+ <g text-anchor="middle" font-family="system-ui" font-weight="800" fill="#ccf3a3">
+ <text x="464" y="45" font-size="16" letter-spacing="3">모세 · 출애굽기 4장</text>
+ <text x="464" y="100" font-size="43" fill="#fff7d4">지팡이의 뱀</text>
+ <text x="464" y="134" font-size="17">중독 · 3턴</text></g></g>
+ <g class="snakeSkin158">
  <path class="ground" fill="none" stroke="#261918" stroke-linecap="round" opacity=".36"/>
  <g class="links">${'<path stroke-linecap="round" fill="none"/>'.repeat(count)}</g>
  <path class="glint" fill="none" stroke="#ffea92" stroke-dasharray="3 4" opacity=".85"/>
@@ -115,6 +123,13 @@ function snakeFloor158(stage,actor,target,opts={}){
   if(t===last){if(++frozen===50&&!arrived){opts.fallback?.();gone();return}}else{last=t;frozen=0}
   const w=stage.clientWidth,h=stage.clientHeight;
   const view='0 0 '+w+' '+h;if(svg.getAttribute('viewBox')!==view)svg.setAttribute('viewBox',view);
+  // The cast clock also controls the cut. Finish before release at 430 ms.
+  const cut=get('biteCut160')
+  if(cutEnabled160&&t<.43){
+   const show=ease(t/.065)*(1-ease((t-.34)/.09)),scale=Math.min(w/640,h*.60/164)
+   set(cut,'transform','translate('+((w-scale*640)/2-(1-show)*w*.1)+' '+(h*.46-82*scale)+') scale('+scale+')')
+   set(cut,'opacity',show)
+  }else set(cut,'opacity',0)
   const dust=get('dust'),puff=lim((t-.84)/.22);
   dust.style.opacity=String(t>=.84?1-puff:0);
   if(t>=.84&&t<1.84){
@@ -138,4 +153,47 @@ function snakeFloor158(stage,actor,target,opts={}){
   raf=requestAnimationFrame(tick);
  }
  raf=requestAnimationFrame(tick);return gone;
+}
+
+// Store the cinematic preference separately from the campaign and its save data.
+let cutEnabled160=true
+try{cutEnabled160=localStorage.getItem('calling:cuts160')!=='off'}catch{}
+function syncCuts160(){
+ if(typeof document!=='undefined')document.documentElement?.classList.toggle('cutsOff160',!cutEnabled160)
+}
+syncCuts160()
+function cutButton160(){
+ return '<button type="button" class="cutToggle160" aria-label="스킬 컷신" aria-pressed="'+cutEnabled160+'" onclick="toggleCuts160(this)">컷신 '+(cutEnabled160?'켬':'끔')+'</button>'
+}
+function toggleCuts160(button){
+ cutEnabled160=!cutEnabled160
+ syncCuts160()
+ button.textContent='컷신 '+(cutEnabled160?'켬':'끔')
+ button.setAttribute('aria-pressed',String(cutEnabled160))
+ try{localStorage.setItem('calling:cuts160',cutEnabled160?'on':'off')}catch{}
+}
+
+function mosesImpact160(stage,foe,kind,pace,later){
+ const r=foe.getBoundingClientRect()
+ const [x,y]=stagePoint158(stage,{x:r.left+r.width*.5,y:r.top+r.height*(kind===0?.84:.61)})
+ const root=document.createElement('div')
+ root.setAttribute('aria-hidden','true')
+ root.className='mosesContact160'
+ root.style.left=x+'px';root.style.top=y+'px'
+ stage.append(root)
+ const bite=kind===0,sea=kind===1,plague=kind===2
+ const radius=Math.max(22,Math.min(76,r.height*.53)),duration=(sea?520:plague?445:bite?365:320)
+ const colors=bite?['#ccff72','#63cf83']:sea?['#b5faff','#fff']:plague?['#ffd065','#ff8658']:['#d3fff1','#fff']
+ for(let j=0;j<12;j++){
+  const bit=document.createElement('i'),a=j*Math.PI/6,d=radius*(.65+(j%3)*.25)
+  root.append(bit)
+  bit.style.cssText='background:'+colors[j%2]+';height:'+(bite?5:sea?10:plague?15:7)+'px'
+  const dx=Math.cos(a)*d,dy=sea?-Math.abs(Math.sin(a))*d*1.6:bite?-d*.85+Math.sin(a)*d*.45:Math.sin(a)*d
+  bit.animate?.([{opacity:0,transform:'scale(.2)'},{opacity:1,offset:.15},{opacity:.85,offset:.55,transform:'translate('+dx*.8+'px,'+dy+'px) rotate('+(a*57+90)+'deg)'},{opacity:0,transform:'translate('+dx+'px,'+(dy+(sea?d:8))+'px) scale(.1)'}],{duration:duration/pace,fill:'both'})
+ }
+ if(bite){
+  const art=foe.querySelector('svg.traveler,svg.edenArt82')
+  art?.animate?.([{translate:'0 0'},{translate:'4px -3px',filter:'brightness(1.65) saturate(.5)',offset:.2},{translate:'-2px 0',offset:.52},{translate:'0 0'}],{duration:240/pace})
+ }
+ later(duration+25,()=>root.remove())
 }

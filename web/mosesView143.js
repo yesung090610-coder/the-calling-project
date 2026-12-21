@@ -1,19 +1,8 @@
-// Opt-in only, retained while this Moses preview is open. No game/save writes.
 const MosesRigReady143=false // Only the Worker build may enable a validated, licensed real GLB.
 const clipsMoses143=['Moses_Staff','Moses_Sea','Moses_Plague']
-function modeMoses143(box){
- return !!(MosesRigReady143&&box.open&&box.moses3d143===true&&String(box.className).includes('mosesRoom45'))
-}
-function switchMoses143(enabled,k,p,a){
- if(!MosesRigReady143)return
- const box=byId('skillRoom40')
- box.moses3d143=enabled
- watchMoses45(k,p,a)
-}
-function choicesMoses143(on,k,p,a){
- if(!MosesRigReady143)return ''
- const args=[k,k===2?p:'null',!!a].join(',')
- return '<div class="views143" role="group" aria-label="모세 캐릭터 표현"><button type="button" aria-pressed="'+!on+'" onclick="switchMoses143(false,'+args+')">기존 2D</button><button type="button" aria-pressed="'+on+'" onclick="switchMoses143(true,'+args+')">3D 모세</button>'+ (on?'<small role="status" class="viewStatus143">3D 모세를 불러오는 중…</small><small class="credit143" hidden>3D 모델: <a href="https://www.meshy.ai/" target="_blank" rel="noopener noreferrer">Meshy</a>로 생성 · 게임용으로 수정</small>':'')+'</div>'
+function modeMoses143(){return MosesRigReady143}
+function choicesMoses143(on){
+ return on?'<div class="views143"><small role="status" class="viewStatus143">3D 모세를 불러오는 중…</small><small class="credit143" hidden>3D 모델: <a href="https://www.meshy.ai/" target="_blank" rel="noopener noreferrer">Meshy</a>로 생성 · 게임용으로 수정</small></div>':''
 }
 function mountMoses143(box,stage,actor,kind,pace,reduced,launch){
  const generation=(box.generation143||0)+1;box.generation143=generation
@@ -24,7 +13,6 @@ function mountMoses143(box,stage,actor,kind,pace,reduced,launch){
  function fallback(){
   if(!live()||failed)return
   failed=true;clearTimeout(limit);box.moses3d143=false
-  const buttons=box.querySelectorAll('.views143 button');buttons[0]?.setAttribute('aria-pressed','true');buttons[1]?.setAttribute('aria-pressed','false')
   lite?.dispose();actor.tip143=null;actor.cue158=null;stage.classList.remove('modelReady143','mosesView143');const credit=box.querySelector('.credit143');if(credit)credit.hidden=true
   say('3D를 표시할 수 없어 기존 2D로 재생했어.')
   if(!started){started=true;launch()}

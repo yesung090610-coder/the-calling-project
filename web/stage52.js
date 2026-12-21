@@ -91,10 +91,10 @@ function cameraStage52(stage,focus,impact,pace,reduced,opt={}){
  }
 }
 const waves80=new WeakMap()
-function contact80(stage,actor,target,pace,{final,burst,critical,skill,sea}){
+function contact80(stage,actor,target,pace,{final,burst,critical,skill,sea,mosesHit}){
  if(!target||!stage.isConnected)return
- const power=final?1:sea||burst?.88:critical?.73:skill?.52:.2
- const stop=final?90:sea||burst?75:critical?55:0
+ const power=final?1:mosesHit==="plague"?.96:mosesHit==="bite"?.66:mosesHit==="wind"?.39:sea||burst?.88:critical?.73:skill?.52:.2
+ const stop=final?90:mosesHit==="plague"?85:mosesHit==="bite"?65:mosesHit==="wind"?45:sea||burst?75:critical?55:0
  // Only pause live combatant tracks. Simulation, RAF spells and input keep their clocks.
  if(stop){
   const live=[]

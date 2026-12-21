@@ -3,3 +3,9 @@
  pointer-events:none;z-index:6;display:block;
 }
 .snakeSkin158,.staffRecall158 {opacity:0}
+.cutsOff160 :is(.cut66,.cut57,.biteCut160){display:none!important}
+#app .mosesBattleTool144 button[hidden]{display:none!important}
+#app .fightTools button.cutToggle160{white-space:nowrap;padding-inline:6px;font-size:12px}
+#app .fightTools button.cutToggle160[aria-pressed=true]{color:#ffe1a4;border-color:#bca268}
+#app .duel>.mosesContact160{position:absolute;z-index:9;pointer-events:none;width:0;height:0;overflow:visible}
+#app .duel>.mosesContact160>i{position:absolute;width:3px;border-radius:80% 20% 70% 30%;box-shadow:0 0 4px #ffffda94}

@@ -455,7 +455,8 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0,sn
   else if(v.entering||move.edenCut||move.stopped)edenLife93(edenRig,'stagger',pace);
   for(const k of Object.keys(v.procs))flash(linkFlash(+k,v.procs[k],pace),'[data-flash="'+k+'"]',850)
   const critical=!!v.name?.includes('CRIT')
-  if(!reduced&&damage&&!switched)contact80(stage,actor,foe,pace,{final:win,burst,critical,skill,sea:mKind===1})
+  if(!reduced&&damage&&!switched)contact80(stage,actor,foe,pace,{final:win,burst,critical,skill,sea:mKind===1,mosesHit:windPace157?'wind':mKind===0?'bite':mKind===2?'plague':null})
+  if(!reduced&&!switched&&typeof mosesImpact160==='function'&&(windPace157||mKind!=null)&&v.hits?.some(h=>!h.ail46&&h.k===mark&&h.damage))mosesImpact160(stage,foe,windPace157?-1:mKind,pace,later)
   if(windPace157&&!reduced&&typeof burstMosesWind158==='function')burstMosesWind158(stage,foe,pace,later);
   if(!reduced&&critical)number(foe,'CRITICAL','#fff6b7')
   if(mKind!=null)mosesSound45(mKind,v.plague45)

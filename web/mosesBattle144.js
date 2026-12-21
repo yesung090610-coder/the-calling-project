@@ -1,10 +1,9 @@
-// Presentation-only pilot. No battle flags are stored in journey(), saves or combat math.
+// Presentation only. No battle flags are stored in journey(), saves or combat math.
 const mosesBattleEnabled144=new WeakSet(),mosesBattleMode146=new WeakMap()
 const mosesBattleClips144=['Moses_Staff','Moses_Sea','Moses_Plague']
 let mosesBattleLoad144,mosesBattleFactory144,mosesBattleActive144,mosesModuleRetry146=0
 function mosesEligible144(f){
- return typeof MosesRigReady143!=='undefined'&&MosesRigReady143&&(!exhibition56||exhibition56[0]==='82'&&new URLSearchParams(location.search).get('meadow')==='1')&&
-  f?.mode==='story'&&f.chapter===0&&f.edenStage106===1&&journey().party.includes(13)
+ return typeof MosesRigReady143!=='undefined'&&MosesRigReady143&&!!f&&journey().party.includes(13)
 }
 function mosesModeView146(f){
  const q=mosesBattleMode146.get(f),on=mosesBattleEnabled144.has(f)
@@ -15,18 +14,18 @@ function mosesModeView146(f){
  }
  if(q?.failure)return ['failed','3D 다시 시도',q.failure]
  if(on)return ['active','3D 모세 · 켜짐',matchMedia('(prefers-reduced-motion: reduce)').matches?'3D 모세 사용 중 · 모션 줄이기':'3D 모세 사용 중']
- return ['off','3D 모세 · 체험','이 전투만 · 기본 2D']
+ return ['loading','','3D 모세를 불러오는 중…']
 }
 function mosesBattleToggle144(f,end){
  if(end||!mosesEligible144(f)||!f.field?.hp[13])return ''
  const [mode,label,status]=mosesModeView146(f)
- return '<div class="mosesBattleTool144" data-mode146="'+mode+'"><button type="button" class="mosesBattleToggle144" aria-pressed="'+mosesBattleEnabled144.has(f)+'" aria-describedby="mosesBattleStatus144" onclick="toggleMosesBattle144(this)">'+label+'</button><small id="mosesBattleStatus144" role="status" aria-live="polite">'+status+'</small><a class="mosesBattleCredit144" href="https://www.meshy.ai/" target="_blank" rel="noopener noreferrer" '+(mode==='active'?'':'hidden')+'>모형: Meshy</a></div>'
+ return '<div class="mosesBattleTool144" data-mode146="'+mode+'"><button type="button" class="mosesBattleToggle144" '+(mode==="failed"?"":"hidden")+' aria-pressed="'+mosesBattleEnabled144.has(f)+'" aria-describedby="mosesBattleStatus144" onclick="toggleMosesBattle144(this)">'+label+'</button><small id="mosesBattleStatus144" role="status" aria-live="polite">'+status+'</small><a class="mosesBattleCredit144" href="https://www.meshy.ai/" target="_blank" rel="noopener noreferrer" '+(mode==='active'?'':'hidden')+'>모형: Meshy</a></div>'
 }
 function refreshMosesMode146(f,board=document.querySelector('.arena')){
  const button=board?.querySelector('.mosesBattleToggle144');if(!button?.isConnected)return
  const [mode,label,status]=mosesModeView146(f),bar=button.parentElement
  button.setAttribute('aria-pressed',String(mosesBattleEnabled144.has(f)))
- if(button.textContent!==label)button.textContent=label
+ button.hidden=mode!=="failed";if(button.textContent!==label)button.textContent=label
  bar.dataset.mode146=mode
  const note=bar.querySelector('small'),credit=bar.querySelector('a')
  if(note&&note.textContent!==status)note.textContent=status
@@ -111,6 +110,11 @@ function advanceMosesMode146(f,board=document.querySelector('.arena')){
 }
 function syncMosesBattle144(f,duringTurn=false){
  const board=document.querySelector('.arena')
+ if(f&&mosesEligible144(f)&&f.field?.hp?.[13]>0&&f.hp&&f.enemy&&battleCurrent105(f)&&!mosesBattleMode146.has(f)){
+  mosesBattleMode146.set(f,{want:true,ticket:null,failure:''})
+  advanceMosesMode146(f,board)
+  return
+ }
  if(!f||!mosesEligible144(f)||!mosesBattleEnabled144.has(f)||!battleCurrent105(f)){unmountMoses146();return}
  const actor=board?.querySelector('.duel [data-unit="13"]'),sprite=actor?.querySelector('svg.traveler')
  if(!actor||!sprite||!duringTurn&&!(typeof snakeContact158==='function'&&snakeContact158(f))&&(!f.hp||!f.enemy||!(f.field.hp[13]>0))){unmountMoses146();return}
