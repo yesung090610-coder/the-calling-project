@@ -359,13 +359,106 @@ function drawJudgment165(host,actor,c,plan){
    const [x,y]=P[3],side=a+(i%2?-1:1)*.84
    return {P,B:[[x,y],[x+u*.024*Math.cos(side),y+u*.024*Math.sin(side)],[x+u*.061*Math.cos(side+.25),y+u*.061*Math.sin(side+.25)]],delay:(i%3)*.09+rand(i+190)*.10}
   })
-  return {orb,planes,cracks}
+  // Exodus 12:22–23: the lintel and both jambs are marked. The oil lamp,
+  // red moon and rift are visual motifs, not part of the account of this sign.
+  const [door,p]=make(low?96:152,low?112:176)
+  p.scale(door.width/88,door.height/100)
+  const panel=(pts,color)=>{
+   p.beginPath();for(const pt of pts)p.lineTo(...pt);p.closePath();p.fillStyle=color;p.fill()
+  }
+  const brush=(pts,color,width)=>{
+   p.beginPath();for(const pt of pts)p.lineTo(...pt);p.strokeStyle=color;p.lineWidth=width;p.stroke()
+  }
+  const stone=p.createLinearGradient(4,0,81,94)
+  stone.addColorStop(0,'#694952');stone.addColorStop(.5,'#8a6055');stone.addColorStop(1,'#47313a')
+  panel([[4,22],[20,13],[66,12],[81,20],[83,91],[5,91]],stone)
+  panel([[5,22],[21,23],[20,89],[5,91]],'#50323f')
+  panel([[65,18],[81,20],[83,91],[67,89]],'#533641')
+  for(let i=0;i<18;i++){
+   const right=i%2,x=right?66+rand(i+129)*11:7+rand(i+83)*13,y=28+rand(i+201)*54
+   brush([[x,y],[x+2.2+rand(i+177)*5,y-.55]],i%3?'#33283971':'#d3916f4e',.64)
+  }
+  panel([[19,19],[66,18],[64,87],[21,87]],'#1b1420')
+  const wood=p.createLinearGradient(27,70,64,31)
+  wood.addColorStop(0,'#7a482d');wood.addColorStop(.44,'#342029');wood.addColorStop(1,'#16101b')
+  panel([[27,28],[57,28],[56,87],[28,87]],wood)
+  for(let i=0;i<5;i++){
+   const x=30+i*5;brush([[x,29],[x+.6,57],[x-.5,86]],i%2?'#af6f443d':'#0e0b1663',.82)
+  }
+  panel([[13,87],[66,87],[77,91],[14,93],[5,91]],'#896153')
+  panel([[18,92],[71,91],[82,94],[11,96]],'#47303b')
+  panel([[13,17],[25,15],[25,87],[14,89]],'#b28269')
+  panel([[57,17],[69,19],[69,89],[58,87]],'#9d6e5d')
+  panel([[13,14],[68,13],[72,24],[12,25]],'#bc8c70')
+  brush([[13,14],[41,13],[68,13]],'#edb6869c',1.4)
+  brush([[15,25],[15,86]],'#e3a88675',1.0)
+  brush([[67,25],[67,86]],'#402a3a88',1.45)
+  const [unmarked,plain]=make(door.width,door.height)
+  plain.drawImage(door,0,0)
+  for(const pts of [[[19,20],[32,19.2],[45,20.1],[55,18.9],[64,20]],[[19,29],[20.6,40],[18.8,49],[19.8,58]],[[63,29],[62.1,38],[63.1,46],[62.5,56]]]){
+   brush(pts,'#481724',4.8);brush(pts,'#8a2c32',2.65)
+  }
+  brush([[17,35],[16.5,42]],'#77333b',1.35)
+  brush([[64.5,43],[64.3,49]],'#662433',1.4)
+  return {orb,planes,cracks,door,unmarked}
  })():null
+ function nightFront(t){return 1.23-1.44*ease((t-460)/1230)}
+ function passOver(t){
+  // One broad, soft-edged diagonal wash. No silhouette, mirror axis or body.
+  const x=w*nightFront(t),a=ease((t-430)/420)*(1-ease((t-1930)/940))
+  if(a<=0)return
+  const drift=Math.min(h*.19,w*.12),feather=w*.22
+  const shade=g.createLinearGradient(x-feather, h*.48+drift,x+feather,h*.48-drift)
+  shade.addColorStop(0,'#10091a00');shade.addColorStop(.33,'#10091a17');shade.addColorStop(.53,'#10091a94')
+  shade.addColorStop(.76,'#140a1ba3');shade.addColorStop(1,'#1f0d2280')
+  g.save();g.globalAlpha*=a;g.fillStyle=shade;g.fillRect(0,0,w,h);g.restore()
+  if(plan.mist?.naturalWidth){
+   g.save();g.globalAlpha*=a*(low?.06:.095)
+   g.drawImage(plan.mist,x-w*.17,h*.54,w*.73,h*.20)
+   g.restore()
+  }
+ }
+ function markedDoor(t,scale=1){
+  const q=ease((t-410)/280)
+  if(q<=0)return
+  const H=Math.min(h*.49,u*.64)*scale,W=H*.88,X=w*.449-W*.50-.013*w*ease((t-320)/1700),Y=h*.984-H
+  g.save();g.globalAlpha*=q
+  const sill=g.createRadialGradient(X+W*.48,Y+H*.88,0,X+W*.48,Y+H*.88,W*.62)
+  sill.addColorStop(0,'#221320ca');sill.addColorStop(1,'#22132000')
+  g.save();g.translate(X+W*.48,Y+H*.88);g.scale(1,.29);g.translate(-X-W*.48,-Y-H*.88)
+  g.fillStyle=sill;g.fillRect(X-W*.18,Y+H*.23,W*1.3,H*1.27);g.restore()
+  g.drawImage(nightDetail.door,X,Y,W,H)
+  lamp(X+W*.417,Y+H*.69,H,t)
+  g.restore()
+ }
+ function lamp(lx,ly,H,t){
+  const flame=H*(.019+.002*Math.sin(t/93)+.001*Math.sin(t/41))
+  glow(lx,ly,H*.147,'#ffa35694')
+  g.beginPath();g.moveTo(lx-flame*.49,ly+flame*.55)
+  g.quadraticCurveTo(lx-flame*.53,ly,lx+flame*.24,ly-flame*1.2)
+  g.quadraticCurveTo(lx+flame*.8,ly+flame*.20,lx+flame*.46,ly+flame*.56)
+  g.fillStyle='#ffdf95';g.fill()
+  line(lx-flame*.8,ly+flame*.71,lx+flame*.8,ly+flame*.71,'#b8764b',Math.max(.8,flame*.29))
+ }
+ function unmarkedThreshold(t,ground){
+  // A game cue at the chosen target's existing contact point; not a second hit.
+  const reveal=ease((t-1670)/280)*(1-ease((t-2730)/670))
+  if(reveal<=0)return
+  const out=ease((t-2030)/145),H=u*.182,W=H*.88,X=bx-W*.50,Y=ground-H*.927
+  g.save();g.globalAlpha*=reveal*.91
+  g.drawImage(nightDetail.unmarked,X,Y,W,H)
+  if(out<1){g.save();g.globalAlpha*=1-out;lamp(X+W*.417,Y+H*.69,H,t);g.restore()}
+  if(out>0){
+   g.save();g.translate(bx,ground-H*.28);g.scale(1,.55);g.globalAlpha*=out*.79
+   glow(0,0,H*.68,'#120b1ae8');g.restore()
+  }
+  g.restore()
+ }
  function roofline(t,opening){
   // Translucent set dressing only: dissolve it well before the combat floor cue.
   const fade=1-ease((t-1740)/730)
   if(fade<=0)return
-  const pan=ease((t-320)/2020),sweep=1.12-1.46*ease((t-670)/1570)
+  const pan=ease((t-320)/2020),sweep=nightFront(t)
   for(let z=0;z<2;z++){
    const {tile,lights}=nightDetail.planes[z],W=w*(z?1.12:1.07),H=h*(z?.29:.275)
    const X=-(W-w)*(.18+(z?.60:.36)*pan),Y=h*(z?.715:.595)
@@ -422,7 +515,7 @@ function drawJudgment165(host,actor,c,plan){
  }
  function midnight(t,d,opening=false){
   const mx=w*.632,my=h*.238,r=u*.153
-  const descent=ease((t-850)/1850),release=ease(d/540)
+  const release=ease(d/540)
   g.save()
   if(!opening)g.globalAlpha*=ease((t-950)/540)
   const night=g.createLinearGradient(0,0,0,h)
@@ -432,35 +525,13 @@ function drawJudgment165(host,actor,c,plan){
   glow(mx,my,r*3.6,'#f93b20ea')
   g.drawImage(nightDetail.orb,mx-r,my-r,r*2,r*2)
   roofline(t,opening)
-  // Two trailing banks of shadow fold across the moon, then descend toward the mark.
-  const cx=mx+(bx-mx)*descent,cy=my+r*.38+(by-my-r*.38)*descent
-  const span=w*(.14+.35*Math.sin(descent*Math.PI))*(1-.72*ease((t-2660)/580))
-  g.globalAlpha*=1-ease((t-2610)/440)
-  g.translate(cx,cy)
-  // A soft, offset penumbra moves first; the dense central fold stays readable.
-  g.save();g.translate(-u*.032,u*.062);g.scale(1,.36)
-  glow(0,0,Math.max(u*.17,span*.84),'#1b061c94');g.restore()
-  for(const sign of [-1,1]){
-   g.save();g.scale(sign,1)
-   for(let j=0;j<(low?9:17);j++){
-    const q=j/(low?9:17),length=span*(1-.64*q),lift=u*(.23-.52*q+.04*Math.sin(t/340+j*.3))
-    g.fillStyle=j%3?'#0f061acc':'#21091ecc'
-    g.beginPath();g.moveTo(-2,0)
-    g.bezierCurveTo(length*.23,-u*.25,length*.62,-lift*.4,length,-lift)
-    g.bezierCurveTo(length*.63,-lift*.24+u*.1,length*.21,-u*.14,0,u*.16);g.fill()
-    if(j===1||!low&&j===6){
-     g.save();g.globalAlpha*=.54
-     g.beginPath();g.moveTo(length*.17,-u*.10)
-     g.bezierCurveTo(length*.39,-u*.19,length*.62,-lift*.46,length*.94,-lift*.94)
-     g.strokeStyle=j===1?'#a45e606f':'#6e465970';g.lineWidth=Math.max(.65,u*.004);g.stroke();g.restore()
-    }
-    if(plan.mist?.naturalWidth&&j%3===0){
-     g.save();g.globalAlpha*=.21;g.drawImage(plan.mist,length*.44,-lift*.7-u*.12,length*.6,u*.26);g.restore()
-    }
-   }
-   g.restore()
+  passOver(t)
+  if(opening)markedDoor(t)
+  else if(cut&&t>1360&&t<2120){
+   // Leave the sheltered light low in the set for a beat as the arena returns.
+   g.save();g.globalAlpha*=.65*ease((t-1360)/360)*(1-ease((t-1790)/330))
+   markedDoor(t,1-.30*ease((t-1520)/420));g.restore()
   }
-  glow(0,0,u*.24,'#080416ff')
   g.restore()
   for(let i=0;i<(low?14:44);i++){
    const q=(t/1950+rand(i))%1,x=w*rand(i+8)+u*.06*Math.sin(i+6*q),y=h*(1-q)
@@ -468,6 +539,7 @@ function drawJudgment165(host,actor,c,plan){
   }
   if(!opening){
    const ground=Math.min(h*.92,by+u*.108)
+   unmarkedThreshold(t,ground)
    fault(t,d,ground)
    if(d>=0){
     const climb=ease(d/480),flash=1-ease(d/320)
