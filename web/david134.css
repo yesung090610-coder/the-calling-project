@@ -1,0 +1,21 @@
+#app .unit17>svg.david133{animation:none;rotate:none;translate:none}
+.david133 .stance134{transform-origin:135px 430px}
+.david133 .torso134,.david133 .breath134{transform-origin:168px 179px}
+.david133 .stride134{transform-origin:209px 271px}
+.david133 .ankle134{transform-origin:245px 332px}
+.david133 .cape134{transform-origin:114px 113px}
+.david133 .curl134{transform-origin:166px 39px}
+.david133 .strap133{transform-origin:99px 244px}
+#app .duel .unit17.down17.await134{opacity:1;filter:none}
+#app .unit17.down17:not(.await134) .david133 .stance134{transform:rotate(-33deg) scaleY(.56)}
+#app .unit17.down17:not(.await134) .david133 .torso134{transform:rotate(21deg)}
+@media(prefers-reduced-motion:no-preference){
+ .unit17:not(.down17) .breath134{animation:inhale134 3.1s ease-in-out infinite}
+ .unit17:not(.down17) .curl134{animation:hair134 2.15s ease-in-out -.4s infinite}
+ .unit17:not(.down17) .cape134{animation:breeze134 3.8s ease-in-out -.7s infinite}
+ .unit17:not(.down17) .strap133{animation:sway134 2.8s ease-in-out infinite alternate}
+ @keyframes inhale134{50%{transform:scale(1.005,1.014)}}
+ @keyframes hair134{42%{transform:rotate(1.8deg)}78%{transform:rotate(-1deg)}}
+ @keyframes breeze134{32%{transform:rotate(3deg) skewY(-2deg)}73%{transform:rotate(-2deg)}}
+ @keyframes sway134{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+}

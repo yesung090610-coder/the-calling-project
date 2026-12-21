@@ -511,6 +511,7 @@ function turnEffects(f,move,plantExit){
   if(win||!f.hp)announceOutcome39(f)
  };
  const enemyKey=move.giant47&&!move.stopped?'g'+move.giant47:null
+ const reaction134=!reduced&&!win&&!switched?incoming134(stage,v):null
  const response=artKey?timing47[artKey][1]-90:impact+(skill?610:435)
  const edenDuration=edenV84(f)&&edenSwarm83(f)&&!move.stopped?edenContact101(f,move)+440:edenKit93(f)&&!move.edenCut&&!move.stopped&&edenFilm95[move.edenPattern84]?edenFilm95[move.edenPattern84].reduce((a,b)=>a+b)+120:0;
  if(!win&&!switched)later(response,()=>{
@@ -539,7 +540,8 @@ function turnEffects(f,move,plantExit){
    burst34(target,'#82e5ff')
    number(target,'◆ '+v.absorbed,'#96ebff',-32)
   }
-  if(!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})
+  if(reaction134)reaction134(pace)
+  if(!(reaction134&&exposed===5)&&!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})
   })
  })
  if(!waitForPhaseTitle)later(Math.max(switched&&f.summary.wave43===3&&edenKit93(f)?impact+1820:0,impact+(win?980:move.special?1970:1430),!win&&!switched?response+(enemyKey?timing47[enemyKey][1]+80:Math.max(900,edenDuration,v.entering&&edenKit93(f)?1880:0)):0,artKey?timing47[artKey][1]:0),settleTurn)
