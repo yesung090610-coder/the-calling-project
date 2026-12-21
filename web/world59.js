@@ -73,6 +73,27 @@ function launch59(start='shop'){
  }
  function sprite(i,x,y,size){
   // External PNG references cannot load inside a data-URL SVG. Draw the same atlas directly.
+  if(i===13&&!s.simple&&typeof pose140!=='undefined'){
+   const url='/prophet140.webp'
+   if(!cache.has(url)){
+    const img=new Image();cache.set(url,img);img.onload=()=>{if(screen.isConnected)paint()};img.src=url
+   }
+   const img=cache.get(url)
+   if(!img.naturalWidth)return
+   c.save();c.translate(x,y);c.scale(size/140,size/140);c.translate(-61,-70)
+   for(const [name,pose] of Object.entries(pose140)){
+    c.save()
+    for(const [,op,values] of pose.matchAll(/(translate|rotate|scale)\(([^)]+)\)/g)){
+     const [a,b]=values.split(' ').map(Number)
+     if(op==='rotate')c.rotate(a*Math.PI/180)
+     else if(op==='translate')c.translate(a,b)
+     else c.scale(a,b??a)
+    }
+    c.clip(new Path2D('M'+parts140[name]+'Z'))
+    c.drawImage(img,0,0);c.restore()
+   }
+   c.restore();return
+  }
   if(i===5&&!s.simple){
    const url='/david133.png'
    if(!cache.has(url)){

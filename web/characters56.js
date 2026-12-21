@@ -251,7 +251,7 @@ const companionArt56=(() => {
   const forged=signatureRank(i)>0,ascended=!!exalt27(i)
   const key=[i,mini,awake,star,ascended,forged].join('/')
   const slot=2*i+Number(mini)
-  if(memo[slot]?.key===key)return memo[slot].html
+  if((i!==13||mini)&&memo[slot]?.key===key)return memo[slot].html
   const c=allies[i][7],sig=signatures[i][0]
   const mantle=awake&&!mini?mantle19(i,c)+aura40(i):''
   const halo=star===6&&!mini?halo27(i):''
