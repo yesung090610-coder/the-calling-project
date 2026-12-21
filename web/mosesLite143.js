@@ -226,13 +226,13 @@ function renderer(data,canvas,battle=false){
   for(const i of g.scenes[g.scene||0].nodes)walk(i,null)
   for(let i=0;i<skin.joints.length;i++)mul(jmat[i],world[skin.joints[i]],iby[i])
  }
- return {dispose,get tip(){return tip},draw(clip,t,yaw,pitch){
+ return {dispose,get tip(){return tip},draw(clip,t,yaw,pitch,grounded=false){
   const cssw=canvas.clientWidth,cssh=canvas.clientHeight;if(!cssw||!cssh)return false
   const dpr=gpu?(battle?Math.min(2,Math.max(1.5,devicePixelRatio),330/cssw,340/cssh):Math.min(2,Math.max(1.5,devicePixelRatio),640/cssw,720/cssh)):battle?Math.min(1.65,Math.max(1.4,devicePixelRatio||1),185/cssw,190/cssh):Math.min(1.45,devicePixelRatio||1,360/cssw,440/cssh)
   const w=Math.max(2,Math.round(cssw*dpr)),h=Math.max(2,Math.round(cssh*dpr))
   if(w!==width||h!==height){canvas.width=width=w;canvas.height=height=h;rgba=depth=null}
   pose(clip,t)
-  const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),zscale=battle?Math.min(h/2.66,w/2.18):Math.min(h/2.64,w/2.46),cx=w*(battle?.46:.45),midY=h*(battle?.525:.52)
+  const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),zscale=battle?Math.min(h/2.66,w/2.18):Math.min(h/2.64,w/2.46),cx=w*(battle?.46:.45),midY=h*(grounded?.514:battle?.525:.52)
   if(gpu){
    try{
     gpu.draw(ctx,w,h,Math.max(1,dpr*(battle?.88:1.18)),world,jmat,sy,cy,sp,cp,zscale,cx,midY)
@@ -323,14 +323,15 @@ export async function lightActor(host,clipName,pace,reduced,ready,fail){
 // A single battle-sized surface per active fight. It draws only on mount,
  // resize, or its visible casting frames; there is no idle/battle background loop.
 export async function mosesBattleFactory144(){
- const data=await getMoses143(),idle=data.clips.Moses_Staff
+ const [data,guard]=await Promise.all([getMoses143(),import('./mosesGuard155.js?v=155')]); const idle=guard.makeGuard155()
  return ()=>{
   const canvas=document.createElement('canvas');canvas.dataset.renderer144='skinned-glb'
-  const render=renderer(data,canvas,true),yaw=-.64,pitch=.115
+  const render=renderer(data,canvas,true)
   let slot,raf=0,clip=idle,t=0,last=0,measured=0,sum=0,peak=0
   const paint=()=>{
    const before=performance.now()
-   if(!render.draw(clip,t,yaw,pitch))return false
+   // Guard and basic share the same planted camera; skill clips retain their own v154 framing.
+   if(!render.draw(clip,t,clip===idle?-1.20:-.64,clip===idle?.28:.115,clip===idle))return false
    const elapsed=performance.now()-before;measured++;sum+=elapsed;peak=Math.max(peak,elapsed)
    canvas.dataset.frame144=t.toFixed(3);canvas.dataset.renderMean144=(sum/measured).toFixed(2);canvas.dataset.renderMax144=peak.toFixed(2);canvas.dataset.frames144=String(measured)
    return true
@@ -345,15 +346,19 @@ export async function mosesBattleFactory144(){
    mount(host){reset();slot?.remove();slot=host;slot.append(canvas);document.removeEventListener('visibilitychange',visible);document.addEventListener('visibilitychange',visible)},
    redraw:paint,
    play(name,pace,opt){
-    reset();clip=data.clips[name];canvas.dataset.clip144=opt.basic?'basic':opt.assist?'assist':name;canvas.dataset.pace144=String(pace);canvas.dataset.impact144=String(opt.impact)
+    reset();clip=opt.basic?idle:data.clips[name];canvas.dataset.clip144=opt.basic?'basic':opt.assist?'assist':name;canvas.dataset.pace144=String(pace);canvas.dataset.impact144=String(opt.impact)
     const start=performance.now(),end=opt.basic||opt.assist?opt.impact+(opt.basic?210:380):clip.end*1000
+    let contactDrawn=false
     last=start-40
     function frame(now){
      raf=0;if(!canvas.isConnected||document.hidden){reset();return}
      const elapsed=Math.min(end,(now-start)*pace)
-     if(now-last>=1000/30-1||elapsed>=end){
+     // Show the keyed contact once if a 2× frame steps over it, without increasing the frame budget.
+     const cross=opt.basic&&!contactDrawn&&elapsed>=opt.impact
+     if(now-last>=1000/30-1||elapsed>=end||cross){
       last=now
-      t=opt.basic||opt.assist?(elapsed<=opt.impact?1.58*saturate(elapsed/opt.impact,0,1):1.58+(clip.end-1.58)*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):elapsed/1000
+      if(cross)contactDrawn=true
+      t=opt.basic?(cross?.175:elapsed<=opt.impact?.175*saturate(elapsed/opt.impact,0,1):.175+.210*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):opt.assist?(elapsed<=opt.impact?1.58*saturate(elapsed/opt.impact,0,1):1.58+(clip.end-1.58)*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):elapsed/1000
       try{paint()}catch{reset();opt.fail?.();return}
      }
      if(elapsed<end)raf=requestAnimationFrame(frame)

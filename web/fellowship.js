@@ -430,7 +430,9 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false){
  }
  if(!reduced&&mKind==null&&typeof poseHero56==='function')poseHero56(actor,i,impact,pace,{skill,burst,assist:!damage})
  if(!reduced&&!artKey&&mKind==null&&typeof launchImpact56==='function')launchImpact56(stage,actor,aim,{i,hit:impact,pace,skill,awake:burst,support:!damage,win})
- if(!skill&&!reduced&&!artKey){swing27(actor,foe,i,pace,false,impact);impact19(stage,actor,foe,pace,win,true,impact)}
+ if(!skill&&!reduced&&!artKey){swing27(actor,foe,i,pace,false,impact);
+  // The skinned Moses transfers weight around two planted feet. Do not also slide his DOM wrapper to the enemy.
+  if(!(i===13&&actor.classList?.contains('mosesBattleReady144')))impact19(stage,actor,foe,pace,win,true,impact)}
  later(lead,()=>{
   if(duo&&!reduced)strike27(stage,v.pair,pace)
   if(skill&&mKind==null&&!artKey){
