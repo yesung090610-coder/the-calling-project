@@ -90,7 +90,10 @@ function score67(k,hit,pace){
  if([1,2,3,7].includes(k))for(let i=0;i<13;i++)sweep(.27+i*.054,root*(1+i%3),k===1?65:root*1.6,.22,.014,'sawtooth')
  else if(k===6||k===10)for(let i=0;i<7;i++)sweep(.52+i*.067,1600+i*110,83,.25,.028,'triangle')
  else for(let i=0;i<4;i++)sweep(.22+i*.16,root*[1,1.5,2,3][i],root*2,.78,.046)
- sweep(1,145,32,.62,.19)
+ sweep(1,k===10?420:145,k===10?68:32,k===10?.18:.62,k===8?.07:.16)
+ if(k===6)for(let j=0;j<3;j++)sweep(.93+j*.05,690+j*230,116,.16,.04,'triangle')
+ if(k===9)sweep(.86,294,293,.83,.062)
+ if(k===10)sweep(.74,2200,590,.39,.018,'sawtooth')
  return ()=>out.disconnect()
 }
 
@@ -123,6 +126,7 @@ function signs67(host,actor,target,c,k,pace,timing){
  function ring(x,y,r,color,width){
   g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.strokeStyle=color;g.lineWidth=width;g.stroke()
  }
+ const gem=actor.querySelector?.(".spark71")
  const start=performance.now()
  function frame(now){
   const ms=(now-start)*pace,t=ms/hit
@@ -136,14 +140,23 @@ function signs67(host,actor,target,c,k,pace,timing){
   g.globalAlpha=fade
   if(gpu)gpu.draw(t,bx/w,by/h,aw,k)
   else{g.fillStyle='#03091db5';g.fillRect(0,0,w,h)}
+  let sx=ax,sy=ay
+  if(gem){
+   const r=gem.getBoundingClientRect(),box=g.canvas.getBoundingClientRect()
+   if(box.width&&box.height&&r.width){
+    sx=(r.left+r.width/2-box.left)*w/box.width
+    sy=(r.top+r.height/2-box.top)*h/box.height
+    mistM45(g,sx,sy,h*.14*grow*(1-rush),tone)
+   }
+  }
   const ready=beasts67?.naturalWidth>0
   if(!ready||(!gpu&&[0,5,6,8,9].includes(k))){
    if(k===10)snakeDraw45(c,t*.41)
    else calamityDraw45(c,t*.55,k)
   }else if(k===10){
-   const size=h*(.36+.1*rush)*grow,x=ax+(bx-ax-size*.31)*rush,y=ay-h*.24*grow+(by-ay+h*.26)*rush
+   const size=h*(.36+.1*rush)*grow,x=sx+(bx-sx-size*.31)*rush,y=sy-h*.14*grow+(by-sy+h*.16)*rush
    for(let i=65;i>=0;i--){
-    const u=i/65,px=x-size*.12-u*(x-ax)+Math.sin(u*10+t*8)*size*.19*u,py=y+size*.31+(ay-y)*u+Math.sin(u*5)*size*.18
+    const u=i/65,px=x-size*.12-u*(x-sx)+Math.sin(u*10+t*8)*size*.19*u*(1-u),py=y+size*.31*(1-u)+(sy-y)*u+Math.sin(u*5)*size*.18
     const r=size*(.101-.072*u)
     ellipseM45(g,px,py,r,r,i%5?'#065040':'#d7ae43')
     ellipseM45(g,px-r*.28,py-r*.41,r*.45,r*.23,'#8beaa883')
@@ -177,11 +190,7 @@ function signs67(host,actor,target,c,k,pace,timing){
   if(k===9){ring(bx,by,h*.34,'#ffe89c',2);ring(bx,by,h*.36,'#ffd580',1)}
   if(t>=1){
    const u=clamp45((t-1)*2.9)
-   ring(bx,by,h*u*.82,'#ffefcc',1+6*(1-u))
-   for(let i=0;i<64;i++){
-    const a=i*2.4,r=h*u*(.18+rng45(i,5))
-    lineM45(g,[[bx+r*.79*Math.cos(a),by+r*.79*Math.sin(a)],[bx+r*Math.cos(a),by+r*Math.sin(a)]],i%3?tone:'#fff3ce',1+i%3)
-   }
+   verdict138(c,k,u,tone,low)
   }
   g.restore();requestAnimationFrame(frame)
  }
@@ -190,4 +199,33 @@ function signs67(host,actor,target,c,k,pace,timing){
 function picker67(kind,k){
  return '<div class="pick67">'+['지팡이의 뱀','갈라진 홍해',...calamities45.map(row=>row[0])].map((name,i)=>
   '<button style="--gem:'+(i<2?['#69dbc4','#76cfff'][i]:calamities45[i-2][1])+'" aria-pressed="'+(i<2?kind===i:kind===2&&k===i-2)+'" onclick="watchMoses45('+(i<2?i:'2,'+(i-2))+')">'+(i<2?'':(i-1)+' ')+name+'</button>').join('')+'</div>'
+}
+function verdict138(c,k,p,tone,low){
+ const {g,h,bx,by}=c,R=h*.37,e=1-(1-p)**3
+ g.save();g.translate(bx,by);g.globalAlpha*=1-p
+ const oval=(x,y,a,b,color,width)=>{
+  g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);g.strokeStyle=color;g.lineWidth=width;g.stroke()
+ }
+ if(k===10){
+  for(const s of [-1,1])lineM45(g,[[s*R*.22,-R*.4],[s*R*.13,R*.18*e],[s*R*.1,R*.23*e]],'#fff7c3',4*(1-p))
+  mistM45(g,0,0,R*.63,'#72ffaa')
+ }else if(k===8){
+  g.globalCompositeOperation='source-over'
+  ellipseM45(g,0,0,R*(1-e),R*(1-e),'#09051e')
+  oval(0,0,R*(1-e),R*(1-e),'#dfccff',2)
+ }else if(k===9){
+  for(const s of [-1,1])lineM45(g,[[s*R*.3*(1-e),-h],[0,0],[s*R*.06,h]],'#fff2bb',R*.085*(1-p))
+  mistM45(g,0,0,R,'#ffbc64')
+ }else for(let i=0;i<(low?12:24);i++){
+  const a=i*2.4,v=rng45(i,17),x=Math.cos(a)*R*e,y=Math.sin(a)*R*e
+  if(k===0)ellipseM45(g,x*1.4,y*.5-R*p*(1-p)*2,2+v*4,3+v*6,'#dd2445')
+  if(k===1&&i<5)oval(Math.cos(a)*R*.66,v*R*.46,R*e*.55,R*e*.12,'#aaffba',2)
+  if(k===2)lineM45(g,[[x*.22,y*.22],[x*v,y*v]],tone,1.2)
+  if(k===3)ellipseM45(g,Math.sin(a+e*3)*R*v,y*.7,3,1.5,'#d4ff91')
+  if(k===4&&i<7)mistM45(g,x*.92,-v*R*e,R*.38,'#dbb4888a')
+  if(k===5&&i<9)oval(x*.57,y*.57,R*v*.21,R*v*.21,'#ff7979',2)
+  if(k===6)lineM45(g,[[x*.58,y*.58],[x,y+R*p*p]],i%2?'#d3ffff':'#ff922d',2+v*4)
+  if(k===7)lineM45(g,[[x-R*e,y],[x-R*e+R*.27,y-R*.08]],'#ffdd86',2.5)
+ }
+ g.restore()
 }

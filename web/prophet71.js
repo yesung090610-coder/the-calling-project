@@ -73,13 +73,15 @@ function prophet71(awake){
 function staff71(actor,kind,hit,pace){
  const rig=actor.querySelector?.('.prophet71')
  if(!rig)return
- const angle=[22,-19,12][kind]
+ const angle=[38,-19,12][kind],raise=[-18,-47,-36][kind],beat=[.72,.46,.63][kind]
+ const jewel=rig.querySelector('.spark71')
+ jewel?.animate?.([{opacity:0},{opacity:1,strokeWidth:4,offset:beat},{opacity:.3,offset:.8},{opacity:1,strokeWidth:1}],{duration:hit/pace})
  const timing={duration:(hit+510)/pace}
  for(const [name,prep,release] of [
   ['body56','translate(-3px,3px) rotate(-5deg)','translateX(3px) rotate(4deg)'],
-  ['leadArm56','rotate(-31deg)','rotate(8deg)'],
+  ['leadArm56','rotate('+raise+'deg)','rotate(8deg)'],
   ['elbow71','translateY(-6px)','translateY(3px)'],
-  ['rod71','rotate(26deg)','rotate('+angle+'deg)'],
+  ['rod71','rotate('+[9,35,24][kind]+'deg)','rotate('+angle+'deg)'],
   ['backArm56','rotate(18deg)','rotate(47deg)'],
   ['head56','rotate(-9deg)','rotate(6deg)'],
   ['mantle71','rotate(9deg)','rotate(24deg)'],
@@ -87,6 +89,6 @@ function staff71(actor,kind,hit,pace){
   ['plantLeg56','rotate(-4deg)','rotate(-9deg)']
  ]){
   const cue=hit/(hit+510)
-  rig.querySelector('.'+name)?.animate?.([{transform:'none'},{transform:prep,offset:cue*.52},{transform:prep,offset:cue*.84,easing:'ease-in'},{transform:release,offset:cue},{transform:release,offset:cue+.025},{transform:'none'}],timing)
+  rig.querySelector('.'+name)?.animate?.([{transform:'none'},{transform:prep,offset:cue*(beat-.16)},{transform:prep,offset:cue*beat,easing:'ease-in'},{transform:release,offset:cue*(kind===1?.80:.96)},{transform:release,offset:cue+.025},{transform:'none'}],timing)
  }
 }

@@ -156,6 +156,7 @@ function partSea66(host,actor,target,c,pace){
    seaDraw45(c,clamp45((t-.72)/2.7));g.restore()
   }
   g.save();g.globalCompositeOperation='lighter'
+  g.restore();breakers138(c,t,low);g.save();g.globalCompositeOperation="lighter"
   const age=t-2.85
   for(let i=0;i<(low?65:255);i++){
    const spark=t<1.15,hit=age>=0
@@ -174,4 +175,41 @@ function partSea66(host,actor,target,c,pace){
   g.restore();requestAnimationFrame(tick)
  }
  requestAnimationFrame(tick)
+}
+// Two curling wave fronts converge on the selected enemy at the damage frame.
+function breakers138(c,t,low){
+ const {g,w,h,bx,by}=c
+ if(t<.96||t>3.36)return
+ const lift=smooth45((t-.96)/.9),rush=smooth45((t-2.22)/.63),age=clamp45((t-2.85)/.51)
+ const x=w*.5+(bx-w*.5)*rush,y=h*.73+(by-h*.73)*rush
+ for(const side of [-1,1]){
+  g.save();g.translate(x,y);g.scale(side,1)
+  const gap=w*.31*lift*(1-rush),H=Math.min(h*.57,y*.94)*lift*(1-.94*rush)
+  g.globalAlpha=lift*(1-age)*.84
+  const water=g.createLinearGradient(0,-H-1,0,h*.2)
+  water.addColorStop(0,'#ecffff');water.addColorStop(.13,'#40daec');water.addColorStop(.55,'#1264a6ab');water.addColorStop(1,'#002b6122')
+  const n=low?16:36
+  g.save();g.globalAlpha*=1-smooth45((t-2.76)/.16)
+  for(let j=0;j<3&&age<.15;j++){
+   const edge=[]
+   for(let i=0;i<=n;i++){
+    const u=i/n,r=Math.sin(u*15-t*6+j)*.025+Math.sin(u*39+t*7)*.017
+    edge.push([gap*(.75+.32*u)+w*(.045*j+.27*u*u-.095*Math.sin(u*3.14)*rush)*(1-rush),-H*(.36+.69*u+r-j*.085)])
+   }
+   g.beginPath();for(const p of edge)g.lineTo(...p)
+   g.lineTo(w,h);g.lineTo(gap*.86,h*.34);g.closePath();g.fillStyle=water;g.fill()
+   lineM45(g,edge,'#c4ffff',1.6+j*.4)
+   for(let i=1;i<n;i+=2){
+    const [a,b]=edge[i],u=(t*1.4+rng45(i,j+1))%1
+    lineM45(g,[[a,b],[a+u*6,b+H*u*u*.52]],'#9efbff73',1.3)
+    ellipseM45(g,a-u*13,b-52*u*(1-u),2,1.4,'#ffffffcb')
+   }
+  }
+  g.restore()
+  if(age>0)for(let i=0;i<(low?10:23);i++){
+   const v=rng45(i,8),a=h*age*(.1+.65*v),b=h*age*(.92*age-.35-rng45(i,9))
+   lineM45(g,[[a*.84,b*.84],[a,b]],'#dcffff',1+4*(1-age))
+  }
+  g.restore()
+ }
 }
