@@ -322,7 +322,7 @@ function renderer(data,canvas,battle=false){
 }
 const groundedKeys171=name=>name==='Moses_Staff'?[840,1840]:name==='Moses_Sea'?[1080]:[]
 function getMoses143(){
- if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=158').catch(e=>{assetPromise=null;throw e})
+ if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=171').catch(e=>{assetPromise=null;throw e})
  return assetPromise
 }
 export async function lightActor(host,clipName,pace,reduced,ready,fail,clock=null){
@@ -356,7 +356,7 @@ export async function lightActor(host,clipName,pace,reduced,ready,fail,clock=nul
 // A single battle-sized surface per active fight. It draws only on mount,
  // resize, or its visible casting frames; there is no idle/battle background loop.
 export async function mosesBattleFactory144(){
- const [data,guard]=await Promise.all([getMoses143(),import('./mosesGuard155.js?v=156')]); const idle=guard.makeGuard155()
+ const [data,guard]=await Promise.all([getMoses143(),import('./mosesGuard155.js?v=171')]); const idle=guard.makeGuard155()
  return ()=>{
   const canvas=document.createElement('canvas');canvas.dataset.renderer144='skinned-glb'
   const render=renderer(data,canvas,true)

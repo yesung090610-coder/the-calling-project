@@ -16,8 +16,10 @@ const draws=[],s=vm.createContext({document:{createElement:()=>canvas,hidden:fal
  performance:{now:()=>0},requestAnimationFrame:f=>{frames.push(f);return frames.length},cancelAnimationFrame(){},
  saturate:(a,l,h)=>Math.max(l,Math.min(h,a)),loadRig:()=>Promise.resolve({clips:{Moses_Staff:{end:2},Moses_Plague:{end:3}}}),
  loadGuard:()=>Promise.resolve({makeGuard155:()=>({end:2})}),renderer:()=>({draw:(clip,t)=>{draws.push(t);return true},dispose(){}})})
-const src=code('mosesLite143.js').slice(code('mosesLite143.js').indexOf('export async function mosesBattleFactory144'))
- .replace('export async function','async function').replace('getMoses143(),import(\'./mosesGuard155.js?v=156\')','loadRig(),loadGuard()')
+const lite=code('mosesLite143.js'),key=lite.slice(lite.indexOf('const groundedKeys171='),lite.indexOf('function getMoses143()'))
+assert.ok(key.startsWith('const groundedKeys171='))
+const src=key+'\n'+lite.slice(lite.indexOf('export async function mosesBattleFactory144'))
+ .replace('export async function','async function').replace(/getMoses143\(\),import\('\.\/mosesGuard155\.js\?v=\d+'\)/,'loadRig(),loadGuard()')
 vm.runInContext(src,s)
 ;(async()=>{
  const create=await s.mosesBattleFactory144(),a=create(),slot=()=>({append(){},remove(){}});
