@@ -60,7 +60,7 @@ function watchMoses45(kind=0,plague=null,awake=false){
  box.className='skillRoom40 mosesRoom45 showSea66'
  box.style.setProperty('--spell','#ae8057');box.style.setProperty('--rim40','#ffe2ba')
  box.innerHTML=`<header><div><small>모세 스킬 시연 · 재화 소모 없음</small><h2 id="skillTitle40">${name}</h2><p>${note}</p><small>${ref}</small></div><button onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
- <div class="sample40 mosesSample45"><div class="sampleActor40">${figure(13,false,awake,true)}</div><div class="sampleTarget40">${warrior(0)}</div></div>
+ <div class="sample40 mosesSample45"><div class="sampleActor40">${previewActor136(13,awake)}</div><div class="sampleTarget40">${warrior(0)}</div></div>
  <div role="status" class="demoResult45">${kind===2?'재앙 결과: '+calamities45[plague][0]+' · '+calamityNote46(plague):mosesName45(kind,awake)}</div>
  <footer> <button onclick="watchMoses45(${kind},${kind===2?plague:'null'},${awake})">다시 재생</button>${kind===2?'<button onclick="watchMoses45(2)">다른 재앙 뽑기</button>':`<button onclick="watchMoses45(${kind},null,${!awake})">${awake?'기본':'각성'} 보기</button>`}</footer>
  ${picker67(kind,plague)}`

@@ -147,7 +147,7 @@ function act(i,skill=false,pair=-1,moses=null){
  const rosterK=skill&&!duo&&rosterKits51[i]?(moses??0):null
  const rosterKit=rosterK==null?null:rosterKits51[i][rosterK]
  const identity=rosterKit?identity52(i,rosterK):null
- const artKey=rosterKit?rosterKey51(i,rosterK):stories47[i]&&!duo&&(!skill||kit!=null)?(i===14?'d':String(i))+(!skill?"a":kit?"c":"b"):null
+ const artKey=rosterKit?rosterKey51(i,rosterK):stories47[i]&&!duo&&(!skill||kit!=null)?storyKey136(i,skill?kit:2):null
  const mKind=i===moses45&&skill&&!duo?(moses??1):null
  const ultimate=mKind===2
  if(skill&&(ultimate?!exodusReady45(f)||sealed(f):!full25(f,i)||(rosterKit?!canRoster51(f,i,rosterK):sealed(f)&&!duo)))return

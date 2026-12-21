@@ -248,16 +248,16 @@ function stageAudio47(key,awake=false){
 }
 function watchTrio47(i,k=0,awake=false){
  const boss=i===-1,enemyKeys=['gjab','gsweep','gbreaker','ggap']
- const basic=i===0&&k===2
+ const basic=!!stories47[i]&&k===2
  if(!basic&&(boss?!enemyKeys[k]:!artAct47(i,k)))return
- const a=stories47[i],key=basic?'0a':boss?enemyKeys[k]:(i===14?'d':String(i))+(k?'c':'b')
+ const a=stories47[i],key=boss?enemyKeys[k]:storyKey136(i,k)
  const dialog=byId('skillRoom40'),title=stageNames47[key],pace=fastMode?2:1,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const roster=boss?enemyKeys.map(q=>stageNames47[q]):a.kit.map(([q])=>q)
- if(i===0)roster.push(stageNames47['0a'])
+ if(!boss)roster.push(stageNames47[storyKey136(i,2)])
  dialog.className='skillRoom40 trioView47'+(i===0||heroes69.includes(i)?' showSea66':'')
  dialog.style.setProperty('--spell',boss?'#b76d55':a.tone);dialog.style.setProperty('--rim40','#ffe0b3')
  dialog.innerHTML=`<header><div><small>전용 연출 미리보기 · 재화 소모 없음</small><h2 id="skillTitle40">${boss?'골리앗':allies[i][0]} · ${title}</h2><p>${boss?'강공격 뒤 잠깐 노출되는 약점은 게임 각색이야.':basic?'평타':a.kit[k][1]}</p></div><button onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
- <div class="sample40"><div class="sampleActor40">${figure(boss?5:i,false,awake,true)}</div><div class="sampleTarget40">${['0b','4b','db'].includes(key)?figure(boss?5:i===4?14:5,false,false,true):warrior(boss||i===5?0:i===4?6:1)}</div></div>
+ <div class="sample40"><div class="sampleActor40">${previewActor136(boss?5:i,awake)}</div><div class="sampleTarget40">${['0b','4b','db'].includes(key)?previewActor136(boss?5:i===4?14:5,false):warrior(boss||i===5?0:i===4?6:1)}</div></div>
  <footer>${roster.map((label,n)=>`<button aria-pressed="${n===k}" onclick="watchTrio47(${i},${n},${awake})">${label}</button>`).join('')}<button onclick="watchTrio47(${i},${k},${awake})">다시 재생</button>${boss?'':`<button onclick="watchTrio47(${i},${k},${!awake})">${awake?'기본':'각성'} 보기</button>`}</footer>
  <small><a href="${boss?'https://bible.usccb.org/bible/1samuel/17':a.source}" target="_blank" rel="noopener noreferrer">${boss?'사무엘상 17:4–7, 40–50':a.ref}</a></small>`
  back69(dialog)
@@ -265,9 +265,9 @@ function watchTrio47(i,k=0,awake=false){
  const stage=dialog.querySelector('.sample40')
  if(!stage)return
  const ally=stage.querySelector('.sampleActor40'),rival=stage.querySelector('.sampleTarget40')
- if((i!==0&&!keys69.includes(key))||reduced)stage.insertAdjacentHTML('beforeend',stamp47(key,awake))
+ if((!basic&&i!==0&&!keys69.includes(key))||reduced)stage.insertAdjacentHTML('beforeend',stamp47(key,awake))
  const actor=boss?rival:ally,target=boss?ally:rival,support=['0b','4b','db'].includes(key)
- renderTrio47(stage,actor,target,key,{pace,awake,marked:true,reduced,team:support?[ally,rival]:[]})
+ renderTrio47(stage,actor,target,key,{pace,awake,marked:key==='5c',reduced,team:support?[ally,rival]:[]})
  const elapsed=timing47[key][0]
  if(!reduced)setTimeout(()=>{
   if(!dialog.open||!stage.isConnected)return

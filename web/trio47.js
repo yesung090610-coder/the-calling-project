@@ -64,9 +64,12 @@ const timing47={
  '0a':[365,820],'0b':[1880,2680],'0c':[2130,3010],
  gjab:[390,880],gsweep:[665,1550],gbreaker:[740,1860],ggap:[260,1120]
 }
+function storyKey136(i,slot){
+ return (i===14?'d':String(i))+['b','c','a'][slot]
+}
 function sourceDetail47(i){
  const a=stories47[i]
- return `<div class="spellList42 trioBook47" style="--trio47:${a.tone}">${a.kit.map(([name,note],k)=>`<div><div><small>전용 스킬 ${k+1} · 개인 게이지 2칸</small><h3>${name}</h3><p>${note}</p></div><button onclick="watchTrio47(${i},${k})">연출 보기</button></div>`).join('')}</div>
+ return `<div class="spellList42 trioBook47" style="--trio47:${a.tone}"><div><div><small>평타 · 게이지 소모 없음</small><h3>${stageNames47[storyKey136(i,2)]}</h3></div><button onclick="watchTrio47(${i},2)">연출 보기</button></div>${a.kit.map(([name,note],k)=>`<div><div><small>전용 스킬 ${k+1} · 개인 게이지 2칸</small><h3>${name}</h3><p>${note}</p></div><button onclick="watchTrio47(${i},${k})">연출 보기</button></div>`).join('')}</div>
  <p class="trioStory47"><a href="${a.source}" target="_blank" rel="noopener noreferrer">${a.ref}</a>${a.source2?` · <a href="${a.source2}" target="_blank" rel="noopener noreferrer">${a.ref2}</a>`:''} · ${a.fact}<br><small>전투 효과는 성경 장면을 바탕으로 한 게임 각색이야.</small></p>`
 }
 function stamp47(key,awake=false){

@@ -72,6 +72,19 @@ function launch59(start='shop'){
   if(im.naturalWidth){c.globalAlpha=alpha;c.drawImage(im,x,y,w,h);c.globalAlpha=1}
  }
  function sprite(i,x,y,size){
+  // External PNG references cannot load inside a data-URL SVG. Draw the same atlas directly.
+  if(i===5&&!s.simple){
+   const url='/david133.png'
+   if(!cache.has(url)){
+    const img=new Image();cache.set(url,img);img.onload=()=>{if(screen.isConnected)paint()};img.src=url
+   }
+   const img=cache.get(url)
+   if(!img.naturalWidth)return
+   const px=img.naturalWidth/450,u=size/466.67,left=x-163*u,top=y-226*u
+   c.drawImage(img,0,0,335*px,img.naturalHeight,left,top,335*u,450*u)
+   c.drawImage(img,335*px,0,115*px,img.naturalHeight,left+60*u,top-9*u,115*u,450*u)
+   return
+  }
   const src=figure(i,false,false,true,true).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="366" height="420" ')
   art('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src),x-size*.435,y-size/2,size*.87,size)
  }

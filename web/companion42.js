@@ -17,12 +17,12 @@ function skills42(i,owned){
  const [name,skill,story,ref]=allies[i],[,event,verse]=signatures[i]
  return `${i===moses45?mosesDetails45():stories47[i]?sourceDetail47(i):rosterKits51[i]?rosterDetails51(i,owned):`<div class="spellList42"><div><div><small>기본 스킬</small><h3>${skill}</h3><p>${skillInfo35(i)}${owned?' · '+statLine(battleStats(i)):''}</p></div><button onclick="watchSkill40(${i},false)">연출 보기</button></div>
  <div><div><small>각성 스킬</small><h3>${name40(i,true)}</h3><p>각성 외형과 전용 연출</p></div><button class="gold" onclick="watchSkill40(${i},true)">각성 보기</button></div></div>`}
- <details class="extra42"><summary>기본·각성 외형 비교</summary><div class="forms42">${[false,true].map(a=>`<figure>${figure(i,false,a,true)}<figcaption>${a?'각성':'기본'}</figcaption></figure>`).join('')}</div></details>
+ <details class="extra42"><summary>기본·각성 외형 비교</summary><div class="forms42">${[false,true].map(a=>`<figure>${previewActor136(i,a)}<figcaption>${a?'각성':'기본'}</figcaption></figure>`).join('')}</div></details>
  <details class="extra42"><summary>${name}의 이야기와 던전 특기</summary>${bio32(i)}<p>${story} · ${ref}</p><blockquote>“${linesComp19[i]}”<small>창작 대사</small></blockquote><p>${event} · ${verse}</p><small>외형과 무기는 성경 일화에서 영감을 받은 게임 디자인이야.</small></details>`
 }
 function weapon42(i,owned){
  const [w]=signatures[i],rank=signatureRank(i),p=progression(),x=exalt27(i),shards=p.shards||0,busy=!!journey().fight
- return `<div class="relicView weaponArt42">${figure(i,false,false,true)}<div><small>동료 전용 무기 · 영입 시 자동 장착</small><h3>${w}${owned?' +'+rank:''}</h3>${owned?'<p>'+statLine(signatureBuff(i))+' 추가</p>':''}</div></div>
+ return `<div class="relicView weaponArt42">${previewActor136(i,false)}<div><small>동료 전용 무기 · 영입 시 자동 장착</small><h3>${w}${owned?' +'+rank:''}</h3>${owned?'<p>'+statLine(signatureBuff(i))+' 추가</p>':''}</div></div>
  ${!owned?'<p class="weaponHint42">영입 후 강화할 수 있어.</p>':`<div class="upgrade42">
  <div class="upgradeRow42"><div><h3>무기 강화 <span>+${rank}${rank<5?' → +'+(rank+1):''}</span></h3>${rank<5?material42('ore','강화석',p.ore,2):'<p>최대 강화 · 초월 가능</p>'}</div><button class="gold" onclick="forgeSignature(${i})" ${rank>=5||p.ore<2?'disabled':''}>${rank>=5?'최대 강화':p.ore<2?'강화석 부족':'무기 강화'}</button></div>
  <div class="upgradeRow42"><div><h3>초월 <span>${x}/3</span></h3><p>${rank<5?'전용 무기 +5에서 열림':x>=3?'최종 초월 · 고유 효과 +6':'다음 단계 · 고유 효과 +2'}</p>${rank>=5&&x<3?material42('shards','각성석',shards,2):''}</div><button onclick="transcend27(${i})" ${busy||rank<5||x>=3||shards<2?'disabled':''}>${busy?'전투 중':rank<5?'잠김':x>=3?'초월 완료':shards<2?'각성석 부족':'초월하기'}</button></div></div>`}`
@@ -30,7 +30,7 @@ function weapon42(i,owned){
 function profile42(i,tab42=0){
  const a=allies[i],owned=journey().met.includes(i),tier=tier26(i),n=stars26(i)
  const statistics=owned?[['최대 HP',unitMax(i)],['평타',basic25(i)],['속도',speed26(i)]]:[['역할',roleOf(i)],['속도',speed26(i)]]
- return `<header class="compHead42"><div class="compArt42">${figure(i)}</div><div><small class="compTier42" style="--tier42:${tints26[tier]}">${tiers26[tier]} · ${owned?'Lv. '+level25(i):'미영입'}</small><h2 id="momentTitle">${a[0]}</h2><div class="compRole42">${badge32(i)}${owned?`<span role="img" aria-label="${n}성">${'★'.repeat(n)}<span class="empty42">${'☆'.repeat(6-n)}</span></span>`:''}</div></div><button class="close42" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
+ return `<header class="compHead42"><div class="compArt42">${figure(i,false,bondLevel(i)===4,false,true)}</div><div><small class="compTier42" style="--tier42:${tints26[tier]}">${tiers26[tier]} · ${owned?'Lv. '+level25(i):'미영입'}</small><h2 id="momentTitle">${a[0]}</h2><div class="compRole42">${badge32(i)}${owned?`<span role="img" aria-label="${n}성">${'★'.repeat(n)}<span class="empty42">${'☆'.repeat(6-n)}</span></span>`:''}</div></div><button class="close42" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
  <dl class="compStats42" style="--count42:${statistics.length}">${statistics.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
  <div class="compNav42" role="tablist" aria-label="동료 상세 보기" onkeydown="moveComp42(event)">${tabs42.map((name,k)=>`<button id="compTab42-${k}" role="tab" aria-controls="compPanel42-${k}" aria-selected="${k===tab42}" tabindex="${k===tab42?0:-1}" onclick="selectComp42(this,${k})">${name}</button>`).join('')}</div>
  ${[growth42,skills42,weapon42].map((section,k)=>`<section class="compPanel42" role="tabpanel" id="compPanel42-${k}" aria-labelledby="compTab42-${k}" ${k===tab42?'':'hidden'}>${section(i,owned)}</section>`).join('')}`

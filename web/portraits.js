@@ -84,6 +84,10 @@ function sigArt(i){
  sigCache.push(...arms)
  return sigCache[i]
 }
+// Skill rooms and companion profiles use the same full-size actor as the battlefield.
+function previewActor136(i,awake=false){
+ return figure(i,false,awake,true,true)
+}
 function figure(i,mini=false,awake=bondLevel(i)===4,preview=false,battle=false){
  awake=awake||!preview&&stars26(i)===6
  if(i===5&&battle&&!mini&&!s.simple&&typeof david133==="function")return david133(awake)

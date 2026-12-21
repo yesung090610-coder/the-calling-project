@@ -67,9 +67,9 @@ function hall70(rank=tab70){
  const rows=rank===3?[13,0]:rank===2?heroes69.slice(0,8):paths70.filter((_,i)=>(i<12)===(rank===1)).map(p=>p[0])
  const cards=rows.map((id,i)=>{
   const j=paths70.findIndex(p=>p[0]===id)
-  const style=rank===3?'--portrait:url('+(id?'exodus66':'king68')+'.webp);--strip:50%':rank===2?'--portrait:'+portrait69(i)+';--strip:'+i%4*100/3+'%':face70(j)
+  const style=id===5?'background:linear-gradient(90deg,transparent 40%,#080d24ba),url(/elah135.webp) 35% 46%/cover':rank===3?'--portrait:url('+(id?'exodus66':'king68')+'.webp);--strip:50%':rank===2?'--portrait:'+portrait69(i)+';--strip:'+i%4*100/3+'%':face70(j)
   const names=id===13?mosesSkills45:stories47[id]?.kit||rosterKits51[id]
-  const buttons=names.map(([name],k)=>'<button onclick="'+(id===13?'watchMoses45('+k+')':(stories47[id]?'watchTrio47':'watchRoster51')+'('+id+','+k+')')+'">'+name+'</button>').join('')
+  const buttons=(stories47[id]?'<button onclick="watchTrio47('+id+',2)">'+stageNames47[storyKey136(id,2)]+'</button>':'')+names.map(([name],k)=>'<button onclick="'+(id===13?'watchMoses45('+k+')':(stories47[id]?'watchTrio47':'watchRoster51')+'('+id+','+k+')')+'">'+name+'</button>').join('')
   return '<section><div class="badge70 rank'+rank+'" style="'+style+'"><b>'+allies[id][0]+'</b></div>'+buttons+'</section>'
  }).join('')
  box.innerHTML='<header><h2 id="skillTitle40">스킬 전시관</h2><button onclick="this.closest(\'dialog\').close()">전장 체험</button></header><nav class="tabs70">'+[3,2,1,0].map(k=>'<button aria-pressed="'+(k===rank)+'" onclick="hall70('+k+')">'+tiers26[k]+'</button>').join('')+'</nav><div class="grid69">'+cards+'</div>'

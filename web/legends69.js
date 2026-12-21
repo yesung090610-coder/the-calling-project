@@ -143,9 +143,9 @@ function legend69(stage,c,n,pace,hit,end){
   cut.style.cssText=face70(i-8)+';font-size:'+Math.min(w*.043,h*.13)+'px'
   cut.innerHTML='<div><small>'+(i<20?'SR':'R')+'　·　'+kit[8]+'</small><strong>'+kit[0]+'</strong><span>'+(awake?'각성　✦　':'')+allies[id][0]+'</span></div>'
  }
- if(key==='5c'){
+ if(id===5){
   cut.className+=' elah135'
-  cut.innerHTML='<div><small>DAVID　✦　다윗</small><strong>엘라의 한 발</strong><span>사무엘상 17장 49절</span></div>'
+  cut.innerHTML='<div><small>DAVID　✦　다윗</small><strong>'+stageNames47[key]+'</strong><span>'+(awake?'각성　✦　':'')+(key==='5c'?'사무엘상 17장 49절':'사무엘상 17장 40절')+'</span></div>'
  }
  root.append(cut);stage.append(root)
  const camera=stage.animate?.([{scale:'1'},{scale:'1.025',offset:.25},{scale:'1',offset:.42},

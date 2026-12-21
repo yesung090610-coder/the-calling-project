@@ -113,8 +113,8 @@ function watchSkill40(i,awake=false){
  box.className='skillRoom40'
  box.style.setProperty('--spell',c);box.style.setProperty('--rim40',light)
  box.innerHTML=`<header><div><small>무료 연출 미리보기 · 재화 소모 없음</small><h2 id="skillTitle40">${allies[i][0]} · ${name40(i,awake)}</h2><p>${skillInfo35(i)} · ${allies[i][3]}</p></div><button onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
- <div class="sample40" data-play40="${key}"><div class="sampleActor40">${figure(i,false,awake,true)}</div><div class="sampleTarget40">${spellBook35[i][0]==='allies'?figure((i+1)%32,false,false,true):warrior(0)}</div><div class="sampleStamp40">${glyph40(i)}</div></div>
- <div class="compare40"><figure>${figure(i,false,false,true)}<figcaption>기본 외형</figcaption></figure><figure>${figure(i,false,true,true)}<figcaption>각성 외형</figcaption></figure></div>
+ <div class="sample40" data-play40="${key}"><div class="sampleActor40">${previewActor136(i,awake)}</div><div class="sampleTarget40">${spellBook35[i][0]==='allies'?previewActor136((i+1)%32,false):warrior(0)}</div><div class="sampleStamp40">${glyph40(i)}</div></div>
+ <div class="compare40"><figure>${previewActor136(i,false)}<figcaption>기본 외형</figcaption></figure><figure>${previewActor136(i,true)}<figcaption>각성 외형</figcaption></figure></div>
  <footer><button aria-pressed="${!awake}" onclick="watchSkill40(${i},false)">기본 스킬</button><button aria-pressed="${awake}" onclick="watchSkill40(${i},true)">각성 스킬</button><button onclick="watchSkill40(${i},${awake})">다시 재생</button></footer>`
  if(!box.open)box.showModal()
  const stage=box.querySelector('.sample40'),actor=stage.querySelector('.sampleActor40'),target=stage.querySelector('.sampleTarget40')
