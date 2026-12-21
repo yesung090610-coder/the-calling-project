@@ -9,3 +9,7 @@
 #app .fightTools button.cutToggle160[aria-pressed=true]{color:#ffe1a4;border-color:#bca268}
 #app .duel>.mosesContact160{position:absolute;z-index:9;pointer-events:none;width:0;height:0;overflow:visible}
 #app .duel>.mosesContact160>i{position:absolute;width:3px;border-radius:80% 20% 70% 30%;box-shadow:0 0 4px #ffffda94}
+#app .duel>canvas.serpent163,#skillRoom40 .mosesSample45>canvas.serpent163{
+ position:absolute;inset:auto;pointer-events:none;display:block;z-index:7;
+ max-width:none;max-height:none;filter:drop-shadow(0 1px 1px #101900b0);
+}

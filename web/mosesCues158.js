@@ -46,13 +46,19 @@ function beginMosesSnake158(f,resolve){
  });
  p.stop=fx;return true;
 }
-// Stretch only the first 360 ms of the raised-staff anticipation. All
-// later keys, including release at 430 ms, use the unmodified clip clock.
+// Map presentation time to the baked rig. Only slow the hidden prop
+// window, keeping release, floor, bite, pickup and sound on the same clock.
 function snakeClock161(pace){
- if(!cutEnabled160)return null
- const intro=pace===2?650:900
- return {intro,delay:intro-360/pace,
-  clipMs:ms=>ms<intro?360*ms/intro:360+(ms-intro)*pace}
+ const intro=cutEnabled160?(pace===2?650:900):360/pace
+ const lead=intro-360/pace
+ return {intro,delay:lead+1120/pace,clipMs(ms){
+  if(ms<intro)return 360*ms/intro
+  const x=360+(ms-intro)*pace
+  if(x<900)return x
+  if(x<2700)return 900+(x-900)*680/1800
+  if(x<3060)return 1580+(x-2700)*260/360
+  return x-1220
+ }}
 }
 function snakeFloor158(stage,actor,target,opts={}){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
@@ -152,8 +158,12 @@ function snakeFloor158(stage,actor,target,opts={}){
   skin.style.opacity='1';
  }
  stage.append(svg);opts.add?.(svg);
+ let rig=null,rendered=-1
+ const release=()=>{rig?.canvas.remove();rig=null}
+ try{if(typeof serpent163!=='undefined')rig=serpent163.mount(stage)}catch{release()}
+
  let raf=0,from=null,to=null,arrived=false,done=false,known=false,last=-1,frozen=0;
- const gone=()=>{if(done)return;done=true;cancelAnimationFrame(raf);svg.remove();opts.remove?.(svg)};
+ const gone=()=>{if(done)return;done=true;release();cancelAnimationFrame(raf);svg.remove();opts.remove?.(svg)};
  const lim=(a,l=0,h=1)=>Math.max(l,Math.min(h,a));
  const ease=x=>{x=lim(x);return x*x*(3-2*x)};
  function tick(){
@@ -187,15 +197,29 @@ function snakeFloor158(stage,actor,target,opts={}){
    set(dust,'transform','translate('+from.join(' ')+') scale('+(puff*1.7)+')');
   }
   if(from&&to&&t>=.90&&t<1.84&&!cue.rod){
-   paint(!arrived&&t>=1.58?1.58:t,from,stagePoint158(stage,cue.butt),to);
+   const pose=!arrived&&t>=1.58?1.58:t,base=stagePoint158(stage,cue.butt)
+   if(rig&&rendered!==pose){
+    try{
+     const spine=rig.draw(pose,from,base,to,stage)
+     rendered=pose
+     const ground=get('ground')
+     skin.style.opacity='1'
+     for(const part of skin.children)if(part!==ground)part.style.display='none'
+     const delta=pose<1.58?ease((pose-1.06)/.35):1-ease((pose-1.605)/.205)
+     const floor=from[1]+(to[1]-from[1])*delta+3
+     set(ground,'d',spine.map(([x,y,z],i)=>(i?'L':'M')+x.toFixed(1)+' '+(floor-z*.23).toFixed(1)).join(''))
+     set(ground,'stroke-width',lim(w/85,4,13))
+    }catch{release();for(const part of skin.children)part.style.display=''}
+   }
+   if(!rig)paint(pose,from,base,to);
    svg.dataset.phase158=t<1.09?'uncoil':t<1.38?'slither':t<1.58?'strike':'recall';
-  }else{skin.style.opacity='0';svg.dataset.phase158=t<.90?'rod-drop':'rod-return'}
+  }else{if(t>=1.84)release();skin.style.opacity='0';svg.dataset.phase158=t<.90?'rod-drop':'rod-return'}
   if(t>=1.58&&!arrived){
    arrived=true;
    svg.dataset.phase158='contact';svg.dataset.impact158=t.toFixed(3);
    const next=opts.arrive?.();
    if(next){
-    stage=next.stage;actor=next.actor;stage.append(svg);
+    stage=next.stage;actor=next.actor;stage.append(svg);if(rig)stage.append(rig.canvas);
    }
   }
   if(t>=2.237||known&&t===0&&arrived){gone();return}

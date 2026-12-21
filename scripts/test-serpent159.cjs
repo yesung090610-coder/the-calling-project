@@ -10,11 +10,11 @@ for(const enabled of [true,false])for(const pace of [1,2])for(const width of [37
  const actor={cue158:()=>({t,rod:t<.90||t>=1.84,tip:{x:120,y:160},butt:{x:56,y:164}})}
  const target={querySelector:()=>null,getBoundingClientRect:()=>({left:width-90,top:60,width:40,height:100})}
  if(!enabled)context.toggleCuts160({setAttribute(){}})
- const clock=context.snakeClock161(pace),delay=clock?.delay||0
- assert.equal(!!clock,enabled)
+ const clock=context.snakeClock161(pace),delay=clock.intro-360/pace
+ for(const [key,offset] of [[360,0],[430,0],[840,0],[1580,1120],[1840,1220],[2240,1220]])assert.equal(clock.clipMs((key+offset)/pace+delay),key)
  if(enabled){
   assert.equal(clock.intro,pace===1?900:650)
-  for(const key of [360,430,840,1580,1840,2240])assert.equal(clock.clipMs(key/pace+delay),key)
+  assert.equal(3460/pace+delay,pace===1?4000:2200)
  }
  context.snakeFloor158(stage,actor,target,{paused:()=>paused,arrive(){
   assert(t>=1.58);hits++
@@ -23,7 +23,7 @@ for(const enabled of [true,false])for(const pace of [1,2])for(const width of [37
   return {stage,actor}
  }})
  const phases=new Set();let readable=0
- for(let i=0;i<=Math.ceil((2240/pace+delay)*.03);i++){
+ for(let i=0;i<=Math.ceil((3460/pace+delay)*.03);i++){
   const ms=i*1000/30;t=(clock?clock.clipMs(ms):ms*pace)/1000
   if(t>=1.58&&!hits){paused=true;next();assert.equal(hits,0);paused=false}
   next();phases.add(svg.dataset.phase158)
