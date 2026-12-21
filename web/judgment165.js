@@ -283,6 +283,143 @@ function drawJudgment165(host,actor,c,plan){
   }
   g.restore()
  }
+ // The tenth sign alone owns this miniature matte and its ground marks. The old
+ // moon used 34 gradients each frame; bake its relief and the two roof planes once.
+ const nightDetail=finalSign?(()=>{
+  const make=(W,H)=>{const c=document.createElement('canvas');c.width=W;c.height=H;return [c,c.getContext('2d')]}
+  const [orb,o]=make(low?112:224,low?112:224)
+  const D=orb.width/2,R=D-1
+  o.translate(D,D);o.scale(R,R);o.beginPath();o.arc(0,0,1,0,tau);o.clip()
+  const face=o.createRadialGradient(-.26,-.32,0,0,0,1)
+  for(const [a,col] of [[0,'#992036'],[.78,'#e0472c'],[.97,'#ff9860'],[1,'#ffdb90']])face.addColorStop(a,col)
+  o.fillStyle=face;o.fillRect(-1,-1,2,2)
+  for(let i=0;i<34;i++){
+   const x=(rand(i)-.5)*2,y=(rand(i+54)-.5)*2,r=.14+rand(i+22)*.4,ink=o.createRadialGradient(x,y,0,x,y,r)
+   ink.addColorStop(0,'#52093268');ink.addColorStop(1,'#52093200');o.fillStyle=ink;o.fillRect(x-r,y-r,r*2,r*2)
+  }
+  // Uneven maria and a few partial crater lips, not a grid of circles.
+  for(let i=0;i<(low?5:9);i++){
+   const x=(rand(i+97)-.5)*1.68,y=(rand(i+79)-.5)*1.72,r=.025+.084*rand(i+24)
+   o.beginPath();o.ellipse(x,y,r,r*.61,-.42,0,tau);o.fillStyle='#44102c3d';o.fill()
+   o.beginPath();o.ellipse(x,y,r,r*.61,-.42,.14,2.45);o.lineWidth=.012;o.strokeStyle='#ffb77e68';o.stroke()
+  }
+  const planes=[]
+  for(let depth=0;depth<2;depth++){
+   const [tile,p]=make(low?448:768,low?82:140),W=tile.width,H=tile.height
+   p.scale(W/768,H/140)
+   const lights=[],shade=depth?'#1d1220':'#492032',wall=depth?'#311925':'#582838',rim=depth?'#ac6858':'#96524b'
+   let x=-12,i=0
+   // Crooked adjoining mudbrick houses with sunken doors, parapets and tiled eaves.
+   while(x<768){
+    const n=i+depth*41,b=29+Math.round(rand(n+60)*(depth?80:41)),roof=18+rand(n+16)*(depth?63:50)
+    const side=Math.min(15,b*.24),end=x+b
+    p.fillStyle=wall;p.fillRect(x,roof,b+1,141-roof)
+    p.fillStyle=shade;p.beginPath();p.moveTo(end-side,roof+3);p.lineTo(end,roof-1);p.lineTo(end,140);p.lineTo(end-side,140);p.fill()
+    p.fillStyle=rim;p.globalAlpha=.70;p.fillRect(x+1,roof-1,b-side-1,1.8);p.globalAlpha=1
+    p.fillStyle=shade;p.fillRect(x-1,roof+2,b-side+2,4)
+    if(i%3!==1){p.fillRect(x+4,roof-6,4,7);p.fillRect(end-side-5,roof-7,4,8)}
+    if(i%4===2){p.fillRect(x+b*.42,roof-10,8,10);p.fillStyle=rim;p.fillRect(x+b*.42+1,roof-10,6,1.5)}
+    // Side alleys, reed shade cloths and worn masonry break up the long silhouette.
+    if(depth&&i%4===1){
+     const aw=x+b*.14,wide=b*.49
+     p.fillStyle='#6b4446';p.beginPath();p.moveTo(aw,roof+9);p.lineTo(aw+wide,roof+8)
+     p.lineTo(aw+wide+5,roof+16);p.quadraticCurveTo(aw+wide*.52,roof+19,aw-3,roof+16);p.closePath();p.fill()
+     p.fillStyle='#a77760';p.fillRect(aw-3,roof+16,wide+8,1)
+     p.fillStyle=shade;p.fillRect(aw-2,roof+17,1.3,13);p.fillRect(aw+wide+3,roof+17,1.3,12)
+    }
+    if(i%5===3){
+     p.fillStyle=shade;p.beginPath();p.ellipse(x+b*.43,roof,b*.21,depth?8:6,0,Math.PI,tau);p.fill()
+     p.strokeStyle=rim;p.lineWidth=.95;p.beginPath();p.ellipse(x+b*.43,roof,b*.21,depth?8:6,0,3.6,4.65);p.stroke()
+    }
+    p.fillStyle=depth?'#6e4244':'#73434b'
+    for(let j=0;j<(depth?9:4);j++){
+     const dx=rand(n*11+j+811)*(b-side-8),dy=7+rand(n*13+j+615)*43
+     p.globalAlpha=.22+.3*rand(n*3+j+997);p.fillRect(x+3+dx,roof+dy,2+rand(n+j+323)*5,1.25)
+    }
+    p.globalAlpha=1
+    if(depth&&i%3===0){
+     p.fillStyle='#17101b';p.fillRect(x+7,roof+26,11,26);p.fillStyle='#97554b';p.fillRect(x+5,roof+25,14,2)
+     for(let k=0;k<3;k++){p.fillStyle='#59303b';p.fillRect(x+b*.42+k*5,roof+17+k%2*3,4,1.4)}
+    }
+    if(i%3!==0){const X=x+b*.4,Y=roof+10;p.fillStyle=shade;p.fillRect(X-1,Y-2,8,10);lights.push([X,Y,i])}
+    x=end;i++
+   }
+   // Quiet falloff at the foot keeps both planes in the painted landscape.
+   p.globalCompositeOperation='destination-in';const fade=p.createLinearGradient(0,0,0,140)
+   fade.addColorStop(0,'#000');fade.addColorStop(.57,'#000');fade.addColorStop(1,'#0000')
+   p.fillStyle=fade;p.fillRect(0,0,768,140);p.globalCompositeOperation='source-over'
+   planes.push({tile,lights})
+  }
+  const cracks=Array.from({length:low?5:8},(_,i)=>{
+   const a=i*tau/(low?5:8)+(rand(i+110)-.5)*.53,L=.11+.13*rand(i+76),P=[[0,0]]
+   for(let j=1;j<=5;j++){
+    const v=j/5,off=(rand(i*9+j+51)-.5)*.052*Math.sin(Math.PI*v)
+    P.push([(Math.cos(a)*L*v-Math.sin(a)*off)*u,(Math.sin(a)*L*v+Math.cos(a)*off)*u])
+   }
+   const [x,y]=P[3],side=a+(i%2?-1:1)*.84
+   return {P,B:[[x,y],[x+u*.024*Math.cos(side),y+u*.024*Math.sin(side)],[x+u*.061*Math.cos(side+.25),y+u*.061*Math.sin(side+.25)]],delay:(i%3)*.09+rand(i+190)*.10}
+  })
+  return {orb,planes,cracks}
+ })():null
+ function roofline(t,opening){
+  // Translucent set dressing only: dissolve it well before the combat floor cue.
+  const fade=1-ease((t-1740)/730)
+  if(fade<=0)return
+  const pan=ease((t-320)/2020),sweep=1.12-1.46*ease((t-670)/1570)
+  for(let z=0;z<2;z++){
+   const {tile,lights}=nightDetail.planes[z],W=w*(z?1.12:1.07),H=h*(z?.29:.275)
+   const X=-(W-w)*(.18+(z?.60:.36)*pan),Y=h*(z?.715:.595)
+   g.save();g.globalAlpha*=fade*(opening?(z?.78:.66):(z?.47:.54))
+   g.drawImage(tile,X,Y,W,H)
+   for(const [lx,ly,i] of lights){
+    const x=X+W*lx/768,y=Y+H*ly/140,lit=clamp((sweep+.045-x/w)*9)
+    if(lit>0){
+     g.save();g.globalAlpha*=lit*(.83+.12*Math.sin(t/230+i*1.72))
+     g.fillStyle=z?'#f6b16c':'#ec9862';g.fillRect(x,y,Math.max(1,W*(z?.004:.003)),Math.max(1,H*.032))
+     g.restore()
+    }
+   }
+   g.restore()
+  }
+ }
+ function traceCrack(points,q,col,weight){
+  if(q<=0)return
+  const n=points.length-1,at=clamp(q)*n,idx=Math.floor(at)
+  g.beginPath();g.moveTo(...points[0])
+  for(let j=1;j<=idx;j++)g.lineTo(...points[j])
+  if(idx<n){const a=points[idx],b=points[idx+1],f=at-idx;g.lineTo(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)}
+  g.strokeStyle=col;g.lineWidth=weight;g.stroke()
+ }
+ function fault(t,d,ground){
+  const pre=ease((t-2110)/900),after=d>=0?1-ease((d-50)/540):1
+  if(!pre||after<=0)return
+  const pulse=d<0?0:1-ease(d/300),weight=Math.max(.8,u*.0047)
+  g.save();g.translate(bx,ground);g.scale(1,.52);g.globalAlpha*=pre*after
+  glow(0,0,u*(.15+.055*pulse),d>=0?'#ff7038e8':'#d74332dc')
+  g.lineCap='round';g.lineJoin='bevel'
+  // Sides of the first split open into a taper; its outer hairlines stay dark.
+  function tapered(P,q,width){
+   const count=Math.ceil(q*(P.length-1)),a=[],b=[]
+   if(!count)return
+   for(let j=0;j<=count;j++){
+    const at=Math.min(j,q*(P.length-1)),i=Math.min(P.length-2,Math.floor(at)),v=at-i
+    const dx=P[i+1][0]-P[i][0],dy=P[i+1][1]-P[i][1],len=Math.hypot(dx,dy)||1
+    const x=P[i][0]+dx*v,y=P[i][1]+dy*v,ww=width*(1-at/(q*(P.length-1)+.0001))**.72
+    a.push([x-dy*ww/len,y+dx*ww/len]);b.push([x+dy*ww/len,y-dx*ww/len])
+   }
+   g.beginPath();for(const pt of a)g.lineTo(...pt);for(let j=b.length-1;j>=0;j--)g.lineTo(...b[j]);g.closePath()
+   g.fillStyle=pulse>.15?'#ffb875':'#ed7959';g.fill()
+  }
+  for(const {P,B,delay} of nightDetail.cracks){
+   const q=ease((t-2160-620*delay)/850),b=ease((q-.55)/.43)
+   traceCrack(P,q,'#220e20',weight*3.8);traceCrack(B,b,'#25121d',weight*2.45)
+   tapered(P,q,weight*(2.6+1.6*pulse))
+   traceCrack(P,q,pulse>.15?'#ffa360':'#cd534b',weight*(1.15+.75*pulse))
+   traceCrack(B,b,pulse>.15?'#e68455':'#a14946',weight)
+   traceCrack(P,pulse>.09?q*.78:q*.34,pulse>.09?'#ffe5a8':'#ee8e68',weight*1.04)
+  }
+  g.restore()
+ }
  function midnight(t,d,opening=false){
   const mx=w*.632,my=h*.238,r=u*.153
   const descent=ease((t-850)/1850),release=ease(d/540)
@@ -293,17 +430,16 @@ function drawJudgment165(host,actor,c,plan){
   g.fillStyle=night;g.fillRect(0,0,w,h)
   g.save();g.globalAlpha*=1-release
   glow(mx,my,r*3.6,'#f93b20ea')
-  const moon=g.createRadialGradient(mx-r*.26,my-r*.32,0,mx,my,r)
-  moon.addColorStop(0,'#992036');moon.addColorStop(.78,'#e0472c');moon.addColorStop(.97,'#ff9860');moon.addColorStop(1,'#ffdb90')
-  disk(mx,my,r,moon)
-  g.save();g.clip()
-  for(let i=0;i<34;i++)glow(mx+r*(rand(i)-.5)*2,my+r*(rand(i+54)-.5)*2,r*(.14+rand(i+22)*.4),'#52093268')
-  g.restore()
+  g.drawImage(nightDetail.orb,mx-r,my-r,r*2,r*2)
+  roofline(t,opening)
   // Two trailing banks of shadow fold across the moon, then descend toward the mark.
   const cx=mx+(bx-mx)*descent,cy=my+r*.38+(by-my-r*.38)*descent
   const span=w*(.14+.35*Math.sin(descent*Math.PI))*(1-.72*ease((t-2660)/580))
   g.globalAlpha*=1-ease((t-2610)/440)
   g.translate(cx,cy)
+  // A soft, offset penumbra moves first; the dense central fold stays readable.
+  g.save();g.translate(-u*.032,u*.062);g.scale(1,.36)
+  glow(0,0,Math.max(u*.17,span*.84),'#1b061c94');g.restore()
   for(const sign of [-1,1]){
    g.save();g.scale(sign,1)
    for(let j=0;j<(low?9:17);j++){
@@ -312,6 +448,12 @@ function drawJudgment165(host,actor,c,plan){
     g.beginPath();g.moveTo(-2,0)
     g.bezierCurveTo(length*.23,-u*.25,length*.62,-lift*.4,length,-lift)
     g.bezierCurveTo(length*.63,-lift*.24+u*.1,length*.21,-u*.14,0,u*.16);g.fill()
+    if(j===1||!low&&j===6){
+     g.save();g.globalAlpha*=.54
+     g.beginPath();g.moveTo(length*.17,-u*.10)
+     g.bezierCurveTo(length*.39,-u*.19,length*.62,-lift*.46,length*.94,-lift*.94)
+     g.strokeStyle=j===1?'#a45e606f':'#6e465970';g.lineWidth=Math.max(.65,u*.004);g.stroke();g.restore()
+    }
     if(plan.mist?.naturalWidth&&j%3===0){
      g.save();g.globalAlpha*=.21;g.drawImage(plan.mist,length*.44,-lift*.7-u*.12,length*.6,u*.26);g.restore()
     }
@@ -325,15 +467,8 @@ function drawJudgment165(host,actor,c,plan){
    line(x,y,x+1,y+u*.018,'#ffab65b0',1.1)
   }
   if(!opening){
-   const ground=Math.min(h*.92,by+u*.108),charge=ease((t-2120)/900)
-   g.save();g.globalAlpha*=charge*(1-release)
-   g.translate(bx,ground);g.scale(1,.39)
-   glow(0,0,u*.46,'#ff1222ef')
-   for(let i=0;i<13;i++){
-    const a=i*2.4,l=u*(.21+rand(i)*.23)*charge
-    bolt(0,0,l*Math.cos(a),l*Math.sin(a),i+88,'#ff5239',u*.007)
-   }
-   g.restore()
+   const ground=Math.min(h*.92,by+u*.108)
+   fault(t,d,ground)
    if(d>=0){
     const climb=ease(d/480),flash=1-ease(d/320)
     g.save();g.globalAlpha*=1-ease((d-300)/420)
@@ -348,9 +483,18 @@ function drawJudgment165(host,actor,c,plan){
      g.strokeStyle='#ffbb665e';g.lineWidth=1;g.stroke()
     }
     line(bx,ground,bx,top,'#fff6cb',u*(.004+.03*flash))
-    for(let i=0;i<28;i++){
-     const x=bx+(rand(i)-.5)*u*(.14+.55*climb),y=ground-u*climb*(.17+rand(i+71))
-     line(x,y,x+2,y+u*.043,'#ffcc75',1.5)
+    for(let i=0;i<(low?8:15);i++){
+     const x=bx+(rand(i)-.5)*u*(.08+.26*climb),y=ground-u*climb*(.17+rand(i+71))
+     line(x,y,x+1,y+u*.031,'#ffcc75',Math.max(.7,u*.004))
+    }
+    // Low, short-lived stone flakes stay inside the chosen target's footprint.
+    const jump=clamp(d/390)
+    if(jump<1)for(let i=0;i<(low?3:6);i++){
+     const side=i%2?1:-1,x=bx+side*u*(.035+rand(i+31)*.12*jump),y=ground-u*Math.sin(Math.PI*jump)*(.028+rand(i+41)*.08)
+     const sz=Math.max(.8,u*.008)*(1-.58*jump)
+     g.save();g.translate(x,y);g.rotate(side*(.2+jump*2));g.fillStyle='#5a3641'
+     g.beginPath();g.moveTo(-sz,0);g.lineTo(-.3*sz,-sz);g.lineTo(1.3*sz,.2*sz);g.closePath();g.fill()
+     line(-sz,0,-sz*.3,-sz,'#df9b76',Math.max(.55,sz*.38));g.restore()
     }
     g.restore()
     g.save();g.globalAlpha*=ease((d-220)/330)
