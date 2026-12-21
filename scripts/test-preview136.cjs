@@ -34,3 +34,17 @@ vm.runInContext(`(()=>{
  assert.equal(count,69);assert.equal(JSON.stringify(s),before)
 })()`,ctx)
 console.log('PASS 69 companion previews')
+vm.runInContext(`(()=>{
+ let depth=0
+ const g=new Proxy({globalAlpha:1,save(){depth++},restore(){depth--},createRadialGradient(){return {addColorStop(){}}}},{
+ get(o,k){return o[k]??((...args)=>args.forEach(a=>{if(typeof a==='number')assert(Number.isFinite(a),k)}))}
+ })
+ for(const key of ['5a','5b','5c'])for(const pace of [1,2])for(const w of [320,980]){
+  const [hit,end]=timing47[key]
+  const c={w,h:280,g,a:{x:55,y:160},b:{x:w-60,y:157,head:120,foot:215},marked:true,critical:pace===2}
+  for(let ms=0;ms<=end;ms+=16*pace){davidFrame47(c,key,ms,hit,end);assert.equal(depth,0)}
+  davidFrame47(c,key,hit,hit,end)
+  assert.equal(depth,0)
+ }
+})()`,ctx)
+console.log('PASS David flight and impact canvas calls')
