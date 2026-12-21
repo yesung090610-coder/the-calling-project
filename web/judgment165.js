@@ -9,22 +9,22 @@ function loadArt165(name,version=165){
 }
 // The battle owns damage. This clock only remaps the existing plague clip and its contact cue.
 function judgment165(kind,k,pace,reduced){
- if(reduced||kind!==2||k!==6&&k!==8)return null
- const dark=k===8,cut=typeof cutEnabled160==='undefined'||cutEnabled160
- const skip=cut?0:900,hit=(dark?3200:3300)-skip
+ if(reduced||kind!==2||k!==6&&k!==8&&k!==9)return null
+ const finalSign=k===9,dark=k===8,cut=typeof cutEnabled160==='undefined'||cutEnabled160
+ const skip=cut?0:900,hit=(finalSign?3400:dark?3200:3300)-skip
  let low=false
  try{low=localStorage.getItem('sea66')==='low'}catch{}
- const scene=dark?'dark':'hail'
- const sky=cut&&loadArt165(scene+'Sky'),moses=cut&&loadArt165(scene+'Moses'),sheet=!dark&&loadArt165('ice')
- const mist=dark&&loadArt165('smoke',166)
- const effects=dark?[]:['trail','crater','smoke','fire'].map(name=>loadArt165(name,166))
- return {mist,effects,sky,moses,sheet,dark,cut,skip,low,hit,pace,end:hit+900,clock:{
+ const scene=dark||finalSign?'dark':'hail'
+ const sky=cut&&loadArt165(scene+'Sky'),moses=cut&&loadArt165(scene+'Moses'),sheet=!dark&&!finalSign&&loadArt165('ice')
+ const mist=(dark||finalSign)&&loadArt165('smoke',166)
+ const effects=dark||finalSign?[]:['trail','crater','smoke','fire'].map(name=>loadArt165(name,166))
+ return {finalSign,mist,effects,sky,moses,sheet,dark,cut,skip,low,hit,pace,end:hit+900,clock:{
   clipMs(ms){const t=ms*pace;return t<hit?t*2320/hit:Math.min(3220,2320+t-hit)}
  }}
 }
 
 function drawJudgment165(host,actor,c,plan){
- const {g,w,h,ax,ay,bx,by}=c,{dark,cut,skip,low,hit,pace,end}=plan
+ const {g,w,h,ax,ay,bx,by}=c,{finalSign,dark,cut,skip,low,hit,pace,end}=plan
  const start=performance.now(),u=Math.min(w/2,h),tau=2*Math.PI
  const clamp=x=>Math.max(0,Math.min(1,x))
  const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
@@ -36,9 +36,10 @@ function drawJudgment165(host,actor,c,plan){
   root.style.zIndex='23'
   title.style.background='linear-gradient(90deg,transparent 45%,#020a1a72 72%,#030818ad)'
   title.style.boxShadow='none'
+  if(finalSign){title.style.alignItems='end';title.style.paddingBottom='5%';title.style.boxSizing='border-box'}
   title.style.fontSize=Math.min(h*.12,w*.047)+'px'
-  title.style.setProperty('--aura',dark?'#ffce78':'#b4eaff')
-  title.innerHTML='<div><small>모세　✦　'+(dark?'아홉 번째':'일곱 번째')+' 재앙</small><strong>'+(dark?'깊은 흑암':'우박과 불')+'</strong><span>출애굽기 '+(dark?'10:21–23':'9:22–26')+'</span></div>'
+  title.style.setProperty('--aura',finalSign?'#ff7054':dark?'#ffce78':'#b4eaff')
+  title.innerHTML='<div><small>모세　✦　'+(finalSign?'열 번째':dark?'아홉 번째':'일곱 번째')+' 재앙</small><strong>'+(finalSign?'장자의 재앙':dark?'깊은 흑암':'우박과 불')+'</strong><span>출애굽기 '+(finalSign?'12:29–30':dark?'10:21–23':'9:22–26')+'</span></div>'
   root.append(title);host.append(root)
  }
  function disk(x,y,r,color){
@@ -64,7 +65,7 @@ function drawJudgment165(host,actor,c,plan){
   g.strokeStyle=color;g.lineWidth=width;g.stroke()
  }
  // Cache six irregular ice silhouettes and their internal facets once per cast.
- const ice=dark||plan.sheet?.naturalWidth?[]:Array.from({length:6},(_,n)=>{
+ const ice=finalSign||dark||plan.sheet?.naturalWidth?[]:Array.from({length:6},(_,n)=>{
   const tile=document.createElement('canvas');tile.width=tile.height=112
   const p=tile.getContext('2d'),points=[]
   for(let i=0;i<9;i++){
@@ -282,6 +283,84 @@ function drawJudgment165(host,actor,c,plan){
   }
   g.restore()
  }
+ function midnight(t,d,opening=false){
+  const mx=w*.632,my=h*.238,r=u*.153
+  const descent=ease((t-850)/1850),release=ease(d/540)
+  g.save()
+  if(!opening)g.globalAlpha*=ease((t-950)/540)
+  const night=g.createLinearGradient(0,0,0,h)
+  night.addColorStop(0,'#12071eef');night.addColorStop(.54,'#660c2a80');night.addColorStop(1,'#140419ad')
+  g.fillStyle=night;g.fillRect(0,0,w,h)
+  g.save();g.globalAlpha*=1-release
+  glow(mx,my,r*3.6,'#f93b20ea')
+  const moon=g.createRadialGradient(mx-r*.26,my-r*.32,0,mx,my,r)
+  moon.addColorStop(0,'#992036');moon.addColorStop(.78,'#e0472c');moon.addColorStop(.97,'#ff9860');moon.addColorStop(1,'#ffdb90')
+  disk(mx,my,r,moon)
+  g.save();g.clip()
+  for(let i=0;i<34;i++)glow(mx+r*(rand(i)-.5)*2,my+r*(rand(i+54)-.5)*2,r*(.14+rand(i+22)*.4),'#52093268')
+  g.restore()
+  // Two trailing banks of shadow fold across the moon, then descend toward the mark.
+  const cx=mx+(bx-mx)*descent,cy=my+r*.38+(by-my-r*.38)*descent
+  const span=w*(.14+.35*Math.sin(descent*Math.PI))*(1-.72*ease((t-2660)/580))
+  g.globalAlpha*=1-ease((t-2610)/440)
+  g.translate(cx,cy)
+  for(const sign of [-1,1]){
+   g.save();g.scale(sign,1)
+   for(let j=0;j<(low?9:17);j++){
+    const q=j/(low?9:17),length=span*(1-.64*q),lift=u*(.23-.52*q+.04*Math.sin(t/340+j*.3))
+    g.fillStyle=j%3?'#0f061acc':'#21091ecc'
+    g.beginPath();g.moveTo(-2,0)
+    g.bezierCurveTo(length*.23,-u*.25,length*.62,-lift*.4,length,-lift)
+    g.bezierCurveTo(length*.63,-lift*.24+u*.1,length*.21,-u*.14,0,u*.16);g.fill()
+    if(plan.mist?.naturalWidth&&j%3===0){
+     g.save();g.globalAlpha*=.21;g.drawImage(plan.mist,length*.44,-lift*.7-u*.12,length*.6,u*.26);g.restore()
+    }
+   }
+   g.restore()
+  }
+  glow(0,0,u*.24,'#080416ff')
+  g.restore()
+  for(let i=0;i<(low?14:44);i++){
+   const q=(t/1950+rand(i))%1,x=w*rand(i+8)+u*.06*Math.sin(i+6*q),y=h*(1-q)
+   line(x,y,x+1,y+u*.018,'#ffab65b0',1.1)
+  }
+  if(!opening){
+   const ground=Math.min(h*.92,by+u*.108),charge=ease((t-2120)/900)
+   g.save();g.globalAlpha*=charge*(1-release)
+   g.translate(bx,ground);g.scale(1,.39)
+   glow(0,0,u*.46,'#ff1222ef')
+   for(let i=0;i<13;i++){
+    const a=i*2.4,l=u*(.21+rand(i)*.23)*charge
+    bolt(0,0,l*Math.cos(a),l*Math.sin(a),i+88,'#ff5239',u*.007)
+   }
+   g.restore()
+   if(d>=0){
+    const climb=ease(d/480),flash=1-ease(d/320)
+    g.save();g.globalAlpha*=1-ease((d-300)/420)
+    glow(bx,by,u*(.16+.44*flash),'#ffb452ff')
+    const top=ground-(ground+u*.27)*ease((d+65)/380)
+    for(let j=0;j<(low?5:11);j++){
+     const a=j*2.4+d/124,dx=Math.sin(a)*u*.17,dy=ground-top
+     g.beginPath();g.moveTo(bx,ground)
+     g.bezierCurveTo(bx+dx*1.7,ground-dy*.35,bx-dx,top+dy*.38,bx+dx*.74,top)
+     g.bezierCurveTo(bx-dx*.3,top+dy*.43,bx+dx*2,ground-dy*.44,bx,ground)
+     g.fillStyle=['#360521ee','#ac092be0','#ff492aa8'][j%3];g.fill()
+     g.strokeStyle='#ffbb665e';g.lineWidth=1;g.stroke()
+    }
+    line(bx,ground,bx,top,'#fff6cb',u*(.004+.03*flash))
+    for(let i=0;i<28;i++){
+     const x=bx+(rand(i)-.5)*u*(.14+.55*climb),y=ground-u*climb*(.17+rand(i+71))
+     line(x,y,x+2,y+u*.043,'#ffcc75',1.5)
+    }
+    g.restore()
+    g.save();g.globalAlpha*=ease((d-220)/330)
+    const dawn=g.createLinearGradient(0,0,0,h)
+    dawn.addColorStop(0,'#ffc37b00');dawn.addColorStop(.6,'#ffd48abb');dawn.addColorStop(1,'#ff805021')
+    g.fillStyle=dawn;g.fillRect(0,0,w,h);g.restore()
+   }
+  }
+  g.restore()
+ }
  function frame(now){
   const elapsed=Math.max(0,(now-start)*pace),t=elapsed+skip,d=elapsed-hit
   if(elapsed>=end||!g.canvas.isConnected||host.closest?.('dialog:not([open])')){
@@ -296,10 +375,10 @@ function drawJudgment165(host,actor,c,plan){
    title.style.clipPath='inset(0 '+ease((t-1370)/360)*100+'% 0 0)'
   }
   if(typeof s!=='undefined'&&s.fx){
-   const cues=dark?[[1550,114,.38],[2120,72,.35],[2520,44,.28],[3200,220,.52]]:[[1830,112,.25],[2080,47,.58],[2520,440,.24],[3300,1120,.16],[3340,1730,.19],[3400,743,.21]]
+   const cues=finalSign?[[1040,98,.7],[1490,73,.68],[2260,49,.46],[3400,55,.6],[3600,294,.43]]:dark?[[1550,114,.38],[2120,72,.35],[2520,44,.28],[3200,220,.52]]:[[1830,112,.25],[2080,47,.58],[2520,440,.24],[3300,1120,.16],[3340,1730,.19],[3400,743,.21]]
    for(const [at,hz,len] of cues)if(previous<at-skip&&t>=at&&t-at<155)noteHz(hz,len/pace,.026)
   }
-  const thunderAt=(dark?3200:2080)-skip
+  const thunderAt=(finalSign?3400:dark?3200:2080)-skip
   if(previous<thunderAt&&elapsed>=thunderAt&&elapsed-thunderAt<160&&typeof s!=='undefined'&&s.fx&&typeof audioBus!=='undefined'&&audioBus){
    const bus=audioBus,noise=bus.createBufferSource(),bass=bus.createBiquadFilter(),amp=bus.createGain()
    const duration=(dark?.46:.93)/pace,now=bus.currentTime
@@ -318,7 +397,8 @@ function drawJudgment165(host,actor,c,plan){
   const sky=g.createLinearGradient(0,0,0,h)
   sky.addColorStop(0,'#030922ec');sky.addColorStop(1,dark?'#14143545':'#1040691a')
   g.fillStyle=sky;g.fillRect(0,0,w,h)
-  if(dark){
+  if(finalSign)midnight(t,d)
+  else if(dark){
    const front=w*(1.2-1.6*ease((t-1560)/1320)),veil=g.createLinearGradient(front,0,front+w*.4,0)
    veil.addColorStop(0,'#03051500');veil.addColorStop(1,'#030515a1')
    g.fillStyle=veil;g.fillRect(0,0,w,h)
@@ -336,7 +416,8 @@ function drawJudgment165(host,actor,c,plan){
     const W=Math.max(w,h*16/9),H=W*9/16
     g.drawImage(sky,(w-W)/2,(h-H)/2,W,H)
     const mw=Math.min(w,h*16/9),mh=mw*9/16,ox=(w-mw)*.23,oy=h-mh
-    if(dark)eclipse(t,d,true)
+    if(finalSign)midnight(t,d,true)
+    else if(dark)eclipse(t,d,true)
     else{
      const x=ox+mw*.5,y=oy+mh*.113
      glow(x,y,u*.24,'#fff4c5ff')
