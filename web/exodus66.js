@@ -37,6 +37,10 @@ void main(){
  float gap=(.055+.87*max(base-y,0.)+.18*pow(max(y-base,0.),.6))*rise*(1.-fall);
  float edge=z-gap-.045+(f-.5)*.09+.17*fall;
  vec2 p=vec2(12.*x/(.48+z)+2.*f,4.*y-flow*2.+2.*f);
+ // The column rolls in opposite directions on the two faces.
+ vec2 current=vec2((abs(x)-.39)*3.,(y-.5)*3.4);
+ float swirl=exp(-dot(current,current)*1.55)*rise*(1.-fall);
+ p+=vec2(-current.y,current.x)*swirl*(2.8+sin(flow*3.));
  float n=sea(p),foam=sea(p*3.+n*3.);
  float d=min(edge,depth)+.066*(foam-.5);
  float mask=smoothstep(-.012,.012,d);
@@ -45,16 +49,29 @@ void main(){
  vec3 water=mix(vec3(.008,.04,.16),vec3(.0,.58,.72),clamp(light*.6+n-.38,0.,1.));
  water+=vec3(.12,.65,.85)*(smoothstep(.5,.84,n)*.6+pow(foam,5.)*2.);
  water+=vec3(.74,1.,1.)*smoothstep(.57,.94,foam+.8*exp(-19.*abs(d))+.25*light);
+ // Refract a thin moving network of highlights through deeper water.
+ float vein=abs(sin(17.*n+4.*foam+flow)+sin(16.*foam-2.*y-flow));
+ float caustic=(1.-smoothstep(.015,.13,vein))*smoothstep(.0,.17,depth);
+ water+=vec3(.09,.38,.36)*caustic*(.32+.68*light);
+ water+=vec3(.08,.23,.28)*swirl*pow(.5+.5*sin(length(current)*24.-flow*5.+n*4.),4.);
+ water*=1.-.33*smoothstep(.12,.54,depth)*(1.-light*.45);
  float ray=abs(x)/(.15+abs(y-.49));
  float shaft=pow(noise(vec2(ray*24.,t*.5)),4.)*.62;
  float star=.018/(.014+length(vec2(x,y-.49)));
  vec3 sky=vec3(.018,.055,.14)+vec3(.04,.24,.32)*f+gold*(shaft+star+exp(-abs(x)*45.)*.75);
  float road=smoothstep(.46,.49,1.-y);
+ float tide=rise*(1.-fall);
+ float farEdge=max(.01,.49-y);
+ float bed=smoothstep(.0,.04,farEdge)*(1.-smoothstep(.002,.025,abs(x)-.61*farEdge))*road*tide;
+ float wetStone=noise(vec2(x*35.,y*102.+t*.52));
+ float gleam=pow(max(0.,1.-abs(x)/(.04+farEdge*.45)),2.)*wetStone;
+ sky=mix(sky,vec3(.11,.18,.21)+vec3(.19,.11,.05)*wetStone+gold*gleam,bed);
+ sky+=gold*tide*shaft*.46;
  sky+=road*gold*(.3+noise(vec2(x*16.,y*110.+t*4.))*.38)*exp(-abs(x)*6.);
  vec3 col=mix(sky,water,mask);
- float alpha=mix(mix(.58,.99,mask),mix(.13,.93,mask),planted);
+ float alpha=mix(mix(.58,.99,mask),mix(.13+.61*bed+.22*shaft*tide,.93,mask),planted);
  float blast=step(2.85,t)*exp(-age*6.);
- col+=blast*(vec3(.56,.9,1.)*(ring+1.5*exp(-r*1.5))+gold*.38);
+ col+=blast*(vec3(.56,.9,1.)*(ring+1.18*exp(-r*3.8))+gold*.24*exp(-r*2.));
  col+=gold*exp(-abs(t-1.28)*9.)*exp(-abs(x)*13.);
  gl_FragColor=vec4(col,alpha*smoothstep(.55,1.15,t)*(1.-smoothstep(2.91,3.5,t)));
 }`
@@ -180,14 +197,18 @@ function partSea66(host,actor,target,c,pace){
    g.save();g.globalAlpha=clamp45((3.52-wet)*2.4)*wallVis;
    seaDraw45(c,clamp45((wet-.72)/2.7));g.restore()
   }
+  const compact=low||w<480
+  if(foot158&&plantAge<.74)seaPulse164(c,foot158.p,plantAge,compact)
+  if(wallVis>0)seaPassage164(c,wet,wallVis,compact)
   if(wallVis>0)breakers138(c,wet,low||groundModel&&w<480,wallVis);
   if(foot158&&plantAge<.55)waterGround158(g,foot158.p,plantAge,Math.min(w,h));
   g.save();g.globalCompositeOperation="lighter"
   const age=t-2.85
+  if(age>=0&&wallVis>0)seaMist164(c,age,compact)
   const count=groundModel?(wallVis>0?(low?40:w<480?90:145):0):(low?65:255);
   for(let i=0;i<count;i++){
    const spark=t<1.15,hit=age>=0
-   const life=hit?age*1.6:spark?(rng45(i,1)+t*.76)%1:(t-1.15+rng45(i,1))%1
+   const life=hit?clamp45(age*1.6):spark?(rng45(i,1)+t*.76)%1:(t-1.15+rng45(i,1))%1
    const side=i%2?1:-1,speed=rng45(i,5),a=rng45(i,6)*6.283
    const x=hit?bx+Math.cos(a)*life*h*speed:spark?w*(rng45(i,3)-life*.3):w*.52+side*w*(.04+speed*.48)*(1-smooth45((t-2.25)/.6))
    const y=hit?by+h*(Math.sin(a)*speed*life-.52*life+.9*life*life):spark?h*(rng45(i,7)-life*.4):h*(.71-speed*.55-.54*life+.7*life*life)
@@ -232,6 +253,23 @@ function breakers138(c,t,low,visible=1){
   const water=g.createLinearGradient(0,-H-1,0,h*.2)
   water.addColorStop(0,'#ecffff');water.addColorStop(.13,'#40daec');water.addColorStop(.55,'#1264a6ab');water.addColorStop(1,'#002b6122')
   const n=low?16:36
+  if(H>4&&rush<.98){
+   // Curl the lip over the inside edge, with a dark hollow and white rim.
+   g.save()
+   g.translate(gap*.82,-H*.42)
+   const R=Math.min(H*.32,w*.12)
+   for(let j=0;j<(low?3:6);j++){
+    const radius=R*(1-j*.094)
+    const points=[]
+    for(let i=0;i<=n;i++){
+     const u=i/n,a=-.42-u*4.52+Math.sin(t*4+j*.46)*.14
+     const r=radius*(1-.76*u)*(1+.042*Math.sin(21*u-t*8+j))
+     points.push([Math.cos(a)*r,Math.sin(a)*r*.86])
+    }
+    lineM45(g,points,j===0?'#e6ffff':j%2?'#03517b99':'#69e4efa6',Math.max(.8,R*(j===0?.052:.083)))
+   }
+   g.restore()
+  }
   g.save();g.globalAlpha*=1-smooth45((t-2.76)/.16)
   for(let j=0;j<3&&age<.15;j++){
    const edge=[]
@@ -255,4 +293,83 @@ function breakers138(c,t,low,visible=1){
   }
   g.restore()
  }
+}
+
+// A single advancing front. The first point is the projected staff butt.
+function seaPulse164({g,w,h,bx,by},[x,y],age,compact){
+ const u=clamp45(age/.74),front=1-(1-u)**2,size=Math.min(w,h)
+ const dx=bx-x,dy=by-y,theta=Math.atan2(dy,dx)
+ g.save()
+ g.globalAlpha=(1-smooth45((u-.42)/.58))*.92
+ const cracks=compact?4:7
+ for(let i=0;i<cracks;i++){
+  const a=theta+(i-(cracks-1)*.5)*.49,points=[[x,y]]
+  for(let j=1;j<=7;j++){
+   const d=size*(.12+.23*rng45(i,10))*Math.min(j/7,front*2.6)
+   const turn=a+(rng45(i,j)-.5)*.42
+   points.push([x+Math.cos(turn)*d,y+Math.sin(turn)*d*.46])
+   if(j/7>=front*2.6)break
+  }
+  lineM45(g,points,'#2a3b45b8',3)
+  lineM45(g,points,'#ffedab',1.15)
+ }
+ g.translate(x+dx*front,y+dy*front)
+ g.rotate(theta)
+ const R=size*(.026+.34*front)
+ for(let j=0;j<3;j++){
+  const p=[]
+  for(let i=-12;i<=12;i++){
+   const v=i/12
+   p.push([-R*(.42*v*v+j*.084)+size*.007*Math.sin(i*2+age*20),R*v])
+  }
+  lineM45(g,p,['#f7ffff','#77e4ff','#1c93ba'][j],1+size*(.009-j*.003))
+ }
+ g.restore()
+}
+
+function seaPassage164({g,w,h,bx,by},t,visible,compact){
+ const rise=smooth45((t-1.08)/.73),rush=smooth45((t-2.22)/.63)
+ if(!rise||rush>=1)return
+ const cx=w*.52+(bx-w*.52)*rush,cy=h*.51+(by-h*.51)*rush
+ const depth=h*.51*(1-rush),span=Math.min(w*.19,h*.32)*rise*(1-rush)
+ g.save();g.translate(cx,cy);g.globalAlpha=visible*rise*(1-rush)
+ const road=g.createLinearGradient(0,0,0,depth)
+ road.addColorStop(0,'#fff5aece');road.addColorStop(.23,'#d09e5866')
+ road.addColorStop(.71,'#47627377');road.addColorStop(1,'#081a3811')
+ g.beginPath();g.moveTo(0,0);g.lineTo(span,depth);g.lineTo(-span,depth);g.closePath()
+ g.fillStyle=road;g.fill()
+ for(let i=0;i<(compact?22:54);i++){
+  const z=rng45(i,7),u=2*rng45(i,13)-1
+  const y=z*depth,x=z*span*u*.91
+  const flicker=.5+.5*Math.sin(t*7+i*4.3)
+  ellipseM45(g,x,y,span*z*(.018+.10*flicker),.4+z,'#1a415a88')
+  lineM45(g,[[x-span*z*.08,y-1],[x+span*z*.077*flicker,y-1]],i%3?'#fff4bcaa':'#acf9ffbf',.45+z)
+ }
+ g.globalCompositeOperation='lighter'
+ const sun=g.createLinearGradient(0,0,0,-h*.54)
+ sun.addColorStop(0,'#fff1bca6');sun.addColorStop(.6,'#ffda852b');sun.addColorStop(1,'#fff6d900')
+ for(let i=-2;i<=2;i++){
+  const x=(i*.105+.038*Math.sin(t*2+i))*w
+  g.beginPath();g.moveTo(0,0);g.lineTo(x-w*.035,-h*.54);g.lineTo(x+w*.016,-h*.54);g.closePath();g.fillStyle=sun;g.fill()
+ }
+ ellipseM45(g,0,0,span*.37,1.6,'#ffffd9')
+ g.restore()
+}
+
+function seaMist164({g,w,h,bx,by},age,compact){
+ const u=clamp45(age/.75),size=Math.min(w,h)
+ g.save()
+ g.globalCompositeOperation='source-over'
+ for(let i=0;i<(compact?10:24);i++){
+  const v=rng45(i,9),side=i%2?1:-1
+  const x=bx+side*size*(.04+.53*v)*Math.sqrt(u)
+  const y=by+size*(.12*rng45(i,7)-.32*u*(.45+v))
+  g.globalAlpha=.19*Math.sin(Math.PI*Math.sqrt(u))**2
+  ellipseM45(g,x,y,size*(.04+.11*u),size*(.024+.034*v),'#b1e6ef')
+  g.globalAlpha=(1-u)**2
+  const d=size*(.22+.55*v),sy=by+d*(1.45*u*u-1.33*u)
+  const sx=bx+side*u*d
+  lineM45(g,[[sx,sy],[sx-side*d*.033,sy-d*(2.9*u-1.33)*.038]],'#f4ffff',1.2+v*2)
+ }
+ g.restore()
 }
