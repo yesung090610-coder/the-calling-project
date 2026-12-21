@@ -111,7 +111,7 @@ function renderer(data,canvas,battle=false){
  }}
 }
 function getMoses143(){
- if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=150').catch(e=>{assetPromise=null;throw e})
+ if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=151').catch(e=>{assetPromise=null;throw e})
  return assetPromise
 }
 export async function lightActor(host,clipName,pace,reduced,ready,fail){

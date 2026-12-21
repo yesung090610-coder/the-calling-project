@@ -25,3 +25,7 @@
   56%{scale:1.002 1.011}
  }
 }
+/* Reserve the extra headroom above the feet-anchored model. */
+#app .arena.depthStage52 .stage56 .duel.crew25.edenBoard85 .unit17.mosesBattleReady144>.edenUnitHud86{
+ bottom:118%;
+}
