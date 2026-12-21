@@ -82,7 +82,7 @@ function arena(){
  <header class="head17">${s.simple?'':`<button class="home56" onclick="arenaExit56()" aria-label="예루살렘 로비">${icon20('back')}</button>`}<div><small>${exhibition56?'전장 체험':region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${exhibition56&&!end&&!eden82(f)?theatres56[scene][1]:title}</h2></div>
  ${exhibition56&&eden82(f)?'<button class="setupButton56" onclick="rehearsal56()">처음부터</button>':exhibition56?'<button class="setupButton56" onclick="showSetup56()">전장 · 편성</button>':''}
  ${end?'':stageDepth?'<div class="stageTools52">'+fightTools(f)+stageCameraButton52()+compare81()+bgm+`<button onclick="sound57(this)" aria-pressed="${!!s.fx}">${s.fx?'소리 켬':'소리 끔'}</button>`+'</div>':fightTools(f)+bgm}</header>
- ${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}${eden82(f)?edenGuide82(f):''}
+ ${typeof mosesBattleToggle144==='function'?mosesBattleToggle144(f,end):''}${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}${eden82(f)?edenGuide82(f):''}
  ${edenReplayControls95(f)}
  ${isBoss(f)&&!edenV84(f)?bossBar27(f)+(end||eden82(f)?'':giant47(f)?giantCue47(f):telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="stage56" data-place="${theatres56[scene][0]}">

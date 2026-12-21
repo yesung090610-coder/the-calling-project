@@ -139,6 +139,7 @@ function act(i,skill=false,pair=-1,moses=null){
  const j=journey(),f=j.fight
  if(lockedTab||battleExitPending105||!f||!f.hp||!f.enemy||!j.party.includes(i)||!standing(i)||document.querySelector('.arena[aria-busy="true"]'))return
  if(order26(f)[0]!==i)return
+ const mosesWasStanding144=!!f.field.hp[13]
  const duo=duos27[pair]
  if(pair!==-1&&(!skill||!duo||duoActor27(f,pair)!==i))return
  selected43={fight:f,i}
@@ -334,10 +335,10 @@ function act(i,skill=false,pair=-1,moses=null){
   f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':'')
   if(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f))growPet()
  }
- go(8);turnEffects(f,move,plantExit)
+ go(8);turnEffects(f,move,plantExit,mosesWasStanding144)
 }
 
-function turnEffects(f,move,plantExit){
+function turnEffects(f,move,plantExit,mosesWasStanding144=false){
  const board=document.querySelector('.arena'),stage=board?.querySelector('.duel')
  if(!stage){announceOutcome39(f);return}
  const v=f.summary,{i,skill,burst,damage,hit,heal,exposed,mark}=v
@@ -379,8 +380,14 @@ function turnEffects(f,move,plantExit){
   const tag=document.createElement('em');tag.className='num25';tag.style.color=color;tag.style.marginLeft=offset+'px';tag.textContent=text;unit.append(tag)
   later(790,()=>tag.remove())
  }
- const shake=(unit,blocked=false)=>{if(!reduced)recoil79(unit,pace,unit===target?move.special:burst||v.name?.includes("CRIT"),blocked)}
+ const shake=(unit,blocked=false)=>{if(!reduced){
+  const strong=unit===target?move.special:burst||v.name?.includes("CRIT")
+  recoil79(unit,pace,strong,blocked)
+  if(unit?.dataset.unit==='13'&&typeof reactMosesBattle144==='function')reactMosesBattle144(unit,pace,strong,blocked)
+ }}
  board.setAttribute('aria-busy','true')
+ if(typeof syncMosesBattle144==='function')syncMosesBattle144(f,mosesWasStanding144)
+ if(i===13&&typeof castMosesBattle144==='function')castMosesBattle144(f,actor,foe,mKind,skill,impact,pace,reduced)
  if(switched&&!reduced)stage.classList.add('arriving43')
  const spellId=duo?duo[0]:i
  const receiver=heal?(stage.querySelector('[data-unit="'+(v.heals?.[0]?.n??v.patient)+'"]')||actor):actor
@@ -508,6 +515,7 @@ function turnEffects(f,move,plantExit){
   }
   if(edenKit93(f))edenSyncVenom96(stage,f,move);
   board.removeAttribute('aria-busy')
+  if(typeof settleMosesBattle144==='function')settleMosesBattle144(f)
   if(win||!f.hp)announceOutcome39(f)
  };
  const enemyKey=move.giant47&&!move.stopped?'g'+move.giant47:null
@@ -541,6 +549,7 @@ function turnEffects(f,move,plantExit){
    number(target,'◆ '+v.absorbed,'#96ebff',-32)
   }
   if(reaction134)reaction134(pace)
+  if(!reduced&&hit&&!f.field.hp[exposed]&&exposed===13&&typeof reactMosesBattle144==='function')reactMosesBattle144(target,pace,true,false,true)
   if(!(reaction134&&exposed===5)&&!reduced&&hit&&!f.field.hp[exposed])target.querySelector('svg')?.animate([{rotate:'0deg',opacity:1},{rotate:'-33deg',opacity:.2,translate:'0 14%'}],{duration:460/pace,fill:'forwards'})
   })
  })

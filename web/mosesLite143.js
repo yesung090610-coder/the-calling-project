@@ -34,7 +34,7 @@ async function load(src){
  return {g,prim,ib,skin,clips,tex}
 }
 const mat=()=>new Float32Array(16)
-function renderer(data,canvas){
+function renderer(data,canvas,battle=false){
  const {g,prim,skin,ib,tex}=data,ctx=canvas.getContext('2d',{alpha:true}),world=g.nodes.map(mat),local=g.nodes.map(mat),jmat=skin.joints.map(mat),points=prim.map(p=>new Float32Array(p.pos.length))
  const rest=g.nodes.map(n=>new Float32Array(n.rotation||unit)),qr=rest.map(v=>v.slice()),iby=skin.joints.map((_,i)=>ib.subarray(i*16,i*16+16))
  let rgba,depth,width=0,height=0,tip={x:0,y:0}
@@ -52,11 +52,11 @@ function renderer(data,canvas){
  }
  return {get tip(){return tip},draw(clip,t,yaw,pitch){
   const cssw=canvas.clientWidth,cssh=canvas.clientHeight;if(!cssw||!cssh)return false
-  const dpr=Math.min(1.45,devicePixelRatio||1,360/cssw,440/cssh)
+  const dpr=battle?Math.min(1.65,devicePixelRatio||1,155/cssw,190/cssh):Math.min(1.45,devicePixelRatio||1,360/cssw,440/cssh)
   const w=Math.max(2,Math.round(cssw*dpr)),h=Math.max(2,Math.round(cssh*dpr))
   if(w!==width||h!==height){canvas.width=width=w;canvas.height=height=h;rgba=ctx.createImageData(w,h);depth=new Float32Array(w*h)}
   const out=rgba.data,tx=tex.data,tw=tex.width,th=tex.height;out.fill(0);depth.fill(-Infinity);pose(clip,t)
-  const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),zscale=Math.min(h/2.64,w/2.19),cx=w*.49,midY=h*.52
+  const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),zscale=battle?Math.min(h/2.66,w/2.18):Math.min(h/2.64,w/2.19),cx=w*.49,midY=h*(battle?.525:.52)
   for(let pi=0;pi<prim.length;pi++){const p=prim[pi],pj=points[pi],a=p.pos,js=p.joints,ws=p.weights,wm=world[p.node]
    for(let j=0,q=0;j<a.length;j+=3,q+=4){
     const x=a[j],y=a[j+1],z=a[j+2];let X=0,Y=0,Z=0
@@ -87,9 +87,12 @@ function renderer(data,canvas){
   }ctx.putImageData(rgba,0,0);return true
  }}
 }
-export async function lightActor(host,clipName,pace,reduced,ready,fail){
+function getMoses143(){
  if(!assetPromise)assetPromise=load('/mosesCast143.glb').catch(e=>{assetPromise=null;throw e})
- const data=await assetPromise;if(!host.isConnected)return null
+ return assetPromise
+}
+export async function lightActor(host,clipName,pace,reduced,ready,fail){
+ const data=await getMoses143();if(!host.isConnected)return null
  const clip=data.clips[clipName];if(!clip)throw Error('missing motion')
  const canvas=document.createElement('canvas');canvas.className='mosesGL143';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','모세 3D 모형, 좌우 방향키나 드래그로 회전');canvas.tabIndex=0;host.append(canvas)
  const render=renderer(data,canvas),start=performance.now();let yaw=.16,pitch=.12,id=0,last=-Infinity,t=0,dirty=true,closed=false
@@ -107,4 +110,49 @@ export async function lightActor(host,clipName,pace,reduced,ready,fail){
  const ctl={get tip(){return render.tip},canvas,dispose(){closed=true;ro.disconnect();cancelAnimationFrame(id);canvas.remove()}}
  if(!render.draw(clip,0,yaw,pitch)){ctl.dispose();throw Error('zero canvas')}
  ready(ctl);id=requestAnimationFrame(draw);return ctl
+}
+
+// A single battle-sized CPU surface per active fight. It draws only on mount,
+ // resize, or its visible casting frames; there is no idle/battle background loop.
+export async function mosesBattleFactory144(){
+ const data=await getMoses143(),idle=data.clips.Moses_Staff
+ return ()=>{
+  const canvas=document.createElement('canvas');canvas.dataset.renderer144='skinned-glb'
+  const render=renderer(data,canvas,true),yaw=-.38,pitch=.095
+  let slot,raf=0,clip=idle,t=0,last=0,measured=0,sum=0,peak=0
+  const paint=()=>{
+   const before=performance.now()
+   if(!render.draw(clip,t,yaw,pitch))return false
+   const elapsed=performance.now()-before;measured++;sum+=elapsed;peak=Math.max(peak,elapsed)
+   canvas.dataset.frame144=t.toFixed(3);canvas.dataset.renderMean144=(sum/measured).toFixed(2);canvas.dataset.renderMax144=peak.toFixed(2);canvas.dataset.frames144=String(measured)
+   return true
+  }
+  function reset(){
+   cancelAnimationFrame(raf);raf=0;canvas.getAnimations?.().forEach(v=>v.cancel());clip=idle;t=0;canvas.dataset.clip144='idle'
+   delete canvas.dataset.pace144;delete canvas.dataset.impact144
+  }
+  const visible=()=>{if(!document.hidden&&canvas.isConnected&&canvas.dataset.clip144==='idle')paint()}
+  return {
+   canvas,get tip(){return render.tip},
+   mount(host){reset();slot?.remove();slot=host;slot.append(canvas);document.removeEventListener('visibilitychange',visible);document.addEventListener('visibilitychange',visible)},
+   redraw:paint,
+   play(name,pace,opt){
+    reset();clip=data.clips[name];canvas.dataset.clip144=opt.basic?'basic':opt.assist?'assist':name;canvas.dataset.pace144=String(pace);canvas.dataset.impact144=String(opt.impact)
+    const start=performance.now(),end=opt.basic||opt.assist?opt.impact+(opt.basic?210:380):clip.end*1000
+    last=start-40
+    function frame(now){
+     raf=0;if(!canvas.isConnected||document.hidden){reset();return}
+     const elapsed=Math.min(end,(now-start)*pace)
+     if(now-last>=1000/30-1||elapsed>=end){
+      last=now
+      t=opt.basic||opt.assist?(elapsed<=opt.impact?1.58*saturate(elapsed/opt.impact,0,1):1.58+(clip.end-1.58)*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):elapsed/1000
+      try{paint()}catch{reset();opt.fail?.();return}
+     }
+     if(elapsed<end)raf=requestAnimationFrame(frame)
+    }
+    raf=requestAnimationFrame(frame)
+   },
+   dispose(){reset();document.removeEventListener('visibilitychange',visible);slot?.remove();slot=null}
+  }
+ }
 }
