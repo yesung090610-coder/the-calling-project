@@ -32,7 +32,7 @@ function gameFrame20(t){
  ${home?identity:`<button class="return20" onclick="openPage(9)">${icon20('back')} 예루살렘</button><b class="title20">${sectionStyle[t][1]}</b>`}
  <div class="hudRight20">
  <button class="menu62" aria-label="전체 메뉴" title="전체 메뉴" onclick="launch59('menu')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>
- ${home?'<button aria-label="시장" onclick="launch59()">${emblem75(2)}시장</button>':''}
+ ${home?`<button aria-label="시장" onclick="launch59()">${emblem75(2)}시장</button>`:''}
  <span class="wealth20">${icon32('g')} ${s.g.toLocaleString()} <i>G</i>　${icon32('energy')} ${p.energy}　${icon32('words')} 말씀 ${ledger25().words}</span>
  <button class="time20" onclick="launch59('timer')" aria-label="공부 타이머">${icon20('time')}<span id="time20">${timeText20()}</span></button>
  ${bgmButton101('song20','round20',icon20('music'))}
