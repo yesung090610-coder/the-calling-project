@@ -32,6 +32,11 @@ for(const enabled of [true,false])for(const pace of [1,2])for(const width of [37
   if(opacity===1)readable+=1000/30
   if(t>=.9&&t<1.84){
    assert.equal(parts['.snakeSkin158'].style.opacity,'1')
+   for(const name of ['contour162','belly162','ridge162','scutes162','glint']){
+    const d=parts['.'+name].d
+    assert(!/NaN|Infinity/.test(d))
+    if(name!=='scutes162'||t>=1.16&&t<=1.58)assert(d.startsWith('M'))
+   }
    for(const link of parts['.links'].children)assert(!/NaN|Infinity/.test(link.d))
   }else assert.equal(parts['.snakeSkin158'].style.opacity,'0')
  }

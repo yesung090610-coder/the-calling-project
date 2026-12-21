@@ -73,15 +73,23 @@ function snakeFloor158(stage,actor,target,opts={}){
  <text x="464" y="134" font-size="20">중독 · 3턴</text></g></g>
  <g class="snakeSkin158">
  <path class="ground" fill="none" stroke="#261918" stroke-linecap="round" opacity=".36"/>
+ <path class="contour162" fill="#202d20" stroke="#202d20" stroke-linejoin="round"/>
  <g class="links">${'<path stroke-linecap="round" fill="none"/>'.repeat(count)}</g>
- <path class="glint" fill="none" stroke="#ffea92" stroke-dasharray="3 4" opacity=".85"/>
+ <path class="belly162" fill="#f8d79a"/>
+ <path class="ridge162" fill="#b1c664"/>
+ <path class="scutes162" fill="#f4ca69" stroke="#59452a" stroke-width=".48"/>
+ <path class="glint" fill="none" stroke="#fff6b5" stroke-linecap="round" opacity=".8"/>
  <g class="face" stroke="#183326" stroke-linejoin="round">
  <path class="tongue" fill="none" stroke="#ed7462" d="M6 1L16 1L20 -1M16 1L20 3"/>
  <g class="jaw"><path fill="#f5cb79" d="M-5 0Q1 6 10 1L6 0Z"/><path fill="#8a3632" d="M-4 0L9 0Q5 3-4 0"/></g>
- <path fill="#488c53" d="M-8 2Q-7-8 1-6L10-3L11 0L1 0Q-4 4-8 2Z"/>
+ <path fill="#488c53" d="M-9 3Q-9-5-4-7L3-6L10-3Q13-1 10 0L1 0Q-4 5-9 3Z"/>
+ <path fill="#aabd54" stroke="none" d="M-8-1L-4-6L2-5L9-3L1-3Z"/>
+ <path fill="#ffdd99" stroke="none" d="M-7 2L-1 -1L10-1L10 0L0 0Z"/>
+ <path fill="#223626" stroke="none" d="M-8-2L-5-4L1-3L-4-1Z"/>
+ <circle cx="9" cy="-2" r=".58" fill="#203426" stroke="none"/>
  <path fill="#fff4c1" stroke="none" d="M6 0L8 0L7 3Z"/>
  <path stroke="#c8e981" fill="none" d="M-6-2L-2-5L5-4"/>
- <circle cx="2" cy="-2.7" r="1.9" fill="#ffcd48"/><path d="M2-4V-1.4"/></g></g>
+ <circle cx="2" cy="-2.7" r="1.9" fill="#ffcd48"/><path d="M2-4V-1.4"/><circle cx="1.35" cy="-3.4" r=".53" stroke="none" fill="white"/></g></g>
  <path class="dust" stroke="#ffe4a2" fill="none" stroke-linecap="round" d="M-5 0L-14 -4M-3 -2L-6 -10M4 -2L11 -9M6 0L16 -2"/> `;
  const parts=new Map(),get=s=>{if(!parts.has(s))parts.set(s,svg.querySelector("."+s));return parts.get(s)},skin=get('snakeSkin158'),links=get('links').children;
  const set=(el,key,value)=>el.setAttribute(key,value);
@@ -94,23 +102,48 @@ function snakeFloor158(stage,actor,target,opts={}){
   const points=[],ground=[];
   for(let i=0;i<=count;i++){
    const u=i/count,coil=Math.sin(Math.PI*u);
-   const wave=Math.sin(9*u+22*(t-.93))*coil*(.14+.09*(1-strike))*len;
-   const x=sx+(butt[0]-sx)*u*(1-live)+dx*travel-len*u*live;
+   // Compression travels down the spine before the head springs forward.
+   const load=ease((t-1.22)/.16)*(1-ease((t-1.38-u*.09)/.13));
+   const wave=Math.sin(9*u+22*(t-.93))*coil*(.12+.09*(1-strike)+.07*load)*len;
+   const x=sx+(butt[0]-sx)*u*(1-live)+dx*travel-len*u*live*(1-.20*load);
    const y=sy+(butt[1]-sy)*u*(1-live)+dy*travel+wave*live;
    ground.push([x,y+3*size]);
    points.push([x,y-lift*(1-u)**3]);
   }
   const str=p=>'M'+p.map(v=>v.map(a=>a.toFixed(1)).join(' ')).join('L');
-  set(get('ground'),'d',str(ground));set(get('ground'),'stroke-width',7*size);
-  for(let i=0;i<count;i++){
+  // Build the bands in the moving spine frame, so the highlight, belly
+  // and markings turn with the neck instead of sliding along screen Y.
+  const widths=[],normals=[],growth=[];
+  for(let i=0;i<=count;i++){
    const u=i/count,k=ease((t-.90-u*.125)/.085)*(1-ease((t-1.66+u*.05)/.17));
-   const link=links[count-i-1],p=points[i],q=points[i+1];
-   set(link,'d',str([p,q]));
-   set(link,'stroke-width',size*(3.5+k*(5+2*Math.sin(u*Math.PI)-7*u**3)));
-   set(link,'stroke','rgb('+[137,81,42].map((a,j)=>Math.round(a+(([44,111,65][j]+(i%3===0?24:0))-a)*k)).join(',')+')');
+   const a=points[Math.max(0,i-1)],b=points[Math.min(count,i+1)];
+   const tx=a[0]-b[0],ty=a[1]-b[1],mag=Math.hypot(tx,ty)||1;
+   normals.push([-ty/mag,tx/mag]);growth.push(k);
+   const radius=4.5+1.5*Math.sin(Math.PI*u)-4*u**3+1.2*Math.exp(-((u-.13)**2)/.007);
+   widths.push(size*(1.55+k*(radius-1.55)));
   }
-  set(get('glint'),'d',str(points.map(([x,y])=>[x,y-2*size*live])));
-  set(get('glint'),'stroke-width',size*(.45+live));
+  const offset=(i,d)=>[points[i][0]+normals[i][0]*widths[i]*d,points[i][1]+normals[i][1]*widths[i]*d];
+  const edge=d=>points.map((_,i)=>offset(i,d));
+  const band=(a,b)=>str(edge(a).concat(edge(b).reverse()))+'Z';
+  set(get('ground'),'d',str(ground));set(get('ground'),'stroke-width',size*(4+5*live));
+  set(get('ground'),'opacity',.38-.15*live*(1-strike));
+  set(get('contour162'),'d',band(-1,1));set(get('contour162'),'stroke-width',1.5*size);
+  let markings='';
+  for(let i=0;i<count;i++){
+   const k=growth[i],link=links[count-i-1];
+   set(link,'d',str([points[i],points[i+1]]));
+   set(link,'stroke-width',widths[i]+widths[i+1]);
+   const light=12*normals[i][1]+7*Math.sin(i*.65+t*5);
+   set(link,'stroke','rgb('+[132,76,39].map((a,j)=>Math.round(a+(([57,87,41][j]+light)-a)*k)).join(',')+')');
+   if(i%3===2&&i<26&&k>.04){
+    const span=.36*k;
+    markings+=str([offset(i-1,-.17),offset(i,-.17-span),offset(i+1,-.17),offset(i,-.17+span)])+'Z';
+   }
+  }
+  set(get('scutes162'),'d',markings);set(get('scutes162'),'opacity',live);
+  set(get('belly162'),'d',band(.52,.88));set(get('belly162'),'opacity',.18+.82*live);
+  set(get('ridge162'),'d',band(-.89,-.48));set(get('ridge162'),'opacity',.18+.65*live);
+  set(get('glint'),'d',str(edge(-.68)));set(get('glint'),'stroke-width',size*(.38+.54*live));
   const open=ease((t-1.32)/.12)*(1-ease((t-1.54)/.04));
   const tilt=-18*live*(1-strike)+Math.atan2(dy,Math.abs(dx))*57*strike;
   set(get('face'),'transform','translate('+points[0].join(' ')+') rotate('+tilt+') scale('+size*ease((t-.91)/.12)*(1-ease((t-1.68)/.145))+')');
