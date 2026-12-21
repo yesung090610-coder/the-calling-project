@@ -47,6 +47,7 @@ function lineSpec44(mode,k,w,n,eden=0,edenTier=0,edenStage=0,edenWaves,edenSix=f
 function startFront44(f){
  if(f.mode==='story'&&f.chapter===0){f.eden82=4;f.edenTier85=edenTier85()}
  if(edenMinor106(f))f.edenWaves107=1
+ if(edenSix108(f)&&f.edenStage106>=2)f.edenCurve132=true
  if(edenSix108(f)&&edenTempoStage111(f.edenStage106))f.edenTempo111=true
  setupFront44(f,1)
  f.log=profile44(f)[0]+' · '+fightName(f)+' 등장'

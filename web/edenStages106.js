@@ -46,7 +46,20 @@ const edenReserve108=[1,2,3,4,5,6];
 // retain their stats through the entire run, not just the current wave.
 const edenTempoStage111=n=>n>=3&&n<=9;
 const edenTempo111=f=>edenSix108(f)&&f.edenTempo111===true&&edenTempoStage111(f.edenStage106);
+// A fight freezes its balance edition at entry. Older exports and the separate
+// rehearsal keep their original rules; no player's attack, HP or costs change.
+const edenSteady132=[0,1,1,2,2,3,3,2,3,4];
+const edenRain132=[[0,0,0,0],[0,0,1,2],[3,6,7,8]];
+const edenCurve132=f=>edenSix108(f)&&f.edenCurve132===true&&f.edenStage106>=2;
 function edenRainBonus111(f){
+ if(edenCurve132(f)){
+  const n=f.edenStage106,w=f.front44.wave,party=size30();
+  if(n<6||n>9||party===1)return 0;
+  // Start with one smaller, fully telegraphed rain, then introduce it
+  // in the second wave before the stronger final-wave response.
+  const extra=edenRain132[w-1][n-6];
+  return party===2?Math.floor(extra*.5):extra;
+ }
  const n=f.edenStage106;
  if(!edenTempo111(f)||f.front44.wave!==3||n<7)return 0;
  const party=size30();
@@ -68,7 +81,21 @@ function edenAttack108(f,m){
  const base=1+Math.floor((lv-1)*.36)+Number(w===3)+Number(lv>=9&&team>=4);
  const special=m.edenPattern84==='rain'?1+Math.floor(lv/6):m.edenPattern84==='dart'&&lv>=6?1:0;
  const tempo=edenTempo111(f)&&team>=3?(f.edenStage106<=4?Number(w===3):f.edenStage106<=6?Number(w>=2):1+Number(w===3)):0;
- return base+special+tempo+(m.edenPattern84==='rain'?edenRainBonus111(f):0);
+ let power=base+special+tempo;
+ if(edenCurve132(f)){
+  const n=f.edenStage106,p=m.edenPattern84;
+  // Put a portion of the late-stage burst into predictable ordinary actions.
+  // Fewer allies have less healing/guard action economy, not just less total HP.
+  let steady=edenSteady132[n-1];
+  if(n===7&&(p==='thorn'||p==='vine')&&w>=2)steady+=1;
+  if(n>=8&&p==='dart')steady+=n===8?2:1;
+  if(n===9&&w>=2&&(p==='thorn'||p==='vine'))steady+=2;
+  if(n===10&&w===1)steady-=1;
+  if(team===1)steady=n===10?-1:n>=8?1:0;
+  else if(team===2)steady=Math.ceil(steady*.60);
+  power+=steady;
+ }
+ return power+(m.edenPattern84==='rain'?edenRainBonus111(f):0);
 }
 function edenStory106(f){return f?.mode==='story'&&f.chapter===0;}
 function edenMinor106(f){return edenStory106(f)&&Number.isInteger(f.edenStage106)&&f.edenStage106>=1&&f.edenStage106<=9;}

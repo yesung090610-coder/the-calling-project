@@ -103,6 +103,7 @@ function validatePack(raw){
   if(f.edenStage106!=null&&(!nat(f.edenStage106)||f.edenStage106<1||f.edenStage106>10||!edenV85(f)||!f.front44||!edenStageAllowed106(f.edenStage106,p)))throw Error()
   if(f.edenSix108!=null&&(!edenSix108(f)||edenMinor106(f)&&f.edenWaves107!==1))throw Error()
   if(f.edenTempo111!=null&&!edenTempo111(f))throw Error()
+  if(f.edenCurve132!=null&&!edenCurve132(f))throw Error()
   if(f.edenWaves107!=null&&(!edenMinor106(f)||![1,2].includes(f.edenWaves107)))throw Error()
   if(edenMinor106(f)&&(f.runStars37!=null||f.newStars37!=null||f.replay37!=null))throw Error()
   if(f.eden82!=null&&(!eden82(f)||!f.front44))throw Error()

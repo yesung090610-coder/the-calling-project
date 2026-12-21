@@ -160,7 +160,7 @@ vm.runInContext(`(()=>{
  // Old v106 stage 8 uses the saved enemies as the new first group.
  p.chapter=0;p.edenCleared106=7;delete p.stageStars112; // Construct a genuine pre-stars legacy fixture.
  enterEdenStage106(8);const legacyRun=j.fight;
- delete legacyRun.edenTempo111;delete legacyRun.edenWaves107;delete legacyRun.edenSix108;setupFront44(legacyRun,2);
+ delete legacyRun.edenCurve132;delete legacyRun.edenTempo111;delete legacyRun.edenWaves107;delete legacyRun.edenSix108;setupFront44(legacyRun,2);
  legacyRun.field.escorts[0]-=1;
  legacyRun.field.hp[0]-=1;legacyRun.hp=teamHP25(legacyRun);
  legacyRun.turn=4;legacyRun.meters[0]=2;
@@ -173,14 +173,14 @@ vm.runInContext(`(()=>{
  leaveTrial();
  // A v107 three-wave save continues using the old formations without
  // modifying any recorded progress, meters, or already-taken damage.
- enterEdenStage106(8);const prior=j.fight;delete prior.edenTempo111;delete prior.edenSix108;
+ enterEdenStage106(8);const prior=j.fight;delete prior.edenCurve132;delete prior.edenTempo111;delete prior.edenSix108;
  prior.turn=7;setupFront44(prior,2);prior.field.escorts[1]-=1;
  const frozen=JSON.stringify(prior);validatePack(snapshot());edenMigrate106(p,prior);
  assert.equal(JSON.stringify(prior),frozen);assert.equal(escortPower(prior),5);
  finish();assert.equal(p.edenCleared106,8);assert(!j.fight.runStars37);
  leaveTrial();
  // A v109 six-enemy fight resumes with its old later-wave HP and power.
- enterEdenStage106(8);const older108=j.fight;delete older108.edenTempo111;
+ enterEdenStage106(8);const older108=j.fight;delete older108.edenCurve132;delete older108.edenTempo111;
  older108.turn=7;setupFront44(older108,2);validatePack(snapshot());
  older108.turn++;setupFront44(older108,3);assert.equal(older108.army.hp,11);
  assert.equal(edenRainBonus111(older108),0);validatePack(snapshot());leaveTrial();
@@ -189,11 +189,25 @@ vm.runInContext(`(()=>{
  enterEdenStage106(9);const tempo=j.fight;assert(edenTempo111(tempo));
  tempo.turn=5;setupFront44(tempo,3);tempo.turn++;
  const rain=intent31(tempo);assert.equal(rain.edenPattern84,'rain');
- assert.equal(tempo.army.hp,14);assert.equal(edenRainBonus111(tempo),21);
+ assert.equal(tempo.army.hp,14);assert.equal(edenRainBonus111(tempo),8);
  assert(edenGuide84(tempo).includes('강한 가시비 예고'));
  const fullReply=incoming(tempo),miss=edenCut84(tempo,{...rain},[],false,fullReply,[]);
  const blocked=edenCut84(tempo,{...rain},[{k:rain.edenAnchor,damage:1}],false,fullReply,[]);
- assert.equal(miss,fullReply);assert.equal(blocked,fullReply-27);
+ assert.equal(miss,fullReply);assert.equal(blocked,Math.max(0,fullReply-14));
+ assert.equal(edenCurve132(tempo),true);
+ const sw=tempo.front44.wave;
+ // Earlier editions cut the full 21+6 bonus; their HP and import shape stay unchanged.
+ delete tempo.edenCurve132;
+ assert.equal(edenRainBonus111(tempo),21);
+ const oldReply=incoming(tempo);
+ assert.equal(edenCut84(tempo,{...rain},[{k:rain.edenAnchor,damage:1}],false,oldReply,[]),Math.max(0,oldReply-27));
+ assert.equal(validatePack(snapshot()).game.journey.fight.edenCurve132,undefined);
+ tempo.edenCurve132=true;
+ assert.equal(tempo.front44.wave,sw);
+ for(const bad of [false,2,"true"]){
+  const copy=JSON.parse(snapshot());copy.game.journey.fight.edenCurve132=bad;
+  assert.throws(()=>validatePack(JSON.stringify(copy)));
+ }
  const savedTempo=validatePack(snapshot());assert.equal(savedTempo.game.journey.fight.edenTempo111,true);
  for(const invalid of [false,1,"yes"]){
   const copy=JSON.parse(snapshot());copy.game.journey.fight.edenTempo111=invalid;

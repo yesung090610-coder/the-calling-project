@@ -10,6 +10,13 @@ function edenPower85(f,m){
  if(edenSix108(f)&&edenSwarm83(f))return edenAttack108(f,m);
  const w=edenKitWave107(f),n=size30(),tier=f.edenTier85,extra=edenKit93(f)&&m.edenPattern84==='coil'?3:(edenExtra84[m.edenPattern84]||0);
  const damage=(w===1?(n===1?3:4)+Math.floor(tier*.8):w===2?(n===1?3:5)+Math.round(tier*1.25)+(m.edenPattern84==='dart'?1:0):(n===1?6:8)+Math.round(tier*1.8)+(secondPhase(f)?2:0)+Math.min(2,escortPower(f)))+extra+(m.edenPattern84==='coil'?1:0);
+ // The serpent is a longer duel for one ally. Full parties can divide damage
+ // and cleanse/interrupt; the early phase stays readable, phase II earns its peak.
+ if(edenCurve132(f)&&edenKit93(f)){
+  if(n===1)return Math.max(2,damage-5);
+  const ramp=(m.edenPattern84==='coil'?3:0)+(secondPhase(f)?3:0);
+  return damage+(n===2?Math.floor(ramp/2):ramp+(n>=4&&m.edenPattern84==='fruit'?2:0));
+ }
  if(!edenMinor106(f))return damage;
  const waveRate=f.edenWaves107&&(f.edenWaves107!==2||f.front44.wave>1)?[0,.82,.92,1][f.front44.wave]:1;
  return Math.max(1,Math.round(damage*(.50+.048*f.edenStage106)*waveRate));
