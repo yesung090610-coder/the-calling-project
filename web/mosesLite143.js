@@ -324,12 +324,12 @@ function getMoses143(){
  if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=158').catch(e=>{assetPromise=null;throw e})
  return assetPromise
 }
-export async function lightActor(host,clipName,pace,reduced,ready,fail){
+export async function lightActor(host,clipName,pace,reduced,ready,fail,clock=null){
  const data=await getMoses143();if(!host.isConnected)return null
  const clip=data.clips[clipName];if(!clip)throw Error('missing motion')
  const canvas=document.createElement('canvas');canvas.className='mosesGL143';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','모세 3D 모형, 좌우 방향키나 드래그로 회전');canvas.tabIndex=0;host.append(canvas)
  const render=renderer(data,canvas),start=performance.now();let yaw=-.64,pitch=.115,id=0,last=-Infinity,t=0,dirty=true,closed=false
- function draw(ms){if(closed||!canvas.isConnected)return;const next=reduced?0:Math.min(clip.end,(ms-start)/1000*pace),change=next!==t
+ function draw(ms){if(closed||!canvas.isConnected)return;const next=reduced?0:Math.min(clip.end,(clock?clock.clipMs(ms-start):(ms-start)*pace)/1000),change=next!==t
   if((dirty||change)&&(next===clip.end||ms-last>1000/30-1)){try{t=next;if(render.draw(clip,t,yaw,pitch)){dirty=false;last=ms;canvas.dataset.seconds=t.toFixed(3)}}catch{closed=true;fail();return}}
   if(next<clip.end&&!reduced||dirty)id=requestAnimationFrame(draw)
  }
@@ -340,7 +340,7 @@ export async function lightActor(host,clipName,pace,reduced,ready,fail){
  canvas.onpointerup=canvas.onpointercancel=()=>{drag=null}
  canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();yaw+=e.key==='ArrowRight'?.20:-.20;touch()}
  const ro=new ResizeObserver(touch);ro.observe(host);canvas.dataset.clip=clipName;canvas.dataset.duration=String(clip.end);canvas.dataset.pace=String(pace)
- const ctl={get tip(){return render.tip},get butt(){return render.butt},get staffVisible(){return render.staffVisible},get time(){return t},canvas,dispose(){closed=true;render.dispose();ro.disconnect();cancelAnimationFrame(id);canvas.remove()}}
+ const ctl={get tip(){return render.tip},get butt(){return render.butt},get staffVisible(){return render.staffVisible},get time(){return t},introDelay:clock?.delay||0,canvas,dispose(){closed=true;render.dispose();ro.disconnect();cancelAnimationFrame(id);canvas.remove()}}
  if(!render.draw(clip,0,yaw,pitch)){ctl.dispose();throw Error('zero canvas')}
  ready(ctl);id=requestAnimationFrame(draw);return ctl
 }
@@ -383,7 +383,7 @@ export async function mosesBattleFactory144(){
      }
      if(document.hidden){reset();return}
      played+=saturate(now-previous,0,70);previous=now
-     const elapsed=Math.min(end,(opt.paused?played:now-start)*pace)
+     const elapsed=Math.min(end,opt.clock?opt.clock.clipMs(played):(opt.paused?played:now-start)*pace)
      // Show the keyed contact once if a 2× frame steps over it, without increasing the frame budget.
      const cross=(opt.basic||name==='Moses_Plague'||name==='Moses_Staff'&&!opt.assist)&&!contactDrawn&&elapsed>=opt.impact
      const staffKey=!opt.basic&&!opt.assist&&name==='Moses_Staff'&&handover158<2&&elapsed>=[840,1840][handover158]?[840,1840][handover158++]:0

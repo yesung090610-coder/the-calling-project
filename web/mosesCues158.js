@@ -46,20 +46,31 @@ function beginMosesSnake158(f,resolve){
  });
  p.stop=fx;return true;
 }
+// Stretch only the first 360 ms of the raised-staff anticipation. All
+// later keys, including release at 430 ms, use the unmodified clip clock.
+function snakeClock161(pace){
+ if(!cutEnabled160)return null
+ const intro=pace===2?650:900
+ return {intro,delay:intro-360/pace,
+  clipMs:ms=>ms<intro?360*ms/intro:360+(ms-intro)*pace}
+}
 function snakeFloor158(stage,actor,target,opts={}){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
  svg.setAttribute('class','staffSnake158');svg.setAttribute('aria-hidden','true');
  // Keep both ends registered to the projected prop. The front of the
  // colour change travels down the body, then reverses during recall.
- const count=28;
+ const count=28,showIntro=cutEnabled160;
  svg.innerHTML=`<g class="biteCut160" opacity="0">
- <image href="serpent139.webp" width="640" height="164" preserveAspectRatio="xMidYMid slice"/>
+ <svg width="640" height="164" overflow="hidden">
+ <image class="serpentArt161" href="serpent139.webp" width="640" height="164" preserveAspectRatio="xMidYMid slice"/></svg>
+ <path d="M0 1H640M0 163H640" stroke="#e8d796" stroke-width="2"/>
  <path d="M316 0H640V164H268Z" fill="#081a20" opacity=".82"/>
  <path d="M316 0L268 164" stroke="#cbe499" stroke-width="2"/>
+ <path class="spark161" d="M0 -14L3 -3L12 0L3 3L0 14L-3 3L-12 0L-3 -3Z" fill="#ffface"/>
  <g text-anchor="middle" font-family="system-ui" font-weight="800" fill="#ccf3a3">
  <text x="464" y="45" font-size="16" letter-spacing="3">모세 · 출애굽기 4장</text>
  <text x="464" y="100" font-size="43" fill="#fff7d4">지팡이의 뱀</text>
- <text x="464" y="134" font-size="17">중독 · 3턴</text></g></g>
+ <text x="464" y="134" font-size="20">중독 · 3턴</text></g></g>
  <g class="snakeSkin158">
  <path class="ground" fill="none" stroke="#261918" stroke-linecap="round" opacity=".36"/>
  <g class="links">${'<path stroke-linecap="round" fill="none"/>'.repeat(count)}</g>
@@ -125,9 +136,14 @@ function snakeFloor158(stage,actor,target,opts={}){
   const view='0 0 '+w+' '+h;if(svg.getAttribute('viewBox')!==view)svg.setAttribute('viewBox',view);
   // The cast clock also controls the cut. Finish before release at 430 ms.
   const cut=get('biteCut160')
-  if(cutEnabled160&&t<.43){
-   const show=ease(t/.065)*(1-ease((t-.34)/.09)),scale=Math.min(w/640,h*.60/164)
-   set(cut,'transform','translate('+((w-scale*640)/2-(1-show)*w*.1)+' '+(h*.46-82*scale)+') scale('+scale+')')
+  if(showIntro&&cutEnabled160&&t<.36){
+   const progress=t/.36,enter=ease(progress/.13),exit=ease((progress-.82)/.18)
+   const show=enter*(1-exit),scale=Math.min(w/640,h*.60/164)
+   const zoom=1+.055*progress
+   set(get('serpentArt161'),'transform','translate('+(-165*(zoom-1))+' '+(-82*(zoom-1))+') scale('+zoom+')')
+   set(get('spark161'),'transform','translate('+(316-48*progress)+' '+(164*progress)+')')
+   const slide=(enter-1)*.14+exit*.16
+   set(cut,'transform','translate('+((w-scale*640)/2+slide*w)+' '+(h*.46-82*scale)+') scale('+scale+')')
    set(cut,'opacity',show)
   }else set(cut,'opacity',0)
   const dust=get('dust'),puff=lim((t-.84)/.22);

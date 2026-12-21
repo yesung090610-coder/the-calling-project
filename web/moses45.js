@@ -76,7 +76,7 @@ function watchMoses45(kind=0,plague=null,awake=false){
  const play=()=>{
   if(reduced)stage.insertAdjacentHTML('beforeend',stampMoses45(kind,plague,awake))
  renderMoses45(stage,actor,target,kind,plague,awake,fastMode?2:1,reduced)
- if(!reduced&&s.fx){const a=mosesTiming45[kind];setTimeout(()=>{if(box.open&&stage.isConnected)mosesSound45(kind,plague)},a[1]/(fastMode?2:1))}
+ if(!reduced&&s.fx){const a=mosesTiming45[kind];setTimeout(()=>{if(box.open&&stage.isConnected)mosesSound45(kind,plague)},a[1]/(fastMode?2:1)+(actor.introDelay161||0))}
  }
  if(use3)mountMoses143(box,stage,actor,kind,fastMode?2:1,reduced,play);else play()
 }

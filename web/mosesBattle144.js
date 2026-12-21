@@ -67,7 +67,7 @@ function failMosesMode146(f,text='3D를 불러오지 못했어. 기존 2D로 전
  mosesBattleEnabled144.delete(f);unmountMoses146(f);refreshMosesMode146(f)
 }
 function importMosesMode146(){
- const version='./mosesLite143.js?v=158'
+ const version='./mosesLite143.js?v=161'
  return import(mosesModuleRetry146?version+'&retry='+mosesModuleRetry146:version).catch(err=>{mosesModuleRetry146++;throw err})
 }
 function beginMosesLoad146(f,q){
@@ -152,7 +152,7 @@ function castMosesBattle144(f,actor,target,kind,skill,impact,pace,reduced,paused
  if(a?.f!==f||a.actor!==actor||!actor.classList.contains('mosesBattleReady144'))return
  if(reduced)return
  try{
-  if(kind!=null){a.ctl.play(mosesBattleClips144[kind],pace,{impact,fail:()=>a.reject?.(),paused});return}
+  if(kind!=null){a.ctl.play(mosesBattleClips144[kind],pace,{impact,fail:()=>a.reject?.(),paused,clock:kind===0&&paused?snakeClock161(pace):null});return}
   if(!skill){
    a.ctl.play(mosesBattleClips144[0],pace,{impact,basic:true,fail:a.reject})
   }else a.ctl.play(mosesBattleClips144[0],pace,{impact,assist:true,fail:a.reject})
