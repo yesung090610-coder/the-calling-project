@@ -141,9 +141,9 @@ function signs67(host,actor,target,c,k,pace,timing){
   if(gpu)gpu.draw(t,bx/w,by/h,aw,k)
   else{g.fillStyle='#03091db5';g.fillRect(0,0,w,h)}
   let sx=ax,sy=ay
-  if(gem){
-   const r=gem.getBoundingClientRect(),box=g.canvas.getBoundingClientRect()
-   if(box.width&&box.height&&r.width){
+  if(gem||actor.tip143){
+   const r=actor.tip143?.()||gem?.getBoundingClientRect(),box=g.canvas.getBoundingClientRect()
+   if(box.width&&box.height&&r?.width){
     sx=(r.left+r.width/2-box.left)*w/box.width
     sy=(r.top+r.height/2-box.top)*h/box.height
     mistM45(g,sx,sy,h*.14*grow*(1-rush),tone)

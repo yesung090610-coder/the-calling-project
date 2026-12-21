@@ -57,10 +57,13 @@ function watchMoses45(kind=0,plague=null,awake=false){
  if(!mosesSkills45[kind]||kind===2&&plague!=null&&!calamities45[plague])return
  if(kind===2&&plague==null)plague=plague45()
  const box=byId('skillRoom40'),[name,note,ref]=mosesSkills45[kind]
+ const use3=typeof modeMoses143==='function'&&modeMoses143(box)
+ box.disposeMoses143?.();box.disposeMoses143=null
  box.className='skillRoom40 mosesRoom45 showSea66'
  box.style.setProperty('--spell','#ae8057');box.style.setProperty('--rim40','#ffe2ba')
  box.innerHTML=`<header><div><small>모세 스킬 시연 · 재화 소모 없음</small><h2 id="skillTitle40">${name}</h2><p>${note}</p><small>${ref}</small></div><button onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
- <div class="sample40 mosesSample45"><div class="sampleActor40">${previewActor136(13,awake)}</div><div class="sampleTarget40">${warrior(0)}</div></div>
+ ${typeof choicesMoses143==='function'?choicesMoses143(use3,kind,plague,awake):''}
+ <div class="sample40 mosesSample45${use3?' mosesView143':''}"><div class="sampleActor40">${previewActor136(13,awake)}</div><div class="sampleTarget40">${warrior(0)}</div></div>
  <div role="status" class="demoResult45">${kind===2?'재앙 결과: '+calamities45[plague][0]+' · '+calamityNote46(plague):mosesName45(kind,awake)}</div>
  <footer> <button onclick="watchMoses45(${kind},${kind===2?plague:'null'},${awake})">다시 재생</button>${kind===2?'<button onclick="watchMoses45(2)">다른 재앙 뽑기</button>':`<button onclick="watchMoses45(${kind},null,${!awake})">${awake?'기본':'각성'} 보기</button>`}</footer>
  ${picker67(kind,plague)}`
@@ -70,9 +73,12 @@ function watchMoses45(kind=0,plague=null,awake=false){
  const stage=box.querySelector('.mosesSample45'),actor=stage?.querySelector('.sampleActor40'),target=stage?.querySelector('.sampleTarget40')
  if(!actor||!target)return
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- if(reduced)stage.insertAdjacentHTML('beforeend',stampMoses45(kind,plague,awake))
+ const play=()=>{
+  if(reduced)stage.insertAdjacentHTML('beforeend',stampMoses45(kind,plague,awake))
  renderMoses45(stage,actor,target,kind,plague,awake,fastMode?2:1,reduced)
  if(!reduced&&s.fx){const a=mosesTiming45[kind];setTimeout(()=>{if(box.open&&stage.isConnected)mosesSound45(kind,plague)},a[1]/(fastMode?2:1))}
+ }
+ if(use3)mountMoses143(box,stage,actor,kind,fastMode?2:1,reduced,play);else play()
 }
 function mosesSound45(kind,plague){
  if(!s.fx)return

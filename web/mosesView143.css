@@ -1,0 +1,17 @@
+.views143{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:.55rem 0 .2rem}
+#skillRoom40 .views143 button{flex:0 0 auto;min-width:74px;min-height:44px;margin:0;padding:.45rem .8rem;color:#ecdac4;border:1px solid #7e6a56;border-radius:.45rem;background:#251e23;font-weight:600;font-size:.88rem;line-height:1.2;font-family:inherit}
+#skillRoom40 .views143 button[aria-pressed=true]{color:#fff4d8;background:#51402c;border-color:#e6c383}
+.views143 small{font:normal .78rem/1.35 sans-serif;color:#ddd4cd}
+#skillRoom40 .sample40.mosesView143 .sampleActor40{left:1%;bottom:0;width:53%;height:98%;aspect-ratio:auto}
+#skillRoom40 .sample40.mosesView143 .sampleActor40>svg{position:absolute;width:65%;height:78%;bottom:5%;left:14%}
+.mosesGL143{position:absolute;inset:0;display:block;width:100%;height:100%;background:transparent;opacity:0;--poster-color:transparent;--progress-bar-height:0}
+.modelReady143 .sampleActor40>.mosesGL143{opacity:1}
+.modelReady143 .sampleActor40>svg{visibility:hidden}
+@media(max-width:420px){#skillRoom40.showSea66:has(.pick67) .sample40.mosesView143{height:min(41dvh,73vw);min-height:170px}.views143 small{flex:1;min-width:110px}}
+@media(max-height:510px) and (min-aspect-ratio:4/3){#skillRoom40.showSea66 .sample40.mosesView143{min-height:130px}.views143{margin:.12rem 0}}
+
+#skillRoom40 .views143 .credit143{flex-basis:100%;font-size:.76rem;color:#d9cec2}
+#skillRoom40 .views143 .credit143[hidden]{display:none}
+#skillRoom40 .credit143 a{color:#ffe5a7;text-decoration:underline;text-underline-offset:.15em}
+
+canvas.mosesGL143{touch-action:pan-y;cursor:grab}canvas.mosesGL143:active{cursor:grabbing}
