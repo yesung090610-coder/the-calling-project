@@ -15,3 +15,13 @@
 #app .mosesBattleCredit144{color:#efd496;font:500 .72rem/1.25 system-ui;text-decoration:underline;text-underline-offset:.15em;white-space:nowrap}
 #app .mosesBattleCredit144[hidden]{display:none}
 #app .duel .mosesBattleSlot144>canvas{transform-origin:50% 88%}
+@media(prefers-reduced-motion:no-preference){
+ #app .duel .mosesBattleReady144:not(.down17)>.mosesBattleSlot144:has(canvas[data-clip144="idle"]){
+  transform-origin:50% 98%;animation:mosesBreath150 4.4s ease-in-out infinite;
+ }
+ @keyframes mosesBreath150{
+  0%,100%{scale:1}
+  43%{scale:1.002 1.012}
+  56%{scale:1.002 1.011}
+ }
+}

@@ -51,7 +51,7 @@ function mountMoses143(box,stage,actor,kind,pace,reduced,launch){
   started=true;launch()
  }
  if(!hasGPU143()){
-  import('./mosesLite143.js?v=146').then(({lightActor})=>{if(!live()||failed)return
+  import('./mosesLite143.js?v=150').then(({lightActor})=>{if(!live()||failed)return
    return lightActor(actor,clipsMoses143[kind],pace,reduced,ctl=>{
     if(!live()||failed){ctl.dispose();return}
     lite=ctl;actor.tip143=()=>{const a=ctl.canvas.getBoundingClientRect(),x=ctl.tip.x,y=ctl.tip.y;return {left:a.left+x*a.width/ctl.canvas.clientWidth,top:a.top+y*a.height/ctl.canvas.clientHeight,width:1,height:1}}
@@ -63,7 +63,7 @@ function mountMoses143(box,stage,actor,kind,pace,reduced,launch){
  viewerImport143.then(()=>{
   if(!live()||failed)return
   model=document.createElement('model-viewer')
-  for(const [k,v] of Object.entries({'src':'/mosesCast143.glb','alt':'붉은 망토를 걸치고 지팡이를 쥔 모세 3D 모형','camera-controls':'','touch-action':'pan-y','interaction-prompt':'none','disable-pan':'','disable-zoom':'','reveal':'auto','loading':'eager','environment-image':'neutral','camera-orbit':'18deg 84deg 108%','field-of-view':'31deg','shadow-intensity':'0.45','exposure':'1.05','animation-crossfade-duration':'0'}))model.setAttribute(k,v)
+  for(const [k,v] of Object.entries({'src':'/mosesCast143.glb?v=150','alt':'붉은 망토를 걸치고 지팡이를 쥔 모세 3D 모형','camera-controls':'','touch-action':'pan-y','interaction-prompt':'none','disable-pan':'','disable-zoom':'','reveal':'auto','loading':'eager','environment-image':'neutral','camera-orbit':'-37deg 83deg 108%','field-of-view':'31deg','shadow-intensity':'0.45','exposure':'1.05','animation-crossfade-duration':'0'}))model.setAttribute(k,v)
   model.className='mosesGL143'
   const anchor=document.createElement('span');anchor.slot='hotspot-crook';anchor.dataset.surface='68 0 190 191 201 .33333334 .33333333 .33333333';anchor.setAttribute('aria-hidden','true');model.append(anchor)
   actor.tip143=()=>{const p=model.queryHotspot?.('hotspot-crook')?.canvasPosition;if(!p)return null;const a=model.getBoundingClientRect();return {left:a.left+p.x*a.width/model.clientWidth,top:a.top+p.y*a.height/model.clientHeight,width:1,height:1}}

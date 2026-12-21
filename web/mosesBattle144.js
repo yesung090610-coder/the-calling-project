@@ -3,7 +3,7 @@ const mosesBattleEnabled144=new WeakSet(),mosesBattleMode146=new WeakMap()
 const mosesBattleClips144=['Moses_Staff','Moses_Sea','Moses_Plague']
 let mosesBattleLoad144,mosesBattleFactory144,mosesBattleActive144,mosesModuleRetry146=0
 function mosesEligible144(f){
- return typeof MosesRigReady143!=='undefined'&&MosesRigReady143&&!exhibition56&&
+ return typeof MosesRigReady143!=='undefined'&&MosesRigReady143&&(!exhibition56||exhibition56[0]==='82'&&new URLSearchParams(location.search).get('meadow')==='1')&&
   f?.mode==='story'&&f.chapter===0&&f.edenStage106===1&&journey().party.includes(13)
 }
 function mosesModeView146(f){
@@ -68,7 +68,7 @@ function failMosesMode146(f,text='3D를 불러오지 못했어. 기존 2D로 전
  mosesBattleEnabled144.delete(f);unmountMoses146(f);refreshMosesMode146(f)
 }
 function importMosesMode146(){
- const version='./mosesLite143.js?v=146'
+ const version='./mosesLite143.js?v=150'
  return import(mosesModuleRetry146?version+'&retry='+mosesModuleRetry146:version).catch(err=>{mosesModuleRetry146++;throw err})
 }
 function beginMosesLoad146(f,q){
@@ -129,7 +129,7 @@ function syncMosesBattle144(f,duringTurn=false){
   const fit=()=>{const svg=actor.querySelector('svg.traveler');if(!latest()||!svg)return
    const h=svg.clientHeight||svg.getBoundingClientRect().height
    if(!h||h===measured)return
-   slot.style.height=h*1.43+'px';slot.style.width=h*1.15+'px';slot.style.top=-h*.405+'px'
+   slot.style.height=h*1.43+'px';slot.style.width=h*1.39+'px';slot.style.top=-h*.405+'px'
    if(a.ctl.redraw()){measured=h;clearTimeout(a.layoutTimer);actor.classList.add('mosesBattleReady144');refreshMosesMode146(f,board)}
   }
   actor.tip143=()=>{const r=a.ctl.canvas.getBoundingClientRect(),p=a.ctl.tip;return r.width?{left:r.left+p.x*r.width/a.ctl.canvas.clientWidth,top:r.top+p.y*r.height/a.ctl.canvas.clientHeight,width:1,height:1}:null}
@@ -148,8 +148,6 @@ function castMosesBattle144(f,actor,target,kind,skill,impact,pace,reduced){
   if(kind!=null){a.ctl.play(mosesBattleClips144[kind],pace,{impact,fail:a.reject});return}
   if(!skill){
    a.ctl.play(mosesBattleClips144[0],pace,{impact,basic:true,fail:a.reject})
-   const canvas=a.ctl.canvas,t=target.getBoundingClientRect(),r=actor.getBoundingClientRect(),delta=Math.sign(t.left-r.left)*Math.min(14,Math.abs(t.left-r.left)*.08)
-   canvas.animate([{translate:'0px'},{translate:-delta*.25+'px',offset:.24},{translate:delta+'px',offset:impact/(impact+210)},{translate:'0px'}],{duration:(impact+210)/pace})
   }else a.ctl.play(mosesBattleClips144[0],pace,{impact,assist:true,fail:a.reject})
  }catch{a.reject?.()}
 }

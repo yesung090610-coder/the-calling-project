@@ -11,4 +11,7 @@ A.equal(context.mosesBattleToggle144(f,true),'')
 const f2=battle();f2.field.hp[13]=0;A.equal(context.mosesBattleToggle144(f2,false),'')
 context.MosesRigReady143=false;A.equal(context.mosesBattleToggle144(f,false),'')
 A.doesNotMatch(JSON.stringify(f),/moses|144/)
-console.log('PASS trial limited to Eden 1-1 + living Moses, off by default, absent in rehearsal/other stages')
+console.log('PASS trial limited to Eden 1-1 + living Moses, off by default, absent in generic rehearsal/other stages')
+context.exhibition56=['82'];context.location={search:'?arena=82&meadow=1'};context.URLSearchParams=URLSearchParams
+context.MosesRigReady143=true;A.equal(context.mosesEligible144(f),true)
+context.location.search='?arena=82';A.equal(context.mosesEligible144(f),false)
