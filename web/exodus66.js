@@ -6,6 +6,8 @@ const fragment66=`precision highp float;
 varying vec2 uv;
 uniform float t,aspect,awake,planted;
 uniform vec2 aim;
+uniform float artReady;
+uniform sampler2D wallMap,bedMap,curlMap;
 float hash(vec2 p){
  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
  q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);
@@ -56,9 +58,9 @@ void main(){
  water+=vec3(.08,.23,.28)*swirl*pow(.5+.5*sin(length(current)*24.-flow*5.+n*4.),4.);
  water*=1.-.33*smoothstep(.12,.54,depth)*(1.-light*.45);
  float ray=abs(x)/(.15+abs(y-.49));
- float shaft=pow(noise(vec2(ray*24.,t*.5)),4.)*.62;
+ float shaft=pow(noise(vec2(ray*10.,t*.5)),4.)*.34*(1.-smoothstep(1.,3.,ray));
  float star=.018/(.014+length(vec2(x,y-.49)));
- vec3 sky=vec3(.018,.055,.14)+vec3(.04,.24,.32)*f+gold*(shaft+star+exp(-abs(x)*45.)*.75);
+ vec3 sky=vec3(.018,.055,.14)+vec3(.04,.24,.32)*f+gold*(shaft+star+exp(-abs(x)*45.)*.46);
  float road=smoothstep(.46,.49,1.-y);
  float tide=rise*(1.-fall);
  float farEdge=max(.01,.49-y);
@@ -70,11 +72,67 @@ void main(){
  sky+=road*gold*(.3+noise(vec2(x*16.,y*110.+t*4.))*.38)*exp(-abs(x)*6.);
  vec3 col=mix(sky,water,mask);
  float alpha=mix(mix(.58,.99,mask),mix(.13+.61*bed+.22*shaft*tide,.93,mask),planted);
+ // The camera looks down the corridor. Its near end widens toward the screen.
+ if(artReady>.5){
+  float side=step(0.,x);
+  float lift=smoothstep(.83,1.82,t-side*.065);
+  float retreat=smoothstep(2.24,2.85,t);
+  float spread=lift*(1.-retreat);
+  float nearZ=clamp((.52-y)*2.,0.,1.);
+  float lane=(.018+.36*nearZ+.065*smoothstep(.51,.9,y))*spread;
+  float width=max(.18,aspect*mix(focus,1.-focus,side)-lane);
+  float distanceIn=(abs(x)-lane)/width;
+  float phase=flow*2.3+side*3.9;
+  float height=.18+.78*lift-.42*retreat+.048*sin(phase+distanceIn*5.);
+  vec2 ripples=vec2(.043*(f-.5)+.013*sin(y*16.+phase),.048*(foam-.5)+.015*sin(x*9.+phase));
+  vec2 face=vec2(.626+.064*sin(y*5.+phase*.41)-.554*distanceIn,.945-y/height*.90+side*.042*sin(y*5.+phase))+ripples;
+  vec4 wall=texture2D(wallMap,clamp(face,vec2(.036,.005),vec2(.98,.94)));
+  float lip=smoothstep(-.06,.04,distanceIn+.13*(f-.5));
+  float cover=wall.a*lip*(1.-smoothstep(.91,1.04,y/height));
+  // Sample only the coloured core of the JPEG, never its white canvas.
+  vec2 curlUV=clamp(vec2(.46-.34*distanceIn,.84-y/height*.61)+ripples,vec2(.105,.22),vec2(.485,.88));
+  vec3 curl=texture2D(curlMap,curlUV).rgb;
+  vec3 body=mix(curl,wall.rgb,smoothstep(1.15,1.92,t));
+  body+=vec3(.08,.29,.33)*caustic+vec3(.28,.51,.53)*smoothstep(.66,.89,foam);
+  body+=gold*.18*shaft;
+  float floorMask=smoothstep(.0,.12,nearZ)*(1.-smoothstep(-.02,.025,abs(x)-lane))*spread;
+  vec2 floorUV=vec2(.5+.42*x/max(.055,lane),nearZ)+ripples*.24;
+  vec3 sand=texture2D(bedMap,floorUV).rgb;
+  vec3 path=mix(sky,sand*(.72+.28*nearZ)+gold*(.18*gleam+.11*shaft),floorMask);
+  float blend=smoothstep(.83,1.23,t)*(1.-smoothstep(2.59,3.16,t));
+  col=mix(col,mix(path,body,cover),blend);
+  alpha=mix(alpha,mix(.23+.68*floorMask,.94,cover),blend);
+ }
  float blast=step(2.85,t)*exp(-age*6.);
  col+=blast*(vec3(.56,.9,1.)*(ring+1.18*exp(-r*3.8))+gold*.24*exp(-r*2.));
  col+=gold*exp(-abs(t-1.28)*9.)*exp(-abs(x)*13.);
  gl_FragColor=vec4(col,alpha*smoothstep(.55,1.15,t)*(1.-smoothstep(2.91,3.5,t)));
 }`
+let artSea172
+function preloadSea172(){
+ if(typeof Image==='undefined')return
+ return artSea172??=['wall','bed','curl','spray'].map(key=>{
+  const img=new Image();img.src=key+'172.webp';return img
+ })
+}
+function bindSea172(gl,program){
+ const maps=preloadSea172()?.slice(0,3)
+ if(!maps)return
+ let ready=false
+ return ()=>{
+  if(ready||!maps.every(m=>m.complete&&m.naturalWidth))return ready
+  maps.forEach((img,i)=>{
+   gl.activeTexture(gl.TEXTURE0+i)
+   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+   for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE)
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
+   gl.uniform1i(gl.getUniformLocation(program,['wallMap','bedMap','curlMap'][i]),i)
+  })
+  gl.uniform1f(gl.getUniformLocation(program,'artReady'),1)
+  return ready=true
+ }
+}
 function surface66(source=fragment66,onLoss=()=>{ocean66=null}){
  const canvas=document.createElement('canvas')
  const gl=canvas.getContext('webgl',{antialias:false,premultipliedAlpha:false,depth:false})
@@ -95,7 +153,8 @@ function surface66(source=fragment66,onLoss=()=>{ocean66=null}){
  const [time,ratio,aim,awake]=['t','aspect','aim','awake'].map(k=>gl.getUniformLocation(program,k))
  canvas.addEventListener('webglcontextlost',onLoss)
  const sign=gl.getUniformLocation(program,'signId'),tint=gl.getUniformLocation(program,'tint'),floorCue=gl.getUniformLocation(program,'planted')
- return {canvas,draw(t,x,y,aw,k,rgb,usePlant=false){
+ const loadSea=source===fragment66?bindSea172(gl,program):null
+ return {canvas,loadSea,draw(t,x,y,aw,k,rgb,usePlant=false){
   if(tint)gl.uniform3fv(tint,rgb)
   if(floorCue)gl.uniform1f(floorCue,+!!usePlant)
   if(sign)gl.uniform1f(sign,k)
@@ -136,6 +195,7 @@ function partSea66(host,actor,target,c,pace){
  const {g,w,h,bx,by,aw}=c
  const low=localStorage.getItem('sea66')==='low'
  const groundModel=typeof stagePoint158==='function'&&!!actor.cue158?.()
+ const art=preloadSea172()
  const gpu=low?null:(ocean66??=surface66())
  const root=document.createElement('div');root.className='sea66'
  root.setAttribute('aria-hidden','true')
@@ -190,6 +250,7 @@ function partSea66(host,actor,target,c,pace){
    root.dataset.parting158=wallVis>=.92?'open':wallVis>0?'opening':foot158?'rippling':'ready';
    root.dataset.wallOpacity158=wallVis.toFixed(3);
   }
+  const textured=gpu?.loadSea?.()
   if(gpu){
    gpu.canvas.style.opacity=String(wallVis);
    if(wallVis>0)gpu.draw(wet,bx/w,by/h,aw,null,null,groundModel);
@@ -199,8 +260,20 @@ function partSea66(host,actor,target,c,pace){
   }
   const compact=low||w<480
   if(foot158&&plantAge<.74)seaPulse164(c,foot158.p,plantAge,compact)
-  if(wallVis>0)seaPassage164(c,wet,wallVis,compact)
-  if(wallVis>0)breakers138(c,wet,low||groundModel&&w<480,wallVis);
+  if(wallVis>0&&!textured){
+   if(!gpu&&art?.[0].naturalWidth&&art[1].naturalWidth)seaPlanes172(c,art,wet,wallVis)
+   else{
+    seaPassage164(c,wet,wallVis,compact)
+    breakers138(c,wet,compact,wallVis)
+   }
+  }
+  if(art?.[3].naturalWidth){
+   if(foot158)foam172(c,art[3],...foot158.p,plantAge,.42)
+   if(wallVis>0){
+    for(const side of [-1,1])foam172(c,art[3],w*(.52+side*.22),h*.78,wet-1.33-side*.05,.58)
+    foam172(c,art[3],bx,by+h*.08,t-2.85,.94)
+   }
+  }
   if(foot158&&plantAge<.55)waterGround158(g,foot158.p,plantAge,Math.min(w,h));
   g.save();g.globalCompositeOperation="lighter"
   const age=t-2.85
@@ -384,5 +457,36 @@ function seaMist164({g,w,h,bx,by},age,compact){
   const sx=bx+side*u*d
   lineM45(g,[[sx,sy],[sx-side*d*.033,sy-d*(2.9*u-1.33)*.038]],'#f4ffff',1.2+v*2)
  }
+ g.restore()
+}
+
+// Low-power path projects the floor in strips and keeps each crest on a separate clock.
+function seaPlanes172({g,w,h,bx},[wall,bed],t,visible){
+ const lift=smooth45((t-.83)/.91),rush=smooth45((t-2.22)/.63)
+ if(!lift||rush>=1)return
+ const center=w*.52+(bx-w*.52)*rush,gap=Math.min(w*.32,h*.36)*lift*(1-rush)
+ g.save();g.globalAlpha=visible*lift*(1-rush)*.94
+ for(let i=0;i<24;i++){
+  const half=gap*(.08+.92*i/23)
+  g.drawImage(bed,0,i*bed.naturalHeight/24,bed.naturalWidth,bed.naturalHeight/24,center-half,h*(.49+i*.51/24),2*half,h*.51/24+1)
+ }
+ for(const side of [-1,1]){
+  g.save();g.translate(center,0);g.scale(-side,1)
+  const width=side<0?center:w-center
+  for(let i=0;i<20;i++){
+   const q=i/20,offset=gap*Math.max(0,2*q-1)+h*.016*Math.sin(8*q+t*4+side)
+   const H=h*(.32+.75*lift-.73*rush+.04*Math.sin(t*5+side))
+   g.drawImage(wall,wall.naturalWidth*.04,q*wall.naturalHeight*.94,wall.naturalWidth*.64,wall.naturalHeight*.047,-width,h-H+q*H,Math.max(1,width-offset),H/20+1)
+  }
+  g.restore()
+ }
+ g.restore()
+}
+function foam172({g,w,h},img,x,y,age,size){
+ if(age<0||age>=.57)return
+ const p=age/.57,u=Math.min(w,h)*size
+ const W=u*(.38+1.04*Math.sqrt(p)),H=u*(.22+.67*Math.sin(Math.PI*Math.sqrt(p)))
+ g.save();g.globalAlpha=(1-smooth45((p-.14)/.86))*.89
+ g.drawImage(img,x-W*.5,y-H*.86,W,H)
  g.restore()
 }
