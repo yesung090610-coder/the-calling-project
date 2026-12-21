@@ -61,13 +61,8 @@
  #app .duel>.sea66 .moses139 :is(small,span),#skillRoom40 .sea66 .moses139 :is(small,span){font-size:max(.36em,9px);letter-spacing:.03em}
 }
 #skillRoom40 .sample40.cover66.plague139{--scene139:url(plague139.webp)}
-.prophet140 .rod71{transform-origin:97px 65px}
-.prophet140 .head56{transform-origin:55px 43px}
-.prophet140 .mantle71{transform-origin:48px 48px}
-.prophet140 .leadArm56{transform-origin:69px 54px}
-.prophet140 .beard140{transform-box:view-box;transform-origin:66px 45px}
-@media(prefers-reduced-motion:no-preference){
- :is(.sample40,.unit17:not(.down17)) .prophet140 .beard140{animation:beard140 1.95s ease-in-out infinite alternate}
-}
-@keyframes beard140{from{transform:rotate(-2deg)}to{transform:rotate(4deg)}}
-.prophet71.prophet140 .backArm56{transform-origin:44px 57px}
+.prophet142 :is(.shoulder142,.elbow142,.grip142,.cape142){transform-box:view-box}
+.prophet142 .shoulder142{transform-origin:75px 32px;transform:rotate(10deg)}
+.prophet142 .elbow142{transform-origin:94px 36px;transform:rotate(-18deg)}
+.prophet142 .rod71.grip142{transform-origin:111px 35px;transform:rotate(8deg)}
+.prophet142 .cape142{transform-origin:27px 55px}

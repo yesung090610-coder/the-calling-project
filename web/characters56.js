@@ -290,6 +290,11 @@ function poseHero56(actor,i,impact,pace,{skill,burst,assist}){
   part.animate(frames,timing)
  }
  const lift=support||guard
+ if(!skill&&sprite.querySelector?.(".prophet142")){
+  act("shoulder142","rotate(-9deg)","rotate(-4deg)","rotate(-2deg)")
+  act("elbow142","rotate(-24deg)","rotate(10deg)","rotate(3deg)")
+  act("grip142","rotate(36deg)","rotate(-5deg)","rotate(-1deg)")
+ }
  act('body56',lift?'translateY(4px) rotate(3deg)':'translate(-3px,3px) rotate(-7deg)',
   lift?'translateY(-4px) rotate(-4deg)':bow?'translateX(2px) rotate(2deg)':'translateX(4px) rotate(8deg)',
   lift?'translateY(1px)':'translate(2px,2px) rotate(4deg)',.46)
