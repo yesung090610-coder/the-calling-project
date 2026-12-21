@@ -13,6 +13,7 @@ for(const k of [6,8])for(const cut of [true,false])for(const pace of [1,2])for(c
  const ctx={Image:Image&&class extends Image{set src(name){super.src=fs.readFileSync("web/"+name)}},cutEnabled160:cut,s:{fx:true},noteHz:v=>tones.push(v),localStorage:{getItem:()=>low?'low':'high'},performance:{now:()=>0},document:{createElement:t=>t==='canvas'?canvas():{style:{setProperty(){}},append(){},remove(){roots--},setAttribute(){}}},requestAnimationFrame:f=>{frame=f}}
  vm.runInNewContext(code,ctx)
  const p=ctx.judgment165(2,k,pace,false)
+ assert.equal(p.effects.length,k===6?4:0);if(createCanvas)assert.ok(p.effects.every(img=>img.naturalWidth>0))
  assert.equal(ctx.judgment165(2,k,pace,true),null)
  for(const j of [0,1,2,3,4,5,7,9])assert.equal(ctx.judgment165(2,j,pace,false),null)
  assert.equal(p.clock.clipMs(p.hit/pace),2320);assert.equal(p.clock.clipMs(p.end/pace),3220)
@@ -21,6 +22,7 @@ for(const k of [6,8])for(const cut of [true,false])for(const pace of [1,2])for(c
  assert.equal(roots,+cut)
  for(let t=0;t<p.end;t+=40){
   frame(t/pace)
+  if(createCanvas&&k===6&&[3200,3440,3640].includes(t)&&!low&&cut&&pace===1)fs.writeFileSync("/tmp/hail"+t+".png",layer.toBuffer("image/png"))
   if(createCanvas&&t===1120&&!low&&cut&&pace===1)fs.writeFileSync("/tmp/open"+k+".png",layer.toBuffer("image/png"))
   if(createCanvas&&t===p.hit- (k===6?260:200)&&!low&&cut&&pace===1)fs.writeFileSync('/tmp/judgment'+k+'.png',layer.toBuffer('image/png'))
  }
