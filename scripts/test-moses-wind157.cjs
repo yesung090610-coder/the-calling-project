@@ -9,7 +9,7 @@ function fixture({pace=1,reduced=false,stageNo=1,gap=168}={}){
  let node
  const field={isConnected:true,clientWidth:500,clientHeight:300,append:n=>{node=n},getBoundingClientRect:()=>box(0,0,500,300),querySelector:s=>s.includes('data-unit')?actor:foe}
  const board={isConnected:true,querySelector:()=>field,setAttribute:(k,v)=>{status[k]=v},removeAttribute:k=>{delete status[k]}}
- const document={hidden:false,querySelector:()=>board,createElementNS:()=>({dataset:{},style:{},setAttribute(){},remove(){this.removed=true}})}
+ const document={hidden:false,querySelector:()=>board,createElementNS:()=>({dataset:{},style:{setProperty(){}},setAttribute(){},remove(){this.removed=true}})}
  const ctx=vm.createContext({document,matchMedia:()=>({matches:reduced}),fastMode:pace===2,performance:{now:()=>now},requestAnimationFrame:cb=>{reel.set(++raf,cb);return raf},cancelAnimationFrame:id=>reel.delete(id),battleCurrent105:()=>valid,battleScope105:()=>scope,targetIndex:()=>aim,canAim32:()=>valid,battleExitPending105:null,poseHero56:()=>motion++})
  vm.runInContext(fs.readFileSync('web/mosesWind157.js','utf8'),ctx)
  const resolve=()=>{

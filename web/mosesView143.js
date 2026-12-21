@@ -25,7 +25,7 @@ function mountMoses143(box,stage,actor,kind,pace,reduced,launch){
   if(!live()||failed)return
   failed=true;clearTimeout(limit);box.moses3d143=false
   const buttons=box.querySelectorAll('.views143 button');buttons[0]?.setAttribute('aria-pressed','true');buttons[1]?.setAttribute('aria-pressed','false')
-  lite?.dispose();actor.tip143=null;stage.classList.remove('modelReady143','mosesView143');const credit=box.querySelector('.credit143');if(credit)credit.hidden=true
+  lite?.dispose();actor.tip143=null;actor.cue158=null;stage.classList.remove('modelReady143','mosesView143');const credit=box.querySelector('.credit143');if(credit)credit.hidden=true
   say('3D를 표시할 수 없어 기존 2D로 재생했어.')
   if(!started){started=true;launch()}
  }
@@ -33,10 +33,10 @@ function mountMoses143(box,stage,actor,kind,pace,reduced,launch){
  const cancel=()=>{
   clearTimeout(limit)
   if(box.generation143===generation){box.generation143++;box.moses3d143=false}
-  lite?.dispose();actor.tip143=null
+  lite?.dispose();actor.tip143=null;actor.cue158=null
  }
  // When replay changes the DOM inside this same dialog, retire previous listeners, timers and WebGL component.
- box.disposeMoses143=()=>{box.removeEventListener('close',cancel);clearTimeout(limit);lite?.dispose();actor.tip143=null}
+ box.disposeMoses143=()=>{box.removeEventListener('close',cancel);clearTimeout(limit);lite?.dispose();actor.tip143=null;actor.cue158=null}
  box.addEventListener('close',cancel,{once:true})
  function begin(){
   clearTimeout(limit);stage.classList.add('modelReady143')
@@ -45,11 +45,11 @@ function mountMoses143(box,stage,actor,kind,pace,reduced,launch){
   started=true;launch()
  }
 
-  import('./mosesLite143.js?v=157').then(({lightActor})=>{if(!live()||failed)return
+  import('./mosesLite143.js?v=158').then(({lightActor})=>{if(!live()||failed)return
    return lightActor(actor,clipsMoses143[kind],pace,reduced,ctl=>{
     if(!live()||failed){ctl.dispose();return}
     lite=ctl;actor.tip143=()=>{const a=ctl.canvas.getBoundingClientRect(),x=ctl.tip.x,y=ctl.tip.y;return {left:a.left+x*a.width/ctl.canvas.clientWidth,top:a.top+y*a.height/ctl.canvas.clientHeight,width:1,height:1}}
-    begin()
+    actor.cue158=()=>mosesProjectCues158(ctl);begin()
    },fallback)
   }).catch(fallback);return
  }

@@ -55,7 +55,7 @@ function unmountMoses146(f){
  const a=mosesBattleActive144
  if(!a||f&&a.f!==f)return
  mosesBattleActive144=null
- clearTimeout(a.layoutTimer);a.observer?.disconnect();a.ctl.dispose();a.actor.classList.remove('mosesBattleReady144');a.actor.tip143=null
+ clearTimeout(a.layoutTimer);a.observer?.disconnect();a.ctl.dispose();a.actor.classList.remove('mosesBattleReady144');a.actor.tip143=null;a.actor.cue158=null
 }
 function stopMosesBattle144(f){
  if(f){cancelMosesLoad146(mosesBattleMode146.get(f));mosesBattleMode146.delete(f);mosesBattleEnabled144.delete(f)}
@@ -68,7 +68,7 @@ function failMosesMode146(f,text='3D를 불러오지 못했어. 기존 2D로 전
  mosesBattleEnabled144.delete(f);unmountMoses146(f);refreshMosesMode146(f)
 }
 function importMosesMode146(){
- const version='./mosesLite143.js?v=157'
+ const version='./mosesLite143.js?v=158'
  return import(mosesModuleRetry146?version+'&retry='+mosesModuleRetry146:version).catch(err=>{mosesModuleRetry146++;throw err})
 }
 function beginMosesLoad146(f,q){
@@ -113,7 +113,7 @@ function syncMosesBattle144(f,duringTurn=false){
  const board=document.querySelector('.arena')
  if(!f||!mosesEligible144(f)||!mosesBattleEnabled144.has(f)||!battleCurrent105(f)){unmountMoses146();return}
  const actor=board?.querySelector('.duel [data-unit="13"]'),sprite=actor?.querySelector('svg.traveler')
- if(!actor||!sprite||!duringTurn&&(!f.hp||!f.enemy||!(f.field.hp[13]>0))){unmountMoses146();return}
+ if(!actor||!sprite||!duringTurn&&!(typeof snakeContact158==='function'&&snakeContact158(f))&&(!f.hp||!f.enemy||!(f.field.hp[13]>0))){unmountMoses146();return}
  if(mosesBattleActive144?.actor===actor)return
  const latest=()=>battleCurrent105(f)&&mosesBattleEnabled144.has(f)&&actor.isConnected
  const fallback=()=>{if(latest())failMosesMode146(f)}
@@ -121,10 +121,10 @@ function syncMosesBattle144(f,duringTurn=false){
   if(mosesBattleActive144?.f!==f)unmountMoses146()
   const a=mosesBattleActive144||{f,ctl:mosesBattleFactory144(),actor:null,observer:null}
   const old=a.actor
-  if(old){clearTimeout(a.layoutTimer);a.reaction?.cancel();a.observer?.disconnect();old.classList.remove('mosesBattleReady144');old.tip143=null}
+  if(old){clearTimeout(a.layoutTimer);a.reaction?.cancel();a.observer?.disconnect();old.classList.remove('mosesBattleReady144');old.tip143=null;old.cue158=null}
   a.actor=actor;mosesBattleActive144=a;a.reject=fallback
   const slot=document.createElement('div');slot.className='mosesBattleSlot144';slot.setAttribute('aria-hidden','true')
-  a.ctl.mount(slot);actor.append(slot)
+  a.ctl.mount(slot,typeof snakeContact158==='function'&&!!snakeContact158(f));actor.append(slot)
   let measured=0
   const fit=()=>{const svg=actor.querySelector('svg.traveler');if(!latest()||!svg)return
    const h=actor.clientHeight||svg.clientHeight||svg.getBoundingClientRect().height
@@ -135,6 +135,7 @@ function syncMosesBattle144(f,duringTurn=false){
    if(a.ctl.redraw()){measured=h;clearTimeout(a.layoutTimer);actor.classList.add('mosesBattleReady144');refreshMosesMode146(f,board)}
   }
   actor.tip143=()=>{const r=a.ctl.canvas.getBoundingClientRect(),p=a.ctl.tip;return r.width?{left:r.left+p.x*r.width/a.ctl.canvas.clientWidth,top:r.top+p.y*r.height/a.ctl.canvas.clientHeight,width:1,height:1}:null}
+  actor.cue158=()=>mosesProjectCues158(a.ctl)
   const resized=()=>{try{fit()}catch{fallback()}}
   fit()
   if(typeof ResizeObserver==='function'){a.observer=new ResizeObserver(resized);a.observer.observe(actor)}
@@ -142,12 +143,12 @@ function syncMosesBattle144(f,duringTurn=false){
   if(!measured)a.layoutTimer=setTimeout(()=>{resized();if(!measured)fallback()},450)
  }catch{fallback()}
 }
-function castMosesBattle144(f,actor,target,kind,skill,impact,pace,reduced){
+function castMosesBattle144(f,actor,target,kind,skill,impact,pace,reduced,paused){
  const a=mosesBattleActive144
  if(a?.f!==f||a.actor!==actor||!actor.classList.contains('mosesBattleReady144'))return
  if(reduced)return
  try{
-  if(kind!=null){a.ctl.play(mosesBattleClips144[kind],pace,{impact,fail:a.reject});return}
+  if(kind!=null){a.ctl.play(mosesBattleClips144[kind],pace,{impact,fail:()=>a.reject?.(),paused});return}
   if(!skill){
    a.ctl.play(mosesBattleClips144[0],pace,{impact,basic:true,fail:a.reject})
   }else a.ctl.play(mosesBattleClips144[0],pace,{impact,assist:true,fail:a.reject})

@@ -1,0 +1,5 @@
+#app .duel>.staffSnake158,#skillRoom40 .mosesSample45>.staffSnake158 {
+ position:absolute;inset:0;width:100%;height:100%;overflow:visible;max-height:none;
+ pointer-events:none;z-index:6;display:block;
+}
+.snakeSkin158,.staffRecall158 {opacity:0}

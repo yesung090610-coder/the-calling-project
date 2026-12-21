@@ -1,6 +1,19 @@
-/* A lightweight, noninteractive glyph. No fullscreen canvas, texture or blur. */
+/* Compact hollow wind ring and short wake; no canvas, blur or new asset. */
 #app .duel > .mosesWind157 {
- position:absolute;left:0;top:0;width:77px;height:46px;max-width:none;max-height:none;
+ position:absolute;left:0;top:0;width:90px;height:46px;max-width:none;max-height:none;
  z-index:6;overflow:visible;transform-origin:0 0;pointer-events:none;opacity:0;
 }
-#app .duel > .mosesWind157[data-phase157="ready"] > :is(path:nth-child(-n+4)) {visibility:hidden}
+.mosesWind157[data-phase157="ready"] .windWake158 {visibility:hidden}
+.windWake158 {transform-box:fill-box;transform-origin:right center;scale:var(--wake158,1) 1;opacity:.86}
+.windTurn158 {transform-origin:center;transform-box:fill-box;animation:windSpin158 .62s linear infinite}
+.mosesWind157[data-pace157="2"] .windTurn158 {animation-duration:.36s}
+@keyframes windSpin158 {to{rotate:1turn}}
+#app .duel>.windImpact158 {
+ position:absolute;width:35px;height:23px;border:2px solid #d8ffef;border-radius:50%;
+ box-shadow:0 0 0 1px #347d67,inset 0 0 0 2px #a2eac6a6;z-index:7;pointer-events:none;
+ margin:-11px 0 0 -17px;animation:windBurst158 var(--windMS) ease-out both;
+}
+@keyframes windBurst158 {
+ 0%{opacity:1;transform:scale(.32) rotate(-16deg)}
+ 60%{opacity:.72} 100%{opacity:0;transform:scale(1.21) rotate(18deg)}
+}

@@ -42,10 +42,12 @@ async function load(src){
   }
  }
  const skin=g.skins[0],ib=attr(skin.inverseBindMatrices),clips={}
- for(const a of g.animations){const tracks=a.channels.map(ch=>{if(!['rotation','translation'].includes(ch.target.path))throw Error('unexpected track');const s=a.samplers[ch.sampler];return {move:ch.target.path==='translation',node:ch.target.node,t:attr(s.input),q:attr(s.output)}})
-  clips[a.name]={tracks,end:Math.max(...tracks.map(t=>t.t.at(-1)))}
+ const decodeClip=a=>{const tracks=a.channels.map(ch=>{if(!['rotation','translation'].includes(ch.target.path))throw Error('unexpected track');const s=a.samplers[ch.sampler];return {move:ch.target.path==='translation',node:ch.target.node,t:attr(s.input),q:attr(s.output)}})
+  return {tracks,end:Math.max(...tracks.map(t=>t.t.at(-1)))}
  }
- return {g,prim,ib,skin,clips,tex}
+ for(const a of g.animations)clips[a.name]=decodeClip(a);
+ const assist=g.extras?.assistStaff158?decodeClip(g.extras.assistStaff158):clips.Moses_Staff
+ return {g,prim,ib,skin,clips,tex,assist}
 }
 const mat=()=>new Float32Array(16)
 // Same matrices and camera as the software path, including the rigid staff.
@@ -173,7 +175,7 @@ function toon152(data){
   gl.bindVertexArray(null)
   if(gl.getError()!==gl.NO_ERROR)throw Error('Moses GPU upload')
   let firstDraw=true
-  return {dispose,draw(ctx,w,h,radius,world,jmat,sy,cy,sp,cp,zscale,cx,midY){
+  return {dispose,draw(ctx,w,h,radius,world,jmat,sy,cy,sp,cp,zscale,cx,midY,visibleStaff=true){
    if(gl.isContextLost())throw Error('Moses context lost')
    if(surface.width!==w||surface.height!==h){
     surface.width=w;surface.height=h
@@ -186,6 +188,7 @@ function toon152(data){
    gl.bindBuffer(gl.UNIFORM_BUFFER,ubo);gl.bufferSubData(gl.UNIFORM_BUFFER,0,palette)
    gl.bindTexture(T,skin)
    for(const {vao,p,type,wood} of batches){
+    if(!visibleStaff&&!p.joints)continue
     gl.bindVertexArray(vao);gl.uniform1i(u.body,p.joints?1:0)
     gl.uniformMatrix4fv(u.prop,false,world[p.node]);gl.uniform3fv(u.wood,wood)
     gl.drawElements(gl.TRIANGLES,p.indices.length,type,0)
@@ -206,16 +209,17 @@ function renderer(data,canvas,battle=false){
  let gpu=null
  try{if(typeof document!=='undefined')gpu=toon152(data)}catch{}
  const dispose=()=>{gpu?.dispose();gpu=null}
- let rgba,depth,width=0,height=0,tip={x:0,y:0}
- const offset=new Float32Array(3)
+ let rgba,depth,width=0,height=0,tip={x:0,y:0},butt={x:0,y:0},visibleStaff=true
+ const offset=new Float32Array(3),staffOffset=new Float32Array(3)
  function pose(clip,t,guard,blend){
-  let moved=-1
+  let moved=-1,staffMoved=false
   for(let i=0;i<qr.length;i++)qr[i].set(rest[i])
   for(const tr of clip.tracks){
    let k=0;while(k<tr.t.length-2&&tr.t[k+1]<t)k++;const j=Math.min(k+1,tr.t.length-1),d=tr.t[j]-tr.t[k],s=d?saturate((t-tr.t[k])/d,0,1):0
    if(tr.move){
-    moved=tr.node
-    for(let c=0;c<3;c++)offset[c]=(1-s)*tr.q[3*k+c]+s*tr.q[3*j+c]
+    const packed=tr.node===68?staffOffset:offset
+    if(tr.node===68)staffMoved=true;else moved=tr.node
+    for(let c=0;c<3;c++)packed[c]=(1-s)*tr.q[3*k+c]+s*tr.q[3*j+c]
     continue
    }
    let dot=0;for(let c=0;c<4;c++)dot+=tr.q[4*k+c]*tr.q[4*j+c]
@@ -236,7 +240,7 @@ function renderer(data,canvas,battle=false){
     for(let c=0;c<4;c++)q[c]/=nm
    }
   }
-  function walk(i,parent){const nd=g.nodes[i],l=local[i],w=world[i];compose(l,i===moved?offset:nd.translation||zero,qr[i],nd.scale||one);if(parent)mul(w,parent,l);else w.set(l);for(const ch of nd.children||[])walk(ch,w)}
+  function walk(i,parent){const nd=g.nodes[i],l=local[i],w=world[i];compose(l,i===moved?offset:i===68&&staffMoved?staffOffset:nd.translation||zero,qr[i],nd.scale||one);if(parent)mul(w,parent,l);else w.set(l);for(const ch of nd.children||[])walk(ch,w)}
   for(const i of g.scenes[g.scene||0].nodes)walk(i,null)
   for(let i=0;i<skin.joints.length;i++)mul(jmat[i],world[skin.joints[i]],iby[i])
  }
@@ -247,9 +251,15 @@ function renderer(data,canvas,battle=false){
   if(w!==width||h!==height){canvas.width=width=w;canvas.height=height=h;rgba=depth=null}
   pose(clip,t,guard,grounded)
   const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),zscale=battle?Math.min(h/2.66,w/2.18):Math.min(h/2.64,w/2.46),cx=w*(battle?.46:.45),midY=h*(battle?.525-.011*grounded:.52)
+  // One staff mesh: omit its draw only while the floor cue owns the snake.
+  visibleStaff=clip!==data.clips.Moses_Staff||t<.90||t>=1.84
+  if(canvas.dataset)canvas.dataset.staff158=visibleStaff?'held-or-flight':'snake'
+  const m=world[prim[1].node],X=m[12]-m[4]*1.1905825-.04,Y=m[13]-m[5]*1.1905825-1.19,Z=m[14]-m[6]*1.1905825
+  const scale=zscale/dpr;
+  butt={x:cx/dpr+(X*cy-Z*sy)*scale,y:midY/dpr-(Y*cp-(X*sy+Z*cy)*sp)*scale}
   if(gpu){
    try{
-    gpu.draw(ctx,w,h,Math.max(1,dpr*(battle?.88:1.18)),world,jmat,sy,cy,sp,cp,zscale,cx,midY)
+    gpu.draw(ctx,w,h,Math.max(1,dpr*(battle?.88:1.18)),world,jmat,sy,cy,sp,cp,zscale,cx,midY,visibleStaff)
     // Project the same three crook vertices as the software renderer.
     const staff=prim[1],M=world[staff.node],v=staff.pos
     let px=0,py=0
@@ -278,6 +288,7 @@ function renderer(data,canvas,battle=false){
     const dx=X-.04,dy=Y-1.19,zr=dx*sy+Z*cy;pj[j]=cx+(dx*cy-Z*sy)*zscale;pj[j+1]=midY-(dy*cp-zr*sp)*zscale;pj[j+2]=(zr*cp+dy*sp)*zscale
    }
    if(pi===1){const I=[190*3,191*3,201*3];tip={x:I.reduce((s,i)=>s+pj[i],0)/(3*dpr),y:I.reduce((s,i)=>s+pj[i+1],0)/(3*dpr)}}
+   if(!js&&!visibleStaff)continue
    const ix=p.indices,uv=p.uv,col=p.cl
    for(let k=0;k<ix.length;k+=3){
     const A=ix[k]*3,B=ix[k+1]*3,C=ix[k+2]*3,ax=pj[A],ay=pj[A+1],az=pj[A+2],abx=pj[B]-ax,aby=pj[B+1]-ay,abz=pj[B+2]-az,acx=pj[C]-ax,acy=pj[C+1]-ay,acz=pj[C+2]-az,det=abx*acy-aby*acx
@@ -307,10 +318,10 @@ function renderer(data,canvas,battle=false){
    out[k]=42;out[k+1]=21;out[k+2]=24;out[k+3]=196
   }
   ctx.putImageData(rgba,0,0);return true
- }}
+ },get butt(){return butt},get staffVisible(){return visibleStaff}}
 }
 function getMoses143(){
- if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=157').catch(e=>{assetPromise=null;throw e})
+ if(!assetPromise)assetPromise=load('/mosesCast143.glb?v=158').catch(e=>{assetPromise=null;throw e})
  return assetPromise
 }
 export async function lightActor(host,clipName,pace,reduced,ready,fail){
@@ -329,7 +340,7 @@ export async function lightActor(host,clipName,pace,reduced,ready,fail){
  canvas.onpointerup=canvas.onpointercancel=()=>{drag=null}
  canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();yaw+=e.key==='ArrowRight'?.20:-.20;touch()}
  const ro=new ResizeObserver(touch);ro.observe(host);canvas.dataset.clip=clipName;canvas.dataset.duration=String(clip.end);canvas.dataset.pace=String(pace)
- const ctl={get tip(){return render.tip},canvas,dispose(){closed=true;render.dispose();ro.disconnect();cancelAnimationFrame(id);canvas.remove()}}
+ const ctl={get tip(){return render.tip},get butt(){return render.butt},get staffVisible(){return render.staffVisible},get time(){return t},canvas,dispose(){closed=true;render.dispose();ro.disconnect();cancelAnimationFrame(id);canvas.remove()}}
  if(!render.draw(clip,0,yaw,pitch)){ctl.dispose();throw Error('zero canvas')}
  ready(ctl);id=requestAnimationFrame(draw);return ctl
 }
@@ -357,23 +368,29 @@ export async function mosesBattleFactory144(){
   }
   const visible=()=>{if(!document.hidden&&canvas.isConnected&&canvas.dataset.clip144==='idle')paint()}
   return {
-   canvas,get tip(){return render.tip},
-   mount(host){reset();slot?.remove();slot=host;slot.append(canvas);document.removeEventListener('visibilitychange',visible);document.addEventListener('visibilitychange',visible)},
+   canvas,get tip(){return render.tip},get butt(){return render.butt},get staffVisible(){return render.staffVisible},get time(){return t},
+   mount(host,preserve=false){if(!preserve)reset();slot?.remove();slot=host;slot.append(canvas);document.removeEventListener('visibilitychange',visible);document.addEventListener('visibilitychange',visible)},
    redraw:paint,
    play(name,pace,opt){
-    reset();clip=opt.basic?idle:data.clips[name];canvas.dataset.clip144=opt.basic?'basic':opt.assist?'assist':name;canvas.dataset.pace144=String(pace);canvas.dataset.impact144=String(opt.impact)
-    const start=performance.now(),end=opt.basic||opt.assist?opt.impact+(opt.basic?210:380):clip.end*1000
-    let contactDrawn=false
+    reset();clip=opt.basic?idle:opt.assist?data.assist:data.clips[name];canvas.dataset.clip144=opt.basic?'basic':opt.assist?'assist':name;canvas.dataset.pace144=String(pace);canvas.dataset.impact144=String(opt.impact)
+    let start=performance.now(),played=0,previous=start;const end=opt.basic||opt.assist?opt.impact+(opt.basic?210:380):clip.end*1000
+    let contactDrawn=false,handover158=0
     last=start-40
     function frame(now){
-     raf=0;if(!canvas.isConnected||document.hidden){reset();return}
-     const elapsed=Math.min(end,(now-start)*pace)
+     raf=0;if(!canvas.isConnected){reset();return}
+     if(opt.paused?.()||document.hidden&&opt.paused){
+      previous=now;raf=requestAnimationFrame(frame);return
+     }
+     if(document.hidden){reset();return}
+     played+=saturate(now-previous,0,70);previous=now
+     const elapsed=Math.min(end,(opt.paused?played:now-start)*pace)
      // Show the keyed contact once if a 2× frame steps over it, without increasing the frame budget.
-     const cross=(opt.basic||name==='Moses_Plague')&&!contactDrawn&&elapsed>=opt.impact
-     if(now-last>=1000/30-1||elapsed>=end||cross){
+     const cross=(opt.basic||name==='Moses_Plague'||name==='Moses_Staff'&&!opt.assist)&&!contactDrawn&&elapsed>=opt.impact
+     const staffKey=!opt.basic&&!opt.assist&&name==='Moses_Staff'&&handover158<2&&elapsed>=[840,1840][handover158]?[840,1840][handover158++]:0
+     if(now-last>=1000/30-1||elapsed>=end||cross||staffKey){
       last=now
       if(cross)contactDrawn=true
-      t=opt.basic?(cross?.175:elapsed<=opt.impact?.175*saturate(elapsed/opt.impact,0,1):.175+.210*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):opt.assist?(elapsed<=opt.impact?1.58*saturate(elapsed/opt.impact,0,1):1.58+(clip.end-1.58)*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):(cross?opt.impact:elapsed)/1000
+      t=opt.basic?(cross?.175:elapsed<=opt.impact?.175*saturate(elapsed/opt.impact,0,1):.175+.210*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):opt.assist?(elapsed<=opt.impact?1.58*saturate(elapsed/opt.impact,0,1):1.58+(clip.end-1.58)*saturate((elapsed-opt.impact)/(end-opt.impact),0,1)):(cross?opt.impact:staffKey||elapsed)/1000
       try{paint()}catch{reset();opt.fail?.();return}
      }
      if(elapsed<end)raf=requestAnimationFrame(frame)

@@ -8,7 +8,7 @@ const rig=Function('fetch',source+';return {load,renderer}')(async()=>new Respon
 const data=await rig.load(''),r=rig.renderer(data,{getContext(){}})
 const xyz=i=>Array.from(r.world[i].slice(12,15))
 for(const [name,clip] of Object.entries(data.clips)){
- assert.equal(clip.tracks.length,name==='Moses_Sea'?38:23)
+ assert.equal(clip.tracks.length,name==='Moses_Staff'?40:name==='Moses_Sea'?38:23)
  r.pose(clip,0)
  const feet=[xyz(57),xyz(62)],grip=xyz(68)
  let max=0,travel=0

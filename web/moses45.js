@@ -87,6 +87,7 @@ function mosesSound45(kind,plague){
 }
 // A small procedural renderer composites into the game's existing battlefield. No external art or asset requests.
 function renderMoses45(host,actor,target,kind,plague,awake,pace,reduced){
+ if(kind===0&&!reduced&&typeof snakeFloor158==='function'&&actor.cue158?.()){snakeFloor158(host,actor,target);return}
  const box=host.getBoundingClientRect(),a=actor.getBoundingClientRect(),b=target.getBoundingClientRect()
  if(!box.width||!box.height)return
  const layer=document.createElement('canvas')

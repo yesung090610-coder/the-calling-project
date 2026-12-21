@@ -34,9 +34,10 @@ function mosesWindGraphic157(){
  const node=document.createElementNS('http://www.w3.org/2000/svg','svg');
  node.setAttribute('class','mosesWind157');
  node.setAttribute('aria-hidden','true');
- node.setAttribute('viewBox','-63 -23 77 46');
+ node.setAttribute('viewBox','-64 -23 90 46');
  node.setAttribute('focusable','false');
- node.innerHTML='<path fill="none" stroke="#1d5450" stroke-opacity=".76" stroke-width="9" stroke-linecap="round" d="M-60 10C-42 23-38-20-24-15S-10 1 0 0"/><path fill="none" stroke="#a9ead3" stroke-width="6" stroke-linecap="round" d="M-57 10C-42 18-39-19-24-14S-10 1 0 0"/><path fill="none" stroke="#f3fff0" stroke-width="2.4" stroke-linecap="round" d="M-55 8C-41 15-38-18-24-13S-9 0 3-1"/><path fill="none" stroke="#c3ffe0" stroke-width="1.6" stroke-opacity=".72" stroke-linecap="round" d="M-60 5Q-43 8-41-4M-31-19Q-17-18-15-9M-25-4Q-18 4-10 5"/><path fill="#ecfff2" stroke="#377c68" stroke-width="1.4" d="M-9 0Q-3-7 6-4L11-.2 6 3Q-2 6-9 1Z"/><circle cx="3" cy="-2.1" r="1.3" fill="#397d6a"/>';
+ node.innerHTML='<g class="windWake158" fill="none" stroke-linecap="round"><path stroke="#468778" stroke-width="5" d="M-58 12Q-50-9-37-9Q-32-9-31-3Q-30 1-39 1"/><path stroke="#c9f2dd" stroke-width="2.1" d="M-59 12Q-49-8-36-8Q-31-8-31-3Q-31 3-39 1M-50 15Q-41 4-29 10"/><path stroke="#e9fff0" stroke-width="1.15" d="M-44-16Q-32-18-22-12"/></g><g class="windTurn158" fill="none" stroke-linecap="round"><ellipse cx="0" cy="0" rx="21" ry="17" stroke="#27685b" stroke-width="5.5" stroke-opacity=".84"/><path stroke="#d9ffec" stroke-width="3.1" d="M-19-5A20 17 0 0 1 11-13M20 3A20 17 0 0 1-11 14"/><path stroke="#a2edc7" stroke-width="1.9" d="M-11-9A14 10 0 0 1 12-4M10 7A14 10 0 0 1-11 4"/><path stroke="#fbfff6" stroke-width="1.05" d="M-6-14Q-1-16 5-14M13 10Q10 15 1 15"/><circle cx="16" cy="-9" r="1.35" fill="#faffec"/><circle cx="-13" cy="11" r="1" fill="#e2ffed"/></g>';
+
  return node;
 }
 function beginMosesWind157(f,resolve){
@@ -62,7 +63,7 @@ function beginMosesWind157(f,resolve){
  let last=performance.now(),elapsed=0,origin=null;
  const paint=(point,angle,size,alpha)=>{
   // x=0 is the SVG's visible head, not its geometric bounding box center.
-  node.style.transform='translate('+point[0].toFixed(2)+'px,'+point[1].toFixed(2)+'px) rotate('+angle.toFixed(3)+'rad) scale('+size.toFixed(3)+') translate(-81.82%,-50%)';
+  node.style.transform='translate('+point[0].toFixed(2)+'px,'+point[1].toFixed(2)+'px) rotate('+angle.toFixed(3)+'rad) scale('+size.toFixed(3)+') translate(-71.111%,-50%)';
   node.style.opacity=String(alpha);
  };
  function land(){
@@ -88,6 +89,7 @@ function beginMosesWind157(f,resolve){
    const backwards=mosesWindPoint157(origin,b,Math.max(0,t-.015));
    const angle=Math.atan2(forward[1]-backwards[1],forward[0]-backwards[0]);
    paint(pos,angle,size*(.67+.33*boundWind157(t*8,0,1)),1);
+   node.style.setProperty('--wake158',String(boundWind157(t*5,.08,1)));
    node.dataset.progress157=t.toFixed(3);
    if(t>=1){land();return}
   }
@@ -95,4 +97,14 @@ function beginMosesWind157(f,resolve){
  }
  p.frame=requestAnimationFrame(frame);
  return true;
+}
+
+function burstMosesWind158(stage,foe,pace,later){
+ const view=stage.getBoundingClientRect(),w=stage.clientWidth,h=stage.clientHeight;
+ if(!view.width||!view.height||!foe)return;
+ const art=foe.querySelector('svg.traveler,svg')||foe,r=art.getBoundingClientRect();
+ const pt=typeof plantContactPoint127==='function'?plantContactPoint127(art,view,w,h):[(r.left+r.width*.5-view.left)*w/view.width,(r.top+r.height*.48-view.top)*h/view.height];
+ const n=document.createElement('i');n.className='windImpact158';n.setAttribute('aria-hidden','true');
+ n.style.cssText='left:'+pt[0]+'px;top:'+pt[1]+'px;--windMS:'+240/pace+'ms';
+ stage.append(n);later(252,()=>n.remove());
 }

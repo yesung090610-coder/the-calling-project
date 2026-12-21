@@ -4,7 +4,7 @@ const vertex66=`attribute vec2 p;varying vec2 uv;
 void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`
 const fragment66=`precision highp float;
 varying vec2 uv;
-uniform float t,aspect,awake;
+uniform float t,aspect,awake,planted;
 uniform vec2 aim;
 float hash(vec2 p){
  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -52,7 +52,7 @@ void main(){
  float road=smoothstep(.46,.49,1.-y);
  sky+=road*gold*(.3+noise(vec2(x*16.,y*110.+t*4.))*.38)*exp(-abs(x)*6.);
  vec3 col=mix(sky,water,mask);
- float alpha=mix(.58,.99,mask);
+ float alpha=mix(mix(.58,.99,mask),mix(.13,.93,mask),planted);
  float blast=step(2.85,t)*exp(-age*6.);
  col+=blast*(vec3(.56,.9,1.)*(ring+1.5*exp(-r*1.5))+gold*.38);
  col+=gold*exp(-abs(t-1.28)*9.)*exp(-abs(x)*13.);
@@ -77,9 +77,10 @@ function surface66(source=fragment66,onLoss=()=>{ocean66=null}){
  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
  const [time,ratio,aim,awake]=['t','aspect','aim','awake'].map(k=>gl.getUniformLocation(program,k))
  canvas.addEventListener('webglcontextlost',onLoss)
- const sign=gl.getUniformLocation(program,'signId'),tint=gl.getUniformLocation(program,'tint')
- return {canvas,draw(t,x,y,aw,k,rgb){
+ const sign=gl.getUniformLocation(program,'signId'),tint=gl.getUniformLocation(program,'tint'),floorCue=gl.getUniformLocation(program,'planted')
+ return {canvas,draw(t,x,y,aw,k,rgb,usePlant=false){
   if(tint)gl.uniform3fv(tint,rgb)
+  if(floorCue)gl.uniform1f(floorCue,+!!usePlant)
   if(sign)gl.uniform1f(sign,k)
   gl.viewport(0,0,canvas.width,canvas.height)
   gl.uniform1f(time,t);gl.uniform1f(ratio,canvas.width/canvas.height)
@@ -117,6 +118,7 @@ function surfSound66(pace){
 function partSea66(host,actor,target,c,pace){
  const {g,w,h,bx,by,aw}=c
  const low=localStorage.getItem('sea66')==='low'
+ const groundModel=typeof stagePoint158==='function'&&!!actor.cue158?.()
  const gpu=low?null:(ocean66??=surface66())
  const root=document.createElement('div');root.className='sea66'
  root.setAttribute('aria-hidden','true')
@@ -137,7 +139,7 @@ function partSea66(host,actor,target,c,pace){
   {scale:'1.085',translate:'-1% 1%',offset:.813},{scale:'1.06',translate:'.8% -1%',offset:.84},
   {scale:'1.04',translate:'-.5% .3%',offset:.866},{scale:'1',translate:'0 0'}])
  motion(cut,[{clipPath:'inset(50% 0)',opacity:0},{clipPath:'inset(0 0)',opacity:1,offset:.045},
-  {clipPath:'inset(0 0)',opacity:1,offset:.238},{clipPath:'inset(0 100% 0 0)',opacity:0,offset:.32},{opacity:0}])
+  {clipPath:'inset(0 0)',opacity:1,offset:groundModel?.205:.238},{clipPath:'inset(0 100% 0 0)',opacity:0,offset:groundModel?.278:.32},{opacity:0}])
  const recoil=motion(target,[{offset:.791,filter:'brightness(1)',rotate:'0deg'},{offset:.81,filter:'brightness(3)',rotate:'12deg'},
   {offset:.85,filter:'brightness(1.8)',rotate:'12deg'},{offset:.96,filter:'brightness(1)',rotate:'0deg'}])
  // The legacy sprite rocks about its center. The rig already articulates its
@@ -146,28 +148,50 @@ function partSea66(host,actor,target,c,pace){
  const cast=motion(actor,[{rotate:'0deg'},{rotate:planted?'0deg':'-9deg',offset:.26},{rotate:planted?'0deg':'6deg',filter:'brightness(1.7)',offset:.33},{rotate:'0deg',filter:'brightness(1)',offset:.57}])
  let stop=()=>{}
  try{stop=surfSound66(pace)}catch{}
- const started=performance.now()
+ const started=performance.now();let foot158=null
  function tick(now){
   const t=(now-started)*pace/1000
   if(t>=3.6||!host.isConnected||host.closest('dialog:not([open])')||gpu&&gpu.canvas.parentNode!==root){
    root.remove();g.canvas.remove();camera?.cancel();recoil?.cancel();cast?.cancel();stop();return
   }
   g.clearRect(0,0,w,h)
-  if(gpu)gpu.draw(t,bx/w,by/h,aw)
-  else if(t>.72){
-   g.save();g.globalAlpha=clamp45((3.52-t)*2.4)
-   seaDraw45(c,clamp45((t-.72)/2.7));g.restore()
+  const cue=groundModel?actor.cue158?.():null;
+  const rigTime=cue?.t>0?cue.t:foot158?t:0;
+  if(groundModel&&cue?.butt&&rigTime>=1.08&&!foot158){
+   foot158={t:rigTime,p:stagePoint158(host,cue.butt,w,h)}
+   root.dataset.plant158=rigTime.toFixed(3);
+   root.dataset.origin158=foot158.p.map(x=>x.toFixed(1)).join(',');
   }
-  g.save();g.globalCompositeOperation='lighter'
-  g.restore();breakers138(c,t,low);g.save();g.globalCompositeOperation="lighter"
+  // Give the 3D staff-floor strike its own clear beat. In particular the
+  // Canvas fallback's first wet frame can cover both sides before its gap
+  // opens, so gate the GPU AND software walls independently of the ripple.
+  const plantAge=foot158?Math.max(0,rigTime-foot158.t):0;
+  const wallVis=groundModel?(foot158?smooth45((plantAge-.23)/.42):0):1;
+  const wallStart=foot158?foot158.t+.23:0;
+  const wet=groundModel?(wallVis>0?(t<2.22?.78+(2.22-.78)*clamp45((rigTime-wallStart)/Math.max(.15,2.22-wallStart)):t):0):t;
+  if(groundModel){
+   root.dataset.parting158=wallVis>=.92?'open':wallVis>0?'opening':foot158?'rippling':'ready';
+   root.dataset.wallOpacity158=wallVis.toFixed(3);
+  }
+  if(gpu){
+   gpu.canvas.style.opacity=String(wallVis);
+   if(wallVis>0)gpu.draw(wet,bx/w,by/h,aw,null,null,groundModel);
+  }else if(wallVis>0&&wet>.72){
+   g.save();g.globalAlpha=clamp45((3.52-wet)*2.4)*wallVis;
+   seaDraw45(c,clamp45((wet-.72)/2.7));g.restore()
+  }
+  if(wallVis>0)breakers138(c,wet,low||groundModel&&w<480,wallVis);
+  if(foot158&&plantAge<.55)waterGround158(g,foot158.p,plantAge,Math.min(w,h));
+  g.save();g.globalCompositeOperation="lighter"
   const age=t-2.85
-  for(let i=0;i<(low?65:255);i++){
+  const count=groundModel?(wallVis>0?(low?40:w<480?90:145):0):(low?65:255);
+  for(let i=0;i<count;i++){
    const spark=t<1.15,hit=age>=0
    const life=hit?age*1.6:spark?(rng45(i,1)+t*.76)%1:(t-1.15+rng45(i,1))%1
    const side=i%2?1:-1,speed=rng45(i,5),a=rng45(i,6)*6.283
    const x=hit?bx+Math.cos(a)*life*h*speed:spark?w*(rng45(i,3)-life*.3):w*.52+side*w*(.04+speed*.48)*(1-smooth45((t-2.25)/.6))
    const y=hit?by+h*(Math.sin(a)*speed*life-.52*life+.9*life*life):spark?h*(rng45(i,7)-life*.4):h*(.71-speed*.55-.54*life+.7*life*life)
-   g.globalAlpha=clamp45(Math.sin(life*Math.PI)*(hit?1.5:.85))
+   g.globalAlpha=wallVis*clamp45(Math.sin(life*Math.PI)*(hit?1.5:.85))
    g.fillStyle=spark||i%7===0?'#ffbb52':'#adefff'
    g.beginPath();g.ellipse(x,y,1+speed*(hit?6:2),.6+speed,hit?a:-.7,0,Math.PI*2);g.fill()
   }
@@ -179,8 +203,24 @@ function partSea66(host,actor,target,c,pace){
  }
  requestAnimationFrame(tick)
 }
+function waterGround158(g,point,age,size){
+ const [x,y]=point,u=clamp45(age/.55),spread=8+size*(.12+.25*u)*u;
+ g.save();g.globalAlpha=(1-u)*.92;
+ g.strokeStyle='#164e61';g.lineWidth=3.9;
+ g.beginPath();g.ellipse(x,y,spread,Math.max(2,spread*.29),-.09,0,Math.PI*2);g.stroke();
+ g.globalCompositeOperation='lighter';g.globalAlpha=(1-u)*.98;
+ for(const [shift,color,bold] of [[0,'#eaffff',2.3],[.13,'#59d7f1',1.65]]){
+  const r=Math.max(1,spread*(1-shift));g.strokeStyle=color;g.lineWidth=bold;
+  g.beginPath();g.ellipse(x,y,r,Math.max(1,r*.28),-.09,0,Math.PI*2);g.stroke();
+ }
+ for(const s of [-1,1]){
+  g.strokeStyle='#aaf7ff';g.lineWidth=1.8;g.beginPath();g.moveTo(x+s*spread*.31,y);
+  g.quadraticCurveTo(x+s*spread*.56,y-spread*.47,x+s*spread*.87,y-spread*.31);g.stroke();
+ }
+ g.restore();
+}
 // Two curling wave fronts converge on the selected enemy at the damage frame.
-function breakers138(c,t,low){
+function breakers138(c,t,low,visible=1){
  const {g,w,h,bx,by}=c
  if(t<.96||t>3.36)return
  const lift=smooth45((t-.96)/.9),rush=smooth45((t-2.22)/.63),age=clamp45((t-2.85)/.51)
@@ -188,7 +228,7 @@ function breakers138(c,t,low){
  for(const side of [-1,1]){
   g.save();g.translate(x,y);g.scale(side,1)
   const gap=w*.31*lift*(1-rush),H=Math.min(h*.57,y*.94)*lift*(1-.94*rush)
-  g.globalAlpha=lift*(1-age)*.84
+  g.globalAlpha=lift*(1-age)*.84*visible
   const water=g.createLinearGradient(0,-H-1,0,h*.2)
   water.addColorStop(0,'#ecffff');water.addColorStop(.13,'#40daec');water.addColorStop(.55,'#1264a6ab');water.addColorStop(1,'#002b6122')
   const n=low?16:36

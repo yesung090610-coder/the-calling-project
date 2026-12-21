@@ -153,7 +153,9 @@ function act(i,skill=false,pair=-1,moses=null){
  const artKey=rosterKit?rosterKey51(i,rosterK):stories47[i]&&!duo&&(!skill||kit!=null)?storyKey136(i,skill?kit:2):null
  const mKind=i===moses45&&skill&&!duo?(moses??1):null
  const ultimate=mKind===2
+ const snakePace158=mKind===0&&typeof snakeContact158==='function'?snakeContact158(f):0
  if(skill&&(ultimate?!exodusReady45(f)||sealed(f):!full25(f,i)||(rosterKit?!canRoster51(f,i,rosterK):sealed(f)&&!duo)))return
+ if(mKind===0&&!snakePace158&&typeof beginMosesSnake158==='function'&&beginMosesSnake158(f,()=>act(i,skill,pair,moses)))return
  const plague=ultimate?plague45():null
  if(ultimate)f.exodus45=0
  else if(i===moses45||duo&&duo.slice(0,2).includes(moses45))addExodus45(f,skill?2:1)
@@ -338,14 +340,14 @@ function act(i,skill=false,pair=-1,moses=null){
   if(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f))growPet()
  }
  if(typeof redrawEdenTurn146!=='function'||!redrawEdenTurn146(f))go(8)
- turnEffects(f,move,plantExit,mosesWasStanding144,windPace157)
+ turnEffects(f,move,plantExit,mosesWasStanding144,windPace157,snakePace158)
 }
 
-function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0){
+function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0,snakePace158=0){
  const board=document.querySelector('.arena'),stage=board?.querySelector('.duel')
  if(!stage){announceOutcome39(f);return}
  const v=f.summary,{i,skill,burst,damage,hit,heal,exposed,mark}=v
- const pace=windPace157||(fastMode?2:1),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const pace=windPace157||snakePace158||(fastMode?2:1),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const edenFinale=typeof edenPhasePrepare128==='function'&&edenPhasePrepare128(stage,f,v,pace);
  const departing=plantExit?.length?brambleDepart117(stage,plantExit):null
  const actor=stage.querySelector('[data-unit="'+i+'"]'),target=stage.querySelector('[data-unit="'+exposed+'"]')
@@ -369,7 +371,7 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0){
  }
  const duo=duos27[v.pair]
  const [windup,travel]=spellTime40[signatures40[i][1]],mKind=v.moses45,artKey=v.trio47
- const lead=duo?1320:skill?windup+(burst?500:0):0,impact=windPace157?0:artKey?timing47[artKey][0]:mKind==null?lead+(skill?(duo?497:travel):175):mosesTiming45[mKind][1],win=!f.enemy
+ const lead=duo?1320:skill?windup+(burst?500:0):0,impact=windPace157||snakePace158?0:artKey?timing47[artKey][0]:mKind==null?lead+(skill?(duo?497:travel):175):mosesTiming45[mKind][1],win=!f.enemy
  const later=(ms,fn)=>battleLater105(f,reduced?0:ms/pace,()=>{if(board.isConnected)fn()})
  const flash=(html,selector,duration)=>{
   if(reduced)return
@@ -390,7 +392,7 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0){
  }}
  board.setAttribute('aria-busy','true')
  if(typeof syncMosesBattle144==='function')syncMosesBattle144(f,mosesWasStanding144)
- if(!windPace157&&i===13&&typeof castMosesBattle144==='function')castMosesBattle144(f,actor,foe,mKind,skill,impact,pace,reduced)
+ if(!windPace157&&!snakePace158&&i===13&&typeof castMosesBattle144==='function')castMosesBattle144(f,actor,foe,mKind,skill,impact,pace,reduced)
  if(switched&&!reduced)stage.classList.add('arriving43')
  const spellId=duo?duo[0]:i
  const receiver=heal?(stage.querySelector('[data-unit="'+(v.heals?.[0]?.n??v.patient)+'"]')||actor):actor
@@ -407,7 +409,7 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0){
  }
  for(const k of new Set([mark,...(v.hits||[]).map(h=>h.k)]))if(k){const el=stage.querySelector('[data-enemy="'+k+'"]');if(el)el.hidden=false}
  if(mKind!=null){
-  if(!reduced){
+  if(!reduced&&!snakePace158){
    if(burst){const spr=actor.querySelector('svg.traveler');if(spr?.outerHTML)spr.outerHTML=figure(i,false,true,true,true)}
    renderMoses45(stage,actor,foe,mKind,v.plague45,burst,pace,false)
   }
@@ -454,6 +456,7 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0){
   for(const k of Object.keys(v.procs))flash(linkFlash(+k,v.procs[k],pace),'[data-flash="'+k+'"]',850)
   const critical=!!v.name?.includes('CRIT')
   if(!reduced&&damage&&!switched)contact80(stage,actor,foe,pace,{final:win,burst,critical,skill,sea:mKind===1})
+  if(windPace157&&!reduced&&typeof burstMosesWind158==='function')burstMosesWind158(stage,foe,pace,later);
   if(!reduced&&critical)number(foe,'CRITICAL','#fff6b7')
   if(mKind!=null)mosesSound45(mKind,v.plague45)
   else if(artKey)stageAudio47(artKey,burst)
