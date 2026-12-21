@@ -128,15 +128,19 @@ function syncMosesBattle144(f,duringTurn=false){
   if(old){clearTimeout(a.layoutTimer);a.reaction?.cancel();a.observer?.disconnect();old.classList.remove('mosesBattleReady144');old.tip143=null;old.cue158=null}
   a.actor=actor;mosesBattleActive144=a;a.reject=fallback
   const slot=document.createElement('div');slot.className='mosesBattleSlot144';slot.setAttribute('aria-hidden','true')
-  a.ctl.mount(slot,typeof snakeContact158==='function'&&!!snakeContact158(f));actor.append(slot)
-  let measured=0
+  const heldFrame=a.ctl.mount(slot,typeof snakeContact158==='function'&&!!snakeContact158(f));actor.append(slot)
+  let measured=0,dpr=0
   const fit=()=>{const svg=actor.querySelector('svg.traveler');if(!latest()||!svg)return
    const h=actor.clientHeight||svg.clientHeight||svg.getBoundingClientRect().height
-   if(h<8||h===measured)return
-   const scale=1.15, height=h*1.43*scale
+   const ratio=typeof devicePixelRatio==='number'?devicePixelRatio:1
+   if(h<8||h===measured&&ratio===dpr)return
+   const scale=1.15,height=h*1.43*scale
    slot.style.height=height+'px';slot.style.width=h*1.39*scale+'px'
    slot.style.top=(h*1.025-height)+'px'
-   if(a.ctl.redraw()){measured=h;clearTimeout(a.layoutTimer);actor.classList.add('mosesBattleReady144');refreshMosesMode146(f,board)}
+   // An Eden turn replaces its markup even when the battlefield geometry
+   // does not change. Reuse the already-rendered guard at the same size.
+   const reused=!measured&&heldFrame&&h===a.fitHeight&&ratio===a.fitDpr
+   if(reused||a.ctl.redraw()){measured=a.fitHeight=h;dpr=a.fitDpr=ratio;clearTimeout(a.layoutTimer);actor.classList.add('mosesBattleReady144');refreshMosesMode146(f,board)}
   }
   actor.tip143=()=>{const r=a.ctl.canvas.getBoundingClientRect(),p=a.ctl.tip;return r.width?{left:r.left+p.x*r.width/a.ctl.canvas.clientWidth,top:r.top+p.y*r.height/a.ctl.canvas.clientHeight,width:1,height:1}:null}
   actor.cue158=()=>mosesProjectCues158(a.ctl)

@@ -1,3 +1,11 @@
+// Limit the two repeatedly painted, full-arena surfaces on small screens.
+// This changes raster density only; CSS dimensions, hit positions, particles,
+// animation time, higher-refresh cadence and the desktop render are untouched.
+function arenaCanvasDpr170(w,h,maxPixels,low=false){
+ const phone=window.innerWidth<=620||window.innerWidth<=900&&window.innerHeight<=500
+ const cap=phone&&w>=280?(low?1.15:1.6):2
+ return Math.min(cap,window.devicePixelRatio||1,Math.sqrt(maxPixels/(w*h)))
+}
 // V56. Effects are visual only. Authored spells paint into their own canvas, on
 // their own hit clock. Only physical strikes and the legacy duets need a layer.
 function launchImpact56(stage,actor,target,opts){

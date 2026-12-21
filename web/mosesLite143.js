@@ -352,13 +352,13 @@ export async function mosesBattleFactory144(){
  return ()=>{
   const canvas=document.createElement('canvas');canvas.dataset.renderer144='skinned-glb'
   const render=renderer(data,canvas,true)
-  let slot,raf=0,clip=idle,t=0,last=0,measured=0,sum=0,peak=0
+  let slot,raf=0,clip=idle,t=0,last=0,measured=0,sum=0,peak=0,presented=false,presentedGuard=false
   const paint=()=>{
    const before=performance.now()
    const e=clip===idle?0:saturate(Math.min(t/.31,(clip.end-t)/.43),0,1)
    const blend=1-e*e*(3-2*e)
    if(!render.draw(clip,t,-.64-.56*blend,.115+.165*blend,blend,clip===idle?null:idle))return false
-   const elapsed=performance.now()-before;measured++;sum+=elapsed;peak=Math.max(peak,elapsed)
+   const elapsed=performance.now()-before;presented=true;presentedGuard=clip===idle&&t===0;measured++;sum+=elapsed;peak=Math.max(peak,elapsed)
    canvas.dataset.frame144=t.toFixed(3);canvas.dataset.renderMean144=(sum/measured).toFixed(2);canvas.dataset.renderMax144=peak.toFixed(2);canvas.dataset.frames144=String(measured)
    return true
   }
@@ -369,7 +369,16 @@ export async function mosesBattleFactory144(){
   const visible=()=>{if(!document.hidden&&canvas.isConnected&&canvas.dataset.clip144==='idle')paint()}
   return {
    canvas,get tip(){return render.tip},get butt(){return render.butt},get staffVisible(){return render.staffVisible},get time(){return t},
-   mount(host,preserve=false){if(!preserve)reset();slot?.remove();slot=host;slot.append(canvas);document.removeEventListener('visibilitychange',visible);document.addEventListener('visibilitychange',visible)},
+   mount(host,preserve=false){
+    // The visible 2D presentation canvas retains its pixels and cue points
+    // across DOM moves. Only the completed guard or an explicit live handoff
+    // is valid after reset; resetting a mid-clip raster is not enough to reuse it.
+    const samePose=presented&&(preserve||presentedGuard)
+    if(!preserve)reset()
+    slot?.remove();slot=host;slot.append(canvas)
+    document.removeEventListener('visibilitychange',visible);document.addEventListener('visibilitychange',visible)
+    return samePose
+   },
    redraw:paint,
    play(name,pace,opt){
     reset();clip=opt.basic?idle:opt.assist?data.assist:data.clips[name];canvas.dataset.clip144=opt.basic?'basic':opt.assist?'assist':name;canvas.dataset.pace144=String(pace);canvas.dataset.impact144=String(opt.impact)

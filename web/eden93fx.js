@@ -13,7 +13,8 @@ function edenSkillFx93(stage,source,targets,pattern,pace,at){
  const newArt=rig?.classList?.contains("serpent122")
  const from=fruit&&stage.querySelector?.(".garden122")?[w*.624,h*.26]:pic&&fruit&&typeof apple121==='function'?apple121(art,b):pic?[clamp(art.left-b.left+art.width*(newArt?(coil?.51:.322):coil?.59:.275),14,w-14),clamp(art.top-b.top+art.height*(newArt?(coil?.944:.294):coil?.89:.429),24,h-13)]:point(source,coil?.83:.45);
  const to=marks[0],partyX=marks.reduce((a,p)=>a+p[0],0)/marks.length;
- const canvas=document.createElement('canvas'),dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1150000/(w*h)));
+ let low=false;try{low=localStorage.getItem('sea66')==='low'}catch{}
+ const canvas=document.createElement('canvas'),dpr=typeof arenaCanvasDpr170==='function'?arenaCanvasDpr170(w,h,1150000,low):Math.min(2,window.devicePixelRatio||1,Math.sqrt(1150000/(w*h)));
  canvas.className='edenSkill93';canvas.dataset.edenPattern93=pattern;canvas.setAttribute('aria-hidden','true');
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);stage.append(canvas);
  const g=canvas.getContext('2d');if(!g){canvas.remove();return;}

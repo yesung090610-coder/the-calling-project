@@ -93,7 +93,10 @@ function renderMoses45(host,actor,target,kind,plague,awake,pace,reduced,plan){
  if(!box.width||!box.height)return
  const layer=document.createElement('canvas')
  layer.className='mosesLayer45';layer.setAttribute('aria-hidden','true')
- const w=box.width,h=box.height,dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1550000/(w*h)))
+ const w=box.width,h=box.height
+ let low=plan?.low===true
+ if(!plan)try{low=localStorage.getItem('sea66')==='low'}catch{}
+ const dpr=!reduced&&typeof arenaCanvasDpr170==='function'?arenaCanvasDpr170(w,h,1550000,low):Math.min(2,window.devicePixelRatio||1,Math.sqrt(1550000/(w*h)))
  layer.width=Math.round(w*dpr);layer.height=Math.round(h*dpr);host.append(layer)
  const g=layer.getContext('2d')
  if(!g){layer.remove();return}
