@@ -7,7 +7,7 @@ for(let n=1;n<=10;n++)for(let wave=1;wave<=3;wave++){
  assert(html.includes('data-breeze="'+wave+'"'))
  assert.equal((html.match(/<i class=/g)||[]).length,12)
  assert.equal((html.match(/class="leaf147"/g)||[]).length,4)
- assert(html.includes('garden122-'+(n===10&&wave===3?6:Math.ceil(n/2))+'.webp'))
+ assert(html.includes(n===1?'meadow149.webp':'garden122-'+(n===10&&wave===3?6:Math.ceil(n/2))+'.webp'))
  assert(html.includes('타락도 '+[0,0,10,20,30,45,55,65,75,90,100][n]+'%'))
  for(let k=1;k<=6;k++){
   const type=c.species122(f,k);types.add(type)

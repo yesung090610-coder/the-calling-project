@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={hall25:el(),skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
 const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
-ctx.location={search:process.argv[2]==='82boss'?'?arena=82&boss=1':['66','67','68','69','70','71','74','81','82'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
+ctx.location={search:process.argv[2]==='meadow'?'?arena=82&meadow=1':process.argv[2]==='82boss'?'?arena=82&boss=1':['66','67','68','69','70','71','74','81','82'].includes(process.argv[2])?'?arena='+process.argv[2]:'?arena=58'}
 ctx.clearTimeout=clearTimeout;ctx.URLSearchParams=URLSearchParams
 ctx.document.querySelector=()=>null
 ctx.localStorage.setItem=()=>assert.fail('unexpected save')
@@ -25,6 +25,8 @@ if(process.argv[2]==='74'){
  assert.equal(JSON.stringify(s),initial)
  assert(!readyCloud)
  `,ctx)
+}else if(process.argv[2]==="meadow"){
+ vm.runInContext(`assert.equal(journey().fight.edenStage106,1);assert(app.innerHTML.includes("/meadow149.webp"));assert.equal(journey().fight.field.escorts.length,6);`,ctx)
 }else if(process.argv[2]==='82boss'){
  vm.runInContext(`
  const f=journey().fight;

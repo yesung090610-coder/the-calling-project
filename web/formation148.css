@@ -83,3 +83,13 @@
   & :is(.enemy17,.unit17)>.edenUnitHud86{bottom:calc(100% - 8px)}
  }
 }
+
+/* The meadow horizon ends at 24%. Keep even the farthest feet below it. */
+#app .arena.depthStage52 .stage56 .duel.crew25.edenBoard85:has(>.garden122[data-stage="1"]){
+ & .unit17.pos2 {top:36%;--sprite52:min(20cqh,13cqw)}
+ & .enemy17.foe4 {--row:32%;--sprite52:min(14cqh,10cqw)}
+ & .enemy17.foe5 {--row:49%}
+ & .unit17:not(.down17), & .enemy17 {
+  background-image:radial-gradient(ellipse 38% 7% at 50% 94%,#33281580,transparent);
+ }
+}

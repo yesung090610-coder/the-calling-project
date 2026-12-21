@@ -8,9 +8,9 @@ function gardenState122(f){
 function garden122(f){
  const {n,boss,won,level,plate}=gardenState122(f)
  const name=['','생명의 초원','이상 징후','타락의 시작','금단의 숲','타락한 낙원','선악과의 나무'][plate]
- const img=(i,cls)=>`<img class="${cls}" alt="" draggable="false" src="/garden122-${i}.webp">`
+ const img=(i,cls)=>`<img class="${cls}" alt="" draggable="false" src="/${i==='meadow'?'meadow149':'garden122-'+i}.webp">`
  return `<div class="edenScene82 garden122 gardenArt${plate} ${won?'restored122':''}" data-stage="${n}" data-breeze="${won?1:f.front44.wave}"${boss?' data-eden-finale128':''} style="--blight:${level/100};--shade:${[2,0,5,1,6,1,6,1,7,3,0][n]/100}" aria-hidden="true">
- ${img(plate,'land122')}${boss?img(7,'night122')+img(8,'dawn122'):''}
+ ${img(n===1?'meadow':plate,'land122')}${boss?img(7,'night122')+img(8,'dawn122'):''}
  <div class="veil122"></div>${boss?gardenFissures128():''}
  <div class="motes122">${Array.from({length:12},(_,i)=>`<i class="${i===0?'sun147':i===1?'shade147':i===2?'haze147':i<7?'leaf147':'spark147'}" style="--x:${(i*37+7)%100}%;--y:${(i*53+15)%85}%;--period:${6+(i*7%11)*.58}s;animation-delay:-${i*1.37}s"></i>`).join('')}</div>
  </div><span class="gauge122 ${won?'pure122':''}">${won?'낙원의 회복':name}　<b>${won?'정화 완료':'타락도 '+level+'%'}</b></span>`
