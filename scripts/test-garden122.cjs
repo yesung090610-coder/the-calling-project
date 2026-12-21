@@ -4,6 +4,9 @@ vm.runInContext(fs.readFileSync('web/garden122.js','utf8'),c)
 const types=new Set()
 for(let n=1;n<=10;n++)for(let wave=1;wave<=3;wave++){
  const f={edenStage106:n,front44:{wave},enemy:20},html=c.garden122(f)
+ assert(html.includes('data-breeze="'+wave+'"'))
+ assert.equal((html.match(/<i class=/g)||[]).length,12)
+ assert.equal((html.match(/class="leaf147"/g)||[]).length,4)
  assert(html.includes('garden122-'+(n===10&&wave===3?6:Math.ceil(n/2))+'.webp'))
  assert(html.includes('타락도 '+[0,0,10,20,30,45,55,65,75,90,100][n]+'%'))
  for(let k=1;k<=6;k++){

@@ -46,3 +46,64 @@
   animation-play-state:paused
  }
 }
+
+/* Reuse the twelve existing motes so the mobile turn pause covers every layer. */
+.garden122{--sun147:.66;--mist147:.25;--petal147:#ffefcf}
+.garden122[data-breeze="2"]{--sun147:.42;--mist147:.51}
+.garden122[data-breeze="3"]{--sun147:.23;--mist147:.71}
+.garden122:is(.gardenArt3,.gardenArt4){--petal147:#dba3d7}
+.garden122:is(.gardenArt5,.gardenArt6):not(.restored122){--petal147:#ed9259}
+.edenDusk96 .garden122:not(.restored122){--sun147:0;--mist147:.91}
+.garden122 .motes122 i{left:var(--x);top:var(--y)}
+.garden122 .motes122 :is(.sun147,.shade147,.haze147){left:0;top:0;box-shadow:none;border-radius:0}
+.garden122 .motes122 .sun147{
+ width:52%;height:88%;left:15%;transform-origin:80% 0;
+ background:linear-gradient(118deg,transparent 28%,#fff6ac46 33%,transparent 35% 38%,#ffeeb267 42%,#fff3b329 48%,transparent 49% 54%,#ffe5a33d 56%,transparent 62%);
+ mask-image:linear-gradient(#000,transparent);opacity:calc(var(--sun147) * (1 - .8 * var(--blight)))
+}
+.garden122 .motes122 .shade147{
+ top:75%;left:-8%;width:65%;height:22%;opacity:.45;
+ background:radial-gradient(ellipse at 18% 70%,#101e2699,transparent 44%),radial-gradient(ellipse at 45% 39%,#13262780,transparent 27%),radial-gradient(ellipse at 71% 63%,#09192877,transparent 22%)
+}
+.garden122 .motes122 .haze147{
+ top:57%;left:33%;width:75%;height:35%;opacity:var(--mist147);
+ background:radial-gradient(ellipse at 65% 54%,rgb(195 229 150 / calc(.13 + .28 * var(--blight))),transparent 57%),radial-gradient(ellipse at 32% 70%,#deb2ff36,transparent 37%)
+}
+.garden122 .motes122 .leaf147{
+ width:clamp(5px,1cqw,12px);height:clamp(3px,.54cqw,7px);top:0;
+ background:linear-gradient(155deg,var(--petal147) 49%,#ac7752 54%,var(--petal147));
+ border-radius:95% 12% 83% 21%;box-shadow:none;opacity:0
+}
+@media(prefers-reduced-motion:no-preference){
+ .garden122 .motes122 i{animation-duration:var(--period)}
+ .garden122 .motes122 .sun147{animation:ray147 7s ease-in-out infinite alternate}
+ .garden122 .motes122 .shade147{animation:shade147 7s ease-in-out infinite alternate}
+ .garden122 .motes122 .haze147{animation:fog147 11s ease-in-out infinite alternate}
+ .garden122 .motes122 .leaf147{animation-name:fall147;animation-timing-function:linear}
+ .garden122 .motes122 .leaf147:nth-child(even){animation-name:fallBack147}
+ .edenBoard85 .plant122 .grow122{animation-duration:var(--period);animation-delay:var(--lag);animation-name:coil147}
+ .edenBoard85 .edenRearArt84 .grow122{animation-name:nod147}
+}
+@keyframes ray147{from{transform:skewX(-4deg)}to{transform:skewX(6deg) scaleX(.92)}}
+@keyframes shade147{to{transform:translateX(9%) skewX(12deg)}}
+@keyframes fog147{to{transform:translate(-16%,5%) scaleY(.76)}}
+@keyframes fall147{
+ 0%{transform:translate(-4cqw,0);opacity:0}
+ 14%{opacity:.92}35%{transform:translate(7cqw,31cqh) rotate(138deg) scaleY(.4)}
+ 62%{transform:translate(3cqw,53cqh) rotate(255deg);opacity:.7}
+ 92%,100%{transform:translate(12cqw,87cqh) rotate(435deg) scaleY(.5);opacity:0}
+}
+@keyframes fallBack147{
+ 0%{transform:translate(0,0);opacity:0}18%{opacity:.84}
+ 47%{transform:translate(-8cqw,36cqh) rotate(-204deg) scaleX(.35)}
+ 78%,100%{transform:translate(4cqw,71cqh) rotate(-355deg);opacity:0}
+}
+@keyframes coil147{
+ 0%,100%{transform:none}30%{transform:skewX(-3deg) scale(1.025,.95)}
+ 49%{transform:skewX(4deg) scale(.985,1.045)}65%{transform:skewX(2deg) scaleY(1.018)}
+ 79%{transform:skewX(-1deg) scaleY(.99)}
+}
+@keyframes nod147{
+ 0%,100%{transform:rotate(-1deg)}38%{transform:rotate(3deg) scaleY(1.04)}
+ 64%{transform:rotate(-3deg) scaleY(.97)}76%{transform:rotate(-2deg) scaleY(1.008)}
+}
