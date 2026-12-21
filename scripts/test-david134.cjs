@@ -8,7 +8,7 @@ for(const id of ids)assert(html.includes('url(#'+id+')'))
 for(const pace of [1,2]){
  const tracks={}
  const svg={querySelector:k=>({animate(frames,opts){tracks[k]={frames,opts};frames.forEach(({offset},i)=>assert(offset<=1&&(!i||offset>frames[i-1].offset)))}})}
- for(const [key,hit,end] of [['5a',320,720],['5b',1680,2560],['5c',1930,2810]]){
+ for(const [key,hit,end] of [['5a',720,1100],['5b',1680,2560],['5c',1930,2810]]){
   ctx.throw134(svg,key,hit,end,pace)
   ctx.drawArm133(svg,key,hit,end,pace)
   const release=tracks['.arm133'].frames[3].offset

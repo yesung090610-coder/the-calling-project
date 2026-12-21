@@ -409,7 +409,7 @@ function turnEffects(f,move,plantExit){
    const mate=v.charge49==null?null:stage.querySelector('[data-unit="'+v.charge49+'"]')
    const added=rosterCues51[artKey],allySpell=added&&!added.kit[2]
    const spread=(artKey==='4c'||added)&&!switched?v.hits.filter(x=>!x.ail46&&x.k!==mark).map(x=>stage.querySelector('[data-enemy="'+x.k+'"]')).filter(Boolean):[]
-   renderTrio47(stage,actor,allySpell||['0b','4b','db'].includes(artKey)?receiver:foe,artKey,{pace,awake:burst,marked:v.marked47,team:artKey==='db'?[receiver,mate].filter(Boolean):team,spread,reduced})
+   renderTrio47(stage,actor,allySpell||['0b','4b','db'].includes(artKey)?receiver:foe,artKey,{pace,awake:burst,critical:!!v.name?.includes("CRIT"),marked:v.marked47,team:artKey==='db'?[receiver,mate].filter(Boolean):team,spread,reduced})
   }
  }else if(!reduced&&duo){flash(duet27(v.pair,pace),'.duet27',1360);if(s.fx)chord24(i,false)}
  else if(!reduced&&skill){

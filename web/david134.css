@@ -19,3 +19,10 @@
  @keyframes breeze134{32%{transform:rotate(3deg) skewY(-2deg)}73%{transform:rotate(-2deg)}}
  @keyframes sway134{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
 }
+
+#app .duel>.sea66 .cut66.elah135,#skillRoom40 .sea66 .cut66.elah135,.cut66.reveal69.elah135{
+ height:min(100%,33.33cqw);background:linear-gradient(90deg,transparent 46%,#070e2630 61%,#070e2677),url(/elah135.webp) 38% 46%/cover no-repeat,#10132d;
+ box-shadow:0 0 0 100vh #050919ac,inset 0 2px #ffd578,inset 0 -2px #fba34b
+}
+.cut66.elah135 div{width:47%;text-shadow:0 2px 5px #010518}
+.cut66.elah135 strong{letter-spacing:.04em;color:#fff5ce}

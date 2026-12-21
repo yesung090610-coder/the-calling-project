@@ -3,7 +3,7 @@ function aimXY47(box,unit){
  const art=unit.querySelector('svg'),r=(art||unit).getBoundingClientRect()
  return {x:r.left-box.left+r.width*.52,y:r.top-box.top+r.height*.48,foot:r.top-box.top+r.height*.92,head:r.top-box.top+r.height*.30}
 }
-function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,team=[],spread=[],reduced=false}={}){
+function renderTrio47(stage,actor,target,key,{pace=1,awake=false,critical=false,marked=false,team=[],spread=[],reduced=false}={}){
  const spec=timing47[key]
  if(!spec||!actor||!target)return
  const box=stage.getBoundingClientRect?.()
@@ -15,7 +15,7 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
  const g=layer.getContext('2d')
  if(!g){layer.remove();return}
  g.scale(d,d)
- const scene={g,w:box.width,h:box.height,a:aimXY47(box,actor),b:aimXY47(box,target),awake,marked,team:team.map(u=>aimXY47(box,u)),spread:spread.map(u=>aimXY47(box,u))}
+ const scene={critical,g,w:box.width,h:box.height,a:aimXY47(box,actor),b:aimXY47(box,target),awake,marked,team:team.map(u=>aimXY47(box,u)),spread:spread.map(u=>aimXY47(box,u))}
  const [hit,end]=spec
  const slot69=keys69.indexOf(key)
  const royal=!reduced&&slot69>=0?legend69(stage,scene,slot69,pace,hit,end):!reduced&&key[0]==='0'&&typeof royal68==='function'?royal68(stage,scene,key,pace,hit,end):null
@@ -23,7 +23,7 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
  function picture(ms){
   g.clearRect(0,0,scene.w,scene.h);g.save()
   g.globalAlpha=reduced?.84:Math.min(1,(end-ms)/145)
-  if(slot69>=0&&!reduced&&ms<hit*.37){royal.paint(ms);g.restore();return}
+  if(slot69>=0&&!reduced&&ms<hit*(key[0]==='5'?.30:.37)){royal.paint(ms);g.restore();return}
   if(key[0]==='r')rosterFrame51(scene,key,ms,hit,end)
   else if(key[0]==='5')davidFrame47(scene,key,ms,hit,end)
   else if(key[0]==='4')joshFrame48(scene,key,ms,hit,end)
@@ -32,7 +32,7 @@ function renderTrio47(stage,actor,target,key,{pace=1,awake=false,marked=false,te
   else giantFrame47(scene,key,ms,hit,end)
   g.restore()
   if(royal)royal.paint(ms)
-  if(!reduced&&["4a","5a","da"].includes(key))trace69(scene,key==="da"?14:+key[0],ms,hit)
+  if(!reduced&&["4a","da"].includes(key))trace69(scene,key==="da"?14:+key[0],ms,hit)
   if(finish)finish(ms)
  }
  if(reduced){picture(hit+140);return}
@@ -96,7 +96,7 @@ function dust47(c,x,y,t,count=17,shade='#c28b6966'){
 }
 function davidFrame47(c,key,ms,hit,end){
  const {g,a,b,w,h,awake,marked}=c,heavy=key==='5c',low=key==='5a'
- const t=ms/end,release=hit*(heavy?.67:.56),impact=clamp45((ms-hit)/(end-hit))
+ const t=ms/end,release=hit*(typeof release135==="function"?release135(key):heavy?.67:.56),impact=clamp45((ms-hit)/(end-hit))
  if(heavy&&marked&&b.head!=null)b.y=b.head
  if(c.hand133&&ms<hit)sling133(c,ms,release,key)
  const [sx,start]=c.throw133||[a.x+w*.026,a.y-h*.13]
@@ -113,7 +113,18 @@ function davidFrame47(c,key,ms,hit,end){
    lineM45(g,points,'#f8c584ba',heavy?2.7:1.8)
    shard47(g,...points[0],0,rot,heavy?5:3.4,'#e7cbab')
   }else{
-   const flight=clamp45((ms-release)/(hit-release))
+   const u=clamp45((ms-release)/(hit-release))
+   // Slow the final approach on a critical, without shifting the damage clock.
+   const flight=c.critical?1-(1-u)**1.62:u
+   if(heavy||c.critical){
+    for(const start of [.09,.46]){
+     const age=(flight-start)*2.85
+     if(age<=0||age>=1)continue
+     const [px,py]=path(start),rad=(.018+.085*age)*h
+     g.save();g.globalAlpha*=1-age;g.lineWidth=2;g.strokeStyle='#ffe9b0'
+     g.beginPath();g.ellipse(px,py,rad*.28,rad,-.18,0,Math.PI*2);g.stroke();g.restore()
+    }
+   }
    const pts=Array.from({length:14},(_,i)=>path(Math.max(0,flight-i*(heavy?.028:.02))))
    lineM45(g,pts,'#a4644281',heavy?10:5);lineM45(g,pts,awake||heavy?'#fee2a7':'#edcbae',heavy?2.8:1.65)
    const q=path(flight);shard47(g,...q,0,t*18,heavy?6.5:3.4,'#ecc7a0')

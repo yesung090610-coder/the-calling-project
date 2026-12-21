@@ -143,6 +143,10 @@ function legend69(stage,c,n,pace,hit,end){
   cut.style.cssText=face70(i-8)+';font-size:'+Math.min(w*.043,h*.13)+'px'
   cut.innerHTML='<div><small>'+(i<20?'SR':'R')+'　·　'+kit[8]+'</small><strong>'+kit[0]+'</strong><span>'+(awake?'각성　✦　':'')+allies[id][0]+'</span></div>'
  }
+ if(key==='5c'){
+  cut.className+=' elah135'
+  cut.innerHTML='<div><small>DAVID　✦　다윗</small><strong>엘라의 한 발</strong><span>사무엘상 17장 49절</span></div>'
+ }
  root.append(cut);stage.append(root)
  const camera=stage.animate?.([{scale:'1'},{scale:'1.025',offset:.25},{scale:'1',offset:.42},
   {scale:support?'1.025':'1.07',offset:.714},{scale:'1.045',translate:support?'0 0':'-.8% .85%',offset:.75},
@@ -156,7 +160,7 @@ function legend69(stage,c,n,pace,hit,end){
  }
  function paint(ms){
   const t=ms/hit,age=clamp45((ms-hit)/(end-hit))
-  cut.style.opacity=smooth45(t/.067)*(1-smooth45((t-.32)/.13))
+  cut.style.opacity=smooth45(t/.067)*(1-smooth45(key[0]==='5'?(t-.205)/.095:(t-.32)/.13))
   cut.style.clipPath='inset('+45*(1-smooth45(t/.1))+'% 0)'
   if(gpu&&gpu.canvas.parentNode===root)gpu.draw(t,x/w,y/h,awake,shade,rgb)
   if(t<.34)return

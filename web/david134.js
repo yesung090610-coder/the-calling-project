@@ -25,10 +25,10 @@ function joint134(svg,name,frames,duration,hold=false){
  return joint.animate(frames.map(([offset,transform])=>({offset,transform,easing:'cubic-bezier(.33,0,.3,1)'})),{duration,fill:hold?'forwards':'none'})
 }
 function throw134(svg,key,hit,end,pace){
- const release=hit*(key==='5c'?.67:.56)/end
+ const release=hit*release135(key)/end
  const strength=key==='5c'?1.24:key==='5b'?1.1:1
  const track=(part,points)=>joint134(svg,part,points,end/pace)
- const leg=(part,lift,plant)=>track(part,[[0,'none'],[release*.34,'none'],[release*.65,lift],[release*.9,plant],[hit/end,plant],[.92,'none'],[1,'none']])
+ const leg=(part,lift,plant)=>track(part,[[0,'none'],[release*.54,'none'],[release*.74,lift],[release*.9,plant],[hit/end,plant],[.92,'none'],[1,'none']])
  leg('stride','rotate(-16deg)','rotate(-5deg)')
  leg('ankle','rotate(10deg)','rotate(8deg)')
  track('torso',[[0,'none'],[release*.54,'translate(-5px,6px) rotate(-8deg)'],[release*.8,'rotate(-4deg)'],[release,'rotate('+10*strength+'deg)'],[hit/end,'rotate(6deg)'],[.91,'rotate(-1deg)'],[1,'none']])
