@@ -383,7 +383,7 @@ export async function mosesBattleFactory144(){
      }
      if(document.hidden){reset();return}
      played+=saturate(now-previous,0,70);previous=now
-     const elapsed=Math.min(end,opt.clock?opt.clock.clipMs(played):(opt.paused?played:now-start)*pace)
+     const elapsed=Math.min(end,opt.clock?opt.clock.clipMs(opt.paused?played:now-start):(opt.paused?played:now-start)*pace)
      // Show the keyed contact once if a 2× frame steps over it, without increasing the frame budget.
      const cross=(opt.basic||name==='Moses_Plague'||name==='Moses_Staff'&&!opt.assist)&&!contactDrawn&&elapsed>=opt.impact
      const staffKey=!opt.basic&&!opt.assist&&name==='Moses_Staff'&&handover158<2&&elapsed>=[840,1840][handover158]?[840,1840][handover158++]:0

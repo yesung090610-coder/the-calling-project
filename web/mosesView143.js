@@ -4,7 +4,7 @@ function modeMoses143(){return MosesRigReady143}
 function choicesMoses143(on){
  return on?'<div class="views143"><small role="status" class="viewStatus143">3D 모세를 불러오는 중…</small><small class="credit143" hidden>3D 모델: <a href="https://www.meshy.ai/" target="_blank" rel="noopener noreferrer">Meshy</a>로 생성 · 게임용으로 수정</small></div>':''
 }
-function mountMoses143(box,stage,actor,kind,pace,reduced,launch){
+function mountMoses143(box,stage,actor,kind,pace,reduced,launch,plan){
  const generation=(box.generation143||0)+1;box.generation143=generation
  const live=()=>box.open&&generation===box.generation143&&stage.isConnected&&box.contains(stage)
  let failed=false,started=false,lite
@@ -33,11 +33,11 @@ function mountMoses143(box,stage,actor,kind,pace,reduced,launch){
   started=true;launch()
  }
 
-  import('./mosesLite143.js?v=161').then(({lightActor})=>{if(!live()||failed)return
+  import('./mosesLite143.js?v=165').then(({lightActor})=>{if(!live()||failed)return
    return lightActor(actor,clipsMoses143[kind],pace,reduced,ctl=>{
     if(!live()||failed){ctl.dispose();return}
     lite=ctl;actor.tip143=()=>{const a=ctl.canvas.getBoundingClientRect(),x=ctl.tip.x,y=ctl.tip.y;return {left:a.left+x*a.width/ctl.canvas.clientWidth,top:a.top+y*a.height/ctl.canvas.clientHeight,width:1,height:1}}
     actor.introDelay161=ctl.introDelay;actor.cue158=()=>mosesProjectCues158(ctl);begin()
-   },fallback,kind===0&&!reduced?snakeClock161(pace):null)
+   },fallback,kind===0&&!reduced?snakeClock161(pace):plan?.clock)
   }).catch(fallback);return
  }

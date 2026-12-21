@@ -371,7 +371,8 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0,sn
  }
  const duo=duos27[v.pair]
  const [windup,travel]=spellTime40[signatures40[i][1]],mKind=v.moses45,artKey=v.trio47
- const lead=duo?1320:skill?windup+(burst?500:0):0,impact=windPace157||snakePace158?0:artKey?timing47[artKey][0]:mKind==null?lead+(skill?(duo?497:travel):175):mosesTiming45[mKind][1],win=!f.enemy
+ const plan165=typeof judgment165==="function"&&judgment165(mKind,v.plague45,pace,reduced)
+ const lead=duo?1320:skill?windup+(burst?500:0):0,impact=windPace157||snakePace158?0:artKey?timing47[artKey][0]:mKind==null?lead+(skill?(duo?497:travel):175):plan165?.hit||mosesTiming45[mKind][1],win=!f.enemy
  const later=(ms,fn)=>battleLater105(f,reduced?0:ms/pace,()=>{if(board.isConnected)fn()})
  const flash=(html,selector,duration)=>{
   if(reduced)return
@@ -392,7 +393,7 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0,sn
  }}
  board.setAttribute('aria-busy','true')
  if(typeof syncMosesBattle144==='function')syncMosesBattle144(f,mosesWasStanding144)
- if(!windPace157&&!snakePace158&&i===13&&typeof castMosesBattle144==='function')castMosesBattle144(f,actor,foe,mKind,skill,impact,pace,reduced)
+ if(!windPace157&&!snakePace158&&i===13&&typeof castMosesBattle144==='function')castMosesBattle144(f,actor,foe,mKind,skill,impact,pace,reduced,undefined,plan165)
  if(switched&&!reduced)stage.classList.add('arriving43')
  const spellId=duo?duo[0]:i
  const receiver=heal?(stage.querySelector('[data-unit="'+(v.heals?.[0]?.n??v.patient)+'"]')||actor):actor
@@ -411,7 +412,7 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0,sn
  if(mKind!=null){
   if(!reduced&&!snakePace158){
    if(burst){const spr=actor.querySelector('svg.traveler');if(spr?.outerHTML)spr.outerHTML=figure(i,false,true,true,true)}
-   renderMoses45(stage,actor,foe,mKind,v.plague45,burst,pace,false)
+   renderMoses45(stage,actor,foe,mKind,v.plague45,burst,pace,false,plan165)
   }
  }else if(artKey){
   if(skill&&i!==0&&!keys69.includes(artKey))flash(stamp47(artKey,burst),'.trioStamp47',timing47[artKey][1]+100)

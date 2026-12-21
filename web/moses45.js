@@ -73,12 +73,13 @@ function watchMoses45(kind=0,plague=null,awake=false){
  const stage=box.querySelector('.mosesSample45'),actor=stage?.querySelector('.sampleActor40'),target=stage?.querySelector('.sampleTarget40')
  if(!actor||!target)return
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const plan=typeof judgment165==="function"&&judgment165(kind,plague,fastMode?2:1,reduced)
  const play=()=>{
   if(reduced)stage.insertAdjacentHTML('beforeend',stampMoses45(kind,plague,awake))
- renderMoses45(stage,actor,target,kind,plague,awake,fastMode?2:1,reduced)
- if(!reduced&&s.fx){const a=mosesTiming45[kind];setTimeout(()=>{if(box.open&&stage.isConnected)mosesSound45(kind,plague)},a[1]/(fastMode?2:1)+(actor.introDelay161||0))}
+ renderMoses45(stage,actor,target,kind,plague,awake,fastMode?2:1,reduced,plan)
+ if(!reduced&&s.fx){const a=mosesTiming45[kind];setTimeout(()=>{if(box.open&&stage.isConnected)mosesSound45(kind,plague)},plan?plan.hit/plan.pace:a[1]/(fastMode?2:1)+(actor.introDelay161||0))}
  }
- if(use3)mountMoses143(box,stage,actor,kind,fastMode?2:1,reduced,play);else play()
+ if(use3)mountMoses143(box,stage,actor,kind,fastMode?2:1,reduced,play,plan);else play()
 }
 function mosesSound45(kind,plague){
  if(!s.fx)return
@@ -86,7 +87,7 @@ function mosesSound45(kind,plague){
  noteHz(base,.29,.045);noteHz(base*1.505,.38,.025);if(kind!==0)noteHz(base*.76,.48,.045)
 }
 // A small procedural renderer composites into the game's existing battlefield. No external art or asset requests.
-function renderMoses45(host,actor,target,kind,plague,awake,pace,reduced){
+function renderMoses45(host,actor,target,kind,plague,awake,pace,reduced,plan){
  if(kind===0&&!reduced&&typeof snakeFloor158==='function'&&actor.cue158?.()){snakeFloor158(host,actor,target);return}
  const box=host.getBoundingClientRect(),a=actor.getBoundingClientRect(),b=target.getBoundingClientRect()
  if(!box.width||!box.height)return
@@ -97,9 +98,10 @@ function renderMoses45(host,actor,target,kind,plague,awake,pace,reduced){
  const g=layer.getContext('2d')
  if(!g){layer.remove();return}
  g.scale(dpr,dpr)
- if(!reduced&&typeof staff71==='function')staff71(actor,kind,mosesTiming45[kind][1],pace)
+ if(!reduced&&typeof staff71==='function')staff71(actor,kind,plan?.hit||mosesTiming45[kind][1],pace)
  const ctx={g,w,h,ax:a.left-box.left+a.width*.59,ay:a.top-box.top+a.height*.59,
   bx:b.left-box.left+b.width*.51,by:b.top-box.top+b.height*.56,aw:awake}
+ if(plan)return drawJudgment165(host,actor,ctx,plan)
  if(kind===1&&!reduced&&typeof partSea66==='function'){
   partSea66(host,actor,target,ctx,pace);return
  }
