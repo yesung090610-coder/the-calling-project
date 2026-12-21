@@ -1,0 +1,85 @@
+/* The formation and the hit anchors share the same unit boxes. */
+@media(min-width:640px) {
+ .realm20 #app .arena.depthStage52 .stage56 .duel.crew25.edenBoard85 {
+  height:clamp(310px,min(56.25vw,100dvh - 98px),866px);
+ }
+ #app .arena.depthStage52 .stage56 .duel.crew25.edenBoard85 {
+  & .unit17 {width:14%;--sprite52:min(23cqh,14cqw)}
+  & .pos0 {left:38%;top:41%}
+  & .pos1 {left:30%;top:60%;--sprite52:min(27cqh,16cqw)}
+  & .pos2 {left:24%;top:33%;--sprite52:min(21cqh,13cqw)}
+  & .pos3 {left:12%;top:46%}
+  & .pos4 {left:19%;top:66%;--sprite52:min(25cqh,15cqw)}
+  &.size1 .pos0 {left:30%;top:50%}
+  &.size2 .pos0 {left:25%;top:38%}
+  & .enemy17:not(.foe0) {width:12%;left:var(--lane);top:var(--row);--sprite52:min(15cqh,10cqw)}
+  & .foe1 {--lane:67%;--row:31%}
+  & .foe2 {--lane:60%;--row:49%}
+  & .foe3 {--lane:71%;--row:67%}
+  & .foe4 {--lane:82%;--row:27%}
+  & .foe5 {--lane:86%;--row:46%}
+  & .foe6 {--lane:90%;--row:65%}
+  &.edenFinalSix108 .foe0 {left:84%;top:47%}
+  &.edenFinalSix108 .foe4 {--lane:87%;--row:18%}
+  &.edenFinalSix108 .foe5 {--lane:91%;--row:70%}
+  & :is(.enemy17,.unit17)>.edenUnitHud86 {width:clamp(48px,7cqw,76px);bottom:calc(100% - 6px)}
+  & .locked17 {outline:none;box-shadow:none}
+ }
+ #app .arena.depthStage52 .stage56:has(>.edenBoard85) {
+  position:relative;
+  & .battleControls43 {
+   position:absolute;bottom:0;left:0;right:0;z-index:12;
+   display:grid;grid-template-columns:minmax(0,36fr) minmax(0,64fr);
+   align-items:end;border:0;box-shadow:none;background:linear-gradient(transparent,#100e19ac);
+   padding:4px 1.2% 8px;
+  }
+  & .battleRoster43 {grid-area:1/2;min-width:0}
+  & .order25 {grid-area:1/1;min-width:0}
+  & .battleControls43 .unit25:not([hidden]){grid-template-columns:22% minmax(0,1fr);min-width:0}
+  & .unit25 button {min-width:0;overflow-wrap:anywhere;font-size:clamp(10px,1.15vw,14px)}
+  & .unit25 button small {display:none}
+  & .unit25 .trioButtons47 {min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+}
+@media(min-width:640px){
+ #app .arena.depthStage52:has(.edenBoard85 .garden122):has(.battleControls43){
+  display:flex;flex-direction:column;align-items:stretch;
+  & >.head17{order:-3;width:100%;box-sizing:border-box}
+  & >.front44{order:-2;margin:0;padding:3px 10px;box-sizing:border-box;width:100%;border:0;border-radius:0}
+  & >.front44>div{margin:0;font-size:12px;box-sizing:border-box;width:98%}
+  & >.front44>ol{display:none}
+  & >.stage56{order:-1;flex:none;width:100%}
+  & .stage56 .battleControls43{box-sizing:border-box;width:100%;gap:1.6%;padding-right:1.6%}
+  & .battleRoster43{gap:clamp(4px,.8vw,12px);justify-content:flex-end}
+  & .enemy17.locked17 .aim17{box-shadow:none;border-color:transparent;background:none}
+ }
+}
+@media(min-width:640px) and (max-height:540px){
+ #app .arena.depthStage52 .stage56:has(>.edenBoard85){
+  & .battleControls43{padding:0 1% 4px}
+  & .battleRoster43 .pair57{grid-template-columns:minmax(0,1fr) auto}
+  & .battleRoster43 .keys57{grid-template-columns:1fr}
+  & .battleRoster43 .keys57 button{width:32px;min-height:32px}
+  & .battleRoster43 .pair57>button{padding:0;height:66px}
+  & .battleRoster43 .pair57>button svg{height:36px}
+  & .battleControls43 .unit25 button{padding:2px;line-height:1.12}
+  & .battleControls43 .unit25 button b{font-size:11px}
+ }
+}
+@media(min-width:640px){
+ #app .arena.depthStage52 .stage56 .duel.crew25.edenBoard85.edenFinal83:not(.edenFinalSix108){
+  & .enemy17.foe0{left:87%;top:53%}
+  & .enemy17.foe4{--lane:79%;--row:22%}
+ }
+}
+@media(min-width:640px) and (max-height:540px){
+ .realm20 #app .arena.depthStage52 .stage56 .duel.crew25.edenBoard85{height:max(300px,100dvh - 76px)}
+ #app .arena.depthStage52 .stage56 .duel.crew25.edenBoard85{
+  & .unit17{--sprite52:min(26cqh,14cqw)}
+  & .unit17.pos1{--sprite52:min(29cqh,16cqw)}
+  & .unit17.pos2{--sprite52:min(23cqh,13cqw)}
+  & .unit17.pos4{top:63%}
+  & .enemy17:not(.foe0){--sprite52:min(17cqh,10cqw)}
+  & :is(.enemy17,.unit17)>.edenUnitHud86{bottom:calc(100% - 8px)}
+ }
+}
