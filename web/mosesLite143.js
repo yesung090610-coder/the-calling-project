@@ -13,15 +13,31 @@ function compose(o,t,q,s){
  o[12]=t[0];o[13]=t[1];o[14]=t[2];o[15]=1;return o
 }
 async function load(src){
- const r=await fetch(src,{credentials:'same-origin'});if(!r.ok)throw Error('model unavailable')
- const b=await r.arrayBuffer(),v=new DataView(b),n=v.getUint32(12,true),base=28+n
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),14000)
+ let b
+ try{
+  const r=await fetch(src,{credentials:'same-origin',signal:abort.signal});if(!r.ok)throw Error('model unavailable')
+  b=await r.arrayBuffer()
+ }finally{clearTimeout(timer)}
+ const v=new DataView(b),n=v.getUint32(12,true),base=28+n
  const g=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,n))),types={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array},dims={VEC2:2,VEC3:3,VEC4:4,SCALAR:1,MAT4:16}
  const attr=i=>{const a=g.accessors[i],bv=g.bufferViews[a.bufferView],C=types[a.componentType];if(!C||bv.byteStride||a.sparse)throw Error('unsupported accessor');return new C(b,base+(bv.byteOffset||0)+(a.byteOffset||0),a.count*dims[a.type])}
  const image=g.images[0],bv=g.bufferViews[image.bufferView],blob=new Blob([new Uint8Array(b,base+(bv.byteOffset||0),bv.byteLength)],{type:image.mimeType})
- const u=URL.createObjectURL(blob),im=new Image();try{im.src=u;await im.decode()}finally{URL.revokeObjectURL(u)}
- const c=document.createElement('canvas');c.width=Math.min(1024,im.naturalWidth);c.height=Math.min(1024,im.naturalHeight)
- const ct=c.getContext('2d',{willReadFrequently:true});ct.drawImage(im,0,0,c.width,c.height)
- const tex=ct.getImageData(0,0,c.width,c.height),prim=[]
+ const u=URL.createObjectURL(blob),im=new Image(),c=document.createElement('canvas');let tex,decodeTimer
+ try{
+  // WebKit can reject decode() for a blob URL even though normal image load
+  // succeeds. Fall back to the load event, retaining the URL through drawing.
+  const loaded=new Promise((ok,bad)=>{im.onload=ok;im.onerror=bad});loaded.catch(()=>{})
+  im.src=u
+  const decode=typeof im.decode==='function'?im.decode().catch(()=>loaded):loaded
+  const limit=new Promise((_,bad)=>{decodeTimer=setTimeout(()=>bad(Error('skin decode timeout')),6000)})
+  await Promise.race([decode,limit])
+  if(!im.naturalWidth||!im.naturalHeight)throw Error('empty skin')
+  c.width=Math.min(1024,im.naturalWidth);c.height=Math.min(1024,im.naturalHeight)
+  const ct=c.getContext('2d',{willReadFrequently:true});ct.drawImage(im,0,0,c.width,c.height)
+  tex=ct.getImageData(0,0,c.width,c.height)
+ }finally{clearTimeout(decodeTimer);im.onload=im.onerror=null;URL.revokeObjectURL(u)}
+ const prim=[]
  for(let i=0;i<g.nodes.length;i++){const nd=g.nodes[i];if(nd.mesh==null)continue
   for(const p of g.meshes[nd.mesh].primitives){const a=p.attributes,m=g.materials[p.material].pbrMetallicRoughness,cl=(m.baseColorFactor||[1,1,1]).slice(0,3).map(f=>Math.round(255*Math.pow(f,1/2.2)))
    prim.push({node:i,pos:attr(a.POSITION),uv:a.TEXCOORD_0==null?null:attr(a.TEXCOORD_0),joints:a.JOINTS_0==null?null:attr(a.JOINTS_0),weights:a.WEIGHTS_0==null?null:attr(a.WEIGHTS_0),indices:attr(p.indices),cl})

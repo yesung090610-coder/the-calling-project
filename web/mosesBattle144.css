@@ -1,9 +1,11 @@
 #app .mosesBattleTool144{display:flex;align-items:center;gap:.6rem;padding:.24rem .65rem;color:#e9d9bb;background:#1d1a28}
 #app .mosesBattleTool144 small{padding:0;font:500 .75rem/1.25 system-ui}
-#app .mosesBattleTool144 .mosesBattleToggle144{min-height:44px;margin:0;padding:.25rem .62rem;white-space:nowrap;font:700 .77rem/1.2 system-ui}
+#app .mosesBattleTool144 .mosesBattleToggle144{min-height:44px;margin:0;padding:.25rem .62rem;white-space:nowrap;touch-action:manipulation;font:700 .77rem/1.2 system-ui}
 #app .mosesBattleTool144 .mosesBattleToggle144[aria-pressed=true]{background:#5b4029;color:#fff2c5;border-color:#f4d298}
 #app .mosesBattleTool144 .mosesBattleToggle144:focus-visible{outline:2px solid #fff0be;outline-offset:2px}
-#app .arena[aria-busy=true] .mosesBattleToggle144{cursor:wait}
+#app .mosesBattleTool144:is([data-mode146=queued],[data-mode146=loading]) .mosesBattleToggle144{background:#394767;color:#f5f5ff;border-color:#9bb1e2}
+#app .mosesBattleTool144 small{min-width:0}
+#app .mosesBattleTool144[data-mode146=failed] small{color:#ffd4a6}
 #app .duel .mosesBattleSlot144{position:absolute;left:50%;transform:translateX(-50%);z-index:1;pointer-events:none;visibility:hidden}
 #app .duel .mosesBattleReady144>.mosesBattleSlot144{visibility:visible}
 #app .duel .mosesBattleReady144>svg.traveler{opacity:0!important}

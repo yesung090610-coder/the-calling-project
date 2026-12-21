@@ -51,7 +51,7 @@ function mountMoses143(box,stage,actor,kind,pace,reduced,launch){
   started=true;launch()
  }
  if(!hasGPU143()){
-  import('./mosesLite143.js?v=144').then(({lightActor})=>{if(!live()||failed)return
+  import('./mosesLite143.js?v=146').then(({lightActor})=>{if(!live()||failed)return
    return lightActor(actor,clipsMoses143[kind],pace,reduced,ctl=>{
     if(!live()||failed){ctl.dispose();return}
     lite=ctl;actor.tip143=()=>{const a=ctl.canvas.getBoundingClientRect(),x=ctl.tip.x,y=ctl.tip.y;return {left:a.left+x*a.width/ctl.canvas.clientWidth,top:a.top+y*a.height/ctl.canvas.clientHeight,width:1,height:1}}
