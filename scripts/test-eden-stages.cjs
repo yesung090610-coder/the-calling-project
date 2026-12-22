@@ -35,7 +35,7 @@ vm.runInContext(`(()=>{
  openEdenStages106();const selector=document.getElementById('edenStages106');
  assert.equal((selector.innerHTML.match(/aria-controls="edenStagePanel107"/g)||[]).length,10);
  assert.equal((selector.innerHTML.match(/edenLocked107/g)||[]).length,9);
- assert(selector.innerHTML.includes('eden-map107.svg')&&nodePanel.innerHTML.includes('3웨이브'));
+ assert(selector.innerHTML.includes('eden-stage-map182.jpg?v=182')&&nodePanel.innerHTML.includes('3웨이브'));
  assert.equal((nodePanel.innerHTML.match(/6명/g)||[]).length,3);
  assert(nodePanel.innerHTML.includes('전열 3 / 후열 3')&&nodePanel.innerHTML.includes('Lv. 1'));
  assert.deepEqual(Array.from(edenLevels108),[1,2,4,6,7,9,10,12,13,15]);

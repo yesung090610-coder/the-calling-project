@@ -129,7 +129,7 @@ function enterStory106(i=progression().chapter){
  if(i===0){openEdenStages106();return;}
  openRegion110(i);
 }
-// Terrain coordinates align with the original illustrated road in eden-map107.svg.
+// Keep the stage coordinates and map footprint fixed when the artwork changes.
 const edenPoints107=[[121,505],[222,453],[320,348],[420,358],[518,421],[612,365],[682,264],[790,245],[918,237],[1053,132]];
 const edenPlaces107=[
  '햇살이 비치는 동산 입구. 낮은 덤불 뒤에 엉겅퀴가 숨어 있어.',
@@ -203,7 +203,7 @@ function openEdenStages106(){
  const current=edenStory106(f)?edenStageNumber106(f):Math.min(clear+1,10);
  box.innerHTML='<header class="edenStageHead107"><div><small>스토리 · 1장</small><h2 id="edenStagesTitle106">에덴동산</h2></div><div class="edenMapHeadActions107"><div><span>탐험 진행</span><progress max="10" value="'+done+'" aria-label="에덴동산 진행률"></progress><b>'+done+' / 10</b></div><button type="button" class="edenMapClose107" onclick="this.closest(&quot;dialog&quot;).close()" autofocus aria-label="에덴동산 지도 닫기">닫기</button></div></header>'+
   '<div class="edenMapPan107" role="region" aria-label="에덴의 길 · 가로로 이동할 수 있어">' +
-  '<div class="edenMapArt107"><img src="eden-map107.svg" alt="" width="1180" height="580" draggable="false">'+
+  '<div class="edenMapArt107"><img src="eden-stage-map182.jpg?v=182" alt="" width="1536" height="753" style="object-fit:contain" draggable="false">'+
   '<ol aria-label="에덴동산 10개 스테이지">'+edenStagePlans106.map((route,k)=>{
    const n=k+1,{accessible,cleared,resume,label}=edenNodeState107(n,p,f),[x,y]=edenPoints107[k];
    const boss=mapBoss115(0,n),now=n===current&&(!p.chapter||resume),classes='edenRouteNode107'+(boss?' edenBossNode107 bossSeal115':'')+(now?' edenCurrent107':'')+(cleared?' edenCleared107':'')+(!accessible&&!resume?' edenLocked107':'');

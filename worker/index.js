@@ -40,6 +40,12 @@ export default {
     const bin=atob(b64),bytes=new Uint8Array(size);for(let i=0;i<size;i++)bytes[i]=bin.charCodeAt(i)
     return new Response(bytes,{headers})
    }
+   if(key==='/eden-stage-map182.jpg'){
+    if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{allow:'GET, HEAD'}})
+    const b64=assets[key],size=b64.length/4*3-(b64.endsWith('==')?2:b64.endsWith('=')?1:0)
+    const headers={'content-type':'image/jpeg','content-length':String(size),'cache-control':'private,max-age=604800','x-content-type-options':'nosniff'}
+    return request.method==='HEAD'?new Response(null,{headers}):new Response(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),{headers})
+   }
    if(key.endsWith('.webp')||key.endsWith('.png'))return new Response(Uint8Array.from(atob(assets[key]),c=>c.charCodeAt(0)),{headers:{'content-type':key.endsWith('.png')?'image/png':'image/webp','cache-control':'private,max-age=604800','x-content-type-options':'nosniff'}})
    const type=key.endsWith('.js')?'text/javascript':key.endsWith('.css')?'text/css':key.endsWith('.svg')?'image/svg+xml':'text/html'
    return new Response(assets[key],{headers:{'content-type':type+'; charset=utf-8','cache-control':key==='/index.html'?'private,no-store':'private,no-cache','x-content-type-options':'nosniff'}})
