@@ -78,6 +78,18 @@ function nileDraw176(host,actor,c,plan){
    points.push([(b.left+b.width*.5-box.left)*w/box.width,(b.top+b.height*.55-box.top)*h/box.height,el.firstElementChild,b.height*h/box.height])
   }
  }
+ let rear,back
+ function prepareDepth(){
+  if(!g.canvas.cloneNode)return
+  rear=g.canvas.cloneNode(false)
+  rear.style.zIndex='3'
+  rear.style.pointerEvents='none'
+  back=rear.getContext('2d')
+  if(back){
+   back.scale(rear.width/w,rear.height/h)
+   host.append(rear)
+  }
+ }
  let last=-100,prev=-1,origin
  function sprite(img,x,y,W,H,alpha){
   if(!ready(img)||alpha<=0||W<=0||H<=0)return
@@ -150,7 +162,7 @@ function nileDraw176(host,actor,c,plan){
  }
  function frame(now){
   const t=Math.max(0,(now-start)*pace),d=t-hit
-  if(t>=end||!g.canvas.isConnected||host.closest?.('dialog:not([open])')){for(const a of reactions)a.cancel();g.canvas.remove();return}
+  if(t>=end||!g.canvas.isConnected||host.closest?.('dialog:not([open])')){for(const a of reactions)a.cancel();rear?.remove();g.canvas.remove();return}
   requestAnimationFrame(frame)
   if(now-last<(low?32:16)&&!(prev<hit&&d>=0))return
   last=now
@@ -164,6 +176,8 @@ function nileDraw176(host,actor,c,plan){
    const tip=actor.tip143?.(),box=tip&&g.canvas.getBoundingClientRect()
    origin=box?.width&&box.height?[(tip.left-box.left)*w/box.width,(tip.top-box.top)*h/box.height]:[ax,ay]
   }
+  if(d>=-130&&rear===undefined)prepareDepth()
+  back?.clearRect(0,0,w,h)
   const p=ease((d+1070)/740),z=Math.max(0,d-90)
   const [x,y]=origin
   if(d>=0&&!struck){
@@ -205,11 +219,14 @@ function nileDraw176(host,actor,c,plan){
    const H=Math.min(r*1.29,(floor+h*.02)*1.08)*rise*(1-.76*fall)
    const W=r*(.56+.24*rise+.15*fall)
    if(H>0&&fall<1){
-    sprite(I.column,X-W/2,floor-H*.92,W,H,(1-fall)*(i?.8:.96))
+    if(back){
+     spriteOnBack178(back,I.column,X,floor,W,H,1-fall)
+     nileVortex178(back,g,X,floor,W,H*.89,Math.min(100,d+100)+z,1-fall,low||i>0)
+    }else sprite(I.column,X-W/2,floor-H*.92,W,H,(1-fall)*(i?.8:.96))
    }
    if(d<0)continue
    light(X,Y,r*.53,'rgba(255,224,152,'+(1-ease(z/125))+')')
-   splash(I.surge,X,floor,r*.76,z/445)
+   splash(I.surge,X,floor,r*(back?.44:.76),z/445)
    splash(I.wash,X,floor,r*.93,(z-330)/390)
    const u=z/690
    if(u>=1||!z)continue
@@ -236,4 +253,58 @@ function nileCrash177(pace){
  amp.gain.setValueAtTime(.14,t);amp.gain.exponentialRampToValueAtTime(.001,t+len)
  source.connect(filter);filter.connect(amp);amp.connect(typeof battleSoundOut105==='function'?battleSoundOut105(bus):bus.destination)
  source.start()
+}
+
+// Two helical sheets around the target plane. Split each strip at depth zero
+// so the actual combatant can occlude the far half without a duplicate sprite.
+function nileVortex178(back,front,x,y,width,height,time,opacity,low){
+ const phase=time*.011,steps=low?22:42
+ function project(a,v,r){
+  const depth=Math.sin(a)*r,k=1/(1-depth/(width*4))
+  return [x+Math.cos(a)*r*k,y+(depth*.29-height*v)*k,depth]
+ }
+ function vertex(u,lane,arm){
+  const a=u*8.2-phase+arm*Math.PI+.14*Math.sin(14*u-phase)
+  const wave=Math.sin(25*u-phase*1.7+arm)
+  const radius=width*(.23+.21*Math.pow(2*u-1,4)+.024*wave+.04*Math.sin(9*u+phase))
+  const v=u+lane*(.058+.023*wave)*Math.sin(Math.PI*u)+Math.pow(u,6)*.07*Math.sin(a*3+phase)
+  return project(a+lane*.09,v,radius*(1+.086*Math.cos(lane*3+u*17)))
+ }
+ for(const g of [back,front])g.save()
+ for(let arm=0;arm<2;arm++){
+  let prev
+  const lanes=[-1,-.82,.16,.68,1]
+  for(let j=0;j<=steps;j++){
+   const u=j/steps,row=lanes.map(l=>vertex(u,l,arm))
+   if(prev){
+    const depth=(prev[2][2]+row[2][2])*.5
+    const near=depth>0,g=near?front:back
+    g.globalAlpha=opacity*(near?.89:.73)
+    const spec=Math.sin(u*24-phase*2+arm)
+    const colors=near?['#ffe3ba','#ba0724',spec>.4?'#ff7055':'#ea2835','#75001d']:['#ff9977','#69021d','#a40926','#48091c']
+    for(let k=0;k<4;k++){
+     g.fillStyle=colors[k];g.beginPath()
+     g.moveTo(prev[k][0],prev[k][1]);g.lineTo(row[k][0],row[k][1])
+     g.lineTo(row[k+1][0],row[k+1][1]);g.lineTo(prev[k+1][0],prev[k+1][1]);g.closePath();g.fill()
+    }
+   }
+   prev=row
+  }
+ }
+ // Ballistic droplets leave the lip while it unwinds.
+ for(let j=0;j<(low?10:22);j++){
+  const t=(time/470+j*.618)%1,a=j*2.4-phase+t*5.17
+  const [px,py,z]=project(a,.8+t*(.55+j%4*.14)-1.56*t*t,width*(.29+t*.43))
+  const g=z>0?front:back,r=width*(z>0?.012:.008)
+  g.globalAlpha=opacity*(1-t*t)
+  g.fillStyle=j%3?'#c20e28':'#ffe7cf';g.beginPath()
+  g.ellipse(px,py,r,r*1.84,Math.cos(a),0,Math.PI*2);g.fill()
+ }
+ back.restore();front.restore()
+}
+function spriteOnBack178(g,img,x,y,w,h,alpha){
+ if(!img?.naturalWidth)return
+ g.save();g.globalAlpha=alpha*.86
+ g.drawImage(img,x-w/2,y-h*.92,w,h)
+ g.restore()
 }
