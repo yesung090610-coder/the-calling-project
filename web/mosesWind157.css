@@ -1,4 +1,4 @@
-/* Hollow wind eye and helical wake; no canvas, blur or new asset. */
+/* Projected vortex with an SVG fallback. */
 #app .duel > .mosesWind157 {
  position:absolute;left:0;top:0;width:90px;height:46px;max-width:none;max-height:none;
  z-index:6;overflow:visible;transform-origin:0 0;pointer-events:none;opacity:0;
@@ -21,3 +21,7 @@
  border-top-color:#fffde6;border-bottom-color:#80eedc;border-radius:50%;transform:rotate(-46deg)
 }
 .windImpact158::after{transform:rotate(54deg) scale(.8);inset:-4px}
+#app .duel > .mosesWind157.vortex175{width:180px;height:116px}
+.windImpact158>b{position:absolute;left:50%;top:50%;width:0;height:0}
+.windImpact158>b:after{content:"";position:absolute;width:13px;height:2px;background:linear-gradient(90deg,transparent,#8affd8,#fffee3);border-radius:50%;animation:gust175 var(--windMS) ease-out both}
+@keyframes gust175{from{transform:translateX(2px) scaleX(.2)}to{transform:translateX(var(--reach175)) scaleX(1.5);opacity:0}}
