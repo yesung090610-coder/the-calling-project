@@ -1,6 +1,15 @@
 import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs'
 const assets=Object.fromEntries(readdirSync('web').filter(k=>/\.(css|js|html|svg)$/.test(k)).map(k=>['/'+k,readFileSync('web/'+k,'utf8')]))
 for(const name of ["frogbank180.webp","frogprophet180.webp","froghop180.webp","frogviews180.webp","frogcrown180.webp","nilecolumn177.webp","nileeddy176.webp","nileink176.webp","nileprophet176.webp","nileriver176.webp","nilestrike176.webp","nilesurge176.webp","nilewash176.webp","wall172.webp","spray172.webp","bed172.webp","curl172.webp","trail166.webp","crater166.webp","smoke166.webp","fire166.webp","darkSky165.webp","darkMoses165.webp","hailSky165.webp","hailMoses165.webp","ice165.webp","meadow149.webp","bud124.webp","open124.webp","thistle-venom127.png","david133.png","elah135.webp","moses139.webp","serpent139.webp","plague139.webp","prophet142.webp"])assets["/"+name]=readFileSync("web/"+name).toString("base64")
+// Only this asset opts into the custom second-plague GPU overlay.
+if(existsSync('web/frogAtlas181.webp')) assets['/frogAtlas181.webp']=readFileSync('web/frogAtlas181.webp').toString('base64')
+if(existsSync('web/frogRig181.glb')){
+ const b=readFileSync('web/frogRig181.glb')
+ if(b.length>860000||b.readUInt32LE(0)!==0x46546c67||b.readUInt32LE(4)!==2||b.readUInt32LE(8)!==b.length)throw Error('Invalid or oversized frog rig')
+ const g=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8')), j=g.skins?.[0]?.joints
+ if(j?.length!==13||!["Leap","Scatter"].every(name=>g.animations?.some(a=>a.name===name&&a.channels.filter(c=>c.target.path==='rotation'&&j.includes(c.target.node)).length===13))||[...g.images||[],...g.buffers||[]].some(x=>x.uri))throw Error('Frog model must have 13 internal joints, clips and textures')
+ assets['/frogRig181.glb']=b.toString('base64')
+}
 // Keep the original 2D experience if the owner has not supplied a licensed rig.
 if(existsSync('web/mosesCast143.glb')){
  const bytes=readFileSync('web/mosesCast143.glb')

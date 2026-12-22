@@ -24,7 +24,8 @@ function frogPlan180(pace){
   const img=images[key]=loadArt165('frog'+key,180)
   if(key==='hop'||key==='views')img?.decode?.().then(()=>frogSheet180(img)).catch(()=>{})
  }
- return {frog:true,hit,cut,low,images,pace,end:hit+900,clock:{clipMs(ms){
+ const rig=!low&&typeof frogLayer181==='function'
+ return {frog:true,hit,cut,low,images,rig,pace,end:hit+900,clock:{clipMs(ms){
   const t=ms*pace
   return t<hit?2320*t/hit:Math.min(3220,2320+t-hit)
  }}}
@@ -51,6 +52,7 @@ function frogVoice180(pace,land){
 }
 function frogDraw180(host,c,plan){
  const {g,w,h,ax,ay,bx,by,target}=c,{hit,end,pace,low,cut,images:I}=plan
+ const rig=plan.rig?frogLayer181(host,c):null
  const start=performance.now(),u=Math.min(w*.56,h),tau=Math.PI*2
  const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)}
  const box=host.getBoundingClientRect(),marks=[]
@@ -88,7 +90,7 @@ function frogDraw180(host,c,plan){
  }
  // Per-pose registration points in the 320-square cells, measured at the feet.
  const feet=[276,274,272,292,303,261,266,287,274,271,274,272]
- function hop(ctx,x0,y0,x1,y1,size,alt,age,flight,seed){
+ function hop(ctx,x0,y0,x1,y1,size,alt,age,flight,seed,key=null,sceneSpace=null){
   if(age< -200||age>flight+490)return
   const p=clamp(age/flight),arc=4*p*(1-p),land=age-flight
   const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p
@@ -99,8 +101,10 @@ function frogDraw180(host,c,plan){
   ctx.save();ctx.globalAlpha*=alpha
   const scale=size*(1+.13*arc)
   oval(ctx,x,y,size*(.39-.20*arc),.56-.34*arc)
-  if(sheet){
-   ctx.save();ctx.translate(x,y-arc*alt);ctx.scale(x1<x0?-1:1,1)
+  const S=sceneSpace||[1,0,0,1],head=y-arc*alt
+  const drawn=key!==null&&rig?.add(ctx,key,x,head,scale,age,flight,alpha,x1-x0,seed,y,S)
+  if(!drawn&&sheet){
+   ctx.save();ctx.translate(x,head);ctx.scale(x1<x0?-1:1,1)
    const cell=sheet.width/4
    ctx.drawImage(sheet,frame%4*cell,Math.floor(frame/4)*cell,cell,cell,-scale*.5,-scale*feet[frame]/320,scale,scale)
    ctx.restore()
@@ -112,7 +116,7 @@ function frogDraw180(host,c,plan){
  function scene(t){
   if(!I.bank?.naturalWidth)return
   g.save();g.globalAlpha=ease(t/230)*(1-ease((t-2100)/460))
-  const k=Math.min(w/1120,h/660),W=1280*k,H=720*k
+  const k=Math.min(w/1120,h/660),W=1280*k,H=720*k,space=[k,(w-W)/2,(h-H)/2,g.globalAlpha]
   g.fillStyle="#142225";g.fillRect(0,0,w,h)
   g.fillStyle='rgba(9,22,29,.74)';g.fillRect(0,0,w,h)
   g.translate((w-W)/2,(h-H)/2);g.scale(k,k)
@@ -127,7 +131,7 @@ function frogDraw180(host,c,plan){
     g.save();g.globalAlpha*=q
     g.drawImage(views,0,0,views.width/3,views.height/2,x-38,y-34*q,76,58*q);g.restore()
    }
-   hop(g,x,y,x+75+i*10,y+110+i*19,95+i*12,105+i*14,t-1040-i*107,515,i)
+   hop(g,x,y,x+75+i*10,y+110+i*19,95+i*12,105+i*14,t-1040-i*107,515,i,(i===1||i===4||(!rig?.narrow&&i===2))?'scene'+i:null,space)
   }
   g.textAlign='center';g.shadowColor='#091c22';g.shadowBlur=9;g.fillStyle='#fff1bc'
   g.font='bold 68px Ink31,serif';g.fillText('개구리 떼',962,148)
@@ -138,7 +142,7 @@ function frogDraw180(host,c,plan){
  function frame(now){
   const t=(now-start)*pace,d=t-hit
   if(t>=end||!g.canvas.isConnected||host.closest?.('dialog:not([open])')){
-   rear.remove();g.canvas.remove();return
+   rig?.dispose();rear.remove();g.canvas.remove();return
   }
   requestAnimationFrame(frame)
   if(now-last<(low?32:16)&&!(previous<hit&&d>=0))return
@@ -149,20 +153,22 @@ function frogDraw180(host,c,plan){
    }
   }
   previous=t;g.clearRect(0,0,w,h);back.clearRect(0,0,w,h)
-  if(cut&&t<2560)scene(t)
-  if(d< -1800)return
+  const isScene=cut&&t<2560;rig?.begin(isScene)
+  if(isScene)scene(t)
+  if(d< -1800){rig?.flush(now);return}
   const count=Math.max(marks.length,low?5:10)
   for(let i=0;i<count;i++){
    const [x,y]=marks[i%marks.length],a=i*2.4
    const delay=922-i*56,duration=490+i%3*67
    hop(i%2?back:g,ax+u*(.13+.1*Math.cos(a)),ay+u*.16*Math.sin(a),
-    Math.min(w-u*.1,x+Math.cos(a)*u*.19),y+Math.sin(a)*u*.065,u*(.135+i%4*.025),u*(.19+i%3*.064),d+delay+duration,duration,i)
+    Math.min(w-u*.1,x+Math.cos(a)*u*.19),y+Math.sin(a)*u*.065,u*(.135+i%4*.025),u*(.19+i%3*.064),d+delay+duration,duration,i,i===3&&!isScene?'rush':null)
   }
   for(const [i,[x,y]] of marks.entries()){
    const size=u*(i?.245:.435),flight=i?610:810
-   hop(g,ax+u*(i?.24+.13*Math.cos(i*2):.025),ay+u*(i?.18*Math.sin(i*2):.2),x,y,size,Math.min(u*(i?.21:.36),y*.68),d+flight,flight,i)
+   hop(g,ax+u*(i?.24+.13*Math.cos(i*2):.025),ay+u*(i?.18*Math.sin(i*2):.2),x,y,size,Math.min(u*(i?.21:.36),y*.68),d+flight,flight,i,i<(rig?.cap||0)-1&&!isScene?'target'+i:null)
    water(g,x,y,size*1.24,d-85,i)
   }
+  rig?.flush(now)
  }
  requestAnimationFrame(frame)
 }
