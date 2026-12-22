@@ -1,3 +1,4 @@
+import {horizon} from "./horizon.js"
 import {meadow} from "./meadow.js"
 import {life} from './life.js'
 import * as T from 'three'
@@ -6,7 +7,7 @@ const $=s=>document.querySelector(s),canvas=$('canvas'),skills=[...document.quer
 const vec=(...v)=>new T.Vector3(...v),pi=Math.PI,tau=pi*2
 let seed=241,rand=()=>((seed=seed*16807%2147483647)/2147483647)
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,90)
-scene.background=new T.Color(0xb6def1);scene.fog=new T.Fog(0xffe6af,9,38)
+scene.background=new T.Color(0xb6def1);scene.fog=new T.Fog(0x9db8a5,9,38)
 let renderer
 function error(){ $('#veil').hidden=false;$('#title').textContent='3D 전장을 불러오지 못했어요';$('#again').hidden=false}
 try{renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){error();throw e}
@@ -29,7 +30,7 @@ const bank=x=>-5.9+.75*Math.sin(.59*x)+.23*Math.sin(x*1.34)
 const mound=(x,z)=>1.62*Math.exp(-.046*x*x-.11*(z+11.55)**2)
 function hill(x,z){
  const d=Math.abs(z-bank(x))
- const rim=Math.max(0,Math.abs(x)-4.7)*.19+Math.max(0,-z-13)*.22
+ const rim=Math.min(1.35,Math.max(0,Math.abs(x)-4.7)*.19)+Math.max(0,-z-13)*.095
  return (rim+mound(x,z))*T.MathUtils.smoothstep(d,1,2.55)-.51*(1-T.MathUtils.smoothstep(d,.93,1.68))
 }
 const ground=new T.PlaneGeometry(56,46,194,170).rotateX(-pi/2).translate(0,0,-7),attr=ground.attributes.position,colors=[]
@@ -46,6 +47,7 @@ ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.compu
 const land=new T.Mesh(ground,new T.MeshLambertMaterial({vertexColors:true}));land.receiveShadow=true;scene.add(land)
 const breeze={value:0}
 const readyTree=life(scene,breeze,hill).catch(e=>console.warn(e))
+const readyHorizon=horizon(scene,breeze,"sky187.webp","ridge187.webp").catch(e=>console.warn(e))
 const readyMeadow=meadow(scene,land,hill,bank,breeze).catch(e=>console.warn(e))
 const stream=new T.PlaneGeometry(38,4,120,16).rotateX(-pi/2)
 const bed=stream.attributes.position
@@ -84,7 +86,6 @@ for(let i=0;i<28;i++){
  }
  plant(rock,0x617047,x,y,z+1,s,s*.65,s*.9)
 }
-for(let i=0;i<19;i++)plant(rock,0x68927c,i*3-24,0,-24,6,3+rand()*4,6)
 for(let i=0;i<45;i++){
  const p=rand(),x=.41*Math.sin(p*6)+(i%2?1:-1)*(.57+.61*p+rand()*.23),z=-10.48+p*4.7
  const r=.1+rand()*.29
@@ -306,14 +307,14 @@ function draw(now){
  if(done)return
  const portrait=camera.aspect<1
  const distance=Math.max(10.8,15.4/camera.aspect)*(1-zoom)
- const tilt=manual?.51:portrait?.35:.175
+ const tilt=manual?.37:portrait?.245:.154
  const focus=distance*Math.hypot(1,tilt)
- scene.fog.near=focus-2.6;scene.fog.far=focus+30
+ scene.fog.near=focus-2.6;scene.fog.far=focus+27
  if(!action){
   hero.rig.scale.y=baseY*(1+.006*Math.sin(clock*2.7))
  }
  camera.position.set(Math.sin(angle)*distance,1+distance*tilt,Math.cos(angle)*distance)
- camera.lookAt(0,portrait?.15:1.56,0)
+ camera.lookAt(0,portrait?.85:1.72,0)
  camera.updateMatrixWorld()
  breeze.value=clock;pollen.rotation.y=clock*.027;pollen.position.y=Math.sin(clock)*.28
  ring.position.copy(foes[target].root.position);ring.position.y=.045;ring.visible=foes[target].hp>0
@@ -344,5 +345,5 @@ new GLTFLoader().load('mosesCast143.glb',model=>{
  const box=new T.Box3().setFromObject(rig,true)
  rig.position.y-=box.min.y;baseY=rig.scale.y
  clips[2].enabled=false
- spawn();Promise.all([readyTree,readyMeadow]).then(()=>{$('#veil').hidden=true;requestAnimationFrame(draw)})
+ spawn();Promise.all([readyTree,readyMeadow,readyHorizon]).then(()=>{$('#veil').hidden=true;requestAnimationFrame(draw)})
 },undefined,error)
