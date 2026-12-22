@@ -1,3 +1,4 @@
+import {createBramble194,createQuillFlight194,phase194,ENEMY_CONTACT194} from './enemyMotion194.js'
 import * as T from 'three'
 
 const vec=(...a)=>new T.Vector3(...a),tau=2*Math.PI
@@ -60,7 +61,7 @@ function sculpt(parent,material=skin){
  return {vine,blade,bulb,finish}
 }
 
-export function monster(scene,flower){
+export function monster(scene,flower,{ground=()=>0,compact=false}={}){
  const root=group(scene),body=group(root),head=group(body),crown=group(head),eyes=group(head)
  const base=sculpt(root),neck=sculpt(body),face=sculpt(head),top=sculpt(crown),iris=sculpt(eyes,glow)
  const height=flower?1.13:.79
@@ -114,30 +115,49 @@ export function monster(scene,flower){
  }
  for(const part of [base,neck,face,top,iris])part.finish()
 
- const dart=group(scene),spike=sculpt(dart)
- for(let i=-1;i<=1;i++)spike.vine([[0,0,i*.13],[0,.035*i,.19+i*.13],[0,0,.69+i*.13]],.105,flower?0xaa296c:0x672831,0xffcc69)
- spike.finish();dart.visible=false
- const goal=vec(),start=vec()
- function animate(time,hit,counter,hero){
+ let shot
+ if(flower){
+  const dart=group(scene),spike=sculpt(dart)
+  // The gold centre quill leads the two shorter trailing fins.
+  spike.vine([[0,0,0],[0,.018,.225],[0,0,.69]],.081,0xaa296c,0xffcc69,0)
+  for(const sign of [-1,1])spike.vine([[sign*.09,-.045,-.18],[sign*.08,.025,.16],[sign*.07,0,.49]],.065,0x70264a,0xe8a583)
+  spike.finish()
+  // The travelling quill doesn't add a shadow-map pass.
+  for(const o of dart.children)o.castShadow=false
+  shot=createQuillFlight194(dart)
+ }else shot=createBramble194(scene,ground,compact)
+ const emitter=vec(),toward=vec(),anchor=vec()
+ function animate(time,hit,counter,hero,forceContact=false,alive=true){
   const phase=time*(flower?2.65:2.15)+(flower?1:0)
-  const pulse=Math.sin(phase),hurt=Math.max(0,1-hit/.34)
-  const coil=Math.sin(Math.PI*Math.min(1,counter/.24))
-  const strike=Math.sin(Math.PI*Math.max(0,Math.min(1,(counter-.2)/.49)))
-  head.position.set(0,height+.047*pulse-.15*coil,0)
-  head.rotation.x=(flower?1.12:.04)+.06*pulse-.34*hurt+.28*strike
-  head.rotation.z=.065*Math.sin(phase*.63)
-  crown.rotation.y=.085*Math.sin(phase*.73)
-  crown.scale.setScalar(1+.036*pulse-.19*coil+.09*strike)
-  eyes.scale.y=flower?1:1-.91*Math.pow(Math.max(0,Math.sin(phase*.74)),56)
-  body.rotation.z=.21*strike-.14*coil-.27*hurt
-  dart.visible=counter>.2&&counter<.46
-  if(dart.visible){
-   const t=(counter-.2)/.26
-   start.copy(root.position);start.y=height
-   goal.copy(hero.position);goal.y=1.13
-   dart.position.lerpVectors(start,goal,t);dart.position.y+=.32*Math.sin(t*Math.PI)
-   dart.lookAt(goal)
-  }
+  const pulse=Math.sin(phase),p=forceContact?ENEMY_CONTACT194:counter
+  const hurt=hit>=0?(1-phase194(hit,.065,.39))*Math.exp(-4.8*hit):0
+  const flinch=hurt*(.74+.26*Math.cos(hit*29))
+  const load=alive?phase194(p,.015,.185)*(1-phase194(p,.193,.378)):0
+  const thrust=alive?phase194(p,.197,.426)*(1-phase194(p,.469,.805)):0
+  const relax=alive?(p>.44?Math.sin((p-.44)*22)*phase194(p,.44,.50)*(1-phase194(p,.57,.91)):0):0
+  const dead=alive?0:phase194(hit,0,.31)
+  toward.subVectors(hero.position,root.position);toward.y=0;toward.normalize()
+  const turn=Math.atan2(toward.x,toward.z)
+  const faceShift=Math.atan2(Math.sin(turn+.68),Math.cos(turn+.68))
+  const center=-load*(flower?.18:.27)+thrust*(flower?.095:.22)-flinch*(flower?.15:.26)
+  body.position.copy(toward).multiplyScalar(center)
+  body.position.y=-.07*flinch-.12*dead
+  body.rotation.y=-.68+faceShift*(.61*load+.74*thrust)
+  body.rotation.z=(flower?.105:.22)*thrust-(flower?.10:.21)*load-(flower?.17:.28)*flinch+.06*relax-.24*dead
+  body.scale.set(1+.05*flinch,1-.10*load-.16*flinch-.26*dead,1+.03*load)
+  head.position.set(0,height+.047*pulse-.15*load+.11*thrust-.09*flinch,0)
+  head.rotation.x=(flower?1.12:.04)+.06*pulse-.24*load+.24*thrust-.30*flinch
+  head.rotation.z=.065*Math.sin(phase*.63)+(flower?.13:.09)*flinch+.05*relax
+  crown.rotation.y=.085*Math.sin(phase*.73)+.13*relax
+  const width=1+.036*pulse-(flower?.24:.11)*load+(flower?.19:.09)*thrust-(flower?.16:.055)*flinch
+  crown.scale.set(width,1+.026*pulse+.10*load-.07*thrust-.09*flinch-.14*dead,width)
+  eyes.scale.y=flower?1-.36*load-.47*flinch:1-Math.max(.91*Math.pow(Math.max(0,Math.sin(phase*.74)),56),.55*flinch)
+  if(!alive||(flower?p<.22||p>=.582:p<=.098||p>=.775)){shot.clear();return}
+  if(flower){
+   head.getWorldPosition(anchor);emitter.copy(anchor).addScaledVector(toward,.29);emitter.y+=.12
+  }else body.localToWorld(emitter.set(.09,.142,.18))
+  shot.draw(p,hero,emitter)
  }
- return {root,body,animate}
+ function clearCounter(){shot.clear()}
+ return {root,body,animate,clearCounter}
 }

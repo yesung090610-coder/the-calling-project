@@ -1,3 +1,4 @@
+import {ENEMY_CONTACT194} from './enemyMotion194.js'
 import {createVenomFx} from './venom193.js'
 import {createHail} from "./hail192.js"
 import {createStaffSnake,SNAKE_BITE,SNAKE_END,SNAKE_DAMAGE,VENOM_DAMAGE,VENOM_TURNS} from './staffSnake191.js'
@@ -87,7 +88,8 @@ const flecks=new T.BufferGeometry().setFromPoints(Array.from({length:180},()=>ve
 const pollen=new T.Points(flecks,new T.PointsMaterial({color:0xffef90,size:.048}));scene.add(pollen)
 const makeGroup=parent=>{const g=new T.Group();parent.add(g);return g}
 const hero={root:makeGroup(scene),hp:100,max:100,name:'모세'}
-const foes=[monster(scene,false),monster(scene,true)],units=[hero,...foes]
+const foeOptions={ground:hill,compact:Math.min(innerWidth,innerHeight)<=640}
+const foes=[monster(scene,false,foeOptions),monster(scene,true,foeOptions)],units=[hero,...foes]
 foes[0].castHeight=.85;foes[1].castHeight=1.16
 hero.root.position.set(-2.65,0,.28)
 foes[0].root.position.set(1.73,0,1.06);foes[1].root.position.set(3.15,0,-1.2)
@@ -126,10 +128,11 @@ function refresh(){
 function message(s){$('#msg').textContent=s}
 function spawn(){
  venom.clear()
- foes.forEach((v,i)=>{v.hp=v.max=13+wave*6+5*i;v.venom=0;v.venomTurn=-1;v.name=i?'엉겅퀴':'가시덤불';v.root.scale.setScalar(1);v.root.visible=true})
+ foes.forEach((v,i)=>{v.hp=v.max=13+wave*6+5*i;v.venom=0;v.venomTurn=-1;v.counter=0;v.counterHit194=undefined;v.clearCounter();v.name=i?'엉겅퀴':'가시덤불';v.root.scale.setScalar(1);v.root.visible=true})
  target=0;message('모세의 행동을 선택하세요');refresh()
 }
 function end(won){
+ for(const v of foes)v.clearCounter()
  venom.clear()
  done=true;$('#veil').hidden=false;$('#title').textContent=won?'동산 입구 정화 완료':'모세가 쓰러졌어요'
  $('#again').hidden=false;refresh()
@@ -207,7 +210,11 @@ function updateFight(){
  message('가시 반격')
  const r=Math.min(1,(t-dur)/.86)
  for(const v of alive)v.counter=r
- if(r>.44&&!a.counter){a.counter=true;damage(hero,alive.length*(3+wave));refresh()}
+ if(r>ENEMY_CONTACT194&&!a.counter){
+  a.counter=true
+  for(const v of alive)v.counterHit194=clock
+  damage(hero,alive.length*(3+wave));refresh()
+ }
  if(r>=1){
   if(!hero.hp)return end(false)
   if(!enemy.hp)target=foes.indexOf(alive[0])
@@ -272,8 +279,10 @@ function draw(now){
   const sc=v.hp?1:Math.max(.001,1-a*2.8)
   v.root.visible=sc>.002
   v.root.scale.setScalar(sc)
-  v.root.rotation.z=a<.3?-Math.sin(a*44)*.09*(1-a/.3):0
-  if(i)v.animate(clock,a,v.counter||0,hero.root)
+  // Roots stay planted during enemy flinches. Moses reacts on contact and
+  // the next render samples the same visibly hit chest, not a stale point.
+  v.root.rotation.z=!i&&a>=0&&a<.30?-.087*Math.cos(a*32)*(1-a/.30)**1.52:0
+  if(i)v.animate(clock,a,v.counter||0,hero.root,v.counterHit194===clock,!!v.hp)
   const point=v.root.position.clone().add(vec(0,i===2?2.14:i?1.86:2.55,0)).project(camera)
   const x=(point.x+1)*innerWidth*.5,y=(1-point.y)*innerHeight*.5
   v.bar.hidden=!v.hp&&a>.68

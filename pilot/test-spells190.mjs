@@ -1,3 +1,4 @@
+import {ENEMY_CONTACT194} from './enemyMotion194.js'
 import {createVenomFx} from './venom193.js'
 import {createHail} from "./hail192.js"
 import assert from 'node:assert/strict'
@@ -35,9 +36,10 @@ export async function setTrial(code,w,h){
  const $=id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)}
  const hasSnake=code.includes('const snake=createStaffSnake')
  const hasVenom=code.includes('const venom=createVenomFx')
+ const hasEnemyMotion=code.includes('ENEMY_CONTACT194')
  const skills=Array.from({length:hasSnake?4:3},()=>({label:{},querySelector(){return this.label}})),makeBar=()=>({span:{},em:{style:{}},b:{animate(){},classList:{toggle(key,value){this[key]=value}}},'.venom':{},classList:{toggle(){}},querySelector(k){return this[k]}})
  const hero={root:makeGroup(scene),hp:100,max:100,name:'Moses',bar:makeBar()}
- const foes=[monster(scene,false),monster(scene,true)],units=[hero,...foes]
+ const foes=[monster(scene,false,{compact:w<640}),monster(scene,true,{compact:w<640})],units=[hero,...foes]
  foes.forEach((f,i)=>{f.castHeight=i?1.16:.85;f.bar=makeBar()})
  hero.root.position.set(-2.65,0,.28)
  foes[0].root.position.set(1.73,0,1.06);foes[1].root.position.set(3.37,0,w<h?-2.25:-1.65)
@@ -50,7 +52,7 @@ export async function setTrial(code,w,h){
  const bounds=new T.Box3().setFromObject(hero.rig,true)
  hero.rig.scale.multiplyScalar(2.44/(bounds.max.y-bounds.min.y));hero.rig.position.y-=new T.Box3().setFromObject(hero.rig,true).min.y
  clips[2].enabled=false
- const dependency={createVenomFx,createHail,T,scene,camera,canvas,skills,makeGroup,hero,foes,units,$,clips,mixer,ball:new T.IcosahedronGeometry(),
+ const dependency={ENEMY_CONTACT194,createVenomFx,createHail,T,scene,camera,canvas,skills,makeGroup,hero,foes,units,$,clips,mixer,ball:new T.IcosahedronGeometry(),
   mesh(parent,g,c,lit){const o=new T.Mesh(g,lit?new T.MeshToonMaterial({color:c}):new T.MeshBasicMaterial({color:c}));o.castShadow=lit;parent.add(o);return o},
   place(o,x,y,z,sx,sy,sz){o.position.set(x,y,z);o.scale.set(sx,sy,sz)},pi:Math.PI,createSpells,SEA_PLANT,createStaffSnake,SNAKE_BITE,SNAKE_END,SNAKE_DAMAGE,VENOM_DAMAGE,VENOM_TURNS,hill,innerWidth:w,innerHeight:h}
  const extract=code.slice(code.indexOf('let baseY,'),code.indexOf('function resize()'))
@@ -58,9 +60,10 @@ export async function setTrial(code,w,h){
  const run=new Function(...Object.keys(dependency),body+`
  baseY=hero.rig.scale.y;${code!==baseline?'spells.attach(hero.rig)':''};${hasSnake?'snake.attach(hero.rig)':''};spawn();
  const snapshot=()=>({turn,wave,target,done,action:action?.kind??null,hit:action?.hit||false,enemy:foes.map(f=>f.hp),hero:hero.hp,cooldown:[...cooldown]});
- return {snapshot,cast,viewAngle:()=>angle,tick(delta){
+ return {snapshot,cast,viewAngle:()=>angle,clock:()=>clock,tick(delta){
   clock+=delta;updateFight()
-  foes.forEach(f=>f.animate(clock,clock-(f.hit??-10),f.counter||0,hero.root))
+  ${hasEnemyMotion?'const h=clock-(hero.hit??-10);hero.root.rotation.z=h>=0&&h<.30?-.087*Math.cos(h*32)*(1-h/.30)**1.52:0':''}
+  foes.forEach(f=>f.animate(clock,clock-(f.hit??-10),f.counter||0,hero.root,${hasEnemyMotion?'f.counterHit194===clock,!!f.hp':'false,true'}))
   ${hasVenom?'venom.frame(clock,canvas.height,camera.fov)':''}
   scene.updateMatrixWorld(true)
  }};
