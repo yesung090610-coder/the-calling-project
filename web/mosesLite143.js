@@ -226,6 +226,14 @@ function renderer(data,canvas,battle=false){
    let q=qr[tr.node],sg=dot<0?-1:1,nm=0;for(let c=0;c<4;c++){const x=(1-s)*tr.q[4*k+c]+sg*s*tr.q[4*j+c];q[c]=x;nm+=x*x}
    nm=Math.sqrt(nm)||1;for(let c=0;c<4;c++)q[c]/=nm
   }
+  // Wind the chest and free shoulder back, releasing before the keyed plant.
+  if(clip===data.clips.Moses_Sea&&t>.38&&t<1.08){
+   const load=Math.sin(Math.PI*((t-.38)/.70)**1.65)**2
+   for(const [joint,angle] of [[52,.048],[53,.022],[51,-.062]]){
+    const q=qr[joint],[x,y,z,w]=q,c=Math.cos(angle*load),s=Math.sin(angle*load)
+    q[0]=x*c-z*s;q[1]=y*c+w*s;q[2]=z*c+x*s;q[3]=w*c-y*s
+   }
+  }
   // Both render paths use the same local pose. These short transitions begin
   // and end on the battle guard, not on the gallery clip's frontal rest.
   if(guard&&blend>0)for(const tr of guard.tracks){

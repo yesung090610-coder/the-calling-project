@@ -6,7 +6,8 @@ const fragment66=`precision highp float;
 varying vec2 uv;
 uniform float t,aspect,awake,planted;
 uniform vec2 aim;
-uniform float artReady;
+uniform float artReady,front173;
+uniform vec2 foot173;
 uniform sampler2D wallMap,bedMap,curlMap;
 float hash(vec2 p){
  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -83,8 +84,10 @@ void main(){
   float width=max(.18,aspect*mix(focus,1.-focus,side)-lane);
   float distanceIn=(abs(x)-lane)/width;
   float phase=flow*2.3+side*3.9;
+  float updraft=sin(y*13.-t*9.+side*3.+n*2.);
+  float undertow=sin(y*19.+t*5.+distanceIn*6.);
   float height=.18+.78*lift-.42*retreat+.048*sin(phase+distanceIn*5.);
-  vec2 ripples=vec2(.043*(f-.5)+.013*sin(y*16.+phase),.048*(foam-.5)+.015*sin(x*9.+phase));
+  vec2 ripples=vec2(.043*(f-.5)+.013*sin(y*16.+phase),.033*(foam-.5)+.016*updraft+.009*undertow);
   vec2 face=vec2(.626+.064*sin(y*5.+phase*.41)-.554*distanceIn,.945-y/height*.90+side*.042*sin(y*5.+phase))+ripples;
   vec4 wall=texture2D(wallMap,clamp(face,vec2(.036,.005),vec2(.98,.94)));
   float lip=smoothstep(-.06,.04,distanceIn+.13*(f-.5));
@@ -95,13 +98,30 @@ void main(){
   vec3 body=mix(curl,wall.rgb,smoothstep(1.15,1.92,t));
   body+=vec3(.08,.29,.33)*caustic+vec3(.28,.51,.53)*smoothstep(.66,.89,foam);
   body+=gold*.18*shaft;
-  float floorMask=smoothstep(.0,.12,nearZ)*(1.-smoothstep(-.02,.025,abs(x)-lane))*spread;
-  vec2 floorUV=vec2(.5+.42*x/max(.055,lane),nearZ)+ripples*.24;
+  body+=vec3(.05,.22,.24)*smoothstep(.72,1.,updraft)*(.5+.5*undertow)*lift;
+  body+=vec3(.44,.63,.64)*pow(max(0.,foam),3.)*smoothstep(.48,.94,face.y);
+  // Project the channel into the actual battle plane, including diagonal targets.
+  vec2 travel=(aim-foot173)*a,offset173=(uv-foot173)*a;
+  float len173=max(.001,length(travel));
+  vec2 direction=travel/len173;
+  float along=dot(offset173,direction)/len173;
+  float crossDist=dot(offset173,vec2(-direction.y,direction.x));
+  float head=smoothstep(0.,.18,front173-along);
+  float span=.128*min(1.,aspect)*spread*(1.-.45*along)*head*(.62+.38*smoothstep(retreat,retreat+.17,along));
+  float bank=abs(crossDist)+.029*(f-.5)-span;
+  float ends=smoothstep(retreat-.075,retreat+.09,along)*(1.-smoothstep(front173-.06,front173,along));
+  float floorMask=(1.-smoothstep(-.024,.014,bank))*ends*spread;
+  vec2 floorUV=vec2(.08+.84*along,.5+crossDist/max(.1,span*3.))+ripples*.22;
   vec3 sand=texture2D(bedMap,floorUV).rgb;
-  vec3 path=mix(sky,sand*(.72+.28*nearZ)+gold*(.18*gleam+.11*shaft),floorMask);
+  vec3 path=mix(sky,vec3(.015,.16,.23)+water*.58,road)+gold*.16*shaft;
   float blend=smoothstep(.83,1.23,t)*(1.-smoothstep(2.59,3.16,t));
   col=mix(col,mix(path,body,cover),blend);
-  alpha=mix(alpha,mix(.23+.68*floorMask,.94,cover),blend);
+  alpha=mix(alpha,mix(.23,.94,cover),blend);
+  float shallows=smoothstep(.0,.18,nearZ)*(1.-smoothstep(.12,.52,abs(x)))*spread;
+  col=mix(col,vec3(.01,.21,.27)+vec3(.06,.4,.45)*wetStone+vec3(.15,.34,.38)*foam,shallows);
+  col=mix(col,sand+gold*.17*exp(-abs(crossDist)*38.),floorMask);
+  col+=vec3(.54,.89,1.)*exp(-abs(bank)*108.)*ends*spread*(.45+foam);
+  alpha=max(alpha,.96*floorMask);
  }
  float blast=step(2.85,t)*exp(-age*6.);
  col+=blast*(vec3(.56,.9,1.)*(ring+1.18*exp(-r*3.8))+gold*.24*exp(-r*2.));
@@ -153,8 +173,10 @@ function surface66(source=fragment66,onLoss=()=>{ocean66=null}){
  const [time,ratio,aim,awake]=['t','aspect','aim','awake'].map(k=>gl.getUniformLocation(program,k))
  canvas.addEventListener('webglcontextlost',onLoss)
  const sign=gl.getUniformLocation(program,'signId'),tint=gl.getUniformLocation(program,'tint'),floorCue=gl.getUniformLocation(program,'planted')
+ const footLoc=gl.getUniformLocation(program,'foot173'),frontLoc=gl.getUniformLocation(program,'front173')
  const loadSea=source===fragment66?bindSea172(gl,program):null
- return {canvas,loadSea,draw(t,x,y,aw,k,rgb,usePlant=false){
+ return {canvas,loadSea,draw(t,x,y,aw,k,rgb,usePlant=false,origin=null,front=0){
+  if(footLoc&&origin){gl.uniform2f(footLoc,origin[0],origin[1]);gl.uniform1f(frontLoc,front)}
   if(tint)gl.uniform3fv(tint,rgb)
   if(floorCue)gl.uniform1f(floorCue,+!!usePlant)
   if(sign)gl.uniform1f(sign,k)
@@ -186,8 +208,11 @@ function surfSound66(pace){
  }
  voice(0,1.3,360,43,.12,true,.3)
  for(const k of [147,220,294,440])voice(.25,2.64,k,k*1.01,.031,false,.45)
- voice(.78,2.14,110,4200,.23,true,.7)
- voice(2.22,.64,360,7100,.14,true,.91)
+ voice(1.08,.15,780,105,.16,true,.035)
+ voice(1.08,.29,149,42,.13,false,.018)
+ voice(1.17,1.42,49,86,.068,false,.39)
+ voice(1.16,1.66,110,3600,.20,true,.74)
+ voice(2.43,.43,360,7100,.14,true,.91)
  voice(2.85,.72,164,31,.24);voice(2.85,.82,6200,270,.28,true)
  return ()=>out.disconnect()
 }
@@ -211,13 +236,13 @@ function partSea66(host,actor,target,c,pace){
  const dur=3600/pace
  const motion=(el,frames)=>el.animate?.(frames,{duration:dur,easing:'linear'})
  const camera=motion(host,[
-  {scale:'1'},{scale:'1.035',offset:.26},{scale:'1',offset:.47},
-  {scale:'1.048',offset:.765},{scale:'1.048',offset:.792},
-  {scale:'1.085',translate:'-1% 1%',offset:.813},{scale:'1.06',translate:'.8% -1%',offset:.84},
+  {scale:'1'},{scale:'1.035',offset:.26},{scale:'.977',offset:.49},{scale:'.977',offset:.595},
+  {scale:'1.045',offset:.73},{scale:'1.048',offset:.81},
+  {scale:'1.085',translate:'-1% 1%',offset:.827},{scale:'1.06',translate:'.8% -1%',offset:.84},
   {scale:'1.04',translate:'-.5% .3%',offset:.866},{scale:'1',translate:'0 0'}])
  motion(cut,[{clipPath:'inset(50% 0)',opacity:0},{clipPath:'inset(0 0)',opacity:1,offset:.045},
   {clipPath:'inset(0 0)',opacity:1,offset:groundModel?.205:.238},{clipPath:'inset(0 100% 0 0)',opacity:0,offset:groundModel?.278:.32},{opacity:0}])
- const recoil=motion(target,[{offset:.791,filter:'brightness(1)',rotate:'0deg'},{offset:.81,filter:'brightness(3)',rotate:'12deg'},
+ const recoil=motion(target,[{offset:.792,filter:'brightness(1)',rotate:'0deg'},{offset:.815,filter:'brightness(3)',rotate:'0deg'},{offset:.844,filter:'brightness(2)',rotate:'14deg'},
   {offset:.85,filter:'brightness(1.8)',rotate:'12deg'},{offset:.96,filter:'brightness(1)',rotate:'0deg'}])
  // The legacy sprite rocks about its center. The rig already articulates its
  // spine and arms, so only the brightness cue applies to the active 3D actor.
@@ -245,21 +270,23 @@ function partSea66(host,actor,target,c,pace){
   const plantAge=foot158?Math.max(0,rigTime-foot158.t):0;
   const wallVis=groundModel?(foot158?smooth45((plantAge-.23)/.42):0):1;
   const wallStart=foot158?foot158.t+.23:0;
-  const wet=groundModel?(wallVis>0?(t<2.22?.78+(2.22-.78)*clamp45((rigTime-wallStart)/Math.max(.15,2.22-wallStart)):t):0):t;
+  const authored=groundModel?(wallVis>0?(t<2.22?.78+(2.22-.78)*clamp45((rigTime-wallStart)/Math.max(.15,2.22-wallStart)):t):0):t;
+  const wet=surge173(authored)
   if(groundModel){
    root.dataset.parting158=wallVis>=.92?'open':wallVis>0?'opening':foot158?'rippling':'ready';
    root.dataset.wallOpacity158=wallVis.toFixed(3);
   }
+  const origin=foot158?.p||[c.ax,c.ay+h*.11]
+  const pathAge=groundModel?(foot158?plantAge:-1):t-1.08
   const textured=gpu?.loadSea?.()
   if(gpu){
    gpu.canvas.style.opacity=String(wallVis);
-   if(wallVis>0)gpu.draw(wet,bx/w,by/h,aw,null,null,groundModel);
+   if(wallVis>0)gpu.draw(wet,bx/w,by/h,aw,null,null,groundModel,[origin[0]/w,1-origin[1]/h],frontSea173(pathAge));
   }else if(wallVis>0&&wet>.72){
    g.save();g.globalAlpha=clamp45((3.52-wet)*2.4)*wallVis;
    seaDraw45(c,clamp45((wet-.72)/2.7));g.restore()
   }
   const compact=low||w<480
-  if(foot158&&plantAge<.74)seaPulse164(c,foot158.p,plantAge,compact)
   if(wallVis>0&&!textured){
    if(!gpu&&art?.[0].naturalWidth&&art[1].naturalWidth)seaPlanes172(c,art,wet,wallVis)
    else{
@@ -267,9 +294,16 @@ function partSea66(host,actor,target,c,pace){
     breakers138(c,wet,compact,wallVis)
    }
   }
+  if(!textured&&pathAge>=0&&t<2.85&&art?.[1].naturalWidth)channel173(c,origin,pathAge,wet,art[1],compact)
+  if(foot158&&plantAge<.74)seaPulse164(c,foot158.p,plantAge,compact)
   if(art?.[3].naturalWidth){
    if(foot158)foam172(c,art[3],...foot158.p,plantAge,.42)
    if(wallVis>0){
+    const crash=smooth45((wet-2.22)/.63)
+    if(crash>0&&t<2.85)for(const side of [-1,1]){
+     const x=w*(.52+side*.4)*(1-crash)+bx*crash
+     foam172(c,art[3],x,h*.78*(1-crash)+(by+h*.13)*crash,.04+crash*.18,.41+.32*crash)
+    }
     for(const side of [-1,1])foam172(c,art[3],w*(.52+side*.22),h*.78,wet-1.33-side*.05,.58)
     foam172(c,art[3],bx,by+h*.08,t-2.85,.94)
    }
@@ -277,7 +311,10 @@ function partSea66(host,actor,target,c,pace){
   if(foot158&&plantAge<.55)waterGround158(g,foot158.p,plantAge,Math.min(w,h));
   g.save();g.globalCompositeOperation="lighter"
   const age=t-2.85
-  if(age>=0&&wallVis>0)seaMist164(c,age,compact)
+  if(age>=0&&wallVis>0){
+   seaMist164(c,age,compact)
+   spray173(c,Math.max(0,age-.07),compact)
+  }
   const count=groundModel?(wallVis>0?(low?40:w<480?90:145):0):(low?65:255);
   for(let i=0;i<count;i++){
    const spark=t<1.15,hit=age>=0
@@ -383,7 +420,7 @@ function breakers138(c,t,low,visible=1){
 
 // A single advancing front. The first point is the projected staff butt.
 function seaPulse164({g,w,h,bx,by},[x,y],age,compact){
- const u=clamp45(age/.74),front=1-(1-u)**2,size=Math.min(w,h)
+ const u=clamp45(age/.74),front=frontSea173(age),size=Math.min(w,h)
  const dx=bx-x,dy=by-y,theta=Math.atan2(dy,dx)
  g.save()
  g.globalAlpha=(1-smooth45((u-.42)/.58))*.92
@@ -466,10 +503,6 @@ function seaPlanes172({g,w,h,bx},[wall,bed],t,visible){
  if(!lift||rush>=1)return
  const center=w*.52+(bx-w*.52)*rush,gap=Math.min(w*.32,h*.36)*lift*(1-rush)
  g.save();g.globalAlpha=visible*lift*(1-rush)*.94
- for(let i=0;i<24;i++){
-  const half=gap*(.08+.92*i/23)
-  g.drawImage(bed,0,i*bed.naturalHeight/24,bed.naturalWidth,bed.naturalHeight/24,center-half,h*(.49+i*.51/24),2*half,h*.51/24+1)
- }
  for(const side of [-1,1]){
   g.save();g.translate(center,0);g.scale(-side,1)
   const width=side<0?center:w-center
@@ -488,5 +521,54 @@ function foam172({g,w,h},img,x,y,age,size){
  const W=u*(.38+1.04*Math.sqrt(p)),H=u*(.22+.67*Math.sin(Math.PI*Math.sqrt(p)))
  g.save();g.globalAlpha=(1-smooth45((p-.14)/.86))*.89
  g.drawImage(img,x-W*.5,y-H*.86,W,H)
+ g.restore()
+}
+
+// Slow the hanging crest, accelerate the collapse and hold the contact pose.
+function surge173(t){
+ if(t<=2.22)return t
+ if(t<2.85){const k=(t-2.22)/.63;return 2.22+.63*(.25*k+.75*k*k)}
+ if(t<2.92)return 2.85
+ return t<3.45?2.85+(t-2.92)*.60/.53:t
+}
+function frontSea173(age){return 1-(1-clamp45(age/.74))**2}
+function channel173({g,w,h,bx,by},[x,y],age,t,bed,compact){
+ const dx=bx-x,dy=by-y,len=Math.hypot(dx,dy)
+ if(len<1)return
+ const front=frontSea173(age)
+ const close=smooth45((t-2.22)/.63),start=len*close
+ const size=Math.min(w,h),width=size*.138*smooth45(age/.62)*(1-close)
+ if(width<1||front*len<=start)return
+ g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx))
+ const n=compact?16:32,step=len/n
+ const banks=[[],[]]
+ for(let i=0;i<n;i++){
+  const left=Math.max(start,i*step),right=Math.min(front*len,(i+1)*step)
+  if(right<=left)continue
+  const q=left/len,head=clamp45((front-q)*7)
+  const half=width*(1-.46*q)*Math.sqrt(head)*(.96+.05*Math.sin(i+age*8))
+  g.globalAlpha=.92*head*smooth45(age/.24)*(1-close)
+  g.drawImage(bed,bed.naturalWidth*(.09+.82*q),bed.naturalHeight*.31,bed.naturalWidth*.82/n,bed.naturalHeight*.4,left,-half,right-left+.65,half*2)
+  for(let j=0;j<2;j++)banks[j].push([left,(j?1:-1)*half])
+ }
+ g.globalAlpha=.89*(1-close)*smooth45(age/.21)
+ for(const bank of banks)if(bank.length>1){
+  bank.push([front*len,0])
+  lineM45(g,bank,'#12bbc488',size*.023)
+  lineM45(g,bank,'#edffff',size*.005)
+ }
+ lineM45(g,[[start,0],[front*len,0]],'#ffecacaa',size*.008)
+ g.restore()
+}
+function spray173({g,w,h,bx,by},age,compact){
+ const u=Math.min(w,h),p=age/.68
+ if(p>=1)return
+ g.save()
+ for(let i=0;i<(compact?16:44);i++){
+  const v=rng45(i,8),vx=(rng45(i,7)-.5)*1.42,vy=.32+.89*v
+  const x=bx+u*vx*p,y=by+u*(1.2*p*p-vy*p)
+  g.globalAlpha=(1-smooth45((p-.36)/.64))*.8
+  lineM45(g,[[x,y],[x-u*vx*.026,y-u*(2.4*p-vy)*.026]],'#b8f5ff',.85+v*1.8)
+ }
  g.restore()
 }
