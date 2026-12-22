@@ -78,7 +78,7 @@ function nileDraw176(host,actor,c,plan){
    points.push([(b.left+b.width*.5-box.left)*w/box.width,(b.top+b.height*.55-box.top)*h/box.height,el.firstElementChild,b.height*h/box.height])
   }
  }
- let rear,back
+ let rear,back,mesh
  function prepareDepth(){
   if(!g.canvas.cloneNode)return
   rear=g.canvas.cloneNode(false)
@@ -176,18 +176,25 @@ function nileDraw176(host,actor,c,plan){
    const tip=actor.tip143?.(),box=tip&&g.canvas.getBoundingClientRect()
    origin=box?.width&&box.height?[(tip.left-box.left)*w/box.width,(tip.top-box.top)*h/box.height]:[ax,ay]
   }
-  if(d>=-130&&rear===undefined)prepareDepth()
+  if(!low&&mesh===undefined)mesh=nileMesh179()
+  if(d>=-160&&rear===undefined)prepareDepth()
   back?.clearRect(0,0,w,h)
-  const p=ease((d+1070)/740),z=Math.max(0,d-90)
+  const p=ease((d+1070)/740),z=Math.max(0,d-90)/1.15
+  const riseTime=Math.min(100,d/1.15+100)
+  const atlas=back&&riseTime>0&&z<585&&mesh?.(riseTime+z)
   const [x,y]=origin
   if(d>=0&&!struck){
    struck=true
    if(typeof s!=='undefined'&&s.fx)nileCrash177(pace)
+   if(host.animate)reactions.push(host.animate([{transform:'scale(1)'},{transform:'scale(1.033)',offset:.18},{transform:'scale(1)'}],{duration:490/pace,composite:'add'}))
    for(const [i,[,,art]] of points.entries()){
     if(!art?.animate)continue
     const lift=unit*(i?.105:.16)
-    reactions.push(art.animate([0,-lift*.74,-lift,-lift*.78,0,-lift*.1,0].map(v=>({transform:'translateY('+v+'px)'})),
-     {duration:510/pace,delay:Math.max(0,90-d)/pace,composite:'add'}))
+    reactions.push(art.animate([0,.22,.39,.55,.70,.83,1].map(offset=>{
+     const u=offset/.70,k=u<=1?4*u*(1-u):offset===.83?.08:0
+     return {offset,transform:'translateY('+(-lift*k)+'px) rotate('+(k*7)+'deg) scaleY('+(offset===.70?.89:1)+')'}
+    }),
+     {duration:580/pace,delay:Math.max(0,90-d)/pace,composite:'add'}))
    }
   }
   for(const [i,[X,Y,,height]] of points.entries()){
@@ -204,7 +211,7 @@ function nileDraw176(host,actor,c,plan){
     }
     g.restore()
    }
-   const pool=ease((d+550)/380)*(1-ease((z-415)/365))
+   const pool=ease((d+550)/380)*(1-ease((z-375)/322))
    if(!pool)continue
    g.save();g.translate(X,floor);g.scale(1,.29);g.rotate(d*.006)
    const R=r*pool*.73
@@ -214,25 +221,57 @@ function nileDraw176(host,actor,c,plan){
     g.beginPath();g.arc(0,0,R*.68,j*tau/3,j*tau/3+1.48);g.stroke()
    }
    g.restore()
-   if(d< -100)continue
-   const rise=ease((d+100)/130),fall=ease((z-255)/330)
+   if(d< -115)continue
+   if(back){
+    back.save();back.translate(X,floor);back.scale(1,.31)
+    const glow=back.createRadialGradient(0,0,0,0,0,r*.91)
+    glow.addColorStop(0,'#ffb048');glow.addColorStop(.44,'#fc1b1b88');glow.addColorStop(1,'#ff302000')
+    back.globalAlpha=pool;back.fillStyle=glow;back.fillRect(-r,-r,2*r,2*r);back.restore()
+   }
+   const rise=ease(riseTime/115),fall=ease((z-255)/330)
    const H=Math.min(r*1.29,(floor+h*.02)*1.08)*rise*(1-.76*fall)
    const W=r*(.56+.24*rise+.15*fall)
    if(H>0&&fall<1){
-    if(back){
+    if(atlas){
+     if(I.column?.naturalHeight){
+      const img=I.column
+      back.save();back.globalAlpha=(1-fall)*rise*.82
+      back.drawImage(img,0,0,img.naturalWidth,img.naturalHeight*.36,X-W*.55,floor-H*.99,W*1.1,H*.36)
+      back.restore()
+     }
+     for(const [layer,sx] of [[back,0],[g,320]]){
+      layer.save();layer.globalAlpha=(1-fall)*(i?.87:1)
+      layer.drawImage(atlas,sx,0,320,448,X-W*.5,floor-H*.92,W,H)
+      layer.restore()
+     }
+    }else if(back){
      spriteOnBack178(back,I.column,X,floor,W,H,1-fall)
-     nileVortex178(back,g,X,floor,W,H*.89,Math.min(100,d+100)+z,1-fall,low||i>0)
+     nileVortex178(back,g,X,floor,W,H*.89,riseTime+z,1-fall,low||i>0)
     }else sprite(I.column,X-W/2,floor-H*.92,W,H,(1-fall)*(i?.8:.96))
    }
    if(d<0)continue
    light(X,Y,r*.53,'rgba(255,224,152,'+(1-ease(z/125))+')')
    splash(I.surge,X,floor,r*(back?.44:.76),z/445)
-   splash(I.wash,X,floor,r*.93,(z-330)/390)
+   splash(I.wash,X,floor,r*.93,(z-330)/364)
    const u=z/690
    if(u>=1||!z)continue
    for(let j=0;j<(i||low?12:32);j++){
     const dx=Math.cos(j*2.4)*(.15+.68*u),dy=u*u*1.85-u*(.74+j%7*.21)-.06-.19*Math.sin(j*17)**2
-    if(dy>0)continue
+    if(dy>0){
+     if(dy<.25&&j%3===0){
+      const radius=r*(.024+dy*.45)
+      g.strokeStyle='rgba(255,197,143,'+(1-dy*4)*(1-u)+')'
+      g.beginPath();g.ellipse(X+r*dx,floor,radius,radius*.25,0,0,tau);g.stroke()
+      if(!low){
+       const bounce=dy*4
+       g.fillStyle='#f48365'
+       for(const side of [-1,1]){
+        g.beginPath();g.arc(X+r*dx+side*radius,floor-r*.3*bounce*(1-bounce),r*.008*(1-bounce),0,tau);g.fill()
+       }
+      }
+     }
+     continue
+    }
     g.fillStyle=j%3?'#ae122c':'#ffdab4'
     g.beginPath();g.ellipse(X+r*dx,floor+r*dy,r*.009*(1-u),r*.026*(1-u),dx,0,tau);g.fill()
    }
@@ -252,6 +291,11 @@ function nileCrash177(pace){
  filter.frequency.exponentialRampToValueAtTime(145,t+len)
  amp.gain.setValueAtTime(.14,t);amp.gain.exponentialRampToValueAtTime(.001,t+len)
  source.connect(filter);filter.connect(amp);amp.connect(typeof battleSoundOut105==='function'?battleSoundOut105(bus):bus.destination)
+ const bass=bus.createOscillator(),gain=bus.createGain()
+ bass.frequency.setValueAtTime(125,t);bass.frequency.exponentialRampToValueAtTime(43,t+len*.55)
+ gain.gain.setValueAtTime(.085,t);gain.gain.exponentialRampToValueAtTime(.0001,t+len*.65)
+ bass.connect(gain);gain.connect(typeof battleSoundOut105==='function'?battleSoundOut105(bus):bus.destination)
+ bass.start(t);bass.stop(t+len)
  source.start()
 }
 
@@ -307,4 +351,94 @@ function spriteOnBack178(g,img,x,y,w,h,alpha){
  g.save();g.globalAlpha=alpha*.86
  g.drawImage(img,x-w/2,y-h*.92,w,h)
  g.restore()
+}
+
+// One indexed cylinder, rendered into two depth slices once per frame.
+// All targets share the atlas and the same impact clock.
+let nileAtlas179
+function nileMesh179(){
+ if(typeof document==='undefined')return null
+ if(nileAtlas179!==undefined)return nileAtlas179
+ const canvas=document.createElement('canvas')
+ canvas.width=640;canvas.height=448
+ const gl=canvas.getContext('webgl2',{antialias:false,alpha:true,depth:true})
+ if(!gl)return nileAtlas179=null
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();nileAtlas179=null})
+ canvas.addEventListener('webglcontextrestored',()=>{nileAtlas179=undefined})
+ const program=gl.createProgram()
+ function shader(type,source){
+  const sh=gl.createShader(type)
+  gl.shaderSource(sh,source);gl.compileShader(sh)
+  gl.attachShader(program,sh);gl.deleteShader(sh)
+ }
+ shader(gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec2 grid;
+ uniform float t,side;
+ out vec3 pos;
+ out vec2 uv;
+ void main(){
+  float a=grid.x*3.141593*side,v=grid.y;
+  float spiral=3.*a-16.*v+12.*t;
+  float crest=pow(v,5.);
+  float r=.214+.134*pow(abs(2.*v-1.),3.)+.038*sin(spiral)+.021*sin(7.*a+19.*v-17.*t)
+   +.015*cos(13.*a-29.*v+24.*t)+crest*.06*sin(5.*a+7.*t);
+  float h=v*(.825+crest*(.054*sin(7.*a+11.*t)+.038*cos(4.*a-13.*t)));
+  pos=vec3(r*cos(a)+.023*sin(v*9.-t*6.),h,r*sin(a));
+  uv=vec2(a,v);
+  float k=1.-.17*pos.z;
+  gl_Position=vec4(2.*pos.x,2.*(h-.14*pos.z)-.84,-pos.z,k);
+ }`)
+ shader(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ in vec3 pos;
+ in vec2 uv;
+ uniform float t,side;
+ out vec4 color;
+ void main(){
+  float a=uv.x,v=uv.y;
+  float wave=3.*a-16.*v+12.*t;
+  float f=sin(9.*a-39.*v+35.*t+sin(wave)*1.7);
+  float lace=sin(27.*a-76.*v+56.*t+f*2.);
+  vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+  n=normalize(n+vec3(.15*f,.12*lace,.04*f));
+  float rim=pow(1.-abs(n.z),2.);
+  float glint=pow(max(dot(n,normalize(vec3(-.42,.54,.78))),0.),14.);
+  float band=smoothstep(-.21,.62,sin(wave+.33*f)+.12*lace);
+  float foam=smoothstep(.78,1.,.44*f+.26*lace+.38*rim+.54*smoothstep(.68,.96,v));
+  vec3 wine=mix(vec3(.26,.006,.053),vec3(.94,.082,.102),.22+.51*band+.17*f+.1*rim);
+  vec3 rgb=wine+vec3(1.,.78,.56)*(glint+.56*rim+.84*foam);
+  float alpha=side<0.?.94:clamp(.10+.60*band+.4*rim+foam+glint,.0,.97);
+  color=vec4(rgb*alpha,alpha);
+ }`)
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS)){
+  gl.deleteProgram(program);return nileAtlas179=null
+ }
+ gl.useProgram(program)
+ const vertices=[],indices=[],nx=40,ny=48
+ for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){
+  vertices.push(x/nx,y/ny)
+  if(x<nx&&y<ny){
+   const i=y*(nx+1)+x,j=i+nx+1
+   indices.push(i,i+1,j,j,i+1,j+1)
+  }
+ }
+ function upload(type,data){
+  gl.bindBuffer(type,gl.createBuffer());gl.bufferData(type,data,gl.STATIC_DRAW)
+ }
+ upload(gl.ARRAY_BUFFER,new Float32Array(vertices))
+ upload(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices))
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)
+ gl.enable(gl.DEPTH_TEST)
+ const time=gl.getUniformLocation(program,'t'),side=gl.getUniformLocation(program,'side')
+ return nileAtlas179=ms=>{
+  if(gl.isContextLost())return null
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  gl.uniform1f(time,ms*.001)
+  for(let i=0;i<2;i++){
+   gl.viewport(i*320,0,320,448);gl.uniform1f(side,i*2-1)
+   gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)
+  }
+  return canvas
+ }
 }
