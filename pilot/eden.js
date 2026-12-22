@@ -1,3 +1,4 @@
+import {monster} from "./botany.js"
 import {watercourse} from "./water.js"
 import {horizon} from "./horizon.js"
 import {meadow} from "./meadow.js"
@@ -81,28 +82,8 @@ const mesh=(parent,geo,color,lit=true)=>{
 const flecks=new T.BufferGeometry().setFromPoints(Array.from({length:180},()=>vec(rand()*24-12,rand()*6,rand()*14-10)))
 const pollen=new T.Points(flecks,new T.PointsMaterial({color:0xffef90,size:.048}));scene.add(pollen)
 const makeGroup=parent=>{const g=new T.Group();parent.add(g);return g}
-function thorn(purple){
- const root=makeGroup(scene),body=makeGroup(root)
- for(let i=0;i<9;i++){
-  const axis=makeGroup(body);axis.rotation.y=i*tau/9
-  place(mesh(axis,rock,i%2?0x3a592a:0x558231),.5,.24,0,.59,.18,.21).rotation.z=.35
-  place(mesh(axis,cone,0x5c2736),.55,.62,0,.15,.88,.16).rotation.z=-.89
-  if(purple)place(mesh(axis,ball,i%2?0x903795:0xd64e9b),.38,1.27,0,.22,.54,.21).rotation.z=-.52
- }
- place(mesh(body,ball,0x291832),0,.89,0,.68,.7,.64)
- for(let i=0;i<4;i++){
-  const vine=mesh(body,new T.TorusGeometry(.58,.095,6,22),i%2?0x4c252a:0x623431)
-  vine.position.y=.84;vine.rotation.set(.35+i*.71,i*1.28,.21)
- }
- const face=makeGroup(body)
- place(mesh(face,ball,0xff9b31,false),0,.95,.63,.32,.25,.13)
- place(mesh(face,ball,0x39122b,false),0,.95,.76,.068,.21,.04)
- place(mesh(face,ball,0xfffee2,false),.09,1.04,.76,.058)
- face.rotation.y=-.73
- return {root,body}
-}
 const hero={root:makeGroup(scene),hp:100,max:100,name:'모세'}
-const foes=[thorn(false),thorn(true)],units=[hero,...foes]
+const foes=[monster(scene,false),monster(scene,true)],units=[hero,...foes]
 hero.root.position.set(-2.65,0,.28)
 foes[0].root.position.set(1.73,0,1.06);foes[1].root.position.set(3.15,0,-1.2)
 const soft=document.createElement('canvas');soft.width=soft.height=96
@@ -239,10 +220,7 @@ function updateFight(){
  const alive=foes.filter(v=>v.hp)
  message('가시 반격')
  const r=Math.min(1,(t-dur)/.86)
- for(const v of alive){
-  v.body.position.x=-Math.sin(pi*r)*1.05
-  v.body.rotation.z=Math.sin(pi*r)*.36
- }
+ for(const v of alive)v.counter=r
  if(r>.44&&!a.counter){a.counter=true;damage(hero,alive.length*(3+wave));refresh()}
  if(r>=1){
   if(!hero.hp)return end(false)
@@ -300,8 +278,8 @@ function draw(now){
   v.root.visible=sc>.002
   v.root.scale.setScalar(sc)
   v.root.rotation.z=a<.3?-Math.sin(a*44)*.09*(1-a/.3):0
-  if(i){v.body.position.y=.07+.07*Math.sin(clock*3+i);v.body.rotation.y=Math.sin(clock*1.8+i)*.13}
-  const point=v.root.position.clone().add(vec(0,i===2?2.06:i?1.76:2.55,0)).project(camera)
+  if(i)v.animate(clock,a,v.counter||0,hero.root)
+  const point=v.root.position.clone().add(vec(0,i===2?2.14:i?1.86:2.55,0)).project(camera)
   const x=(point.x+1)*innerWidth*.5,y=(1-point.y)*innerHeight*.5
   v.bar.hidden=!v.hp&&a>.68
   v.bar.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)'
