@@ -1,3 +1,4 @@
+import {createHail} from "./hail192.js"
 import {createStaffSnake,SNAKE_BITE,SNAKE_END,SNAKE_DAMAGE,VENOM_DAMAGE,VENOM_TURNS} from './staffSnake191.js'
 import {createSpells,SEA_PLANT} from './spells190.js'
 import {monster} from "./botany.js"
@@ -104,7 +105,7 @@ for(const unit of units){
  bar.className='hp';bar.innerHTML='<span></span><i><em></em></i><b></b><small class="venom" hidden></small>';$('#bars').append(bar)
 }
 let baseY,mixer,clips,turn=1,wave=1,target=0,action=null,done=false,clock=0,angle=0,zoom=0,manual=false
-const cooldown=[0,0,0,0],effects=makeGroup(scene),buttons=['돌풍','홍해','우박','뱀']
+const cooldown=[0,0,0,0],buttons=['돌풍','홍해','우박','뱀']
 function refresh(){
  units.forEach((v,i)=>{
   v.bar.querySelector('span').textContent=v.name+' '+v.hp
@@ -135,14 +136,14 @@ function damage(v,d,poison=false){
  const label=v.bar.querySelector('b');label.textContent='−'+d;label.classList.toggle('poison-hit',poison)
  label.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-42px)'}],{duration:720,fill:'forwards'})
 }
-const projectile=new T.OctahedronGeometry()
+
 const compact=()=>Math.min(innerWidth,innerHeight)<=640
+const hail=createHail(scene,{compact:compact()})
 const spells=createSpells(scene,hill,{compact:compact()})
 const snake=createStaffSnake(scene,hill,{compact:compact()})
 function clearFx(){
  spells.clear();snake.clear()
- for(const o of effects.children)o.material.dispose()
- effects.clear()
+ hail.clear()
 }
 function cast(kind){
  if(!mixer||action||done||cooldown[kind])return
@@ -151,16 +152,12 @@ function cast(kind){
  action={kind,dur,contact,t:clock,enemy:foes[target]}
  message(['바람의 일격','갈라지는 홍해','불과 우박','지팡이의 뱀'][kind]);refresh()
  clearFx()
- if(kind===2)for(let i=0;i<16;i++){
-  const o=mesh(effects,projectile,i%2?0x91e9ff:0xffbf55,true)
-  o.visible=false
- }
 }
 function updateFight(){
  const a=action
  if(!a)return
  const {kind,contact,dur,enemy}=a,t=clock-a.t
- const q=Math.min(1,t/dur),p=Math.min(1,Math.max(0,(t-contact+.68)/.68)),age=t-contact
+ const q=Math.min(1,t/dur),age=t-contact
  const clip=clips[kind===3?0:kind===1?1:2]
  // The existing sea clip contacts the ground at 1.08s and holds its
  // stance. Reveal that pose sooner, then hold it until the unchanged 1.22s hit.
@@ -173,15 +170,7 @@ function updateFight(){
  // rather than skipping directly to the retreat pose.
  if(kind===3)snake.frame(age>=0&&!a.hit?contact:t,enemy)
  else if(kind!==2)spells.renderFrame(kind,t,contact,foes,enemy,hero.root,canvas.height,camera.fov)
- // Hail is the same v189 trajectory, materials, presentation and impact.
- else effects.children.forEach((o,i)=>{
-  o.visible=p>0&&age<.49
-  if(!o.visible)return
-  const alpha=Math.max(0,1-Math.max(0,age)/.49)
-  const k=(1-p)*(6+i%4)
-  place(o,enemy.root.position.x+k*.35+.7*Math.cos(i*2.4),.34+k+Math.max(0,age)*3,enemy.root.position.z+.68*Math.sin(i*2.4),.2*alpha,.49*alpha,.22*alpha)
-  o.rotation.set(i+t*3,i,.35)
- })
+ else hail.frame(age>=0&&!a.hit?0:age,enemy)
  if(age>=0&&!a.hit){
   a.hit=true
   for(const foe of foes)if(foe.hp&&(kind===1||foe===enemy)){
@@ -244,6 +233,7 @@ function resize(){
  renderer.setSize(innerWidth,innerHeight,false)
 }
 window.addEventListener('resize',resize);resize()
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 let last=0
 function draw(now){
  if(done)return
@@ -260,6 +250,14 @@ function draw(now){
  }
  camera.position.set(Math.sin(angle)*distance,1+distance*tilt,Math.cos(angle)*distance)
  camera.lookAt(0,portrait?.85:1.72,0)
+ if(action?.kind===2&&action.hit&&!reduceMotion){
+  const elapsed=clock-action.enemy.hit
+  if(elapsed<.28){
+   const strength=.095*(1-elapsed/.28)**2
+   camera.position.y+=strength*Math.cos(69*elapsed)
+   camera.position.x+=strength*Math.sin(55*elapsed)
+  }
+ }
  camera.updateMatrixWorld()
  breeze.value=clock;pollen.rotation.y=clock*.027;pollen.position.y=Math.sin(clock)*.28
  ring.position.copy(foes[target].root.position);ring.position.y=.045;ring.visible=foes[target].hp>0

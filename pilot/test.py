@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':720,'height':405})
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
-    page.route('**/*',lambda route:route.fulfill(path='web/'+route.request.url.split('/')[-1]))
+    page.route('**/*',lambda route:route.fulfill(path='web/'+route.request.url.split('?')[0].split('/')[-1]))
     page.goto('http://localhost/eden184.html')
     page.wait_for_selector('#veil',state='hidden',timeout=60000)
     page.screenshot(path='/tmp/eden185-wide.png')

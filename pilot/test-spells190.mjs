@@ -1,3 +1,4 @@
+import {createHail} from "./hail192.js"
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
@@ -47,7 +48,7 @@ export async function setTrial(code,w,h){
  const bounds=new T.Box3().setFromObject(hero.rig,true)
  hero.rig.scale.multiplyScalar(2.44/(bounds.max.y-bounds.min.y));hero.rig.position.y-=new T.Box3().setFromObject(hero.rig,true).min.y
  clips[2].enabled=false
- const dependency={T,scene,camera,canvas,skills,makeGroup,hero,foes,units,$,clips,mixer,ball:new T.IcosahedronGeometry(),
+ const dependency={createHail,T,scene,camera,canvas,skills,makeGroup,hero,foes,units,$,clips,mixer,ball:new T.IcosahedronGeometry(),
   mesh(parent,g,c,lit){const o=new T.Mesh(g,lit?new T.MeshToonMaterial({color:c}):new T.MeshBasicMaterial({color:c}));o.castShadow=lit;parent.add(o);return o},
   place(o,x,y,z,sx,sy,sz){o.position.set(x,y,z);o.scale.set(sx,sy,sz)},pi:Math.PI,createSpells,SEA_PLANT,createStaffSnake,SNAKE_BITE,SNAKE_END,SNAKE_DAMAGE,VENOM_DAMAGE,VENOM_TURNS,hill,innerWidth:w,innerHeight:h}
  const extract=code.slice(code.indexOf('let baseY,'),code.indexOf('function resize()'))
