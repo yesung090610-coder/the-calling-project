@@ -1,10 +1,11 @@
+import {life} from './life.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 const $=s=>document.querySelector(s),canvas=$('canvas'),skills=[...document.querySelectorAll('#skills button')]
 const vec=(...v)=>new T.Vector3(...v),pi=Math.PI,tau=pi*2
 let seed=241,rand=()=>((seed=seed*16807%2147483647)/2147483647)
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,90)
-scene.background=new T.Color(0xffecc0);scene.fog=new T.Fog(0xffe6af,9,38)
+scene.background=new T.Color(0xb6def1);scene.fog=new T.Fog(0xffe6af,9,38)
 let renderer
 function error(){ $('#veil').hidden=false;$('#title').textContent='3D 전장을 불러오지 못했어요';$('#again').hidden=false}
 try{renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){error();throw e}
@@ -23,20 +24,62 @@ function plant(geo,color,x,y,z,sx,sy,sz,rz=0,ry=0){
  place(temp,x,y,z,sx,sy,sz);temp.rotation.set(0,ry,rz);temp.updateMatrix()
  batches.get(geo).push([temp.matrix.clone(),new T.Color(color)])
 }
-const hill=(x,z)=>Math.max(0,Math.abs(x)-4)*.21+Math.max(0,-z-4)*(.24+.13*Math.sin(x*.55))
-const ground=new T.PlaneGeometry(56,46,160,130).rotateX(-pi/2).translate(0,0,-7),attr=ground.attributes.position,colors=[]
+const bank=x=>-5.9+.75*Math.sin(.59*x)+.23*Math.sin(x*1.34)
+const mound=(x,z)=>1.62*Math.exp(-.046*x*x-.11*(z+11.55)**2)
+function hill(x,z){
+ const d=Math.abs(z-bank(x))
+ const rim=Math.max(0,Math.abs(x)-4.7)*.19+Math.max(0,-z-13)*.22
+ return (rim+mound(x,z))*T.MathUtils.smoothstep(d,1,2.55)-.51*(1-T.MathUtils.smoothstep(d,.93,1.68))
+}
+const ground=new T.PlaneGeometry(56,46,194,170).rotateX(-pi/2).translate(0,0,-7),attr=ground.attributes.position,colors=[]
 for(let i=0;i<attr.count;i++){
  const x=attr.getX(i),z=attr.getZ(i),y=hill(x,z)
- const trail=Math.abs(z+.5*Math.sin(x*1.15))<1.65+rand()*.75||Math.abs(x+Math.sin(z*.84))<1.3&&z<0
- attr.setY(i,y-.06+rand()*.06)
- const shade=new T.Color(trail?0xcf9b55:0x83a62c).lerp(new T.Color(trail?0xf6d990:0x437029),.42+.22*Math.sin(x*2+z)+.3*rand())
+ const dist=Math.abs(z+.42*Math.sin(x*1.35))+.42*Math.sin(2*x+z*3)+rand()*.56
+ const trail=T.MathUtils.smoothstep(dist,1.4,2.97)
+ attr.setY(i,y-.055+rand()*.045)
+ const shade=new T.Color(0xd7a165).lerp(new T.Color(0x89af3e),trail)
+ shade.multiplyScalar(.79+rand()*.21+.13*Math.sin(x*1.45+z*2)+.09*Math.sin(z*5))
  colors.push(shade.r,shade.g,shade.b)
 }
 ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
 const land=new T.Mesh(ground,new T.MeshLambertMaterial({vertexColors:true}));land.receiveShadow=true;scene.add(land)
+const breeze={value:0}
+const readyTree=life(scene,breeze,hill).catch(e=>console.warn(e))
+const stream=new T.PlaneGeometry(38,4,120,16).rotateX(-pi/2)
+const bed=stream.attributes.position
+for(let i=0;i<bed.count;i++)bed.setXYZ(i,bed.getX(i),-.17,bed.getZ(i)+bank(bed.getX(i)))
+function flowMat(fall){
+ return new T.ShaderMaterial({uniforms:{t:breeze,fall:{value:fall}},side:T.DoubleSide,
+ vertexShader:`varying vec2 v;uniform float t,fall;
+ void main(){v=uv;vec3 p=position;p.y+=.018*sin(3.*p.x+t*2.+p.z*6.);
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+ fragmentShader:`varying vec2 v;uniform float t,fall;
+ void main(){
+ vec2 q=mix(v,vec2(v.y,v.x),fall);
+ float a=q.x*mix(95.,15.,fall)-t*mix(1.5,9.,fall);
+ float b=q.y*mix(65.,24.,fall)+sin(a*.29+t)*1.7+fall*2.*cos(q.y*12.+t*.4);
+ float f=sin(b+sin(a*.84))+sin(b*2.1+a*.33-t)+cos(a*.6+b*.42+t);
+ float foam=smoothstep(1.78,2.86,f);
+ vec3 water=mix(vec3(.045,.49,.51),vec3(.45,.88,.78),.27+.15*f+.25*sin(a*.12));
+ water=mix(water,vec3(.84,1.,.95),max(foam,fall*(.31+.13*sin(b)+.19*sin(a+sin(b*2.))+smoothstep(.81,.99,q.x)*.52)));
+ gl_FragColor=vec4(water,1.);}`})
+}
+scene.add(new T.Mesh(stream,flowMat(0)))
+const falls=new T.PlaneGeometry(1,1,12,55),fp=falls.attributes.position
+for(let i=0;i<fp.count;i++){
+ const p=falls.attributes.uv.getY(i),x=fp.getX(i)*(.92+1.13*p)+.41*Math.sin(p*6),z=-10.48+p*4.7
+ fp.setXYZ(i,x,Math.max(-.16,hill(x,z)+.08+.12*Math.sin(p*pi)),z)
+}
+scene.add(new T.Mesh(falls,flowMat(1)))
+for(let i=0;i<170;i++){
+ const x=rand()*25-12,z=bank(x)+(i%2?1:-1)*(1.38+rand()*.53),r=.11+rand()**3*.42
+ if(Math.abs(x)<1.4)continue
+ plant(rock,i%3?0x80765b:0x697537,x,hill(x,z)-.04,z,r,r*.76,r*.84,rand()-.5)
+}
 for(let i=0;i<3400;i++){
  const x=rand()*24-12,z=rand()*17-11,y=hill(x,z)
- if(Math.abs(z)<2||Math.abs(x)<1.45&&z<0){
+ if(y<-.05||Math.abs(x)<1.25&&z< -4)continue
+ if(Math.abs(z)<2){
   if(rand()<.14)plant(rock,0xc29963,x,0,z,.06,.024,.044)
   continue
  }
@@ -44,10 +87,10 @@ for(let i=0;i<3400;i++){
  plant(cone,rand()<.5?0x7ca428:0xb6c741,x,y+h*.4,z,.054,h,.035,rand()-.5)
  if(rand()<.14)plant(rock,[0xffde61,0xfffaf0,0xee9877][i%3],x,y+h,z,.065,.049,.065)
 }
-for(let i=0;i<95;i++){
+for(let i=0;i<28;i++){
  const x=rand()*40-20,z=rand()*22-21
- if(Math.abs(x)<4||z>-5&&Math.abs(x)<9)continue
- const y=hill(x,z),s=.6+rand()*1.3
+ if(Math.abs(x)<10||z>-16||Math.abs(z-bank(x))<2)continue
+ const y=hill(x,z),s=.58+rand()*.55
  plant(cone,0x65412c,x,y+2*s,z,s*.53,s*6,s*.5,.08)
  for(let k=0;k<6;k++){
   const a=k*2.4
@@ -55,14 +98,11 @@ for(let i=0;i<95;i++){
  }
  plant(rock,0x617047,x,y,z+1,s,s*.65,s*.9)
 }
-for(let i=0;i<19;i++)plant(cone,0x68927c,i*3-24,3,-24,5,10+rand()*12,6)
-for(const side of [-1,1]){
- for(let i=0;i<7;i++)plant(cube,i%2?0xa49168:0xc3ad7a,side*2.5,1.24+i*.56,-8,i%6===0?1.45:1,.54,1)
- for(let i=0;i<12;i++)plant(rock,0x638235,side*(2.6+rand()*3),.5+rand()*.34,-6+rand(),.87,.85,.92)
-}
-for(let i=0;i<=16;i++){
- const a=i*pi/16
- plant(cube,0xd5ba80,2.5*Math.cos(a),4.92+2.5*Math.sin(a),-8,1,.48,1,-0+a)
+for(let i=0;i<19;i++)plant(rock,0x68927c,i*3-24,0,-24,6,3+rand()*4,6)
+for(let i=0;i<45;i++){
+ const p=rand(),x=.41*Math.sin(p*6)+(i%2?1:-1)*(.57+.61*p+rand()*.23),z=-10.48+p*4.7
+ const r=.1+rand()*.29
+ plant(rock,i%4?0x846c50:0x758239,x,hill(x,z),z,r,r*.73,r*.86)
 }
 for(const [geo,items] of batches){
  const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial(),items.length)
@@ -74,7 +114,7 @@ const mesh=(parent,geo,color,lit=true)=>{
  const o=new T.Mesh(geo,lit?new T.MeshToonMaterial({color}):new T.MeshBasicMaterial({color}))
  o.castShadow=lit;parent.add(o);return o
 }
-const gate=place(mesh(scene,new T.OctahedronGeometry(),0xffd258,false),0,4,-8,.45,.95,.45)
+
 const flecks=new T.BufferGeometry().setFromPoints(Array.from({length:180},()=>vec(rand()*24-12,rand()*6,rand()*14-10)))
 const pollen=new T.Points(flecks,new T.PointsMaterial({color:0xffef90,size:.048}));scene.add(pollen)
 const makeGroup=parent=>{const g=new T.Group();parent.add(g);return g}
@@ -280,16 +320,16 @@ function draw(now){
  if(done)return
  const portrait=camera.aspect<1
  const distance=Math.max(10.8,15.4/camera.aspect)*(1-zoom)
- const tilt=manual?.51:portrait?.38:.245
+ const tilt=manual?.51:portrait?.35:.175
  const focus=distance*Math.hypot(1,tilt)
- scene.fog.near=focus-2.6;scene.fog.far=focus+21
+ scene.fog.near=focus-2.6;scene.fog.far=focus+30
  if(!action){
   hero.rig.scale.y=baseY*(1+.006*Math.sin(clock*2.7))
  }
  camera.position.set(Math.sin(angle)*distance,1+distance*tilt,Math.cos(angle)*distance)
- camera.lookAt(0,portrait?.15:1.05,0)
+ camera.lookAt(0,portrait?.15:1.56,0)
  camera.updateMatrixWorld()
- gate.rotation.y=clock*1.4;pollen.rotation.y=clock*.027;pollen.position.y=Math.sin(clock)*.28
+ breeze.value=clock;pollen.rotation.y=clock*.027;pollen.position.y=Math.sin(clock)*.28
  ring.position.copy(foes[target].root.position);ring.position.y=.045;ring.visible=foes[target].hp>0
  units.forEach((v,i)=>{
   const a=clock-(v.hit??-10)
@@ -318,5 +358,5 @@ new GLTFLoader().load('mosesCast143.glb',model=>{
  const box=new T.Box3().setFromObject(rig,true)
  rig.position.y-=box.min.y;baseY=rig.scale.y
  clips[2].enabled=false
- spawn();$('#veil').hidden=true;requestAnimationFrame(draw)
+ spawn();readyTree.then(()=>{$('#veil').hidden=true;requestAnimationFrame(draw)})
 },undefined,error)

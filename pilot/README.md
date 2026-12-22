@@ -10,3 +10,7 @@ The shipped browser bundle includes Three.js 0.170.0 (MIT, THREE-LICENSE). To re
     npm run validate
 
 Run python3 pilot/test.py with Playwright and Chromium installed for a three-wave test. The Moses mesh and cast clips use the existing project asset (see NOTICES-MOSES-3D.md).
+
+## v185 · Tree of Life
+
+The environment uses the supplied six-cluster leaf sheet and a Meshy T3 Preview trunk generated from the supplied bare-tree drawing (task 01a29c45-2a58-7247-86e6-2b0f5ed4d2a8). The game copy retains the geometry and uses a JPEG base color in the GLB. The orchard shares that geometry. The renderer anchors leaf clusters and fruit to branch samples using a fixed seed. It removes the leaf sheet's white matte before building mipmaps. The terrace, river, cascade and fruit are procedural. The rehearsal keeps its original URL.
