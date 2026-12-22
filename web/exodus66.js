@@ -44,7 +44,9 @@ void main(){
  vec2 current=vec2((abs(x)-.39)*3.,(y-.5)*3.4);
  float swirl=exp(-dot(current,current)*1.55)*rise*(1.-fall);
  p+=vec2(-current.y,current.x)*swirl*(2.8+sin(flow*3.));
- float n=sea(p),foam=sea(p*3.+n*3.);
+ float n=sea(p);
+ vec2 froth=p*3.+n*3.;
+ float foam=artReady>.5 ? .65*noise(froth)+.35*noise(froth*2.21) : sea(froth);
  float d=min(edge,depth)+.066*(foam-.5);
  float mask=smoothstep(-.012,.012,d);
  float light=exp(-4.*abs(depth))+.5*exp(-9.*abs(edge));
@@ -89,6 +91,8 @@ void main(){
   float height=.18+.78*lift-.42*retreat+.048*sin(phase+distanceIn*5.);
   vec2 ripples=vec2(.043*(f-.5)+.013*sin(y*16.+phase),.033*(foam-.5)+.016*updraft+.009*undertow);
   vec2 face=vec2(.626+.064*sin(y*5.+phase*.41)-.554*distanceIn,.945-y/height*.90+side*.042*sin(y*5.+phase))+ripples;
+  face.x+=.023*sin(13.*face.y-flow*3.+side*2.)*(.4+.6*updraft);
+  face.y+=.026*(n-.5)*lift+.017*undertow*retreat;
   vec4 wall=texture2D(wallMap,clamp(face,vec2(.036,.005),vec2(.98,.94)));
   float lip=smoothstep(-.06,.04,distanceIn+.13*(f-.5));
   float cover=wall.a*lip*(1.-smoothstep(.91,1.04,y/height));
@@ -97,7 +101,10 @@ void main(){
   vec3 curl=texture2D(curlMap,curlUV).rgb;
   vec3 body=mix(curl,wall.rgb,smoothstep(1.15,1.92,t));
   body+=vec3(.08,.29,.33)*caustic+vec3(.28,.51,.53)*smoothstep(.66,.89,foam);
-  body+=gold*.18*shaft;
+  float sunlight=spread*exp(-abs(x)*2.3)*(.27+.73*shaft);
+  float glint=smoothstep(.53,.93,n+.26*foam)*smoothstep(.23,.91,y);
+  body+=gold*(.18*shaft+sunlight*(.31+glint*1.8));
+  body*=1.-.24*smoothstep(.42,.91,face.y)*(1.-foam);
   body+=vec3(.05,.22,.24)*smoothstep(.72,1.,updraft)*(.5+.5*undertow)*lift;
   body+=vec3(.44,.63,.64)*pow(max(0.,foam),3.)*smoothstep(.48,.94,face.y);
   // Project the channel into the actual battle plane, including diagonal targets.
@@ -113,6 +120,8 @@ void main(){
   float floorMask=(1.-smoothstep(-.024,.014,bank))*ends*spread;
   vec2 floorUV=vec2(.08+.84*along,.5+crossDist/max(.1,span*3.))+ripples*.22;
   vec3 sand=texture2D(bedMap,floorUV).rgb;
+  float sparkle=smoothstep(.79,.96,wetStone+.16*updraft);
+  sand+=gold*(.13+.46*sparkle)*spread*(1.-smoothstep(.05,.15,abs(crossDist)));
   vec3 path=mix(sky,vec3(.015,.16,.23)+water*.58,road)+gold*.16*shaft;
   float blend=smoothstep(.83,1.23,t)*(1.-smoothstep(2.59,3.16,t));
   col=mix(col,mix(path,body,cover),blend);
@@ -216,6 +225,19 @@ function surfSound66(pace){
  voice(2.85,.72,164,31,.24);voice(2.85,.82,6200,270,.28,true)
  return ()=>out.disconnect()
 }
+// Measure real frame gaps independently of combat speed. Downshift at most once per cast.
+function seaBudget174(){
+ let previous=null,pressure=0,limited=false
+ return now=>{
+  if(previous!==null&&!limited){
+   const dt=now-previous
+   pressure=dt>150?0:Math.max(0,pressure+(dt>37?2:dt<29?-1:0))
+   if(pressure>=8)limited=true
+  }
+  previous=now
+  return limited
+ }
+}
 function partSea66(host,actor,target,c,pace){
  const {g,w,h,bx,by,aw}=c
  const low=localStorage.getItem('sea66')==='low'
@@ -229,7 +251,8 @@ function partSea66(host,actor,target,c,pace){
  cut.innerHTML='<div><small>MOSES　·　EXODUS 14</small><strong>'+(aw?'바다의 심판':'갈라진 홍해')+'</strong><span>모세　✦　출애굽기 14:21</span></div>'
  if(gpu){
   const d=Math.min(1.5,Math.sqrt(660000/(w*h)))
-  gpu.canvas.width=Math.round(w*d);gpu.canvas.height=Math.round(h*d)
+  if(gpu.canvas.width!==Math.round(w*d))gpu.canvas.width=Math.round(w*d)
+  if(gpu.canvas.height!==Math.round(h*d))gpu.canvas.height=Math.round(h*d)
   root.append(gpu.canvas)
  }
  root.append(cut);host.append(root)
@@ -242,14 +265,23 @@ function partSea66(host,actor,target,c,pace){
   {scale:'1.04',translate:'-.5% .3%',offset:.866},{scale:'1',translate:'0 0'}])
  motion(cut,[{clipPath:'inset(50% 0)',opacity:0},{clipPath:'inset(0 0)',opacity:1,offset:.045},
   {clipPath:'inset(0 0)',opacity:1,offset:groundModel?.205:.238},{clipPath:'inset(0 100% 0 0)',opacity:0,offset:groundModel?.278:.32},{opacity:0}])
- const recoil=motion(target,[{offset:.792,filter:'brightness(1)',rotate:'0deg'},{offset:.815,filter:'brightness(3)',rotate:'0deg'},{offset:.844,filter:'brightness(2)',rotate:'14deg'},
-  {offset:.85,filter:'brightness(1.8)',rotate:'12deg'},{offset:.96,filter:'brightness(1)',rotate:'0deg'}])
+ const shove=Math.max(0,Math.min(h*.079,(w-bx)*.28))
+ const recoil=(target.firstElementChild||target).animate?.([
+  {offset:0,filter:'brightness(1)',rotate:'0deg',translate:'0 0'},
+  {offset:.792,filter:'brightness(1)',rotate:'0deg',translate:'0 0'},
+  {offset:.812,filter:'brightness(2.9)',rotate:'0deg',translate:'0 0'},
+  {offset:.848,filter:'brightness(1.6)',rotate:'13deg',translate:shove+'px '+(-shove*.56)+'px'},
+  {offset:.892,filter:'brightness(1.1)',rotate:'-4deg',translate:(shove*.41)+'px '+(shove*.13)+'px'},
+  {offset:.966,filter:'brightness(1)',rotate:'0deg',translate:'0 0'},
+  {offset:1,filter:'brightness(1)',rotate:'0deg',translate:'0 0'}],{duration:dur,easing:'linear',composite:'add'})
  // The legacy sprite rocks about its center. The rig already articulates its
  // spine and arms, so only the brightness cue applies to the active 3D actor.
  const planted=actor.classList?.contains('mosesBattleReady144')||!!actor.tip143
  const cast=motion(actor,[{rotate:'0deg'},{rotate:planted?'0deg':'-9deg',offset:.26},{rotate:planted?'0deg':'6deg',filter:'brightness(1.7)',offset:.33},{rotate:'0deg',filter:'brightness(1)',offset:.57}])
  let stop=()=>{}
  try{stop=surfSound66(pace)}catch{}
+ const budget=seaBudget174()
+ let reducedSurface=false
  const started=performance.now();let foot158=null
  function tick(now){
   const t=(now-started)*pace/1000
@@ -278,6 +310,12 @@ function partSea66(host,actor,target,c,pace){
   }
   const origin=foot158?.p||[c.ax,c.ay+h*.11]
   const pathAge=groundModel?(foot158?plantAge:-1):t-1.08
+  const limited=low||budget(now)
+  if(gpu&&limited&&!reducedSurface&&t<2.63){
+   gpu.canvas.width=Math.max(1,Math.round(gpu.canvas.width*.75))
+   gpu.canvas.height=Math.max(1,Math.round(gpu.canvas.height*.75))
+   reducedSurface=true
+  }
   const textured=gpu?.loadSea?.()
   if(gpu){
    gpu.canvas.style.opacity=String(wallVis);
@@ -286,7 +324,7 @@ function partSea66(host,actor,target,c,pace){
    g.save();g.globalAlpha=clamp45((3.52-wet)*2.4)*wallVis;
    seaDraw45(c,clamp45((wet-.72)/2.7));g.restore()
   }
-  const compact=low||w<480
+  const compact=limited||w<480
   if(wallVis>0&&!textured){
    if(!gpu&&art?.[0].naturalWidth&&art[1].naturalWidth)seaPlanes172(c,art,wet,wallVis)
    else{
@@ -309,13 +347,14 @@ function partSea66(host,actor,target,c,pace){
    }
   }
   if(foot158&&plantAge<.55)waterGround158(g,foot158.p,plantAge,Math.min(w,h));
+  if(t>=2.85&&wallVis>0)wetAfter174(c,t-2.85,compact)
   g.save();g.globalCompositeOperation="lighter"
   const age=t-2.85
   if(age>=0&&wallVis>0){
    seaMist164(c,age,compact)
    spray173(c,Math.max(0,age-.07),compact)
   }
-  const count=groundModel?(wallVis>0?(low?40:w<480?90:145):0):(low?65:255);
+  const count=groundModel?(wallVis>0?(limited?40:w<480?90:145):0):(limited?65:255);
   for(let i=0;i<count;i++){
    const spark=t<1.15,hit=age>=0
    const life=hit?clamp45(age*1.6):spark?(rng45(i,1)+t*.76)%1:(t-1.15+rng45(i,1))%1
@@ -569,6 +608,26 @@ function spray173({g,w,h,bx,by},age,compact){
   const x=bx+u*vx*p,y=by+u*(1.2*p*p-vy*p)
   g.globalAlpha=(1-smooth45((p-.36)/.64))*.8
   lineM45(g,[[x,y],[x-u*vx*.026,y-u*(2.4*p-vy)*.026]],'#b8f5ff',.85+v*1.8)
+ }
+ g.restore()
+}
+
+function wetAfter174({g,w,h,bx,by},age,compact){
+ const u=Math.min(w,h),fade=1-smooth45((age-.18)/.55)
+ if(age<=0||fade<=0)return
+ g.save()
+ g.translate(bx,Math.min(h*.93,by+.119*u));g.scale(1,.26)
+ const radius=u*(.1+.38*smooth45(age/.45))
+ g.globalAlpha=.46*fade
+ ellipseM45(g,0,0,radius,radius,'#196d86a8')
+ for(let j=0;j<(compact?6:14);j++){
+  const a=rng45(j,5)*6.28,d=radius*(.22+.76*rng45(j,2))
+  const x=d*Math.cos(a),y=d*Math.sin(a),width=.038*u*(1+.7*Math.sin(age*21+j))
+  lineM45(g,[[x-width,y],[x,y-1],[x+width,y]],j%4?'#c8fcff':'#ffeaad',3)
+ }
+ for(let j=0;j<2;j++){
+  const r=radius*(.92-j*.32)
+  g.strokeStyle='#adf7ff';g.lineWidth=2;g.beginPath();g.ellipse(0,0,r,r,0,0,Math.PI*2);g.stroke()
  }
  g.restore()
 }

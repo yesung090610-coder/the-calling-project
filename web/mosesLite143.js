@@ -234,6 +234,7 @@ function renderer(data,canvas,battle=false){
     q[0]=x*c-z*s;q[1]=y*c+w*s;q[2]=z*c+x*s;q[3]=w*c-y*s
    }
   }
+  if(clip===data.clips.Moses_Sea&&g.nodes[70]?.name==='RobeTrail')robe174(qr[70],t)
   // Both render paths use the same local pose. These short transitions begin
   // and end on the battle guard, not on the gallery clip's frontal rest.
   if(guard&&blend>0)for(const tr of guard.tracks){
@@ -434,4 +435,14 @@ export async function mosesBattleFactory144(){
    dispose(){reset();render.dispose();document.removeEventListener('visibilitychange',visible);slot?.remove();slot=null}
   }
  }
+}
+
+// Add a local pitch to the keyed cloth joint, leaving grip, root and feet intact.
+function robe174(q,t){
+ if(t<=1.08||t>=3.55)return
+ const age=t-1.08,wave=Math.sin(Math.PI*Math.min(1,age/1.91))**2
+ const kick=Math.max(0,t-2.77),settle=Math.min(1,(3.55-t)/.23)
+ const a=(wave*(.088+.038*Math.sin(age*12))+.15*Math.sin(kick*14)*Math.exp(-kick*4))*settle**2
+ const [x,y,z,w]=q,c=Math.cos(a),s=Math.sin(a)
+ q[0]=x*c+w*s;q[1]=y*c+z*s;q[2]=z*c-y*s;q[3]=w*c-x*s
 }
