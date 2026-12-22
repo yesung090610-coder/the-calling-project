@@ -9,6 +9,7 @@ function loadArt165(name,version=165){
 }
 // The battle owns damage. This clock only remaps the existing plague clip and its contact cue.
 function judgment165(kind,k,pace,reduced){
+ if(kind===2&&k===1&&!reduced&&typeof frogPlan180==="function")return frogPlan180(pace)
  if(kind===2&&k===0&&!reduced&&typeof nilePlan176==="function")return nilePlan176(pace)
  if(reduced||kind!==2||k!==6&&k!==8&&k!==9)return null
  const finalSign=k===9,dark=k===8,cut=typeof cutEnabled160==='undefined'||cutEnabled160
@@ -25,6 +26,7 @@ function judgment165(kind,k,pace,reduced){
 }
 
 function drawJudgment165(host,actor,c,plan){
+ if(plan.frog)return frogDraw180(host,c,plan)
  if(plan.nile)return nileDraw176(host,actor,c,plan)
  const {g,w,h,ax,ay,bx,by}=c,{finalSign,dark,cut,skip,low,hit,pace,end}=plan
  const start=performance.now(),u=Math.min(w/2,h),tau=2*Math.PI
