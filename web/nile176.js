@@ -50,6 +50,7 @@ function nilePlan176(pace){
  try{low=localStorage.getItem('sea66')==='low'}catch{}
  const hit=cut?3300:1660,images={}
  for(const key of (cut?['river','prophet','strike','wash','eddy','ink','surge']:['wash','eddy','ink','surge']))images[key]=loadArt165('nile'+key,176)
+ images.column=loadArt165('nilecolumn',177)
  return {nile:true,images,cut,pace,hit,end:hit+900,low,clock:{clipMs(ms){
   const t=ms*pace
   return t<hit?2320*t/hit:Math.min(3220,2320+t-hit)
@@ -65,14 +66,16 @@ function nileDraw176(host,actor,c,plan){
  const start=performance.now(),unit=Math.min(w*.55,h),tau=2*Math.PI
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)}
  const ready=img=>!!img?.naturalWidth
- const points=[[bx,by]]
+ const reactions=[]
+ const primary=c.target?.firstElementChild
+ const points=[[bx,by,primary,primary?.getBoundingClientRect().height||unit*.36]]
  if(plan.others?.length){
   const box=host.getBoundingClientRect()
   for(const key of plan.others){
    const el=host.querySelector('[data-enemy="'+key+'"]')
    if(!el||el.hidden||!box.width||!box.height)continue
    const b=(el.firstElementChild||el).getBoundingClientRect()
-   points.push([(b.left+b.width*.5-box.left)*w/box.width,(b.top+b.height*.55-box.top)*h/box.height])
+   points.push([(b.left+b.width*.5-box.left)*w/box.width,(b.top+b.height*.55-box.top)*h/box.height,el.firstElementChild,b.height*h/box.height])
   }
  }
  let last=-100,prev=-1,origin
@@ -147,7 +150,7 @@ function nileDraw176(host,actor,c,plan){
  }
  function frame(now){
   const t=Math.max(0,(now-start)*pace),d=t-hit
-  if(t>=end||!g.canvas.isConnected||host.closest?.('dialog:not([open])')){g.canvas.remove();return}
+  if(t>=end||!g.canvas.isConnected||host.closest?.('dialog:not([open])')){for(const a of reactions)a.cancel();g.canvas.remove();return}
   requestAnimationFrame(frame)
   if(now-last<(low?32:16)&&!(prev<hit&&d>=0))return
   last=now
@@ -161,37 +164,76 @@ function nileDraw176(host,actor,c,plan){
    const tip=actor.tip143?.(),box=tip&&g.canvas.getBoundingClientRect()
    origin=box?.width&&box.height?[(tip.left-box.left)*w/box.width,(tip.top-box.top)*h/box.height]:[ax,ay]
   }
-  const p=clamp((d+1070)/1070),fade=1-ease((d-120)/670)
-  g.save();g.globalAlpha=fade*ease(p*4)
+  const p=ease((d+1070)/740),z=Math.max(0,d-90)
   const [x,y]=origin
-  if(d<0&&p<.6)light(x,y,unit*.18*(1-p/.6),'#ffe9a4')
-  for(const [i,[X,Y]] of points.entries()){
-   const r=unit*(i?.26:.49)
-   if(d<100){
-    const n=i||low?7:15
-    for(let j=n;j>=0;j--){
-     const q=Math.max(0,p-j*.021),a=Math.sin(Math.PI*q)
-     const px=x+(X-x)*q,py=y+(Y-y)*q+a*unit*(Math.sin(q*10+i)*.057+.087)
-     const size=r*(.35+.56*q)*(1-j/(n+1))
-     sprite(j%2?I.eddy:I.ink,px-size*.5,py-size*.27,size,size*.54,.73)
-     if(!j)light(px,py,r*.15,'#ffce76')
-    }
-   }
-   if(d>=0){
-    const z=clamp(d/810)
-    g.save();g.globalAlpha*=1-z
-    g.fillStyle='#950e24b0';g.beginPath();g.ellipse(X,Y+r*.15,r*.58*z,r*.17*z,0,0,tau);g.fill()
-    g.restore()
-    sprite(I.ink,X-r*.68,Y+r*.06,r*1.36,r*.39,.68)
-    splash(i?I.wash:I.surge,X,Y+r*.22,r,d/610)
-    light(X,Y,r*.47,'rgba(255,216,128,'+(1-ease(d/195))+')')
-    g.fillStyle='#9d1324'
-    for(let j=0;j<(i||low?7:21);j++){
-     g.beginPath();g.arc(X+r*Math.cos(j*2.4)*z,Y+r*(z*z*1.67-z*(.8+(j%6)*.22)),r*.017*(1-z),0,tau);g.fill()
-    }
+  if(d>=0&&!struck){
+   struck=true
+   if(typeof s!=='undefined'&&s.fx)nileCrash177(pace)
+   for(const [i,[,,art]] of points.entries()){
+    if(!art?.animate)continue
+    const lift=unit*(i?.105:.16)
+    reactions.push(art.animate([0,-lift*.74,-lift,-lift*.78,0,-lift*.1,0].map(v=>({transform:'translateY('+v+'px)'})),
+     {duration:510/pace,delay:Math.max(0,90-d)/pace,composite:'add'}))
    }
   }
-  g.restore()
+  for(const [i,[X,Y,,height]] of points.entries()){
+   const floor=Math.min(h*.94,Y+.44*height),r=unit*(i?.55:.83)
+   if(d<0){
+    g.save();g.globalAlpha=p*(1-ease((d+390)/390));g.lineCap='round'
+    for(const [width,color,offset] of [[.118,'#630520bb',0],[.082,'#be172eee',0],[.012,'#ffaf83',-.027],[.007,'#ffded0',.023]]){
+     g.beginPath()
+     for(let j=0;j<=24;j++){
+      const q=p*j/24
+      g.lineTo(x+(X-x)*q,y+(floor-y)*q+unit*Math.sin(Math.PI*q)*(.14+.065*Math.sin(q*10+i)+offset*Math.cos(q*14-d*.016)))
+     }
+     g.lineWidth=r*width;g.strokeStyle=color;g.stroke()
+    }
+    g.restore()
+   }
+   const pool=ease((d+550)/380)*(1-ease((z-415)/365))
+   if(!pool)continue
+   g.save();g.translate(X,floor);g.scale(1,.29);g.rotate(d*.006)
+   const R=r*pool*.73
+   sprite(I.eddy,-R,-R,R*2,R*2,.92)
+   g.strokeStyle='#ffba77';g.lineWidth=1.6
+   for(let j=0;j<3;j++){
+    g.beginPath();g.arc(0,0,R*.68,j*tau/3,j*tau/3+1.48);g.stroke()
+   }
+   g.restore()
+   if(d< -100)continue
+   const rise=ease((d+100)/130),fall=ease((z-255)/330)
+   const H=Math.min(r*1.29,(floor+h*.02)*1.08)*rise*(1-.76*fall)
+   const W=r*(.56+.24*rise+.15*fall)
+   if(H>0&&fall<1){
+    sprite(I.column,X-W/2,floor-H*.92,W,H,(1-fall)*(i?.8:.96))
+   }
+   if(d<0)continue
+   light(X,Y,r*.53,'rgba(255,224,152,'+(1-ease(z/125))+')')
+   splash(I.surge,X,floor,r*.76,z/445)
+   splash(I.wash,X,floor,r*.93,(z-330)/390)
+   const u=z/690
+   if(u>=1||!z)continue
+   for(let j=0;j<(i||low?12:32);j++){
+    const dx=Math.cos(j*2.4)*(.15+.68*u),dy=u*u*1.85-u*(.74+j%7*.21)-.06-.19*Math.sin(j*17)**2
+    if(dy>0)continue
+    g.fillStyle=j%3?'#ae122c':'#ffdab4'
+    g.beginPath();g.ellipse(X+r*dx,floor+r*dy,r*.009*(1-u),r*.026*(1-u),dx,0,tau);g.fill()
+   }
+  }
  }
+ let struck=false
  requestAnimationFrame(frame)
+}
+function nileCrash177(pace){
+ if(typeof audioBus==='undefined'||!audioBus)return
+ const bus=audioBus,t=bus.currentTime,len=.48/pace
+ const source=bus.createBufferSource(),filter=bus.createBiquadFilter(),amp=bus.createGain()
+ source.buffer=bus.createBuffer(1,Math.ceil(bus.sampleRate*len),bus.sampleRate)
+ const data=source.buffer.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+ filter.type='lowpass';filter.frequency.setValueAtTime(3400,t)
+ filter.frequency.exponentialRampToValueAtTime(145,t+len)
+ amp.gain.setValueAtTime(.14,t);amp.gain.exponentialRampToValueAtTime(.001,t+len)
+ source.connect(filter);filter.connect(amp);amp.connect(typeof battleSoundOut105==='function'?battleSoundOut105(bus):bus.destination)
+ source.start()
 }
