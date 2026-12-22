@@ -412,6 +412,7 @@ function turnEffects(f,move,plantExit,mosesWasStanding144=false,windPace157=0,sn
  if(mKind!=null){
   if(!reduced&&!snakePace158){
    if(burst){const spr=actor.querySelector('svg.traveler');if(spr?.outerHTML)spr.outerHTML=figure(i,false,true,true,true)}
+   if(plan165?.nile)plan165.others=[...new Set((v.hits||[]).filter(h=>!h.ail46&&h.damage&&h.k!==mark).map(h=>h.k))]
    renderMoses45(stage,actor,foe,mKind,v.plague45,burst,pace,false,plan165)
   }
  }else if(artKey){

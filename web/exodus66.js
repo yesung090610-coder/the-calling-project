@@ -162,7 +162,7 @@ function bindSea172(gl,program){
   return ready=true
  }
 }
-function surface66(source=fragment66,onLoss=()=>{ocean66=null}){
+function surface66(source=fragment66,onLoss=()=>{ocean66=null},setup=null){
  const canvas=document.createElement('canvas')
  const gl=canvas.getContext('webgl',{antialias:false,premultipliedAlpha:false,depth:false})
  if(!gl)return null
@@ -182,6 +182,7 @@ function surface66(source=fragment66,onLoss=()=>{ocean66=null}){
  const [time,ratio,aim,awake]=['t','aspect','aim','awake'].map(k=>gl.getUniformLocation(program,k))
  canvas.addEventListener('webglcontextlost',onLoss)
  const sign=gl.getUniformLocation(program,'signId'),tint=gl.getUniformLocation(program,'tint'),floorCue=gl.getUniformLocation(program,'planted')
+ if(setup)setup(gl,program)
  const footLoc=gl.getUniformLocation(program,'foot173'),frontLoc=gl.getUniformLocation(program,'front173')
  const loadSea=source===fragment66?bindSea172(gl,program):null
  return {canvas,loadSea,draw(t,x,y,aw,k,rgb,usePlant=false,origin=null,front=0){
