@@ -1,3 +1,4 @@
+import {createSpells,SEA_PLANT} from './spells190.js'
 import {monster} from "./botany.js"
 import {watercourse} from "./water.js"
 import {horizon} from "./horizon.js"
@@ -20,7 +21,7 @@ sun.position.set(-6,11,5);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.1,far:35})
 sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;sun.shadow.normalBias=.025
 scene.add(sun,new T.HemisphereLight(0xfff7eb,0xb5b69d,1.6))
-const ball=new T.IcosahedronGeometry(1,1),rock=new T.DodecahedronGeometry(),cone=new T.ConeGeometry(1,1,7),cube=new T.BoxGeometry()
+const rock=new T.DodecahedronGeometry(),cone=new T.ConeGeometry(1,1,7),cube=new T.BoxGeometry()
 const place=(o,x,y,z,sx=1,sy=sx,sz=sx)=>{o.position.set(x,y,z);o.scale.set(sx,sy,sz);return o}
 const batches=new Map(),temp=new T.Object3D()
 function plant(geo,color,x,y,z,sx,sy,sz,rz=0,ry=0){
@@ -84,6 +85,7 @@ const pollen=new T.Points(flecks,new T.PointsMaterial({color:0xffef90,size:.048}
 const makeGroup=parent=>{const g=new T.Group();parent.add(g);return g}
 const hero={root:makeGroup(scene),hp:100,max:100,name:'모세'}
 const foes=[monster(scene,false),monster(scene,true)],units=[hero,...foes]
+foes[0].castHeight=.85;foes[1].castHeight=1.16
 hero.root.position.set(-2.65,0,.28)
 foes[0].root.position.set(1.73,0,1.06);foes[1].root.position.set(3.15,0,-1.2)
 const soft=document.createElement('canvas');soft.width=soft.height=96
@@ -129,36 +131,10 @@ function damage(v,d){
  const label=v.bar.querySelector('b');label.textContent='−'+d
  label.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-42px)'}],{duration:720,fill:'forwards'})
 }
-const projectile=new T.OctahedronGeometry(),ribbon=new T.TorusGeometry(1,.072,5,32,5.3)
-// Two deforming sheets with translucent crests, shared across casts.
-const water=makeGroup(scene)
-water.visible=false
-const sheets=[-1,1].map(side=>{
- const geometry=new T.PlaneGeometry(1,1,42,9)
- const color=[]
- for(let i=0;i<geometry.attributes.position.count;i++){
-  const v=1-Math.floor(i/43)/9
-  color.push(...new T.Color(0x034376).lerp(new T.Color(0x16c7d8),v).lerp(new T.Color(0xebffff),v**12).toArray())
- }
- geometry.setAttribute('color',new T.Float32BufferAttribute(color,3))
- const o=new T.Mesh(geometry,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.81,depthWrite:false}))
- water.add(o);o.frustumCulled=false
- return {side,pos:geometry.attributes.position}
-})
-function partSea(p,t,alpha){
- water.visible=true
- for(const {side,pos} of sheets){
-  for(let i=0;i<pos.count;i++){
-   const u=i%43/42,v=1-Math.floor(i/43)/9
-   const k=Math.min(1,Math.max(0,(p-u*.68)*3.15))*alpha
-   const wave=Math.sin(u*19-t*7)+.4*Math.cos(u*42-t*9)
-   pos.setXYZ(i,-2.1+u*6.9,k*v*(1.57+.28*wave)-.03,side*(.08+k*(1.52+.19*wave+.65*v*v)))
-  }
-  pos.needsUpdate=true
- }
-}
+const projectile=new T.OctahedronGeometry()
+const spells=createSpells(scene,hill,{compact:Math.min(innerWidth,innerHeight)<=640})
 function clearFx(){
- water.visible=false
+ spells.clear()
  for(const o of effects.children)o.material.dispose()
  effects.clear()
 }
@@ -169,9 +145,8 @@ function cast(kind){
  action={kind,dur,contact,t:clock,enemy:foes[target]}
  message(['바람의 일격','갈라지는 홍해','불과 우박'][kind]);refresh()
  clearFx()
- const count=[6,24,16][kind]
- for(let i=0;i<count;i++){
-  const o=mesh(effects,[ribbon,ball,projectile][kind],kind===0?i%2?0xffeeae:0xb6ffed:kind===1?i%3?0x19aecd:0xb0ffff:i%2?0x91e9ff:0xffbf55,kind!==0)
+ if(kind===2)for(let i=0;i<16;i++){
+  const o=mesh(effects,projectile,i%2?0x91e9ff:0xffbf55,true)
   o.visible=false
  }
 }
@@ -181,29 +156,22 @@ function updateFight(){
  const {kind,contact,dur,enemy}=a,t=clock-a.t
  const q=Math.min(1,t/dur),p=Math.min(1,Math.max(0,(t-contact+.68)/.68)),age=t-contact
  const clip=clips[kind===1?1:2]
- const anim=age<0?(kind===1?1.08:2.32)*t/contact:(kind===1?1.08:2.32)+(clip.getClip().duration-(kind===1?1.08:2.32))*Math.min(1,age/(dur-contact))
+ // The existing sea clip contacts the ground at 1.08s and holds its
+ // stance. Reveal that pose sooner, then hold it until the unchanged 1.22s hit.
+ const plantedAnim=t<SEA_PLANT?1.08*t/SEA_PLANT:1.08
+ const anim=age<0?(kind===1?plantedAnim:2.32*t/contact):
+  (kind===1?1.08:2.32)+(clip.getClip().duration-(kind===1?1.08:2.32))*Math.min(1,age/(dur-contact))
  clip.time=Math.min(anim,clip.getClip().duration-.0001);clip.enabled=true;mixer.update(0)
- zoom=Math.sin(pi*q)*.095
- if(kind===1)partSea(p,t,Math.max(0,1-Math.max(0,age)/.55))
- effects.children.forEach((o,i)=>{
+ zoom=Math.sin(pi*q)*(kind===2?.095:.035)
+ if(kind!==2)spells.renderFrame(kind,t,contact,foes,enemy,hero.root,canvas.height,camera.fov)
+ // Hail is the same v189 trajectory, materials, presentation and impact.
+ else effects.children.forEach((o,i)=>{
   o.visible=p>0&&age<.49
   if(!o.visible)return
   const alpha=Math.max(0,1-Math.max(0,age)/.49)
-  if(kind===0){
-   const f=Math.max(0,p-i*.036),s=(.27+.065*i)*(1+Math.max(0,age)*3)*alpha
-   o.position.lerpVectors(hero.root.position,enemy.root.position,f);o.position.y=1.16+.3*Math.sin(pi*f)
-   o.rotation.set(t*11+i,1.3,.2);o.scale.setScalar(s)
-  }else if(kind===1){
-   const f=i%12/11,k=Math.min(1,Math.max(0,(p-f*.53)*2.5))*alpha
-   o.visible=k>.03
-   const drop=.045+.052*Math.cos(i*7)**2
-   place(o,-2.1+f*6.9,k*(1.65+.62*Math.sin(i+t*8)),(i<12?-1:1)*(.18+k*2.2),drop,drop*1.3,drop)
-   o.rotation.z=-.34
-  }else{
-   const k=(1-p)*(6+i%4)
-   place(o,enemy.root.position.x+k*.35+.7*Math.cos(i*2.4),.34+k+Math.max(0,age)*3,enemy.root.position.z+.68*Math.sin(i*2.4),.2*alpha,.49*alpha,.22*alpha)
-   o.rotation.set(i+t*3,i,.35)
-  }
+  const k=(1-p)*(6+i%4)
+  place(o,enemy.root.position.x+k*.35+.7*Math.cos(i*2.4),.34+k+Math.max(0,age)*3,enemy.root.position.z+.68*Math.sin(i*2.4),.2*alpha,.49*alpha,.22*alpha)
+  o.rotation.set(i+t*3,i,.35)
  })
  if(age>=0&&!a.hit){
   a.hit=true
@@ -297,7 +265,7 @@ new GLTFLoader().load('mosesCast143.glb',model=>{
  const bounds=new T.Box3().setFromObject(rig,true)
  rig.scale.multiplyScalar(2.44/(bounds.max.y-bounds.min.y))
  const box=new T.Box3().setFromObject(rig,true)
- rig.position.y-=box.min.y;baseY=rig.scale.y
+ rig.position.y-=box.min.y;baseY=rig.scale.y;spells.attach(rig)
  clips[2].enabled=false
  spawn();Promise.all([readyTree,readyMeadow,readyHorizon]).then(()=>{$('#veil').hidden=true;requestAnimationFrame(draw)})
 },undefined,error)
