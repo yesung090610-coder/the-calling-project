@@ -1,3 +1,4 @@
+import {watercourse} from "./water.js"
 import {horizon} from "./horizon.js"
 import {meadow} from "./meadow.js"
 import {life} from './life.js'
@@ -49,32 +50,7 @@ const breeze={value:0}
 const readyTree=life(scene,breeze,hill).catch(e=>console.warn(e))
 const readyHorizon=horizon(scene,breeze,"sky187.webp","ridge187.webp").catch(e=>console.warn(e))
 const readyMeadow=meadow(scene,land,hill,bank,breeze).catch(e=>console.warn(e))
-const stream=new T.PlaneGeometry(38,4,120,16).rotateX(-pi/2)
-const bed=stream.attributes.position
-for(let i=0;i<bed.count;i++)bed.setXYZ(i,bed.getX(i),-.17,bed.getZ(i)+bank(bed.getX(i)))
-function flowMat(fall){
- return new T.ShaderMaterial({uniforms:{t:breeze,fall:{value:fall}},side:T.DoubleSide,
- vertexShader:`varying vec2 v;uniform float t,fall;
- void main(){v=uv;vec3 p=position;p.y+=.018*sin(3.*p.x+t*2.+p.z*6.);
- gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
- fragmentShader:`varying vec2 v;uniform float t,fall;
- void main(){
- vec2 q=mix(v,vec2(v.y,v.x),fall);
- float a=q.x*mix(95.,15.,fall)-t*mix(1.5,9.,fall);
- float b=q.y*mix(65.,24.,fall)+sin(a*.29+t)*1.7+fall*2.*cos(q.y*12.+t*.4);
- float f=sin(b+sin(a*.84))+sin(b*2.1+a*.33-t)+cos(a*.6+b*.42+t);
- float foam=smoothstep(1.78,2.86,f);
- vec3 water=mix(vec3(.045,.49,.51),vec3(.45,.88,.78),.27+.15*f+.25*sin(a*.12));
- water=mix(water,vec3(.84,1.,.95),max(foam,fall*(.31+.13*sin(b)+.19*sin(a+sin(b*2.))+smoothstep(.81,.99,q.x)*.52)));
- gl_FragColor=vec4(water,1.);}`})
-}
-scene.add(new T.Mesh(stream,flowMat(0)))
-const falls=new T.PlaneGeometry(1,1,12,55),fp=falls.attributes.position
-for(let i=0;i<fp.count;i++){
- const p=falls.attributes.uv.getY(i),x=fp.getX(i)*(.92+1.13*p)+.41*Math.sin(p*6),z=-10.48+p*4.7
- fp.setXYZ(i,x,Math.max(-.16,hill(x,z)+.08+.12*Math.sin(p*pi)),z)
-}
-scene.add(new T.Mesh(falls,flowMat(1)))
+watercourse(scene,breeze,hill,bank)
 for(let i=0;i<28;i++){
  const x=rand()*40-20,z=rand()*22-21
  if(Math.abs(x)<10||z>-16||Math.abs(z-bank(x))<2)continue
