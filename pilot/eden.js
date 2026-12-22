@@ -1,3 +1,4 @@
+import {createStaffSnake,SNAKE_BITE,SNAKE_END,SNAKE_DAMAGE,VENOM_DAMAGE,VENOM_TURNS} from './staffSnake191.js'
 import {createSpells,SEA_PLANT} from './spells190.js'
 import {monster} from "./botany.js"
 import {watercourse} from "./water.js"
@@ -100,50 +101,55 @@ for(const v of units){
 const ring=mesh(scene,new T.RingGeometry(.91,.97,54),0xffdd6b,false);ring.rotation.x=-pi/2
 for(const unit of units){
  const bar=unit.bar=document.createElement('div')
- bar.className='hp';bar.innerHTML='<span></span><i><em></em></i><b></b>';$('#bars').append(bar)
+ bar.className='hp';bar.innerHTML='<span></span><i><em></em></i><b></b><small class="venom" hidden></small>';$('#bars').append(bar)
 }
 let baseY,mixer,clips,turn=1,wave=1,target=0,action=null,done=false,clock=0,angle=0,zoom=0,manual=false
-const cooldown=[0,0,0],effects=makeGroup(scene),buttons=['돌풍','홍해','우박']
+const cooldown=[0,0,0,0],effects=makeGroup(scene),buttons=['돌풍','홍해','우박','뱀']
 function refresh(){
  units.forEach((v,i)=>{
   v.bar.querySelector('span').textContent=v.name+' '+v.hp
   v.bar.querySelector('em').style.width=100*v.hp/v.max+'%'
   v.bar.classList.toggle('selected',i===target+1)
+  const badge=v.bar.querySelector('.venom')
+  badge.hidden=!v.hp||!v.venom
+  if(!badge.hidden){badge.textContent='독 '+v.venom;badge.title='남은 독 피해 '+v.venom+'턴'}
  })
  $('#wave').textContent='웨이브 '+wave+' / 3　·　'+turn+'턴'
  skills.forEach((s,i)=>{
   s.disabled=!!action||!!cooldown[i]||done
   s.querySelector('span').textContent=cooldown[i]?buttons[i]+' '+cooldown[i]+'턴':buttons[i]
-  s.title=['선택한 적에게 14 피해','모든 적에게 20 피해','선택한 적에게 35 피해'][i]
+  s.title=['선택한 적에게 14 피해','모든 적에게 20 피해','선택한 적에게 35 피해','지팡이의 뱀 · 한 적에게 '+SNAKE_DAMAGE+' 피해 · 이후 '+VENOM_TURNS+'턴 동안 턴당 '+VENOM_DAMAGE+' 독 피해'][i]
  })
 }
 function message(s){$('#msg').textContent=s}
 function spawn(){
- foes.forEach((v,i)=>{v.hp=v.max=13+wave*6+5*i;v.name=i?'엉겅퀴':'가시덤불';v.root.scale.setScalar(1);v.root.visible=true})
+ foes.forEach((v,i)=>{v.hp=v.max=13+wave*6+5*i;v.venom=0;v.venomTurn=-1;v.name=i?'엉겅퀴':'가시덤불';v.root.scale.setScalar(1);v.root.visible=true})
  target=0;message('모세의 행동을 선택하세요');refresh()
 }
 function end(won){
  done=true;$('#veil').hidden=false;$('#title').textContent=won?'동산 입구 정화 완료':'모세가 쓰러졌어요'
  $('#again').hidden=false;refresh()
 }
-function damage(v,d){
+function damage(v,d,poison=false){
  v.hp=Math.max(0,v.hp-d);v.hit=clock
- const label=v.bar.querySelector('b');label.textContent='−'+d
+ const label=v.bar.querySelector('b');label.textContent='−'+d;label.classList.toggle('poison-hit',poison)
  label.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-42px)'}],{duration:720,fill:'forwards'})
 }
 const projectile=new T.OctahedronGeometry()
-const spells=createSpells(scene,hill,{compact:Math.min(innerWidth,innerHeight)<=640})
+const compact=()=>Math.min(innerWidth,innerHeight)<=640
+const spells=createSpells(scene,hill,{compact:compact()})
+const snake=createStaffSnake(scene,hill,{compact:compact()})
 function clearFx(){
- spells.clear()
+ spells.clear();snake.clear()
  for(const o of effects.children)o.material.dispose()
  effects.clear()
 }
 function cast(kind){
  if(!mixer||action||done||cooldown[kind])return
  hero.rig.scale.y=baseY
- const dur=[1.48,2.6,2.38][kind],contact=[.93,1.22,1.69][kind]
+ const dur=[1.48,2.6,2.38,SNAKE_END][kind],contact=[.93,1.22,1.69,SNAKE_BITE][kind]
  action={kind,dur,contact,t:clock,enemy:foes[target]}
- message(['바람의 일격','갈라지는 홍해','불과 우박'][kind]);refresh()
+ message(['바람의 일격','갈라지는 홍해','불과 우박','지팡이의 뱀'][kind]);refresh()
  clearFx()
  if(kind===2)for(let i=0;i<16;i++){
   const o=mesh(effects,projectile,i%2?0x91e9ff:0xffbf55,true)
@@ -155,15 +161,18 @@ function updateFight(){
  if(!a)return
  const {kind,contact,dur,enemy}=a,t=clock-a.t
  const q=Math.min(1,t/dur),p=Math.min(1,Math.max(0,(t-contact+.68)/.68)),age=t-contact
- const clip=clips[kind===1?1:2]
+ const clip=clips[kind===3?0:kind===1?1:2]
  // The existing sea clip contacts the ground at 1.08s and holds its
  // stance. Reveal that pose sooner, then hold it until the unchanged 1.22s hit.
  const plantedAnim=t<SEA_PLANT?1.08*t/SEA_PLANT:1.08
- const anim=age<0?(kind===1?plantedAnim:2.32*t/contact):
+ const anim=kind===3?t:age<0?(kind===1?plantedAnim:2.32*t/contact):
   (kind===1?1.08:2.32)+(clip.getClip().duration-(kind===1?1.08:2.32))*Math.min(1,age/(dur-contact))
  clip.time=Math.min(anim,clip.getClip().duration-.0001);clip.enabled=true;mixer.update(0)
  zoom=Math.sin(pi*q)*(kind===2?.095:.035)
- if(kind!==2)spells.renderFrame(kind,t,contact,foes,enemy,hero.root,canvas.height,camera.fov)
+ // On a slow frame, show the exact contact pose on the damage tick
+ // rather than skipping directly to the retreat pose.
+ if(kind===3)snake.frame(age>=0&&!a.hit?contact:t,enemy)
+ else if(kind!==2)spells.renderFrame(kind,t,contact,foes,enemy,hero.root,canvas.height,camera.fov)
  // Hail is the same v189 trajectory, materials, presentation and impact.
  else effects.children.forEach((o,i)=>{
   o.visible=p>0&&age<.49
@@ -175,11 +184,25 @@ function updateFight(){
  })
  if(age>=0&&!a.hit){
   a.hit=true
-  for(const foe of foes)if(foe.hp&&(kind===1||foe===enemy))damage(foe,[14,20,35][kind])
+  for(const foe of foes)if(foe.hp&&(kind===1||foe===enemy)){
+   damage(foe,[14,20,35,SNAKE_DAMAGE][kind])
+   if(kind===3&&foe.hp){foe.venom=VENOM_TURNS;foe.venomTurn=turn}
+   if(!foe.hp){foe.venom=0;foe.venomTurn=-1}
+  }
   refresh()
  }
  if(t<dur)return
  clearFx();zoom=0;clip.time=0;mixer.update(0);clip.enabled=false
+ if(!a.poisonDone){
+  a.poisonDone=true
+  let ticked=false
+  for(const foe of foes)if(foe.hp&&foe.venom&&foe.venomTurn<turn){
+   foe.venom--;foe.venomTurn=turn;damage(foe,VENOM_DAMAGE,true)
+   if(!foe.hp)foe.venom=0
+   ticked=true
+  }
+  if(ticked)refresh()
+ }
  if(!foes.some(v=>v.hp)){
   action=null
   if(wave===3)return end(true)
@@ -193,7 +216,7 @@ function updateFight(){
  if(r>=1){
   if(!hero.hp)return end(false)
   if(!enemy.hp)target=foes.indexOf(alive[0])
-  for(let i=1;i<=2;i++)cooldown[i]=kind===i?i:Math.max(0,cooldown[i]-1)
+  for(let i=1;i<=3;i++)cooldown[i]=kind===i?(i===2?2:1):Math.max(0,cooldown[i]-1)
   turn++;action=null;message('모세의 행동을 선택하세요');refresh()
  }
 }
@@ -265,7 +288,7 @@ new GLTFLoader().load('mosesCast143.glb',model=>{
  const bounds=new T.Box3().setFromObject(rig,true)
  rig.scale.multiplyScalar(2.44/(bounds.max.y-bounds.min.y))
  const box=new T.Box3().setFromObject(rig,true)
- rig.position.y-=box.min.y;baseY=rig.scale.y;spells.attach(rig)
+ rig.position.y-=box.min.y;baseY=rig.scale.y;spells.attach(rig);snake.attach(rig)
  clips[2].enabled=false
  spawn();Promise.all([readyTree,readyMeadow,readyHorizon]).then(()=>{$('#veil').hidden=true;requestAnimationFrame(draw)})
 },undefined,error)

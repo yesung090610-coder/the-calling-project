@@ -4,6 +4,8 @@ import {execFileSync} from 'node:child_process'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {monster} from './botany.js'
+import {pathToFileURL} from 'node:url'
+import {createStaffSnake,SNAKE_BITE,SNAKE_END,SNAKE_DAMAGE,VENOM_DAMAGE,VENOM_TURNS} from './staffSnake191.js'
 import {createSpells,ROD_NAME,ROD_FOOT,ROD_TIP,SEA_PLANT,WIND_RELEASE} from './spells190.js'
 
 async function loadMoses(){
@@ -20,16 +22,17 @@ async function loadMoses(){
  const glb=Buffer.concat([header,data,source.subarray(20+n)])
  return new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.length),'')
 }
-const next=fs.readFileSync('pilot/eden.js','utf8')
+const next=execFileSync('git',['show','9c49c8bfb68f750335e3d9995b2cbba828c53607:pilot/eden.js'],{encoding:'utf8'})
 const baseline=execFileSync('git',['show','225cbdd2bd3984f2b6c921bb923193bf38c0355e:pilot/eden.js'],{encoding:'utf8'})
 const makeGroup=parent=>{let o=new T.Group();parent.add(o);return o}
 const hill=()=>0,vec=(...a)=>new T.Vector3(...a),dt=1/120
 const eps=(a,b,e=.0001)=>assert(Math.abs(a-b)<e,a+' outside '+b+' ± '+e)
-async function setTrial(code,w,h){
+export async function setTrial(code,w,h){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,w/h,.1,90)
  const canvas={height:h,setPointerCapture(){}},elements=new Map()
  const $=id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)}
- const skills=Array.from({length:3},()=>({label:{},querySelector(){return this.label}})),makeBar=()=>({span:{},em:{style:{}},b:{animate(){}},classList:{toggle(){}},querySelector(k){return this[k]}})
+ const hasSnake=code.includes('const snake=createStaffSnake')
+ const skills=Array.from({length:hasSnake?4:3},()=>({label:{},querySelector(){return this.label}})),makeBar=()=>({span:{},em:{style:{}},b:{animate(){},classList:{toggle(key,value){this[key]=value}}},'.venom':{},classList:{toggle(){}},querySelector(k){return this[k]}})
  const hero={root:makeGroup(scene),hp:100,max:100,name:'Moses',bar:makeBar()}
  const foes=[monster(scene,false),monster(scene,true)],units=[hero,...foes]
  foes.forEach((f,i)=>{f.castHeight=i?1.16:.85;f.bar=makeBar()})
@@ -46,13 +49,13 @@ async function setTrial(code,w,h){
  clips[2].enabled=false
  const dependency={T,scene,camera,canvas,skills,makeGroup,hero,foes,units,$,clips,mixer,ball:new T.IcosahedronGeometry(),
   mesh(parent,g,c,lit){const o=new T.Mesh(g,lit?new T.MeshToonMaterial({color:c}):new T.MeshBasicMaterial({color:c}));o.castShadow=lit;parent.add(o);return o},
-  place(o,x,y,z,sx,sy,sz){o.position.set(x,y,z);o.scale.set(sx,sy,sz)},pi:Math.PI,createSpells,SEA_PLANT,hill,innerWidth:w,innerHeight:h}
+  place(o,x,y,z,sx,sy,sz){o.position.set(x,y,z);o.scale.set(sx,sy,sz)},pi:Math.PI,createSpells,SEA_PLANT,createStaffSnake,SNAKE_BITE,SNAKE_END,SNAKE_DAMAGE,VENOM_DAMAGE,VENOM_TURNS,hill,innerWidth:w,innerHeight:h}
  const extract=code.slice(code.indexOf('let baseY,'),code.indexOf('function resize()'))
  const body=extract.replace('let baseY,mixer,clips','let baseY')
  const run=new Function(...Object.keys(dependency),body+`
- baseY=hero.rig.scale.y;${code===next?'spells.attach(hero.rig)':''};spawn();
+ baseY=hero.rig.scale.y;${code!==baseline?'spells.attach(hero.rig)':''};${hasSnake?'snake.attach(hero.rig)':''};spawn();
  const snapshot=()=>({turn,wave,target,done,action:action?.kind??null,hit:action?.hit||false,enemy:foes.map(f=>f.hp),hero:hero.hp,cooldown:[...cooldown]});
- return {snapshot,cast,tick(delta){
+ return {snapshot,cast,viewAngle:()=>angle,tick(delta){
   clock+=delta;updateFight()
   foes.forEach(f=>f.animate(clock,clock-(f.hit??-10),f.counter||0,hero.root))
   scene.updateMatrixWorld(true)
@@ -61,13 +64,14 @@ async function setTrial(code,w,h){
  run.tick(dt);scene.updateMatrixWorld(true)
  return {run,scene,hero,foes,canvas,camera,skills,w,h}
 }
-function select(a,i){
+export function select(a,i){
  const {camera,w,h,foes,canvas,run}=a,desired=foes[i]
  const NDC=desired.root.position.clone().add(vec(0,desired.castHeight+.12,0)).project(camera)
  const e={clientX:(NDC.x+1)*w/2,clientY:(1-NDC.y)*h/2,pointerId:1}
  canvas.onpointerdown(e);canvas.onpointerup(e)
  assert.equal(run.snapshot().target,i,'manual pointer ray must reach selected 3D foe')
 }
+if(import.meta.url===pathToFileURL(process.argv[1]).href){
 const testPlan=[[0,1],[1,null],[1,null],[2,1],[0,0],[2,0],[1,1],[0,1],[0,1]]
 const sample={};
 let count=0;
@@ -133,3 +137,5 @@ for(const [w,h] of [[1146,760],[390,844]]){
 }
 console.log('PASS',count,'paired 120 Hz non-browser ticks across two viewports, real GLB+Three, pointer targets, 3 waves, phase order, damage and bounded cleanup')
 console.log(JSON.stringify(sample))
+
+}

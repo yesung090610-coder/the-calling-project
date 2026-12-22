@@ -30,3 +30,18 @@ With the existing npm packages in node_modules, use
 `node pilot/test-spells190.mjs` to exercise both widths and compare the actual
 battle logic per tick to v189. This is a deterministic Three scene and GLB
 timing check, not a live WebGL screenshot or device FPS measurement.
+
+
+## v191 · The staff becomes a snake
+
+The isolated trial adds **뱀**, a single-target skill that deals 18 at the bite
+and 2 poison damage at the end of each of the next three player turns.
+Reapplying refreshes duration rather than stacking. The original staff clip
+controls the release (.43s), floor (.84s), bite (1.58s) and pickup. The single
+held prop briefly hands off to a 48-ring articulated olive/ivory snake mesh
+with gold diamonds. A ray anchors the upper jaw to the selected enemy's
+actual mesh. The art stays procedural, uses no additional downloads and
+does not change the three earlier spells or the main RPG.
+
+Run `node pilot/test-staff-snake191.mjs` with the pinned dependencies to check
+desktop, 390px and 360px parity, cast timing, contact, poison and cleanup.
