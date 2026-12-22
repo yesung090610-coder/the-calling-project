@@ -1,3 +1,4 @@
+import {createVenomFx} from './venom193.js'
 import {createHail} from "./hail192.js"
 import {createStaffSnake,SNAKE_BITE,SNAKE_END,SNAKE_DAMAGE,VENOM_DAMAGE,VENOM_TURNS} from './staffSnake191.js'
 import {createSpells,SEA_PLANT} from './spells190.js'
@@ -124,10 +125,12 @@ function refresh(){
 }
 function message(s){$('#msg').textContent=s}
 function spawn(){
+ venom.clear()
  foes.forEach((v,i)=>{v.hp=v.max=13+wave*6+5*i;v.venom=0;v.venomTurn=-1;v.name=i?'엉겅퀴':'가시덤불';v.root.scale.setScalar(1);v.root.visible=true})
  target=0;message('모세의 행동을 선택하세요');refresh()
 }
 function end(won){
+ venom.clear()
  done=true;$('#veil').hidden=false;$('#title').textContent=won?'동산 입구 정화 완료':'모세가 쓰러졌어요'
  $('#again').hidden=false;refresh()
 }
@@ -141,6 +144,7 @@ const compact=()=>Math.min(innerWidth,innerHeight)<=640
 const hail=createHail(scene,{compact:compact()})
 const spells=createSpells(scene,hill,{compact:compact()})
 const snake=createStaffSnake(scene,hill,{compact:compact()})
+const venom=createVenomFx(scene,foes,{compact:compact()})
 function clearFx(){
  spells.clear();snake.clear()
  hail.clear()
@@ -174,6 +178,7 @@ function updateFight(){
  if(age>=0&&!a.hit){
   a.hit=true
   for(const foe of foes)if(foe.hp&&(kind===1||foe===enemy)){
+   if(kind===3)venom.emit(foe,clock,1,snake.impactPoint())
    damage(foe,[14,20,35,SNAKE_DAMAGE][kind])
    if(kind===3&&foe.hp){foe.venom=VENOM_TURNS;foe.venomTurn=turn}
    if(!foe.hp){foe.venom=0;foe.venomTurn=-1}
@@ -186,6 +191,7 @@ function updateFight(){
   a.poisonDone=true
   let ticked=false
   for(const foe of foes)if(foe.hp&&foe.venom&&foe.venomTurn<turn){
+   venom.emit(foe,clock,2)
    foe.venom--;foe.venomTurn=turn;damage(foe,VENOM_DAMAGE,true)
    if(!foe.hp)foe.venom=0
    ticked=true
@@ -273,6 +279,7 @@ function draw(now){
   v.bar.hidden=!v.hp&&a>.68
   v.bar.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)'
  })
+ venom.frame(clock,canvas.height,camera.fov)
  renderer.render(scene,camera);requestAnimationFrame(draw)
 }
 new GLTFLoader().load('mosesCast143.glb',model=>{

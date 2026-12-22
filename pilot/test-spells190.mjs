@@ -1,3 +1,4 @@
+import {createVenomFx} from './venom193.js'
 import {createHail} from "./hail192.js"
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -33,6 +34,7 @@ export async function setTrial(code,w,h){
  const canvas={height:h,setPointerCapture(){}},elements=new Map()
  const $=id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)}
  const hasSnake=code.includes('const snake=createStaffSnake')
+ const hasVenom=code.includes('const venom=createVenomFx')
  const skills=Array.from({length:hasSnake?4:3},()=>({label:{},querySelector(){return this.label}})),makeBar=()=>({span:{},em:{style:{}},b:{animate(){},classList:{toggle(key,value){this[key]=value}}},'.venom':{},classList:{toggle(){}},querySelector(k){return this[k]}})
  const hero={root:makeGroup(scene),hp:100,max:100,name:'Moses',bar:makeBar()}
  const foes=[monster(scene,false),monster(scene,true)],units=[hero,...foes]
@@ -48,7 +50,7 @@ export async function setTrial(code,w,h){
  const bounds=new T.Box3().setFromObject(hero.rig,true)
  hero.rig.scale.multiplyScalar(2.44/(bounds.max.y-bounds.min.y));hero.rig.position.y-=new T.Box3().setFromObject(hero.rig,true).min.y
  clips[2].enabled=false
- const dependency={createHail,T,scene,camera,canvas,skills,makeGroup,hero,foes,units,$,clips,mixer,ball:new T.IcosahedronGeometry(),
+ const dependency={createVenomFx,createHail,T,scene,camera,canvas,skills,makeGroup,hero,foes,units,$,clips,mixer,ball:new T.IcosahedronGeometry(),
   mesh(parent,g,c,lit){const o=new T.Mesh(g,lit?new T.MeshToonMaterial({color:c}):new T.MeshBasicMaterial({color:c}));o.castShadow=lit;parent.add(o);return o},
   place(o,x,y,z,sx,sy,sz){o.position.set(x,y,z);o.scale.set(sx,sy,sz)},pi:Math.PI,createSpells,SEA_PLANT,createStaffSnake,SNAKE_BITE,SNAKE_END,SNAKE_DAMAGE,VENOM_DAMAGE,VENOM_TURNS,hill,innerWidth:w,innerHeight:h}
  const extract=code.slice(code.indexOf('let baseY,'),code.indexOf('function resize()'))
@@ -59,6 +61,7 @@ export async function setTrial(code,w,h){
  return {snapshot,cast,viewAngle:()=>angle,tick(delta){
   clock+=delta;updateFight()
   foes.forEach(f=>f.animate(clock,clock-(f.hit??-10),f.counter||0,hero.root))
+  ${hasVenom?'venom.frame(clock,canvas.height,camera.fov)':''}
   scene.updateMatrixWorld(true)
  }};
  `)(...Object.values(dependency))
