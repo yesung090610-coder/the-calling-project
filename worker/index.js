@@ -32,7 +32,7 @@ export default {
    const key=url.pathname==='/'?'/index.html':url.pathname
    if(!Object.hasOwn(assets,key))return new Response('Not found',{status:404})
    if(key==='/grace-in-the-ruins100.mp3'||key==='/where-the-giants-fall101.mp3'||key==='/the-calling-theme102.mp3'||key==='/the-valley-and-the-way104.mp3')return bgmMedia(request,assets[key])
-   if(key==='/tree185.glb'||key==='/mosesCast143.glb'||key==='/frogRig181.glb'){
+   if(key==='/rockA186.glb'||key==='/rockB186.glb'||key==='/tree185.glb'||key==='/mosesCast143.glb'||key==='/frogRig181.glb'){
     if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{allow:'GET, HEAD'}})
     const b64=assets[key],size=b64.length/4*3-(b64.endsWith('==')?2:b64.endsWith('=')?1:0)
     const headers={'content-type':'model/gltf-binary','content-length':String(size),'cache-control':'private,max-age=604800','x-content-type-options':'nosniff'}

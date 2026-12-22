@@ -1,3 +1,4 @@
+import {meadow} from "./meadow.js"
 import {life} from './life.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -45,6 +46,7 @@ ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.compu
 const land=new T.Mesh(ground,new T.MeshLambertMaterial({vertexColors:true}));land.receiveShadow=true;scene.add(land)
 const breeze={value:0}
 const readyTree=life(scene,breeze,hill).catch(e=>console.warn(e))
+const readyMeadow=meadow(scene,land,hill,bank,breeze).catch(e=>console.warn(e))
 const stream=new T.PlaneGeometry(38,4,120,16).rotateX(-pi/2)
 const bed=stream.attributes.position
 for(let i=0;i<bed.count;i++)bed.setXYZ(i,bed.getX(i),-.17,bed.getZ(i)+bank(bed.getX(i)))
@@ -71,22 +73,6 @@ for(let i=0;i<fp.count;i++){
  fp.setXYZ(i,x,Math.max(-.16,hill(x,z)+.08+.12*Math.sin(p*pi)),z)
 }
 scene.add(new T.Mesh(falls,flowMat(1)))
-for(let i=0;i<170;i++){
- const x=rand()*25-12,z=bank(x)+(i%2?1:-1)*(1.38+rand()*.53),r=.11+rand()**3*.42
- if(Math.abs(x)<1.4)continue
- plant(rock,i%3?0x80765b:0x697537,x,hill(x,z)-.04,z,r,r*.76,r*.84,rand()-.5)
-}
-for(let i=0;i<3400;i++){
- const x=rand()*24-12,z=rand()*17-11,y=hill(x,z)
- if(y<-.05||Math.abs(x)<1.25&&z< -4)continue
- if(Math.abs(z)<2){
-  if(rand()<.14)plant(rock,0xc29963,x,0,z,.06,.024,.044)
-  continue
- }
- const h=.06+rand()*.28
- plant(cone,rand()<.5?0x7ca428:0xb6c741,x,y+h*.4,z,.054,h,.035,rand()-.5)
- if(rand()<.14)plant(rock,[0xffde61,0xfffaf0,0xee9877][i%3],x,y+h,z,.065,.049,.065)
-}
 for(let i=0;i<28;i++){
  const x=rand()*40-20,z=rand()*22-21
  if(Math.abs(x)<10||z>-16||Math.abs(z-bank(x))<2)continue
@@ -358,5 +344,5 @@ new GLTFLoader().load('mosesCast143.glb',model=>{
  const box=new T.Box3().setFromObject(rig,true)
  rig.position.y-=box.min.y;baseY=rig.scale.y
  clips[2].enabled=false
- spawn();readyTree.then(()=>{$('#veil').hidden=true;requestAnimationFrame(draw)})
+ spawn();Promise.all([readyTree,readyMeadow]).then(()=>{$('#veil').hidden=true;requestAnimationFrame(draw)})
 },undefined,error)

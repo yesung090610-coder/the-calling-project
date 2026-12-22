@@ -1,5 +1,6 @@
 import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs'
 const assets=Object.fromEntries(readdirSync('web').filter(k=>/\.(css|js|html|svg)$/.test(k)).map(k=>['/'+k,readFileSync('web/'+k,'utf8')]))
+for(const name of ["rockA186.glb","rockB186.glb","grass186.webp","soil186.webp","herbs186.webp"])assets["/"+name]=readFileSync("web/"+name).toString("base64")
 assets["/tree185.glb"]=readFileSync("web/tree185.glb").toString("base64")
 assets["/leaf185.webp"]=readFileSync("web/leaf185.webp").toString("base64")
 for(const name of ["frogbank180.webp","frogprophet180.webp","froghop180.webp","frogviews180.webp","frogcrown180.webp","nilecolumn177.webp","nileeddy176.webp","nileink176.webp","nileprophet176.webp","nileriver176.webp","nilestrike176.webp","nilesurge176.webp","nilewash176.webp","wall172.webp","spray172.webp","bed172.webp","curl172.webp","trail166.webp","crater166.webp","smoke166.webp","fire166.webp","darkSky165.webp","darkMoses165.webp","hailSky165.webp","hailMoses165.webp","ice165.webp","meadow149.webp","bud124.webp","open124.webp","thistle-venom127.png","david133.png","elah135.webp","moses139.webp","serpent139.webp","plague139.webp","prophet142.webp"])assets["/"+name]=readFileSync("web/"+name).toString("base64")
