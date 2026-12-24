@@ -1,3 +1,15 @@
+# v230 빠른 시작 (다른 AI · 개발자)
+이 저장소의 기존 main이 작업 기준이다. 새 저장소를 만들거나 푸시하고 시작할 필요가 없다. 사용하는 AI에는 이 GitHub 저장소의 접근 권한이 별도로 필요하다.
+
+1. `git switch -c work/feature`로 자기 브랜치를 만든다. 아래 옛 v192 가이드의 새 저장소 생성·푸시 단계는 건너뛴다.
+2. Node.js 20 이상과 Bash에서 `npm run build && npm run validate` 후 `node pilot/test-entryWorker230.mjs`, `node scripts/test-companion230.cjs`, `node scripts/test-edenStoryKernel229.mjs`를 실행한다. 빌드와 위 검증은 별도 패키지 설치 없이 동작한다.
+3. `python -m http.server 8080 --bind 127.0.0.1 --directory web` → http://127.0.0.1:8080/eden184.html?release=230 로 기존 3D 전장을 볼 수 있다. 로컬 정적 프리뷰는 계정·저장 API가 없는 별도 환경이다.
+4. 소스 JS를 편집해 3D 번들을 다시 만들 때만 `npm install --no-save --package-lock=false three@0.170.0 esbuild@0.25.12` 후 `export ESBUILD="$PWD/node_modules/.bin/esbuild"`; `bash pilot/build.sh` (전장), `bash pilot/build-story229.sh` (스토리), `bash pilot/build-companion230.sh` (동료) 중 변경 대상만 실행한다. 이후 Worker 빌드와 관련 테스트를 재실행한다.
+5. web/은 브라우저 번들과 아트, pilot/은 Three.js 원본, scripts/는 스토리 커널 빌드·테스트, worker/는 서버 원본이다. 실제 DB·저장·호스팅 식별자 및 인증 정보는 개발에 필요하지 않다. 이 복제본을 자동 배포하지 않는다.
+6. 자산의 권리는 기존 소유자에게 있다. 다른 프로젝트로 음악·모델을 재배포할 권한을 부여하지 않는다.
+
+---
+
 # THE CALLING · 부르심 — Windows 개발 시작
 1. Git, Node.js, VS Code, GitHub CLI 설치. Cline 확장 설치 (VS Code 확장 메뉴에서 Cline 검색).
 2. GitHub CLI에서 `gh auth login`, GitHub.com → HTTPS → 브라우저 로그인. 기존 계정 사용.

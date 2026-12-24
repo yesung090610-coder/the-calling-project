@@ -30,6 +30,7 @@ function weapon42(i,owned){
 function profile42(i,tab42=0){
  const a=allies[i],owned=journey().met.includes(i),tier=tier26(i),n=stars26(i)
  const statistics=owned?[['최대 HP',unitMax(i)],['평타',basic25(i)],['속도',speed26(i)]]:[['역할',roleOf(i)],['속도',speed26(i)]]
+ if(typeof companionKits230!=='undefined'&&companionKits230[i])return companionProfile230(i,owned,tier,n,statistics,tab42)
  return `<header class="compHead42"><div class="compArt42">${figure(i,false,bondLevel(i)===4,false,true)}</div><div><small class="compTier42" style="--tier42:${tints26[tier]}">${tiers26[tier]} · ${owned?'Lv. '+level25(i):'미영입'}</small><h2 id="momentTitle">${a[0]}</h2><div class="compRole42">${badge32(i)}${owned?`<span role="img" aria-label="${n}성">${'★'.repeat(n)}<span class="empty42">${'☆'.repeat(6-n)}</span></span>`:''}</div></div><button class="close42" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
  <dl class="compStats42" style="--count42:${statistics.length}">${statistics.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
  <div class="compNav42" role="tablist" aria-label="동료 상세 보기" onkeydown="moveComp42(event)">${tabs42.map((name,k)=>`<button id="compTab42-${k}" role="tab" aria-controls="compPanel42-${k}" aria-selected="${k===tab42}" tabindex="${k===tab42?0:-1}" onclick="selectComp42(this,${k})">${name}</button>`).join('')}</div>

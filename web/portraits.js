@@ -172,13 +172,15 @@ function viewSignature(i){
  const el=document.getElementById('moment')
  const same=el.open&&el.classList.contains('companion42')&&el.dataset.companion42===String(i)
  const selected=same?Number(el.dataset.compTab42)||0:0
- el.className='signatureInfo companion42'
+ if(typeof disposeCompanionViewer230==='function')disposeCompanionViewer230(el)
+ el.className='signatureInfo companion42'+(typeof companionKits230!=='undefined'&&companionKits230[i]?' companionShowroomDialog230':'')
  el.dataset.companion42=i
  el.dataset.compTab42=selected
  el.style.setProperty('--a',allies[i][7])
  el.innerHTML=signatureDetail(i,selected)
  el.scrollTop=0
  if(!el.open)el.showModal()
+ if(typeof mountCompanionViewer230==='function')mountCompanionViewer230(el,i)
 }
 function forgeSignature(i){
  const p=progression()

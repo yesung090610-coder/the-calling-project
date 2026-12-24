@@ -9,3 +9,6 @@ node_modules/
 *.bundle
 *.tar.gz
 backups/
+
+# Checkout-local hosting identity; never track a live binding or credential.
+.openai/hosting.json

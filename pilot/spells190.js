@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {seaBody226,wallVertex226,wallFragment226,tidalFoot226,lipContact226} from './mosesSea226.js'
 
 const tau=Math.PI*2
 const clamp=x=>Math.min(1,Math.max(0,x))
@@ -8,6 +9,11 @@ const v3=(...args)=>new T.Vector3(...args)
 
 export const WIND_RELEASE=.25 // preserves the full .68s v189 flight
 export const SEA_PLANT=.59
+export const SEA_WALL_FRONT_END=.60
+export const SEA_WALL_HEIGHT=6.2
+export const SEA_WALL_GAP=2.0
+const SEA_WALL_FRONT_SPAN=.20
+const SEA_WALL_TRAVEL=.40
 export const ROD_NAME='Moses_Staff_Prop_GripOrigin'
 // Actual local points on mesh 1 of mosesCast143.glb: the open crook and brass foot.
 export const ROD_TIP=[.215,.374,0]
@@ -34,26 +40,50 @@ function curveGeometry(segments,ribs,sample){
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix)
  return g
 }
-function windGeometry(){
- // Open spiraling strips, not a cone or billboard. The widest mouth meets the enemy.
- return curveGeometry(50,5,(u,k,j)=>{
-  const accent=j>=3
-  const t=accent?u*.87+.06:u
-  const r=(.12+.48*t**.76)*(accent?.78:1)+.021*Math.sin(t*13+j)
-  const width=(accent?.18:.48)*Math.sin(Math.PI*u)**.55
-  const angle=t*tau*(accent?1.68:1.06)+j*2.13+(k-.5)*width
-  return [r*Math.cos(angle),r*Math.sin(angle),-1.37+1.37*t]
+// The strips are helices of different pitch, phase and width attached to
+// one modeled air column. None closes into a separate projected circle.
+const WIND_BODY226=1.94
+function windGeometry(compact){
+ const turns=[1.19,1.52,1.78,1.41,1.98,1.66,2.13]
+ const phi=[.03,1.79,3.26,4.68,2.57,.83,5.57]
+ return curveGeometry(compact?42:58,compact?5:7,(u,k,j)=>{
+  const taper=Math.sin(Math.PI*u)**.52,q=k-.5
+  const lag=u+(.039*Math.sin(u*5.7+j*1.2))*taper
+  const braid=.58+.24*Math.sin(u*8.3+j*.88)+.18*Math.cos(u*21.3-j)
+  const theta=lag*tau*turns[j]+phi[j]+.22*Math.sin(lag*12.+j)+q*(.31+.62*braid)*taper
+  const r=(.095+.46*u**.83+.072*taper)*(.81+.16*Math.sin(j*2.57+u*7.55))
+    +.042*Math.sin(u*15.8+j*2.13)+q*(.14+.18*braid)*taper
+  const x=.094*taper*Math.sin(u*7.9+j*.41), y=.067*taper*Math.cos(u*9.21+j*.59)
+  const z=(u-1)*WIND_BODY226+.16*taper*Math.cos(theta*.54)+q*(.13+.38*braid)*taper
+  return [x+r*Math.cos(theta),y+r*Math.sin(theta),z]
  })
 }
+const windVert=`
+ varying vec2 sheet;uniform float phase,pressure,burst,pinch;
+ void main(){
+  sheet=uv;vec3 p=position;
+  float wake=1.-sheet.x;
+  float column=1.+pressure*(.47*sheet.x-.21*wake)-pinch*(.25+.39*sheet.x)+burst*(.67+.24*sheet.x);
+  float twist=wake*(.49*sin(phase*.78)+.29*sin(sheet.x*9.-phase*.53)+burst*1.03);
+  float c=cos(twist),s=sin(twist);
+  p.xy=mat2(c,-s,s,c)*p.xy*column;
+  p.x+=.14*wake*sin(sheet.x*9.-phase*.82)*pressure;
+  p.z*=1.+pressure*.19-pinch*.18-burst*.55;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+ }`
 const windFrag=`
- varying vec2 sheet;uniform float fade;
+ varying vec2 sheet;uniform float fade,phase,pressure,burst,pinch;
  void main(){
   float rim=sin(3.14159*sheet.y);
-  float endFade=smoothstep(0.,.18,sheet.x)*(1.-smoothstep(.93,1.,sheet.x));
-  vec3 mint=vec3(.115,.58,.45), ivory=vec3(.95,1.,.78);
-  float stroke=smoothstep(.35,.95,rim);
-  vec3 col=mix(mint,ivory,stroke*.80+.18*sheet.x);
-  gl_FragColor=vec4(col,fade*endFade*rim*(.48+.51*stroke));
+  float endFade=smoothstep(0.,.20,sheet.x)*(1.-smoothstep(.92,1.,sheet.x));
+  float flow=.5+.5*sin(sheet.x*32.-phase*4.1+sheet.y*3.);
+  float weave=sin(sheet.x*29.+sheet.y*9.1-phase*4.7+sin(sheet.x*13.-sheet.y*5.));
+  float waveThread=.43+.57*smoothstep(-.09,.79,weave);
+  float streak=smoothstep(.27,.91,rim);
+  vec3 deep=vec3(.033,.29,.37),aqua=vec3(.15,.75,.86),ivory=vec3(.82,.98,.98);
+  vec3 col=mix(deep,aqua,.38+.46*flow);
+  col=mix(col,ivory,streak*(.26+.36*flow+.13*pressure+.26*pinch));
+  gl_FragColor=vec4(col,fade*endFade*rim*waveThread*(.54+.46*flow)*(1.-.38*burst*step(.59,flow)));
   ${output}
  }`
 const haloFrag=`
@@ -90,90 +120,59 @@ const pointFrag=`
   gl_FragColor=vec4(mix(mix(air,water,sea),vec3(.94,1.,1.),core),alpha*(1.-smoothstep(.22,.99,r)));
   ${output}
  }`
-function waterGeometry(){
- // Cross-section wraps from the corridor-facing base over the curling lip,
- // down its far side and back underneath. Thickness and crest survive camera orbit.
- const sections=[
-  [0,0],[0,.18],[-.05,.43],[-.065,.68],[-.22,.91],[-.34,1.],
-  [-.25,1.07],[-.085,1.1],[.16,1.01],[.37,.83],[.63,.45],[.85,0],[0,0]
- ]
- const steps=40,p=[],uv=[],crease=[],indices=[]
- for(let i=0;i<=steps;i++)for(let j=0;j<sections.length;j++){
-  const [z,h]=sections[j],u=i/steps
-  p.push(u,h,z);uv.push(u,h);crease.push(j/12)
-  if(i&&j){const k=p.length/3-1;indices.push(k-14,k-1,k,k-14,k,k-13)}
- }
- const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(p,3))
- g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('bank',new T.Float32BufferAttribute(crease,1))
- g.setIndex(indices);return g
-}
-const seaVert=`
- attribute float bank;
- uniform float time,extent,side,gap,rise,recede;
- varying vec2 sheet;varying float fold,skin;
- void main(){
-  float u=position.x,h=position.y;
-  float progress=smoothstep(u*.47,u*.47+.26,time);
-  float caps=smoothstep(0.,.115,u)*(1.-smoothstep(.88,1.,u));
-  float choppy=.12*sin(u*23.-time*12.+side*.7)+.07*cos(u*47.+time*17.);
-  float lift=rise*progress*(.66+.34*caps);
-  // Keep the nearer crest lower and further out so the centre line reads
-  // from the default side-on camera without moving the player's camera.
-  float nearWall=step(0.,side);
-  float width=gap+.20*sin(u*5.+side*.3)+.20*nearWall+.23*recede;
-  vec3 p=vec3(extent*u,(h*(1.78+choppy-.29*nearWall))*lift-.021,
-   side*(width+(position.z*(.29+.85*lift)+h*h*.10*sin(u*21.-time*12.))*caps));
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-  sheet=vec2(u,h);skin=caps*progress;fold=bank;
- }`
-const seaFrag=`
- uniform float time,fade,side;
- varying vec2 sheet;varying float fold,skin;
- void main(){
-  float x=sheet.x,h=sheet.y;
-  float wriggle=sin(x*46.-h*8.+time*5.+side*.4);
-  float finer=sin(x*89.+h*15.+time*11.+2.*sin(x*11.+h*3.));
-  float bright=smoothstep(.42,.95,wriggle*.72+.28*finer);
-  float streams=smoothstep(.72,.97,sin(x*36.+h*10.+time*8.+2.*sin(x*22.-h*5.)));
-  float foam=smoothstep(.86,1.07,h)*(.71+.29*sin(x*41.+time*15.)*sin(x*67.-time*12.));
-  float border=smoothstep(.40,.51,fold)*(1.-smoothstep(.62,.84,fold));
-  vec3 deep=vec3(.013,.099,.20), turquoise=vec3(.038,.55,.61), foamCol=vec3(.73,1.,.98);
-  vec3 c=mix(deep,turquoise,smoothstep(.03,.84,h)*(.66+bright*.33));
-  c=mix(c,vec3(.25,.87,.87),streams*(.28+.19*border));
-  c=mix(c,foamCol,clamp(foam*(.52+.47*border)+bright*.11,0.,1.));
-  float a=skin*fade*smoothstep(-.025,.26,h)*(.55+.22*bright+.21*foam)*(1.-.14*step(0.,side));
-  gl_FragColor=vec4(c,a);
-  ${output}
- }`
-
 export function createSpells(scene,ground,{compact=false}={}){
- const root=new T.Group();root.name='eden-spell-pool190';scene.add(root)
- const wind=object(root,windGeometry(),shader({fade:{value:0}},vertUV,windFrag),'wind-vortex')
+ const root=new T.Group(),temp=new T.Object3D();root.name='eden-spell-pool190';scene.add(root)
+ const windMaterial=shader({fade:{value:0},phase:{value:0},pressure:{value:0},burst:{value:0},pinch:{value:0}},windVert,windFrag)
+ windMaterial.blending=T.AdditiveBlending
+ const wind=object(root,windGeometry(compact),windMaterial,'wind-vortex')
  const halo=object(root,new T.PlaneGeometry(2,2),shader({fade:{value:0},phase:{value:0},sea:{value:0}},vertUV,haloFrag),'spell-ripple')
  const sea=new T.Group();sea.name='red-sea-parting';sea.visible=false;root.add(sea)
- const water=waterGeometry()
+ const water=seaBody226(compact),shore=tidalFoot226(ground,compact);root.add(shore.mesh)
  const walls=[-1,1].map(side=>{
   const o=object(sea,water,shader(
-   Object.fromEntries(Object.entries({time:0,extent:1,side,gap:1.15,rise:0,recede:0,fade:0}).map(([key,value])=>[key,{value}])),
-   seaVert,seaFrag),'water-wall-'+side)
+   Object.fromEntries(Object.entries({time:0,extent:1,side,gap:SEA_WALL_GAP,rise:0,recede:0,wallHeight:SEA_WALL_HEIGHT,impact:0,fade:0}).map(([key,value])=>[key,{value}])),
+   wallVertex226(SEA_WALL_TRAVEL,SEA_WALL_FRONT_SPAN),wallFragment226),'water-wall-'+side)
   o.visible=true
   // Vertices deform in world space in the GPU. One pass per translucent wall.
   o.frustumCulled=false
   return o
  })
+ const beamMaterial=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,toneMapped:false,
+  uniforms:{time:{value:0},fade:{value:0}},
+  vertexShader:`varying vec2 beamUV;void main(){beamUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform float time,fade;varying vec2 beamUV;
+  void main(){
+   float y=beamUV.y;
+   float ray=.5+.5*sin(beamUV.x*48.+time*3.+y*9.);
+   vec3 blue=vec3(.31,.78,.97),gold=vec3(1.,.84,.56);
+   vec3 color=mix(blue,gold,smoothstep(.24,.96,y));
+   float alpha=fade*(.045+.08*ray)*(.5+.5*sin(3.14159*y));
+   gl_FragColor=vec4(color,alpha);
+   #include <colorspace_fragment>
+  }`
+ })
+ const beam=object(sea,new T.CylinderGeometry(.055,.72,1,24,1,true),beamMaterial,'sea-heaven-beam')
+ beam.frustumCulled=false
  const max=compact?36:56,coords=new Float32Array(max*3),size=new Float32Array(max),strength=new Float32Array(max)
- const dots=new T.BufferGeometry()
+ const dots=new T.BufferGeometry();dots.setDrawRange(0,0)
  dots.setAttribute('position',new T.BufferAttribute(coords,3).setUsage(T.DynamicDrawUsage))
  dots.setAttribute('size',new T.BufferAttribute(size,1).setUsage(T.DynamicDrawUsage))
  dots.setAttribute('strength',new T.BufferAttribute(strength,1).setUsage(T.DynamicDrawUsage))
  const pointMaterial=shader({pixels:{value:1},sea:{value:0}},pointVert,pointFrag)
  const particles=new T.Points(dots,pointMaterial)
  particles.name='spell-particles';particles.frustumCulled=false;particles.visible=false;root.add(particles)
+ const spray=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshPhongMaterial({
+  color:0x9debf7,specular:0xffffff,shininess:85,emissive:0x073744,
+  transparent:true,opacity:.76,depthWrite:false
+ }),compact?16:24)
+ spray.name='sea-impact-spray';spray.frustumCulled=false;spray.visible=false;root.add(spray)
+ const shellDrops=compact?6:9
+ for(let i=0;i<spray.count;i++)spray.setColorAt(i,new T.Color(i>=spray.count-shellDrops?[0xd9ffff,0xecfffb,0xbdeef5][i%3]:[0x74d9ef,0xe0fbff,0x9ceeff][i%3]))
  // Fixed low-discrepancy values; no per-cast materials, RNG or particles.
  const seeds=Array.from({length:max},(_,i)=>[i*2.399963,((i*83+13)%127)/127,((i*19+11)%61)/61])
  const bases=[],origin=v3(),dest=v3(),axis=v3(),launch=v3(),tip=v3(),foot=v3(),toward=v3(),forward=v3(0,0,1)
- const seabed=v3()
+ const seabed=v3(),wakeDot=v3()
  let rod=null,launched=false,planted=false,length=5,lastTipTime=-1
  function attach(rig){rod=rig.getObjectByName(ROD_NAME)||null}
  function staff(local,fallback,out){
@@ -181,10 +180,11 @@ export function createSpells(scene,ground,{compact=false}={}){
   return out.copy(fallback)
  }
  function clear(){
-  wind.visible=halo.visible=sea.visible=particles.visible=false
+  wind.visible=halo.visible=sea.visible=particles.visible=spray.visible=shore.mesh.visible=false
+  beam.visible=false
   dots.setDrawRange(0,0);launched=planted=false;lastTipTime=-1;bases.length=0
  }
- function hitPoint(foe){return dest.copy(foe.root.position).addScaledVector(T.Object3D.DEFAULT_UP,foe.castHeight)}
+ function hitPoint(foe){return foe.plantImpact223?.(dest)??dest.copy(foe.root.position).addScaledVector(T.Object3D.DEFAULT_UP,foe.castHeight)}
  function haloFrame(at,waterMode,t,r,opacity){
   halo.visible=opacity>0
   if(!halo.visible)return
@@ -204,14 +204,16 @@ export function createSpells(scene,ground,{compact=false}={}){
  }
  function drawWind(time,contact,enemy,hero){
   const age=time-contact
+  const u=wind.material.uniforms
+  u.phase.value=time*5.1;u.burst.value=u.pinch.value=0
   // Aim at the actual selected enemy's body. Target is locked by the trial clock.
   hitPoint(enemy)
   if(time<WIND_RELEASE){
    staff(ROD_TIP,hero,tip);lastTipTime=time
    const p=time/WIND_RELEASE
    wind.visible=p>.055;wind.position.copy(tip);axis.subVectors(dest,tip).normalize()
-   wind.quaternion.setFromUnitVectors(forward,axis);wind.rotateZ(time*19)
-   wind.scale.setScalar(.10+.40*eased(p));wind.material.uniforms.fade.value=.92*eased(p)
+   wind.quaternion.setFromUnitVectors(forward,axis);wind.rotateZ(.42+p*p*5.2)
+   wind.scale.set(.16+.56*eased(p),.16+.56*eased(p),.29+.27*p);u.fade.value=.94*eased(p);u.pressure.value=.18*eased(p)
    return
   }
   if(!launched){
@@ -225,21 +227,40 @@ export function createSpells(scene,ground,{compact=false}={}){
    wind.visible=true
    wind.position.lerpVectors(launch,dest,f)
    wind.position.y+=.33*Math.sin(Math.PI*f)
-   wind.quaternion.setFromUnitVectors(forward,axis);wind.rotateZ(time*17)
-   wind.scale.setScalar(.5+.54*pulse(f,0,.46));wind.material.uniforms.fade.value=.95
+   // Path and true staff/target positions are unchanged; only the
+   // travelling helix accelerates into a tighter, pitching nose.
+   const bank=Math.sin(f*Math.PI)*.19*(1-f)
+   wind.quaternion.setFromUnitVectors(forward,axis);wind.rotateY(bank);wind.rotateZ(5.62+f*(10.8+f*7.3))
+   const spool=pulse(f,.02,.56),pinch=pulse(f,.74,1)
+   // Stretch only into air the nose has already crossed. This keeps early
+   // filaments out of Moses and still gives the late vortex a long wet wake.
+   const chord=launch.distanceTo(dest),long=Math.min(1.36,(chord*f+1.05)/WIND_BODY226)
+   wind.scale.set(.72+.42*spool-.13*pinch,.72+.41*spool-.15*pinch,long)
+   u.fade.value=.94+.04*spool;u.pressure.value=.18+.81*spool-.35*pinch;u.pinch.value=pinch*.43
+   const n=compact?8:13
+   for(let i=0;i<n;i++){
+    const [a,b,c]=seeds[i],d=-.32-1.49*b,ang=a+time*(6.7+2*c)
+    const width=.19+.31*(1-b)
+    wakeDot.set(Math.cos(ang)*width,Math.sin(ang)*width,d).multiply(wind.scale).applyQuaternion(wind.quaternion).add(wind.position)
+    const l=pulse(f,.055,.26)*(1-.28*pinch)
+    dot(i,wakeDot.x,wakeDot.y,wakeDot.z,.037+.052*c,l*(.35+.47*b))
+   }
+   flush(n,false)
   }else{
    wind.visible=age<.10
    wind.position.copy(dest)
-   wind.material.uniforms.fade.value=.90*(1-pulse(age,0,.10))
-   wind.scale.setScalar(1.03+.32*pulse(age,0,.10))
+   wind.quaternion.setFromUnitVectors(forward,axis);wind.rotateZ(23.72+13*age-29*age*age)
+   const release=pulse(age,0,.10)
+   u.fade.value=.98*(1-release);u.pressure.value=.60*(1-release);u.burst.value=release;u.pinch.value=.43*(1-pulse(age,.013,.067))
+   wind.scale.set(1.01+.19*release,.98+.17*release,(1.36-.61*release))
    if(age<.49){
-    haloFrame(dest,false,age,.42+age*2.8,.92*(1-pulse(age,.07,.42)))
+    haloFrame(dest,false,age,.32+age*4.5,.94*(1-pulse(age,.055,.35)))
     const n=compact?24:38
     for(let i=0;i<n;i++){
-     const [a,b,c]=seeds[i],k=age*(1.1+2.45*b)
-     const x=dest.x+Math.cos(a)*k+axis.x*age*.8
-     const y=dest.y+Math.sin(a)*k*.61+age*.44
-     const z=dest.z+Math.sin(a+c)*k*.82+axis.z*age*.8
+     const [a,b,c]=seeds[i],k=(.056*(1-b)+age)*(1.9+2.93*b),spin=a+age*(6.7+2*c)
+     const x=dest.x+Math.cos(spin)*k+axis.x*age*.78
+     const y=dest.y+Math.sin(spin)*k*.56+age*.31
+     const z=dest.z+Math.sin(spin+c)*k*.82+axis.z*age*.78
      dot(i,x,y,z,.067+b*.052,(.48+.48*c)*(1-pulse(age,.07+b*.09,.34+c*.14)))
     }
     flush(n,false)
@@ -248,7 +269,7 @@ export function createSpells(scene,ground,{compact=false}={}){
  }
  function drawSea(time,contact,foes,hero){
   const age=time-contact
-  if(time<SEA_PLANT)return
+  if(time<SEA_PLANT){spray.visible=false;return}
   if(!planted){
    planted=true
    staff(ROD_FOOT,hero,foot)
@@ -258,31 +279,92 @@ export function createSpells(scene,ground,{compact=false}={}){
    for(const f of foes)if(f.hp){toward.add(f.root.position);n++}
    if(n)toward.multiplyScalar(1/n);else toward.set(origin.x+5,origin.y,origin.z)
    toward.sub(origin);toward.y=0
-   length=T.MathUtils.clamp(toward.length()+1.75,4.75,9)
+   length=T.MathUtils.clamp(toward.length()+4.1,7.5,15.5)
    sea.rotation.y=-Math.atan2(toward.z,toward.x);sea.position.copy(origin)
+   shore.reset(origin,sea.rotation.y,length,walls.map(o=>o.material.uniforms.gap.value))
    for(const f of foes)if(f.hp)bases.push(f.root.position)
   }
   const plantAge=time-SEA_PLANT
+  shore.frame(plantAge,age)
   seabed.copy(origin)
   haloFrame(seabed,true,plantAge,.19+plantAge*3.4,.92*(1-pulse(plantAge,.26,.72)))
   const lift=pulse(plantAge,.035,.315),drain=pulse(age,.24,.94)
+  const impact=age<0?0:1-pulse(age,.02,.22)
   sea.visible=lift>.003&&drain<1
+  beam.visible=sea.visible&&lift>.16
+  beam.position.set(length*.62,SEA_WALL_HEIGHT*.5,0)
+  beam.scale.y=SEA_WALL_HEIGHT+1.
+  beam.material.uniforms.time.value=plantAge
+  beam.material.uniforms.fade.value=lift*(1-drain)*.34
   if(sea.visible)for(const o of walls){
    const u=o.material.uniforms
    u.time.value=plantAge;u.extent.value=length
-   u.rise.value=lift*(1-drain*.96);u.recede.value=drain;u.fade.value=1-drain
+   u.rise.value=lift*(1-drain*.96);u.recede.value=drain;u.impact.value=impact;u.fade.value=1-drain
   }
   if(age>=0&&age<.78&&bases.length){
-   const n=compact?36:56
+   const n=compact?36:56,crestDrops=compact?13:20
+   sea.updateWorldMatrix(true,false)
    for(let i=0;i<n;i++){
-    const center=bases[i%bases.length],[a,b,c]=seeds[i]
-    const t=Math.max(0,age-.065*c),r=t*(.6+2.3*b)
+    const [a,b,c]=seeds[i]
+    if(i>=n-crestDrops){
+     // Drops burst directly from the measured rolling curve, then fall
+     // on their own arc. Small bright water beads, never a screen flash.
+     const sg=i%2?1:-1,t=Math.max(0,age-.033*c),u=.13+.72*b
+     lipContact226(seabed,u,.947+.086*c,-.62-.14*b,sg,contact-SEA_PLANT,
+      walls[sg>0?1:0].material.uniforms.gap.value,SEA_WALL_HEIGHT,length)
+     seabed.x+=t*(.37+.64*Math.sin(a))
+     seabed.y+=t*((1.28+1.27*c)-12.8*t)
+     seabed.z+=sg*t*(.21+.64*b)
+     seabed.applyMatrix4(sea.matrixWorld)
+     const floorY=ground(seabed.x,seabed.z)
+     dot(i,seabed.x,seabed.y,seabed.z,.11+.135*c,seabed.y>floorY+.034?(1-pulse(t,.19,.57))*(.78+.20*c):0)
+     continue
+    }
+    const center=bases[i%bases.length]
+    const t=Math.max(0,age-.065*c),r=t*(.8+3.1*b)
     const x=center.x+Math.cos(a)*r,z=center.z+Math.sin(a)*r
-    const y=ground(x,z)+.19+(2.5+3.2*c)*t-6.2*t*t
-    dot(i,x,y,z,.073+b*.09,y>.035?(1-pulse(t,.16,.56+c*.16))*.91:0)
+    const y=ground(x,z)+.24+(8.5+10*c)*t-13.2*t*t
+    dot(i,x,y,z,.24+b*.26,y>.035?(1-pulse(t,.16,.56+c*.16))*.98:0)
    }
    flush(n,true)
   }else flush(0,true)
+  if(age>=0&&age<.81&&bases.length){
+   dest.set(0,0,0)
+   for(const base of bases)dest.add(base)
+   dest.multiplyScalar(1/bases.length)
+   dest.y=ground(dest.x,dest.z)+.035
+   haloFrame(dest,true,age,.52+age*4.4,.97*(1-pulse(age,.26,.81)))
+  }
+  spray.visible=age>=0&&age<.62&&bases.length>0
+  for(let i=0;i<spray.count;i++){
+   const [a,b,c]=seeds[i],delay=.025*((i*17)%7),t=clamp((age-delay)/.58)
+   const active=spray.visible&&age>=delay&&age<delay+.58
+   if(i>=spray.count-shellDrops && bases.length){
+    const sg=i%2?1:-1,e=Math.max(0,age-.085*b),u=.17+.62*c
+    lipContact226(seabed,u,1.03-.10*c,-.75+.14*b,sg,contact-SEA_PLANT,
+     walls[sg>0?1:0].material.uniforms.gap.value,SEA_WALL_HEIGHT,length)
+    seabed.x+=e*(.30+1.19*Math.sin(a))
+    seabed.y+=e*(1.12+1.31*b)-e*e*(9.8+1.7*c)
+    seabed.z+=sg*e*(.27+.73*c)
+    seabed.applyMatrix4(sea.matrixWorld)
+    const floorY=ground(seabed.x,seabed.z)
+    const s=spray.visible&&age>=.085*b&&seabed.y>floorY+.045
+     ? (.028+.052*c)*(1-pulse(e,.22,.51)) : 0
+    temp.position.copy(seabed);temp.rotation.set(.19+e*.66,b*3,a+e*.42);temp.scale.set(s*.75,s*(1.95+.56*pulse(e,.09,.32)),s*.80)
+    temp.updateMatrix();spray.setMatrixAt(i,temp.matrix)
+    continue
+   }
+   const center=bases[i%bases.length],angle=a+Math.floor(i/bases.length)*.73
+   const radius=.3+2.1*t
+   const x=center.x+Math.cos(angle)*radius,z=center.z+Math.sin(angle)*radius
+   const y=ground(x,z)+.18+(9+6*c)*t-11*t*t
+   temp.position.set(x,y,z)
+   temp.rotation.set(a+t*7,b+t*9,c+t*6)
+   const size=active ? (.045+.08*c)*(1-.3*t) : 0
+   temp.scale.set(size*.8,size*1.5,size*.8)
+   temp.updateMatrix();spray.setMatrixAt(i,temp.matrix)
+  }
+  spray.instanceMatrix.needsUpdate=true
  }
  function renderFrame(kind,time,contact,foes,enemy,hero,pixelHeight,fov){
   pointMaterial.uniforms.pixels.value=pixelHeight/(2*Math.tan(fov*Math.PI/360))

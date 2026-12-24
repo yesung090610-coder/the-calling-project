@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // World-space landing point shared by the curtain, spray and expanding ripples.
-const mouth=new T.Vector2(-.35,-6.83)
+
 const noise=`
  float hash(vec2 p){
   vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
@@ -15,7 +15,8 @@ const noise=`
              mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
  }`
 
-export function watercourse(scene,time,hill,bank){
+export function watercourse(scene,time,hill,bank,terrain){
+ const fall217=terrain?.fall217??((x,z)=>[x,z]),mouth=new T.Vector2(...(terrain?.mouth??[-.35,-6.83]))
  const uniforms={t:time,mouth:{value:mouth}}
  function surface(geo,fragment){
   const mat=new T.ShaderMaterial({uniforms,side:T.DoubleSide,
@@ -54,10 +55,10 @@ export function watercourse(scene,time,hill,bank){
    float r=grain(q*vec2(4.,15.)+n+vec2(t*.62,0.));
    float edge=abs(v.y-.5)*4.+.13*(n-.5);
    float shallows=smoothstep(.36,1.43,edge);
-   vec3 color=mix(vec3(.013,.165,.18),vec3(.19,.48,.34),shallows);
+   vec3 color=mix(vec3(.020,.134,.116),vec3(.18,.37,.215),shallows);
    float reflected=grain(vec2(p.x*1.15+r*.32,v.y*3.+n*.46));
-   color=mix(color,vec3(.61,.85,.91),.54*smoothstep(.32,.94,reflected)*(.34+r));
-   color*=.78+.36*n;
+   color=mix(color,vec3(.48,.67,.61),.36*smoothstep(.32,.94,reflected)*(.34+r));
+   color*=.83+.28*n;
    float light=smoothstep(.73,.92,r)*smoothstep(.3,.8,n);
    float rim=smoothstep(1.15,1.45,edge)*smoothstep(.27,.8,r);
    vec2 delta=(p-mouth)*vec2(.72,1.);
@@ -65,7 +66,14 @@ export function watercourse(scene,time,hill,bank){
    float ring=smoothstep(.67,.99,sin(d*14.-t*5.))*(1.-smoothstep(.35,1.85,d));
    float churn=1.-smoothstep(.21,.81,d+.31*(n-.5));
    float foam=max(rim,max(churn*(.52+.48*r),ring*.52));
-   color=mix(color,vec3(.82,.98,1.),foam)+light*vec3(.78,.73,.55);
+   color=mix(color,vec3(.70,.83,.77),foam*.77)+light*vec3(.42,.40,.27);
+   // A shallow silty shelf on the near bank lets the narrow, sparkling main
+   // channel read farther away. Same moving water surface, bank and landing.
+   float pocket=1.-smoothstep(3.25,7.35,abs(p.x+.75));
+   float lip=.51+.047*sin(p.x*.75)+.105*(n-.5);
+   float shelf=pocket*(1.-smoothstep(lip-.065,lip+.045,v.y))*smoothstep(.48,1.18,d);
+   vec3 pebbles=mix(vec3(.115,.145,.079),vec3(.39,.31,.17),.28+.50*r)*(.88+.20*n);
+   color=mix(color,pebbles+vec3(.048,.046,.024)*light,shelf*.95);
  `)
 
  // Cross sections track the uneven riverbank, with a ledge above each drop.
@@ -73,8 +81,7 @@ export function watercourse(scene,time,hill,bank){
  const fp=falls.attributes.position
  for(let i=0;i<fp.count;i++){
   const u=fp.getX(i),f=falls.attributes.uv.getY(i)
-  const x=.41*Math.sin(f*4.66)+u*(.83+.96*f+.115*Math.sin(17*f))
-  const z=-10.48+3.65*f
+  const [x,z]=fall217(.41*Math.sin(f*4.66)+u*(.83+.96*f+.115*Math.sin(17*f)),-10.48+3.65*f)
   const step=(a,b)=>T.MathUtils.smoothstep(f+.045*u,a,b)
   const ledge=1.55-.61*step(.17,.31)-.49*step(.49,.62)-.68*step(.82,1)
   const y=Math.max(ledge,hill(x,z)+.049)-.046*u*u
@@ -91,8 +98,8 @@ export function watercourse(scene,time,hill,bank){
              +smoothstep(.42,.56,f)-smoothstep(.56,.69,f)+smoothstep(.79,.95,f);
    float froth=exp(-abs(f-.33)*33.)+exp(-abs(f-.64)*36.)+smoothstep(.86,.99,f);
    float foam=clamp(.6*rim+.7*froth+smoothstep(.46,.84,streak)*(.45+drop),0.,1.);
-   vec3 color=mix(vec3(.016,.22,.23),vec3(.21,.64,.65),streak+.22*drop);
-   color=mix(color,vec3(.87,.99,1.),foam*(.64+.36*b));
+   vec3 color=mix(vec3(.019,.18,.17),vec3(.24,.52,.47),streak+.22*drop);
+   color=mix(color,vec3(.78,.89,.85),foam*(.64+.36*b));
  `)
 
  // A single point batch follows short ballistic arcs, without per-frame allocations.

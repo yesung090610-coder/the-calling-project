@@ -1,14 +1,274 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>THE CALLING · 동산 입구</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="calling-pilot-candidate" content="230"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>THE CALLING · 동산 입구</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#162c32;color:#fff9de;font-family:system-ui,sans-serif;overflow:hidden;user-select:none}main,canvas,#hud,#veil{position:absolute;inset:0;width:100%;height:100%}canvas{touch-action:none;cursor:grab}#hud{pointer-events:none;background:linear-gradient(#061f2fb5,transparent 20%,transparent 72%,#071b25ef);text-shadow:0 2px 5px #122}button,a{pointer-events:auto;color:inherit;font:inherit;text-decoration:none;cursor:pointer;background:#102635df;border:1px solid #fff5cc66;border-radius:12px;padding:10px 15px;box-shadow:0 3px 14px #0013}button:enabled:hover,a:hover{background:#2a4556;border-color:#ffe29c}button:disabled{opacity:.57;cursor:default}
-header,footer{position:absolute;left:max(4%,env(safe-area-inset-left));right:max(4%,env(safe-area-inset-right));display:flex;align-items:center;gap:10px}header{top:max(4%,env(safe-area-inset-top))}footer{bottom:max(4%,env(safe-area-inset-bottom));align-items:end}small{font-size:12px;color:#ffe298;letter-spacing:1.6px;font-weight:700}h1{margin:2px 0 0;font:bold clamp(19px,3.4vh,32px) serif;letter-spacing:.04em}nav{display:flex;gap:6px;margin-left:auto;font-size:13px}#skills{margin-left:auto;display:flex;gap:10px}#skills button{position:relative;min-width:86px;padding:7px 12px 10px;font-weight:bold;font-size:14px;border-color:#f1d99e;box-shadow:inset 0 0 22px #0008,0 4px 12px #0014;background:linear-gradient(145deg,var(--c),#102335)}svg{width:clamp(34px,6vh,60px);display:block;margin:0 auto 4px;fill:none;stroke:#fff1b4;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--c))}#skills button:enabled:hover{transform:translateY(-4px)}#status{font-weight:bold;font-size:clamp(14px,2.2vh,21px)}#status p{margin:6px 0;font-size:13px;font-weight:400}.hp{position:absolute;top:0;left:0;width:86px;text-align:center;font-size:12px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 5px #000}.hp i{display:block;border-radius:7px;background:#211d24d9;border:1px solid #ffe9b9;height:8px;margin-top:4px;overflow:hidden}.hp em{display:block;height:100%;background:#fa7360;transition:width .23s}.hp:first-child em{background:#87ebac}.selected:before{content:'▼';display:block;color:#ffdf7e;font-size:17px}.hp b{display:block;color:#ffedb5;font-size:26px;position:absolute;top:26px;width:100%}#veil{background:radial-gradient(#204d52,#0b1928);display:grid;place-content:center;text-align:center;gap:21px;z-index:5}#veil[hidden]{display:none}#veil button{background:#f6d596;color:#172632;font-weight:bold}#veil a{font-size:14px}
-@media(max-width:640px){header{gap:4px}nav{gap:4px}nav>*{padding:9px 8px;font-size:12px}footer{display:grid;justify-items:center}#skills{margin:auto}#status{text-align:center}#status p{margin:3px 0}.hp{width:65px;font-size:11px}small{font-size:10px}}
-@media(max-height:520px){#skills button{min-width:70px;padding:4px;font-size:12px}#status p{font-size:11px}footer{bottom:2%}header{top:2%}.hp{font-size:10px;width:60px}.hp i{height:6px}}
-.hp .venom{position:absolute;top:100%;right:1px;padding:1px 3px;background:#17361a;border:1px solid #a5d479;border-radius:4px;color:#e6ffb5;letter-spacing:0;font-size:9px;line-height:1.1}.hp .venom[hidden]{display:none}.hp .poison-hit{color:#d9ff77;text-shadow:1px 2px 4px #18340c}
-@media(max-width:640px){#skills{margin:auto;width:min(100%,360px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#skills button{min-width:0;min-height:44px;padding:7px 3px 9px;font-size:clamp(11px,3.25vw,14px)}#skills sub{font-size:10px}}
-sub{display:block;font-size:11px;line-height:1.25;margin-top:3px;color:#ffe6af}@media(max-height:460px){sub{display:none}}
-</style></head><body><main><canvas></canvas><div id="hud"><div id="bars"></div><header><div><small>에덴동산　1-1</small><h1>동산 입구</h1></div><nav><button id="camera">시점 전환</button><button id="reset">재시작</button><a href="/">나가기</a></nav></header>
-<footer><div id="status"><small id="wave">3D 시범 전투</small><div id="msg" aria-live="polite"></div><p>적 선택 · 드래그로 시점 이동 · 보상 없음</p></div>
-<div id="skills"><button style="--c:#327b6a"><svg viewBox="0 0 48 48"><path d="M4 19H30C45 18 37 1 29 10M9 26H36Q45 25 43 18M4 33H24C36 34 28 46 22 40"/></svg><span>돌풍</span><sub>단일 14</sub></button><button style="--c:#186693"><svg viewBox="0 0 48 48"><path d="M3 37Q10 35 10 20Q11 6 21 11Q14 14 20 24L22 37M45 37Q38 35 38 20Q37 6 27 11Q34 14 28 24L26 37M24 3V16"/></svg><span>홍해</span><sub>광역 20</sub></button><button style="--c:#995021"><svg viewBox="0 0 48 48"><path d="M28 3L9 27H22L18 45L40 18H26ZM7 10L12 13M41 34L36 31"/></svg><span>우박</span><sub>단일 35</sub></button><button style="--c:#65792e"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 37h20c7 0 7-9 0-9H17c-8 0-8-10 0-10h17l6-5-6-4h-8"/><path d="M38 13h6m-2 0 2-2m-2 2 2 2M34 12h.1"/></svg><span>뱀</span><sub>18 · 독 3턴</sub></button></div></footer></div>
-<div id="veil"><small>THE CALLING　/　3D</small><h1 id="title">동산 입구로 이동 중…</h1><button hidden id="again">다시 전투</button><a href="/">기존 게임으로</a></div></main>
-<script type="module" src="eden184.js?v=192"></script></body></html>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{color:#fff7df;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;background:#16392c}main,canvas,#hud,#veil,#bars{position:absolute;inset:0;width:100%;height:100%}canvas{touch-action:none;cursor:grab;display:block}#hud{pointer-events:none;--gold:#e7c977;--deep:#172d28;--rim:#9d9566;--margin:clamp(12px,2.5vw,32px);background:linear-gradient(180deg,#09271e38,transparent 13%,transparent 81%,#142a2333)}a,button,summary{font:inherit;color:inherit}button,a,summary{cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff3aa;outline-offset:3px}button:disabled{cursor:default}
+header,footer{position:absolute;left:max(var(--margin),env(safe-area-inset-left));right:max(var(--margin),env(safe-area-inset-right));display:flex;align-items:center;gap:10px}header{top:max(var(--margin),env(safe-area-inset-top));justify-content:space-between;z-index:6;align-items:flex-start}footer{bottom:max(var(--margin),env(safe-area-inset-bottom));z-index:3;align-items:flex-end}
+.plate207,#arenaMenu summary,#menuPanel,#status,#skills button,#veil .result207{background:linear-gradient(147deg,#223c33f5,#183029f3 72%);border:1px solid #d9c58c80;box-shadow:0 3px 12px #08251d42,inset 0 1px 0 #fff5c31b}
+.plate207{position:relative;border-radius:7px 17px 12px 7px;padding:7px 16px 8px 17px;border-left:3px solid #e4c772;display:flex;align-items:center;gap:18px}
+.route207 small,.eyebrow207{display:block;letter-spacing:.13em;font-size:10px;font-weight:750;color:#e4c77d;line-height:1.3}.route207 h1{margin:1px 0 0;font-size:clamp(17px,2.3vh,23px);letter-spacing:.035em;line-height:1.22;font-family:Georgia,"Noto Serif KR",serif}#wave{font-size:12px;font-weight:700;color:#ece5c9;white-space:nowrap;border-left:1px solid #f1e4a63b;padding-left:14px}
+#arenaMenu{position:relative;pointer-events:auto}#arenaMenu summary{display:grid;place-items:center;align-content:center;gap:4px;list-style:none;padding:5px 11px;border-radius:9px;color:#fff2c9;font-size:11px;font-weight:700;min-height:46px;min-width:49px}#arenaMenu summary::-webkit-details-marker{display:none}#arenaMenu summary i{position:relative;width:15px;height:2px;display:block;background:#ebd49a;box-shadow:0 -4px 0 #ebd49a,0 4px 0 #ebd49a;margin:4px}#arenaMenu[open] summary{border-color:#f6db87}
+#menuPanel{position:absolute;right:0;top:calc(100% + 6px);width:180px;padding:7px;border-radius:11px;display:grid;gap:2px;background:#19322bf9}#arenaMenu:not([open]) #menuPanel{display:none}#menuPanel a,#menuPanel button{display:flex;align-items:center;min-height:44px;background:transparent;border:0;text-decoration:none;text-align:left;padding:6px 11px;border-radius:6px;font-size:14px}#menuPanel button:hover,#menuPanel a:hover{background:#335448}#samsonSfx[hidden],#skills button[hidden]{display:none!important}
+#status{position:relative;display:flex;align-items:center;gap:18px;padding:8px 8px 8px 13px;min-height:52px;max-width:430px;border-radius:11px 6px 11px 6px}#msg{font-weight:750;line-height:1.35;font-size:clamp(13px,1.75vh,17px);max-width:230px}#heroSelect{pointer-events:auto;flex-shrink:0;background:#4b5841;border:1px solid #d6c3898a;border-radius:8px;min-height:44px;padding:0 11px;color:#fff1bf;font-size:12px;font-weight:700}#heroSelect:disabled{opacity:.5}
+#skills{position:fixed;right:max(var(--margin),env(safe-area-inset-right));top:50%;transform:translateY(-45%);display:grid;gap:6px;pointer-events:auto}
+#skills button{position:relative;width:85px;min-height:65px;font-size:13px;line-height:1.25;font-weight:760;padding:5px 5px 6px;border-radius:9px;overflow:hidden;border-left:3px solid var(--c);background:linear-gradient(120deg,#34473afa,#192d28f7)}#skills button::after{position:absolute;content:"";left:0;top:0;bottom:0;width:15%;background:linear-gradient(90deg,var(--c),transparent);opacity:.32;pointer-events:none}#skills button:enabled:hover{background:linear-gradient(145deg,#496349,#203d30);border-color:#f3d992}#skills button:enabled:active{transform:scale(.97)}#skills button:disabled{filter:saturate(.55);opacity:.73}
+#skills svg{width:29px;height:29px;display:block;margin:0 auto 3px;fill:none;stroke:#fff1bf;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#skills sub{display:block;color:#e5d5a8;font-size:10px;font-weight:600;margin-top:2px;line-height:1.05}#skills span{position:relative;z-index:1}
+.hp{position:absolute;top:0;left:0;width:82px;height:31px;padding:0 4px 6px;border:0;box-shadow:none;background:transparent;color:#fff9eb;text-align:center;text-shadow:0 1px 2px #1b251a,0 0 4px #1b251a;line-height:1.1;font:700 11px/1.15 system-ui,sans-serif;white-space:nowrap;will-change:transform}.hp.hostile{pointer-events:auto}.hp.hostile:before{content:"";position:absolute;inset:-5px -1px -8px}.hp span{display:inline-block;border-radius:4px;background:#172c25c2;padding:1px 4px}.hp i{display:block;height:6px;border:1px solid #d8ce8d;border-radius:5px;background:#27342a;margin:1px 0 0;overflow:hidden}.hp em{display:block;height:100%;background:linear-gradient(90deg,#e66c58,#f7a16f);transition:width .19s}.hp.friendly em{background:linear-gradient(90deg,#50bf58,#ace347)}.hp.selected i{border-color:#ffe898;box-shadow:0 0 0 1px #694c25}.hp.selected:after{content:"";position:absolute;bottom:-1px;left:calc(50% - 3px);width:6px;height:6px;background:#ffe38c;border:1px solid #7e682b;transform:rotate(45deg)}.hp[hidden]{display:none}.hp b{display:block;pointer-events:none;position:absolute;right:5px;top:calc(100% + 2px);font-size:23px;color:#fff0b3}.hp .venom{position:absolute;right:1px;bottom:calc(100% - 1px);border:1px solid #a5d479;background:#243e24;border-radius:4px;color:#dcf489;letter-spacing:0;font-size:10px;padding:1px 4px}.hp .venom[hidden]{display:none}.hp .poison-hit{color:#c9ff78}
+#veil{z-index:8;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 45%,#32644aeb,#102921f7)}#veil[hidden]{display:none}#veil .result207{padding:24px;max-width:min(94vw,440px);border-radius:15px}#veil h1{font:700 clamp(19px,5vw,29px)/1.35 Georgia,serif;margin:9px 0 17px}#veil button,#veil a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:8px;font-weight:bold;font-size:13px;margin:2px;text-decoration:none}#veil button{background:#eacd86;color:#23362a;border:1px solid #f1deab}#veil button[hidden]{display:none}#veil a{border:1px solid #b8b59980;color:#ece2bd}
+@media(max-width:599px){#hud{--margin:11px}header{gap:5px}.plate207{padding:6px 10px 7px 11px;gap:9px}.route207 h1{font-size:17px}#wave{font-size:11px;padding-left:9px}footer{display:grid;gap:5px}#status{width:100%;max-width:none;min-height:44px;padding:1px 3px 1px 11px;justify-content:space-between;border-radius:8px}#status .eyebrow207{display:none}#heroSelect{min-height:44px;border:0;background:transparent;padding:0 9px}#skills{position:static;transform:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#skills.samson{grid-template-columns:repeat(3,minmax(0,1fr))}#skills button{min-width:0;width:100%;min-height:65px;font-size:12px;padding:5px 1px}#skills svg{width:25px;height:25px}.hp{width:68px;height:30px;font-size:10px}.hp b{font-size:21px}#arenaMenu summary{min-width:44px}}
+@media(min-width:600px) and (max-height:469px){#hud{--margin:9px}.plate207{padding:4px 10px;gap:10px}.route207 h1{font-size:16px}.route207 small{font-size:9px}#wave{font-size:11px}#status{min-height:45px;padding:0 3px 0 9px;gap:8px}#status .eyebrow207{display:none}#msg{font-size:12px}#skills{gap:4px;transform:translateY(-41%)}#skills button{width:68px;min-height:49px;padding:3px;font-size:11px}#skills svg{width:20px;height:20px;margin-bottom:1px}#skills sub{font-size:9px}.hp{width:69px;font-size:10px}#menuPanel{width:153px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important}.hp em{transition:none}}
+
+
+/* Team mode adds a second real ally; retain solo dialogue/HUD proportions. */
+#modeActions210{display:flex;align-items:flex-start;gap:5px}
+#teamEntry210{pointer-events:auto;display:grid;place-items:center;min-height:46px;padding:0 11px;text-decoration:none;font-size:12px;font-weight:750;color:#e4f0c7;border-radius:8px;border:1px solid #b4c6978a;background:linear-gradient(145deg,#385641f5,#1e392df5)}
+#teamEntry210:focus-visible{outline:3px solid #fff3aa}
+#menuPanel #teamExit210,#teamTurn210{display:none}
+.team210 #teamEntry210,.team210 #heroSelect,.team210 #status .eyebrow207{display:none}
+.team210 #menuPanel #teamExit210{display:flex}
+.team210 #teamTurn210{display:block;font-size:11px;line-height:1.25;color:#c5eda5;font-weight:740;letter-spacing:.025em;margin-bottom:3px}
+.team210 #status{border-left:3px solid #a2cd76;min-width:175px;max-width:min(420px,65vw)}
+.team210 .hp{width:80px;height:29px}
+.team210 .hp.friendly i{border-color:#b5cb89;background:#233e2d}
+.team210 .hp.friendly.teamActive span{background:#21462e;color:#fdffe6;box-shadow:0 0 0 1px #afdf89}
+.team210 .hp.friendly.teamActive span:before{content:"▶";font-size:.72em;vertical-align:1px;color:#c2ff88;margin-right:3px}
+.team210 .hp.friendly.teamDown{opacity:.6;filter:saturate(.22)}
+@media(max-width:599px){#teamEntry210{min-height:44px;padding:0 7px;font-size:11px}.team210 #status{max-width:none;padding:5px 10px}.team210 .hp{width:66px;height:27px}.team210 #teamTurn210{font-size:10px;margin:0 0 1px}}
+@media(max-width:340px){.team210 .hp{width:61px}#modeActions210{gap:3px}#teamEntry210{padding:0 5px}}
+@media(min-width:600px) and (max-height:469px){.team210 .hp{width:68px}.team210 #status{min-width:157px}.team210 #teamTurn210{font-size:9px;margin:0 0 1px}}
+
+/* Two actual party members, read-only status in the existing footer. No control
+   duplicates: field HP remains independently visible and skills keep their space. */
+#partyCards211{display:none}.team210 #partyCards211{display:flex;gap:4px;align-items:center;flex:none;pointer-events:none}
+.team210 #status{gap:9px;max-width:none}
+.partyCard211{position:relative;display:grid;align-content:end;width:44px;height:47px;isolation:isolate;overflow:hidden;border:1px solid #9b9074;border-radius:5px;background:#26382d;color:#f9f5d9;text-align:center;box-shadow:0 2px 5px #11231955}
+.partyCard211::before{content:"";position:absolute;inset:0;z-index:-2;background-repeat:no-repeat}
+.team210 .partyCard211:first-child::before{background-image:url(moses139.webp);background-size:550% auto;background-position:12% 24%}
+.team210 .partyCard211:last-child::before{background-image:url(legendsB69.webp);background-size:400% auto;background-position:32% 60%}
+.partyCard211::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 47%,#16271dd9 83%)}
+.partyCard211 strong{font-size:9px;line-height:12px;text-shadow:0 1px 2px #111}.partyCard211 .life211{height:4px;background:#283329;margin:0 3px 2px;box-shadow:0 0 0 1px #ada47a77}.partyCard211 .life211 i{display:block;height:100%;background:#a8e063;transform-origin:left center}.partyCard211.acting211{border-color:#f4d477;box-shadow:0 0 0 1px #efd173}.partyCard211.acting211 strong{color:#ffe494}.partyCard211.down211{filter:grayscale(1);opacity:.65}
+@media(max-width:599px){.team210 #status{display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:3px 7px;min-height:44px}.team210 #partyCards211{gap:3px}.partyCard211{width:32px;height:36px}.partyCard211 strong{font-size:8px;line-height:9px}.partyCard211 .life211{height:3px}}
+@media(min-width:600px) and (max-height:469px){.team210 #status{padding:3px 7px;gap:7px}.partyCard211{width:32px;height:36px}}
+
+/* David is an opt-in third real member; his third status portrait is only
+   created after the 3-person route loads. Two-person and solo HUD stay intact. */
+#menuPanel #switchDuo212,.team212 #menuPanel #teamEntry212{display:none}
+.team212 #menuPanel #switchDuo212{display:flex}
+.team212 #partyCards211 .partyCard211:nth-child(2)::before{background-image:url(legendsB69.webp);background-size:400% auto;background-position:32% 60%}
+.team212 #partyCards211 .partyCard211[data-member=david]::before{background-image:var(--david-art212,url(legendsA69.webp));background-color:#334638;background-position:50% 50%;background-size:cover}
+@media(max-width:599px){.team212 #skills.david212{grid-template-columns:repeat(3,minmax(0,1fr))}.team212 #status{gap:7px}.team212 #partyCards211{gap:3px}.team212 #msg{min-width:0;overflow-wrap:break-word;line-height:1.2}}
+@media(max-width:340px){.team212 .partyCard211{width:29px}.team212 #status{padding-left:5px;padding-right:5px}.team212 #msg{font-size:12px}}
+
+#menuPanel #switchTrio213,.team213 #menuPanel #teamEntry213{display:none}.team213 #menuPanel #switchTrio213{display:flex}
+.team213 #partyCards211 .partyCard211[data-member=joshua]::before{background-image:var(--joshua-art213);background-color:#354438;background-position:center;background-size:cover}
+@media(max-width:599px){.team213 #skills.joshua213{grid-template-columns:repeat(3,minmax(0,1fr))}.team213 #status{gap:6px}.team213 #teamTurn210{letter-spacing:0}}
+@media(max-width:340px){.team213 .partyCard211{width:27px}.team213 .partyCard211[data-member=joshua] strong{font-size:7px;letter-spacing:-.32px}}
+/* Five-ally mode only; four/three/duo keep their concrete controls and layouts. */
+.team214 #menuPanel #teamEntry214,.team214 #menuPanel #switchTrio213,.team214 #menuPanel #switchDuo212{display:none}#menuPanel #switchQuartet214{display:none}.team214 #menuPanel #switchQuartet214{display:flex}
+.team214 #partyCards211 .partyCard211[data-member=aaron]::before{background-image:var(--aaron-art214);background-color:#554332;background-position:center;background-size:cover}
+@media(max-width:599px){.team214 #skills.aaron214{grid-template-columns:repeat(3,minmax(0,1fr))}.team214 #partyCards211{gap:2px}.team214 .partyCard211{width:28px}.team214 #status{gap:5px}}
+@media(max-width:340px){.team214 .partyCard211{width:24px}.team214 .partyCard211 strong{font-size:7px}.team214 #status{padding-left:4px;padding-right:4px}.team214 #teamTurn210{font-size:9px}}
+/* Aaron's no-modal, ally-only target picker. Five discrete 44px touch targets while choosing. */
+.team214 #partyCards211 .partyCard211[role=button]{pointer-events:auto;min-width:44px;min-height:44px;cursor:pointer;touch-action:manipulation}
+.team214 #partyCards211 .partyCard211[role=button][aria-disabled=true]{cursor:default}
+.team214 .partyCard211[role=button]:focus-visible{outline:2px solid #ffe8a5;outline-offset:2px}
+.team214 .partyCard211.wardAim214,.team214 .hp.friendly.wardAim214 span{border-color:#afffb3;box-shadow:inset 0 0 0 1px #c3ffc0,0 0 0 2px #337d5c}
+.team214 .partyCard211.wardAim214 strong{background:#20573d;color:#e3ffdc}
+.team214 .hp.friendly.warded214 i{outline:1px solid #80d7eb;outline-offset:1px}
+.team214 .partyCard211.warded214 strong::before{content:"";position:absolute;right:2px;top:2px;width:7px;height:8px;background:#a8eaf5;clip-path:polygon(50% 0,100% 20%,90% 70%,50% 100%,10% 70%,0 20%)}
+.team214 .hp b.heal214{color:#bbffac;text-shadow:0 1px 2px #063124,0 0 4px #154c30}
+/* Aaron's longest titles need two normal text lines on the desktop rail.
+   The box grows with its contents; cooldown suffixes never leak beyond it. */
+.team214 #skills.aaron214 button{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;row-gap:2px;min-height:77px;padding:4px 3px}
+.team214 #skills.aaron214 svg{width:23px;height:23px;margin:0}
+.team214 #skills.aaron214 span,.team214 #skills.aaron214 sub{display:block;width:100%;min-width:0;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center;margin:0;line-height:1.12}
+.team214 #skills.aaron214 span{font-size:12px}.team214 #skills.aaron214 sub{font-size:9px}
+@media(max-width:599px){.team214 #skills.aaron214 button{min-height:65px;padding:3px 3px;row-gap:1px}.team214 #skills.aaron214 svg{width:21px;height:21px}.team214 #skills.aaron214 span{font-size:11.5px}}
+@media(min-width:600px) and (max-height:469px){.team214 #skills.aaron214 button{min-height:65px;padding:2px 2px;row-gap:1px}.team214 #skills.aaron214 svg{width:18px;height:18px}.team214 #skills.aaron214 span{font-size:10.5px}.team214 #skills.aaron214 sub{font-size:8px}}
+@media(max-width:599px){.team214 #status:has(.partyCard211[role=button]){gap:4px;padding-inline:4px}.team214 #status:has(.partyCard211[role=button]) #msg{font-size:11px;line-height:1.15}.team214 #partyCards211:has([role=button]){gap:1px}.team214 .partyCard211[role=button] strong{font-size:8px}}
+/* Only the 5×6 experiment uses rank markers and the wider hostile label. */
+.team215 #menuPanel #teamEntry215,#menuPanel #return215{display:none}.team215 #menuPanel #return215{display:flex}
+.team215 .hp.hostile{width:89px}.team215 .hp.hostile span{letter-spacing:-.025em}
+.team215 .hp.hostile.rowLocked215{opacity:.88}.team215 .hp.hostile.rowLocked215 i{border-style:dashed;border-color:#c1ad96}.team215 .hp.hostile.rowLocked215 span{background:#303331df;color:#f0e8d8}
+.team215 #wave{font-variant-numeric:tabular-nums}
+@media(max-width:599px){.team215 .hp.hostile{width:72px;font-size:9.5px}.team215 .hp.hostile span{padding-inline:2px}.team215 .plate207{max-width:calc(100% - 54px);gap:7px}.team215 #wave{white-space:normal;word-break:keep-all;font-size:10px;line-height:1.18;padding-left:7px}.team215 .route207{flex-shrink:0}}
+@media(max-width:340px){.team215 .hp.hostile{width:67px;font-size:9px}}
+@media(min-width:600px) and (max-height:469px){.team215 .hp.hostile{width:77px;font-size:10px}}
+#menuPanel #playEntry216,#menuPanel #manualEntry216{display:none}.team215:not(.team216) #menuPanel #playEntry216,.team216 #menuPanel #manualEntry216{display:flex}
+/* Opt-in v216: two 44px commands stay outside the ground/nameplate area. */
+#playback216{display:flex;align-items:center;gap:3px;pointer-events:auto}
+#playback216 button{min-width:44px;min-height:44px;padding:2px 5px;border:1px solid #c9bb8e8c;border-radius:8px;background:#16352af7;color:#f4ebce;font-weight:750;font-size:12px}
+#playback216 button[aria-pressed=true]{border-color:#c4ea90;background:#486438;color:#f1ffdc}
+.team216 .plate207{flex:1 1 auto;min-width:0;max-width:max-content}
+.team216 #modeActions210{flex:0 0 auto}
+.team216 #menuPanel{max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain}
+.team216 #arenaMenu.paused216 summary{outline:2px solid #f0cb78}
+@media(max-width:599px){.team216 .plate207{max-width:none;gap:4px;padding-inline:5px}.team216 #wave{min-width:0;padding-left:5px}.team216 .route207{flex-shrink:0}.team216 #arenaMenu summary{min-width:44px}.team216 #modeActions210{gap:3px}}
+#menuPanel #rosterEntry218,#menuPanel #rosterReturn218{display:none}
+.team215:not(.team218) #menuPanel #rosterEntry218,.team218 #menuPanel #rosterReturn218{display:flex}
+.team218 #menuPanel #manualEntry216{display:none}
+.team218 .hp.hostile[data-foe-role218="bramble"] span{border-color:#a68151}
+.team218 .hp.hostile[data-foe-role218="vine"] span{border-color:#849b55}
+.team218 .hp.hostile[data-foe-role218="venom"] span{border-color:#a0b766;background:#333245e8}
+.team218 .hp.friendly .venom{color:#ecffc3;background:#314621ee;border:1px solid #8faa55;letter-spacing:0}
+/* 5v6 tactical HUD, opt-in roster only. Presentation; do not reframe the stage. */
+.team219 #hud{--hud-ink:#f8f4df;--hud-dim:#ced6ba;--hud-gold:#f4d58a;--hud-line:#a59a71;--hud-deep:#172f28;--hud-edge: max(var(--margin),env(safe-area-inset-right))}
+.team219 #hud header{align-items:flex-start}
+.team219 .plate207{min-height:46px;max-width:fit-content;padding:5px 11px 5px 12px;gap:12px;border-left-width:3px}
+.team219 .route207 h1{font-size:20px;line-height:1.15;white-space:nowrap}
+.team219 #wave,.team219 #status>#heroSelect,.team219 #status>div:not([id]){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;padding:0!important;margin:-1px!important;border:0!important;pointer-events:none}
+.team219 #waveSteps219{display:grid;gap:2px;min-width:0;border-left:1px solid #e4d9a13d;padding-left:10px;align-content:center}
+.team219 .wavePips219{display:flex;align-items:center;gap:4px}
+.team219 .waveDot219{display:grid;place-items:center;min-width:18px;height:14px;padding:0 2px;border-radius:4px;border:1px solid #bbc8a181;color:#c1c9ba;font:700 9px/1 system-ui,sans-serif}
+.team219 .waveDot219[data-state=done]{background:#52674a;color:#e2eecf;border-color:#89ad77}
+.team219 .waveDot219[data-state=now]{background:#f1d291;color:#243b2e;border-color:#fff3bf;box-shadow:0 0 0 1px #7d6c46}
+.team219 .waveCopy219{font:700 11px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#f2ecd2;white-space:nowrap}
+.team219 #turnQueue219{box-sizing:border-box;position:absolute;top:max(var(--margin),env(safe-area-inset-top));right:calc(var(--hud-edge) + 168px);z-index:4;pointer-events:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 7px;border-radius:7px;border:1px solid #c5b68080;background:linear-gradient(145deg,#213e31f4,#173127ed);color:var(--hud-ink)}
+.team219 .queueTitle219{font-size:10px;font-weight:750;line-height:1.15;color:#dbd1aa;white-space:nowrap}
+.team219 #turnQueue219 ol{display:flex;gap:4px;align-items:center;margin:0;padding:0;list-style:none}
+.team219 .turn219{display:grid;grid-template-columns:auto auto;align-items:baseline;gap:1px 3px;min-width:0;padding:2px 6px;border-left:1px solid #c2c79d55}
+.team219 .turn219 small{grid-column:1/-1;font-size:9px;font-weight:750;line-height:1.05;white-space:nowrap;color:#c2cdb7}
+.team219 .turn219 b{min-width:0;font-size:12px;font-weight:750;line-height:1.17;white-space:nowrap}
+.team219 .turn219 em{font:700 10px/1 system-ui,sans-serif;color:#e7d0a9;white-space:nowrap}
+.team219 .turn219[data-now=true]{background:#6476514c;border-left:2px solid #f1d58f;border-radius:3px}
+.team219 .turn219[data-now=true] b,.team219 .turn219[data-now=true] small{color:#ffe5a0}
+.team219 .turn219[data-side=foe] b{color:#ffc4ab}
+.team219 #playback216 button,.team219 #arenaMenu summary{min-width:44px;min-height:44px}
+.team219 #playback216 button[aria-pressed=true]{background:#4b6439;border-color:#c6e393;color:#fffde7}
+.team219 #status{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-width:0;max-width:calc(100vw - 2 * var(--margin));padding:5px 8px 5px 6px;border-left-color:#9eb976}
+.team219 #partyCards211{order:0;gap:3px;align-self:center}
+.team219 #partyCards211 .partyCard211{box-sizing:border-box;min-width:44px;width:44px;min-height:44px;height:47px;border-radius:5px}
+.team219 #partyCards211 .partyCard211.acting211{border-color:#f5d795;box-shadow:0 0 0 1px #ebc773}
+.team219 #partyCards211 .partyCard211.canAim214:focus-visible{outline:2px solid #fff7bd;outline-offset:1px}
+.team219 #partyCards211 .wardAim214{border-color:#9ffbb4;box-shadow:inset 0 0 0 1px #d2ffd1,0 0 0 1px #82ce8e}
+.team219 .partyFlag219{position:absolute;left:1px;top:1px;max-width:calc(100% - 2px);padding:1px 2px;border-radius:3px;background:#1c3028ef;color:#eaf6d9;font:800 9px/1.05 system-ui,sans-serif;letter-spacing:-.045em;white-space:normal}
+.team219 .partyFlag219:empty,.team219 .skillState219:empty,.team219 #guard219:empty{display:none!important}
+.team219 .down211 .partyFlag219{background:#373c3cf2;color:#fff6ec}
+.team219 .warded214 .partyFlag219{color:#c1f5fc}
+.team219 #hudMeta219{order:1;min-width:0;max-width:240px;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:2px;color:var(--hud-ink);line-height:1.15}
+.team219 #actor219{font-size:15px;color:#ffe4a1}
+.team219 #command219{font-size:12px;font-weight:650;word-break:keep-all;overflow-wrap:anywhere}
+.team219 #guard219{font-size:10px;font-weight:650;color:#bde9f4;word-break:keep-all}
+.team219 #skills button{display:grid;place-items:center;align-content:center;grid-template-columns:minmax(0,1fr);gap:2px;min-width:44px;min-height:65px;padding:4px 3px}
+.team219 #skills button>svg{width:23px;height:23px;margin:0}
+.team219 #skills button>span:not(.skillState219),.team219 #skills button>sub{width:100%;margin:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.13}
+.team219 #skills button.casting219{opacity:1;filter:none;border-color:#f3d489;box-shadow:inset 0 0 0 1px #e9ca80;background:linear-gradient(120deg,#526043,#25392e)}
+.team219 #skills .skillState219{display:block;width:auto;max-width:100%;font:750 9px/1.05 system-ui,sans-serif;color:#f3ddb0}
+.team219 #skills .skillState219[hidden],.team219 #guard219[hidden],.team219 .partyFlag219[hidden],.team219 #turnQueue219[hidden]{display:none!important}
+.team219 #skills button.casting219 .skillState219{color:#fff2b3}
+.team219 .hp.hostile:enabled{touch-action:manipulation}
+.team219 .hp.hostile:enabled:before{inset:auto 0 50%;height:44px;transform:translateY(50%)}
+.team219 .hp.hostile:focus-visible{outline:2px solid #fff4a2;outline-offset:1px}
+@media(max-width:699px){
+ .team219 #hud{--margin:9px}
+ .team219 .plate207{min-height:44px;gap:5px;padding:3px 6px;border-radius:6px 10px 8px 5px}
+ .team219 .route207 small{font-size:8px;letter-spacing:0}
+ .team219 .route207 h1{font-size:15px}
+ .team219 #waveSteps219{padding-left:5px;gap:2px}
+ .team219 .waveCopy219{font-size:9px}
+ .team219 .wavePips219{gap:2px}
+ .team219 .waveDot219{min-width:14px;height:11px;font-size:8px;border-radius:3px}
+ .team219 #playback216,.team219 #modeActions210{gap:2px}
+}
+@media(max-width:599px){
+ .team219 #turnQueue219{left:max(var(--margin),env(safe-area-inset-left));right:auto;top:calc(max(var(--margin),env(safe-area-inset-top)) + 48px);min-height:23px;padding:2px 4px;gap:0;border-radius:5px}
+ .team219 .queueTitle219{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ .team219 #turnQueue219 ol{gap:1px}
+ .team219 .turn219{display:flex;align-items:center;gap:3px;padding:2px 5px}
+ .team219 .turn219 small{font-size:9px}
+ .team219 .turn219 b{font-size:11px}
+ .team219 .turn219 em{font-size:9px}
+ .team219 footer{gap:4px}
+ .team219 #status{gap:5px;padding:3px 5px;min-height:52px;max-width:none;width:100%}
+ .team219 #partyCards211{gap:2px}
+ .team219 #partyCards211 .partyCard211{width:44px;height:44px}
+ .team219 #partyCards211 .partyCard211 strong{font-size:8.5px;line-height:10px}
+ .team219 #hudMeta219{flex:1;max-width:none;gap:1px}
+ .team219 #actor219{font-size:12px}
+ .team219 #command219{font-size:10px;line-height:1.18}
+ .team219 #guard219{font-size:9px;line-height:1.1}
+ .team219 #skills{gap:4px}
+ .team219 #skills button{min-height:65px;padding:3px 2px;gap:1px}
+ .team219 #skills button>svg{width:20px;height:20px}
+ .team219 #skills button>span:not(.skillState219){font-size:11.5px}
+ .team219 #skills button>sub{font-size:9px}
+}
+@media(max-width:359px){
+ .team219 .route207 h1{font-size:14px}
+ .team219 #playback216 button{padding-inline:3px;font-size:11px}
+ .team219 #status{padding-inline:3px;gap:3px}
+ .team219 #partyCards211{gap:1px}
+ .team219 #command219{font-size:9.5px}
+}
+@media(min-width:600px) and (max-height:469px){
+ .team219 .plate207{min-height:44px}
+ .team219 #turnQueue219{right:calc(var(--hud-edge) + 153px);min-height:40px;gap:1px;padding:2px 4px}
+ .team219 .queueTitle219{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .team219 .turn219{padding:2px 4px}
+ .team219 .turn219 small{font-size:8px}
+ .team219 .turn219 b{font-size:10px}
+ .team219 #partyCards211{gap:2px}
+ .team219 #partyCards211 .partyCard211{width:44px;height:44px}
+ .team219 #status{padding:2px 5px;min-height:46px;max-width:calc(100vw - 98px)}
+ .team219 #hudMeta219{max-width:195px}
+ .team219 #actor219{font-size:12px}
+ .team219 #command219{font-size:10px}
+ .team219 #guard219{font-size:9px}
+ .team219 #skills button{min-height:49px;padding:3px 2px;gap:1px}
+ .team219 #skills button>svg{width:17px;height:17px}
+ .team219 #skills span:not(.skillState219){font-size:10.5px}
+ .team219 #skills button>sub{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.team219 .turn219,.team219 .waveDot219,.team219 #skills button,.team219 #partyCards211 .partyCard211{transition:none}}
+/* Oxidized bronze panels distinguish tactical chrome from the living Eden
+   palette. The existing green/rose HP bars retain their ally/foe meanings. */
+.team219 .plate207,.team219 #status,.team219 #turnQueue219{
+ background:linear-gradient(142deg,#443b2df5,#302a22f4 59%,#242922f3);
+ border-color:#ab936e;box-shadow:inset 0 1px 0 #f0ce8c36,0 2px 7px #17221b55
+}
+.team219 .plate207{border-left-color:#dfb97e}
+.team219 #status{border-left-color:#ae9566}
+.team219 #turnQueue219{border-color:#9d896677}
+.team219 #skills button{
+ background:linear-gradient(134deg,#443d2eef,#332e25f5 58%,#22271ff5);
+ border-color:#998662;border-left-color:var(--c)
+}
+.team219 #skills button:enabled:hover{border-color:#e5bd7e;background:linear-gradient(129deg,#5a4b35,#343126)}
+.team219 #skills button.casting219{border-color:#edc782;background:linear-gradient(128deg,#5c5039,#363a2b)}
+.team219 #playback216 button,.team219 #arenaMenu summary{background:linear-gradient(142deg,#453e31fa,#2a2b24f8);border-color:#9b8a66}
+.team219 #playback216 button[aria-pressed=true]{background:#4b603b;border-color:#b5d388}
+.team219 .turn219[data-now=true]{background:#8c704038;border-left-color:#d9af73}
+.team219 #focus219{font-size:11px;line-height:1.15;font-weight:680;word-break:keep-all;overflow-wrap:anywhere;color:#eee5c6}
+.team219 #focus219:empty,.team219 #focus219[hidden]{display:none!important}
+.team219 .partyFlag219[data-kind=toxin]{background:#3a2941f2;color:#f8d9fc}
+.team219 .partyFlag219[data-kind=ward]{background:#163c45f0;color:#c0eff5}
+.team219 .partyFlag219[data-kind=both]{background:linear-gradient(100deg,#29434a,#463046);color:#fcf2e5}
+.team219 .partyFlag219[data-kind=ko]{background:#292c2cf2;color:#eee9e2}
+@media(max-width:599px){.team219 #focus219{font-size:10px;line-height:1.12}}
+@media(min-width:600px) and (max-height:469px){.team219 #focus219{font-size:9px}}
+
+.team219 .sr219{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+.team219 .turn219[hidden],.team219 .turn219 em[hidden]{display:none!important}
+.team219 #focus219{color:#eee1bf;font:600 11px/1.15 system-ui,sans-serif;overflow-wrap:anywhere}.team219 #focus219[hidden]{display:none!important}@media(max-width:699px){.team219 #focus219{font-size:9px;line-height:1.12}}
+.team221.joshuaSky221 #bars{visibility:hidden;pointer-events:none}.team215:not(.team216) #menuPanel{max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain}#menuPanel #joshuaEntry220,#menuPanel #joshuaBack220,#menuPanel #joshuaEntry221{display:none}.team215:not(.team221) #menuPanel #joshuaEntry221,.team221 #menuPanel #joshuaEntry220{display:flex}.team215:not(.team220) #menuPanel #joshuaEntry220,.team220 #menuPanel #joshuaBack220{display:flex}
+/* Single current campaign. A label, not a second restart button. */
+#currentMode222{grid-row:1;margin:0 4px 3px;padding:6px 5px 9px;border-bottom:1px solid #bc9b654d;text-align:left;line-height:1.2}
+#currentMode222 small,#currentMode222 strong{display:block}
+#currentMode222 small{color:#c8b48e;font-size:10px}
+#currentMode222 strong{margin-top:3px;font-size:14px;color:#ffefcb;white-space:nowrap}
+
+#menuPanel #bossEntry224{border-top:1px solid #866b4770;color:#ffe0a1}
+.bossPanel224[hidden]{display:none!important}
+.bossPanel224{position:relative;display:grid;align-content:center;gap:2px;pointer-events:auto;border:0;background:none;color:#fff0d9;text-align:left;font:inherit;min-height:44px;min-width:0;padding:3px 7px;width:clamp(177px,28vw,330px);cursor:pointer}
+.bossPanel224:disabled{opacity:1;cursor:default}.bossPanel224:focus-visible{outline:2px solid #ffe791}
+.bossTop224{display:flex;align-items:center;gap:6px}.bossName224{font-size:14px;letter-spacing:-.03em}.bossPhase224{color:#f6bf71;font-size:10px;white-space:nowrap}.bossHp224{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;color:#f0d8cd;white-space:nowrap}
+.bossMeter224{height:5px;border-radius:4px;background:#3a1c22;overflow:hidden;box-shadow:inset 0 1px 1px #0008}.bossFill224{display:block;height:100%;background:linear-gradient(90deg,#b56c37,#e6a95f);transition:width .12s}
+.bossPanel224[data-phase="2"] .bossFill224{background:linear-gradient(90deg,#8f2b38,#e2655a)}.bossPanel224[data-phase="2"] .bossPhase224{color:#ffb3a0}
+.bossIntent224{font-size:11px;color:#ffdfa2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bossFloat224{position:absolute;opacity:0;right:5px;bottom:0;font-size:15px;color:#ffd6a2;pointer-events:none}
+.bossWave224.team219 .plate207>.route207,.bossWave224.team219 .plate207>#waveSteps219{display:none}.bossWave224.team219 .plate207{padding:0 4px;border-color:#ae8054b3}
+@media(max-width:599px){.bossPanel224{width:clamp(144px,45vw,210px);padding:2px 4px}.bossPanel224 .bossName224{font-size:12px}.bossTop224{gap:3px}.bossIntent224{font-size:10px}.bossHp224,.bossPhase224{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.bossFill224{transition:none}}
+</style></head><body><main><canvas></canvas><div id="hud"><div id="bars"></div><header><div class="plate207"><div class="route207"><small>에덴동산　1-1</small><h1>동산 입구</h1></div><span id="wave">전투 준비</span></div><div id="modeActions210"><details id="arenaMenu"><summary aria-label="전투 메뉴"><i aria-hidden="true"></i>메뉴</summary><nav id="menuPanel" aria-label="전투 설정"><p id="currentMode222"><small>현재 전투</small><strong>5인 대 6 · 3웨이브</strong></p><button id="camera">시점 전환</button><button hidden id="samsonSfx" aria-pressed="true">효과음 켬</button><button id="reset">재시작</button><a id="bossEntry224" href="?stage=1-10">에덴 1-10 · 보스 도전</a><a href="/">게임으로 나가기</a></nav></details></div></header>
+<footer><div id="status"><div id="partyCards211" role="group" aria-label="아군 상태"><div class="partyCard211" role="img"><strong>모세</strong><div class="life211"><i></i></div></div><div class="partyCard211" role="img"><strong>삼손</strong><div class="life211"><i></i></div></div></div><div><small class="eyebrow207">현재 행동</small><small id="teamTurn210" aria-live="polite">모세 · 삼손 동행</small><div id="msg" aria-live="polite">전투 준비 중</div></div></div>
+<div id="skills"><button style="--c:#327b6a"><svg viewBox="0 0 48 48"><path d="M4 19H30C45 18 37 1 29 10M9 26H36Q45 25 43 18M4 33H24C36 34 28 46 22 40"/></svg><span>돌풍</span><sub>단일 14</sub></button><button style="--c:#186693"><svg viewBox="0 0 48 48"><path d="M3 37Q10 35 10 20Q11 6 21 11Q14 14 20 24L22 37M45 37Q38 35 38 20Q37 6 27 11Q34 14 28 24L26 37M24 3V16"/></svg><span>홍해</span><sub>광역 20</sub></button><button style="--c:#995021"><svg viewBox="0 0 48 48"><path d="M28 3L9 27H22L18 45L40 18H26ZM7 10L12 13M41 34L36 31"/></svg><span>우박</span><sub>전열 30</sub></button><button style="--c:#65792e"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 37h20c7 0 7-9 0-9H17c-8 0-8-10 0-10h17l6-5-6-4h-8"/><path d="M38 13h6m-2 0 2-2m-2 2 2 2M34 12h.1"/></svg><span>뱀</span><sub>18 · 독 3턴</sub></button></div></footer></div>
+<div id="veil"><div class="result207"><small class="eyebrow207">THE CALLING　/　에덴 3D 시범 전투</small><h1 id="title">동산 입구로 이동 중…</h1><button hidden id="again">다시 전투</button><a href="/">기존 게임으로</a></div></div></main>
+<script type="module" src="eden184.js?v=230"></script></body></html>

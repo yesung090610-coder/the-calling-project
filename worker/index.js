@@ -25,14 +25,73 @@ function bgmMedia(request,base64){
  for(let i=0;i<body.length;i++)body[i]=chars.charCodeAt(offset+i)
  return new Response(body,{status,headers})
 }
+// Only previously published, exact allowlisted assets can be read or seeded.
+// No user input can specify an R2 key or upload arbitrary bytes. Save APIs
+// and database bindings are independent and remain unchanged.
+function assetRange(request,meta){
+ const h=new Headers({'content-type':meta.type,'cache-control':'private,max-age=604800','x-content-type-options':'nosniff'})
+ if(meta.range)h.set('accept-ranges','bytes')
+ if(!['GET','HEAD'].includes(request.method)){h.set('allow','GET, HEAD');return {status:405,headers:h}}
+ let first=0,last=meta.size-1,status=200
+ const range=meta.range&&request.method==='GET'&&request.headers.get('range')
+ if(range){
+  const m=/^bytes=(\d*)-(\d*)$/i.exec(range)
+  if(m&&(m[1]||m[2])){
+   if(m[1]){first=Number(m[1]);if(m[2])last=Math.min(last,Number(m[2]))}
+   else first=Math.max(0,meta.size-Number(m[2]))
+   if(first>last||first>=meta.size){h.set('content-range','bytes */'+meta.size);return {status:416,headers:h}}
+   status=206;h.set('content-range','bytes '+first+'-'+last+'/'+meta.size)
+  }
+ }
+ h.set('content-length',String(last-first+1))
+ return {status,headers:h,first,last}
+}
+function embeddedBytes(base64){
+ const chars=atob(base64),bytes=new Uint8Array(chars.length)
+ for(let i=0;i<chars.length;i++)bytes[i]=chars.charCodeAt(i)
+ return bytes
+}
+function matchesMedia(o,meta){return !!o&&o.size===meta.size&&o.customMetadata?.sha256===meta.sha}
+async function streamMedia(request,env,key,meta){
+ const spec=assetRange(request,meta),{status,headers,first,last}=spec
+ if(status===405||status===416)return new Response(null,{status,headers})
+ const present=Object.hasOwn(assets,key)
+ // HEAD probes do not create objects. A GET may seed only pre-existing
+ // embedded bytes into the immutable SHA-keyed slot if not already present.
+ try{
+  const bucket=env?.CALLING_MEDIA
+  if(bucket){
+   const object=request.method==='HEAD'?await bucket.head(meta.object):
+    await bucket.get(meta.object,status===206?{range:{offset:first,length:last-first+1}}:undefined)
+   if(matchesMedia(object,meta)&&(request.method==='HEAD'||object.body)){
+    headers.set('x-calling-asset-store','r2')
+    return new Response(request.method==='HEAD'?null:object.body,{status,headers})
+   }
+   if(!object&&present&&request.method==='GET'){
+    const bytes=embeddedBytes(assets[key])
+    if(bytes.length!==meta.size)throw Error('embedded media length mismatch')
+    await bucket.put(meta.object,bytes,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:meta.type},customMetadata:{sha256:meta.sha}})
+   }
+  }
+ }catch(e){/* migration must never interrupt existing content */}
+ if(present){
+  headers.set('x-calling-asset-store','embedded')
+  if(request.method==='HEAD')return new Response(null,{status,headers})
+  if(meta.range){const res=bgmMedia(request,assets[key]);res.headers.set('x-calling-asset-store','embedded');return res}
+  return new Response(embeddedBytes(assets[key]),{status,headers})
+ }
+ // After cutover, never return an HTML error with a binary content-type.
+ return new Response('Asset temporarily unavailable',{status:503,headers:{'cache-control':'no-store','retry-after':'10','x-content-type-options':'nosniff'}})
+}
 export default {
  async fetch(request,env){
   const url=new URL(request.url)
   if(url.pathname!=='/api/save'){
    const key=url.pathname==='/'?'/index.html':url.pathname
+   if(Object.hasOwn(mediaIndex,key))return streamMedia(request,env,key,mediaIndex[key])
    if(!Object.hasOwn(assets,key))return new Response('Not found',{status:404})
    if(key==='/grace-in-the-ruins100.mp3'||key==='/where-the-giants-fall101.mp3'||key==='/the-calling-theme102.mp3'||key==='/the-valley-and-the-way104.mp3')return bgmMedia(request,assets[key])
-   if(key==='/rockA186.glb'||key==='/rockB186.glb'||key==='/tree185.glb'||key==='/mosesCast143.glb'||key==='/frogRig181.glb'){
+   if(key==='/rockA186.glb'||key==='/rockB186.glb'||key==='/tree185.glb'||key==='/mosesCast143.glb'||key==='/frogRig181.glb'||key==='/samsonRig202.glb'){
     if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{allow:'GET, HEAD'}})
     const b64=assets[key],size=b64.length/4*3-(b64.endsWith('==')?2:b64.endsWith('=')?1:0)
     const headers={'content-type':'model/gltf-binary','content-length':String(size),'cache-control':'private,max-age=604800','x-content-type-options':'nosniff'}

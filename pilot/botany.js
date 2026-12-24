@@ -1,9 +1,40 @@
+import {createBramble194,createQuillFlight194,phase194,ENEMY_CONTACT194} from './enemyMotion194.js'
 import * as T from 'three'
 
 const vec=(...a)=>new T.Vector3(...a),tau=2*Math.PI
 const group=parent=>{const g=new T.Group();parent.add(g);return g}
 const skin=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.72})
 const glow=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+
+// Six-member enemy ranks repeat the two authored plant shapes. Only these five
+// immutable body-part geometries are reusable: roots, child meshes, transforms,
+// counter projectiles, and dynamic lash attributes must remain per instance.
+function attachPart(parent,material,geo){
+ const mesh=new T.Mesh(geo,material)
+ mesh.castShadow=material===skin
+ mesh.receiveShadow=mesh.castShadow
+ parent.add(mesh)
+}
+export function createPlantCache215(){
+ const byType=new Map(),members=new Set();let owner=null,closed=false
+ return {
+  populate(scene,root,flower,parents,build){
+   if(closed||owner&&owner!==scene)throw Error('Plant cache must belong to one live arena')
+   owner=scene;members.add(root)
+   const key=typeof flower==='string'?flower:!!flower,parts=byType.get(key)
+   if(parts){parents.forEach((p,i)=>attachPart(p,i===4?glow:skin,parts[i]));return}
+   byType.set(key,build())
+  },
+  // Never invalidate another living monster. After permanent arena teardown the
+  // owner may detach the roots and dispose the shared buffers once, not per wave.
+  dispose(){
+   if(closed)return true
+   for(const root of members)if(root.parent)return false
+   for(const parts of byType.values())for(const g of parts)g.dispose()
+   members.clear();byType.clear();owner=null;closed=true;return true
+  }
+ }
+}
 
 // Bake the curved parts of each moving section into one indexed mesh.
 function sculpt(parent,material=skin){
@@ -52,43 +83,70 @@ function sculpt(parent,material=skin){
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   geo.setIndex(indices);geo.computeVertexNormals()
-  const mesh=new T.Mesh(geo,material)
-  mesh.castShadow=material===skin
-  mesh.receiveShadow=mesh.castShadow
-  parent.add(mesh)
+  attachPart(parent,material,geo);return geo
  }
  return {vine,blade,bulb,finish}
 }
 
-export function monster(scene,flower){
+export function monster(scene,flower,{ground=()=>0,compact=false,cache215=null,roster218=false}={}){
  const root=group(scene),body=group(root),head=group(body),crown=group(head),eyes=group(head)
- const base=sculpt(root),neck=sculpt(body),face=sculpt(head),top=sculpt(crown),iris=sculpt(eyes,glow)
- const height=flower?1.13:.79
+ const parents=[root,body,head,crown,eyes]
+ let role218=roster218?(flower?'thistle':'bramble'):null,height=flower?1.13:.79
  body.rotation.y=-.68
+ function buildBody(){
+ const base=sculpt(root),neck=sculpt(body),face=sculpt(head),top=sculpt(crown),iris=sculpt(eyes,glow)
+ const climbs=role218==='vine',toxic=role218==='venom',armoured=role218==='bramble'
  for(let i=0;i<11;i++){
   const a=i*tau/11
-  base.blade(a,.04,.09,.76+.15*Math.sin(i*8),.12+.14*Math.cos(i*3),.23,.12,0x142525,flower?0x85bb60:0x839538,true)
-  base.vine([[0,.26,0],[.36*Math.sin(a),.13,.36*Math.cos(a)],[.86*Math.sin(a+.25),.022,.86*Math.cos(a+.25)]],.085,0x342021,0x976741)
+  const spread=climbs?.72:armoured?1.11:1
+  base.blade(a,.04,.09,(.76+.15*Math.sin(i*8))*spread,.12+.14*Math.cos(i*3),.23,.12,0x142525,flower?0x85bb60:0x839538,true)
+  base.vine([[0,.26,0],[.36*Math.sin(a),.13,.36*Math.cos(a)],[.86*spread*Math.sin(a+.25),.022,.86*spread*Math.cos(a+.25)]],.085,0x342021,0x976741)
  }
  for(let i=0;i<6;i++){
   const a=i*tau/6
-  neck.vine([[.39*Math.sin(a),.12,.39*Math.cos(a)],[.17*Math.sin(a+1),height*.48,.17*Math.cos(a+1)],[0,height,0]],.112,0x322126,flower?0x749451:0x86452f,.065)
+  neck.vine([[.39*Math.sin(a),.12,.39*Math.cos(a)],[.17*Math.sin(a+1),height*.48,.17*Math.cos(a+1)],[0,height,0]],climbs?.080:.112,0x322126,flower||climbs?0x749451:0x86452f,.065)
  }
- if(flower){
+ if(climbs){
+  // A narrow, rooted climbing silhouette. The paired hooks are attached to
+  // the same moving crown, not extra targets or cosmetic ghosts.
+  for(let i=0;i<3;i++){
+   const a=tau*i/3,path=[]
+   for(let j=0;j<8;j++){const k=j/7,r=.31+.15*Math.sin(k*2.5);path.push([Math.sin(a+5*k)*r,-.24+1.27*k,Math.cos(a+5*k)*r])}
+   top.vine(path,.079,0x273722,0x9da75e,.025)
+   const [x,y,z]=path.at(-1)
+   top.vine([[x,y,z],[x*.80,y+.15,z+.025],[x*.48,y+.20,z+.16],[x*.30,y+.105,z+.24]],.047,0x6c7742,0xa9b965,.013)
+   for(let j=0;j<3;j++)top.blade(a+j*1.29,.04,-.12+j*.29,.37,.15,.096,.05,0x283f28,0x9faf5a,true)
+  }
+  face.bulb(0,.06,0,.32,.32,.29,0x40312a)
+  for(const sign of [-1,1]){
+   face.vine([[sign*.3,-.1,.12],[sign*.25,.10,.32],[sign*.13,.20,.36]],.063,0x455134,0x9eac58)
+   iris.bulb(sign*.127,.067,.274,.078,.061,.047,0xffd96d)
+  }
+ }else if(flower){
   face.bulb(0,0,0,.43,.4,.39,0x48133e)
   for(let i=0;i<13;i++){
    const a=tau*i/13
-   top.blade(a,.1,-.23,.73,.45+.12*Math.sin(i*5),.208,-.04,0x531352,0xfe78ac)
-   top.blade(a+.22,.13,-.13,.44,.63,.135,.036,0x8f1452,0xffb091)
+   if(toxic){
+    // Upright bracts plus a broken drooping skirt; not a recoloured open flower.
+    if(i%2===0)top.blade(a,.115,.12,.68,-.35,.195,.028,0x362049,0xa77bbe,true)
+    top.blade(a+.13,.16,-.11,.30,.69+.08*Math.cos(i*2.4),.113,.041,0x292139,0x7a629d,true)
+   }else{
+    top.blade(a,.1,-.23,.73,.45+.12*Math.sin(i*5),.208,-.04,0x531352,0xfe78ac)
+    top.blade(a+.22,.13,-.13,.44,.63,.135,.036,0x8f1452,0xffb091)
+   }
    const x=Math.sin(a),z=Math.cos(a)
-   face.vine([[.31*x,-.06,.31*z],[.38*x,.18,.38*z],[.32*x,.32,.32*z]],.038,0xbb5826,0xffdc57)
-   face.bulb(.32*x,.32,.32*z,.042,.05,.042,0xffce52)
+   face.vine([[.31*x,-.06,.31*z],[.38*x,.18,.38*z],[.32*x,.32,.32*z]],.038,toxic?0x383127:0xbb5826,toxic?0xb0d565:0xffdc57)
+   face.bulb(.32*x,.32,.32*z,.042,.05,.042,toxic?0xc5e080:0xffce52)
   }
-  iris.bulb(0,.37,0,.23,.105,.24,0xffab24)
+  iris.bulb(0,.37,0,.23,.105,.24,toxic?0xc1dc71:0xffab24)
   iris.bulb(0,.454,0,.069,.042,.161,0x360e34)
   iris.bulb(.075,.482,.056,.042,.027,.042,0xfffbe7)
  }else{
   face.bulb(0,0,0,.58,.56,.5,0x301622)
+  if(armoured)for(let k=0;k<5;k++){
+   const a=(k-2)*.52,s=Math.sin(a),c=Math.cos(a)
+   face.vine([[s*.56,-.30,c*.48],[s*.66,-.21,c*.62],[s*.62,-.03,c*.65],[s*.54,.11,c*.54]],.087,0x492725,0xab7a4a,.040)
+  }
   for(let i=0;i<13;i++){
    const a=tau*i/13
    const path=[]
@@ -112,32 +170,78 @@ export function monster(scene,flower){
    }
   }
  }
- for(const part of [base,neck,face,top,iris])part.finish()
-
- const dart=group(scene),spike=sculpt(dart)
- for(let i=-1;i<=1;i++)spike.vine([[0,0,i*.13],[0,.035*i,.19+i*.13],[0,0,.69+i*.13]],.105,flower?0xaa296c:0x672831,0xffcc69)
- spike.finish();dart.visible=false
- const goal=vec(),start=vec()
- function animate(time,hit,counter,hero){
-  const phase=time*(flower?2.65:2.15)+(flower?1:0)
-  const pulse=Math.sin(phase),hurt=Math.max(0,1-hit/.34)
-  const coil=Math.sin(Math.PI*Math.min(1,counter/.24))
-  const strike=Math.sin(Math.PI*Math.max(0,Math.min(1,(counter-.2)/.49)))
-  head.position.set(0,height+.047*pulse-.15*coil,0)
-  head.rotation.x=(flower?1.12:.04)+.06*pulse-.34*hurt+.28*strike
-  head.rotation.z=.065*Math.sin(phase*.63)
-  crown.rotation.y=.085*Math.sin(phase*.73)
-  crown.scale.setScalar(1+.036*pulse-.19*coil+.09*strike)
-  eyes.scale.y=flower?1:1-.91*Math.pow(Math.max(0,Math.sin(phase*.74)),56)
-  body.rotation.z=.21*strike-.14*coil-.27*hurt
-  dart.visible=counter>.2&&counter<.46
-  if(dart.visible){
-   const t=(counter-.2)/.26
-   start.copy(root.position);start.y=height
-   goal.copy(hero.position);goal.y=1.13
-   dart.position.lerpVectors(start,goal,t);dart.position.y+=.32*Math.sin(t*Math.PI)
-   dart.lookAt(goal)
-  }
+ return [base,neck,face,top,iris].map(part=>part.finish())
  }
- return {root,body,animate}
+ let baked,pack223=null,rig223=null
+ function install(){
+  if(cache215)cache215.populate(scene,root,role218??flower,parents,buildBody);else buildBody()
+  baked=parents.map(p=>p.children.at(-1))
+ }
+ install()
+ function quill(toxic=false){
+  const dart=group(scene),spike=sculpt(dart)
+  // The gold centre quill leads the two shorter trailing fins.
+  spike.vine([[0,0,0],[0,.018,.225],[0,0,.69]],.081,toxic?0x4f3373:0xaa296c,toxic?0xc6ec88:0xffcc69,0)
+  for(const sign of [-1,1])spike.vine([[sign*.09,-.045,-.18],[sign*.08,.025,.16],[sign*.07,0,.49]],.065,toxic?0x37234a:0x70264a,toxic?0xa1c65c:0xe8a583)
+  spike.finish()
+  // The travelling quill doesn't add a shadow-map pass.
+  for(const o of dart.children)o.castShadow=false
+  const flight=createQuillFlight194(dart)
+  if(toxic)dart.name='venom-quill218'
+  return flight
+ }
+ const normalShot=flower?quill():createBramble194(scene,ground,compact)
+ const variantShot=roster218?(flower?quill(true):createBramble194(scene,ground,compact,true)):null
+ let shot=normalShot,shot223=false,alternate223=false
+ function setPlantRole218(id){
+  if(!roster218||!(flower?['thistle','venom']:['bramble','vine']).includes(id)||id===role218)return
+  shot.clear()
+  // Detach rather than hide: canvas target rays must not hit a previous role.
+  if(rig223){rig223.dispose();rig223=null}
+  for(const m of baked){m.removeFromParent();if(!cache215)m.geometry.dispose()}
+  role218=id;height=id==='vine'?.97:id==='venom'?1.12:flower?1.13:.79
+  if(pack223){rig223=pack223.create(id);root.add(rig223.group);root.userData.plantRole223=id}else install()
+  shot=id==='vine'||id==='venom'?variantShot:normalShot
+ }
+ const emitter=vec(),toward=vec(),anchor=vec()
+ function animate(time,hit,counter,hero,forceContact=false,alive=true){
+  const phase=time*(flower?2.65:2.15)+(flower?1:0)
+  const pulse=Math.sin(phase),p=forceContact?ENEMY_CONTACT194:counter
+  const hurt=hit>=0?(1-phase194(hit,.065,.39))*Math.exp(-4.8*hit):0
+  const flinch=hurt*(.74+.26*Math.cos(hit*29))
+  const load=alive?phase194(p,.015,.185)*(1-phase194(p,.193,.378)):0
+  const thrust=alive?phase194(p,.197,.426)*(1-phase194(p,.469,.805)):0
+  const relax=alive?(p>.44?Math.sin((p-.44)*22)*phase194(p,.44,.50)*(1-phase194(p,.57,.91)):0):0
+  const dead=alive?0:phase194(hit,0,.31)
+  toward.subVectors(hero.position,root.position);toward.y=0;toward.normalize()
+  const turn=Math.atan2(toward.x,toward.z)
+  // The idle and telegraph now face the ally; the old fixed azimuth left the
+  // bramble staring sideways past the party. A mild windup opens the flank.
+  const faceShift=(flower?-.135:.115)*load*(1-thrust)
+  const center=-load*(flower?.18:role218==='vine'?.37:role218==='bramble'?.14:.27)+thrust*(flower?.095:role218==='vine'?.34:role218==='bramble'?.08:.22)-flinch*(flower?.15:.26)
+  body.position.copy(toward).multiplyScalar(center)
+  body.position.y=-.07*flinch-.12*dead
+  body.rotation.y=turn+faceShift
+  body.rotation.z=(flower?.105:.22)*thrust-(flower?.10:.21)*load-(flower?.17:.28)*flinch+.06*relax-.24*dead
+  body.scale.set(1+.05*flinch,1-.10*load-.16*flinch-.26*dead,1+.03*load)
+  head.position.set(0,height+.047*pulse-.15*load+.11*thrust-.09*flinch,0)
+  head.rotation.x=(flower?1.12:.04)+.06*pulse-.24*load+.24*thrust-.30*flinch
+  head.rotation.z=.065*Math.sin(phase*.63)+(flower?.13:.09)*flinch+.05*relax
+  crown.rotation.y=.085*Math.sin(phase*.73)+.13*relax
+  const width=1+.036*pulse-(flower?.24:.11)*load+(flower?.19:.09)*thrust-(flower?.16:.055)*flinch
+  crown.scale.set(width,1+.026*pulse+.10*load-.07*thrust-.09*flinch-.14*dead,width)
+  eyes.scale.y=flower?1-.36*load-.47*flinch:1-Math.max(.91*Math.pow(Math.max(0,Math.sin(phase*.74)),56),.55*flinch)
+  rig223?.pose(turn+faceShift,phase,load,thrust,flinch,relax,dead)
+  if(!alive||(flower?p<.22||p>=.582:p<=.098||p>=.775)){shot223=false;shot.clear();return}
+  if(rig223){if(!shot223){shot223=true;if(role218==='venom')alternate223=!alternate223}rig223.drawSocket(emitter,!alternate223)}
+  else if(flower){
+   head.getWorldPosition(anchor);const unitScale=cache215?root.scale.x:1;emitter.copy(anchor).addScaledVector(toward,.29*unitScale);emitter.y+=.12*unitScale
+  }else body.localToWorld(emitter.set(.09,role218==='vine'?.55:.142,.18))
+  shot.draw(p,hero,emitter)
+ }
+ function clearCounter(){shot223=false;shot.clear()}
+ const unit={root,body,animate,clearCounter}
+ if(roster218){unit.setPlantRole218=setPlantRole218;unit.setPlantPack223=pack=>{if(pack223||!pack)return false;const rig=pack.create(role218);for(const m of baked){m.removeFromParent();if(!cache215)m.geometry.dispose()}baked=[];pack223=pack;rig223=rig;root.add(rig.group);root.userData.plantRole223=role218;return true};unit.getPlantRig223=()=>rig223;unit.plantImpact223=out=>rig223?.impact(out)}
+ if(cache215||roster218){let released=false;unit.dispose=()=>{if(released)return;released=true;rig223?.dispose();normalShot.dispose();variantShot?.dispose();root.removeFromParent();if(!cache215)for(const m of baked)m.geometry.dispose()}}
+ return unit
 }

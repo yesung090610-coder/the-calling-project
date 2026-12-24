@@ -2,12 +2,13 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 // Position the leaf clusters on the outer vertices of the imported branch mesh.
-export async function life(scene,wind,hill){
+export async function life(scene,wind,hill,terrain){
+ const fall217=terrain?.fall217??((x,z)=>[x,z]),shore217=terrain?.shore217??((x,z)=>z)
  const [asset,map]=await Promise.all([new GLTFLoader().loadAsync('tree185.glb'),new T.TextureLoader().loadAsync('leaf185.webp')])
  const tree=asset.scene,box=new T.Box3().setFromObject(tree),height=4.43
  const scale=height/(box.max.y-box.min.y)
  tree.scale.setScalar(scale)
- tree.position.set(0,hill(0,-11.75)-box.min.y*scale-.31,-11.75)
+ const [tx,tz]=fall217(0,-11.75);tree.position.set(tx,hill(tx,tz)-box.min.y*scale-.31,tz)
  scene.add(tree);tree.updateMatrixWorld(true)
  const sites=[]
  tree.traverse(o=>{
@@ -43,7 +44,7 @@ export async function life(scene,wind,hill){
  vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
  p.x+=.069*sin(wind*1.5+p.z*2.+p.x)*uv.y;p.y+=.036*sin(p.x*2.+wind*2.2)*uv.y;
  tint=shade+.18*uv.y;v=(tile+uv*.978+.011)/vec2(3.,2.);
- gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
  fragmentShader:`uniform sampler2D leaves;varying vec2 v;varying float tint;
  void main(){
  vec4 sampleLeaf=texture2D(leaves,v);vec3 c=sampleLeaf.rgb;
@@ -73,9 +74,12 @@ export async function life(scene,wind,hill){
  // Reuse the same two-sided atlas on the orchard trees behind the playing area.
  const grove=new T.InstancedMesh(blade,mat,420)
  for(let i=0;i<grove.count;i++){
-  const j=i%6,x=[-6,6.8,-8.6,9.4,-4.9,5.8][j],z=[-8.7,-8.3,-10,-12,-14,-14][j]
+  // Retain all six orchard trees, but move the closest two off the
+  // enemy silhouettes and give the clearing a visible second bank behind it.
+  const j=i%6,ox=[-6,6.8,-8.6,9.4,-4.9,5.8][j],oz=[-8.7,-8.3,-10,-12,-14,-14][j]
+  const x=[-6.95,7.55,-8.6,9.4,-4.9,5.8][j],z=shore217(x,[-10.5,-10.15,-10,-12,-14,-14][j])
   const a=i*2.4,d=rand()*[1.77,1.82,2.28,2.15,1.65,1.92][j],h=[2.9,2.15,3.76,4.18,2.1,3.25][j]
-  tmp.position.set(x+Math.cos(a)*d,h+rand()*1.31-d*.51,z+Math.sin(a)*d)
+  tmp.position.set(x+Math.cos(a)*d,h+hill(x,z)-hill(ox,shore217(ox,oz))+rand()*1.31-d*.51,z+Math.sin(a)*d)
   tmp.rotation.set(rand()-.5,rand()*2-1,rand()*1.5-.75);tmp.scale.setScalar(1.62+rand()*.98)
   tmp.updateMatrix();grove.setMatrixAt(i,tmp.matrix)
   if(i<6){

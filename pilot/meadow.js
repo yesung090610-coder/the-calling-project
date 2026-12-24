@@ -1,7 +1,8 @@
+import {clearing211,ledges211} from './edenArt211.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-export async function meadow(scene,land,hill,bank,wind){
+export async function meadow(scene,land,hill,bank,wind,groundMask=clearing211){
  const loader=new T.TextureLoader(),models=new GLTFLoader()
  const [grass,soil,herbs,...rocks]=await Promise.all([
   ...['grass','soil','herbs'].map(n=>loader.loadAsync(n+'186.webp')),
@@ -28,16 +29,23 @@ export async function meadow(scene,land,hill,bank,wind){
  }
  land.material.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{grass:{value:grass},soil:{value:soil}})
-  s.vertexShader='varying vec2 groundXZ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ngroundXZ=position.xz;')
-  s.fragmentShader='varying vec2 groundXZ;uniform sampler2D grass,soil;\n'+s.fragmentShader.replace('#include <color_fragment>',`
-   vec2 p=groundXZ;
+  s.vertexShader='varying vec3 groundXZ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ngroundXZ=vec3(position.xz,uv.x);')
+  s.fragmentShader='varying vec3 groundXZ;uniform sampler2D grass,soil;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+   vec2 p=groundXZ.xy;
    vec2 u=abs(mod(p*.21,2.)-1.)*.87+.11;
    vec2 v=abs(mod(mat2(.8,.6,-.6,.8)*p*.138,2.)-1.)*.87+.11;
    vec3 g=texture2D(grass,u).rgb;
    vec3 d=texture2D(soil,v).rgb;
    float edge=abs(p.y+.24*sin(p.x*1.6))+.15*sin(p.y*6.+p.x*3.)+1.35*(g.g-d.g);
    float trail=smoothstep(.95,2.4,edge);
-   diffuseColor.rgb*=mix(d,g,trail)*(.89+.09*sin(p.x*1.3+p.y)+.08*cos(p.y*3.-p.x));
+   // Keep both painted textures; let worn grass link both groups rather
+   // than cutting the field with an unrelated stripe of bare earth.
+   float open=groundXZ.z;
+   float grain=.09*sin(p.x*1.3+p.y)+.08*cos(p.y*3.-p.x);
+   vec3 turf=mix(d,g,mix(trail,.49+.10*(g.g-d.g),open));
+   float value=dot(turf,vec3(.26,.59,.15));
+   turf=mix(turf,vec3(1.13,1.065,.81)*value,.13*open);
+   diffuseColor.rgb*=turf*(.90+.055*open+grain*(1.-.64*open));
   `)
  }
  land.material.needsUpdate=true
@@ -55,9 +63,11 @@ export async function meadow(scene,land,hill,bank,wind){
    dummy.position.set(x,y-.05,z)
    dummy.scale.setScalar(h)
    dummy.rotation.y=random()*1.5-.75
+   const keep=groundMask(x,z)<.32
    for(let j=0;j<2;j++){
     dummy.rotation.y+=Math.PI/2
     dummy.updateMatrix()
+    if(!keep)continue // consume identical PRNG sequence; keep the original herb atlas on the borders
     plants.push(dummy.matrix.clone())
     cells.push(id%4,2-Math.floor(id/4))
    }
@@ -77,10 +87,11 @@ export async function meadow(scene,land,hill,bank,wind){
  const clumps=new T.InstancedMesh(geo,mat,plants.length)
  plants.forEach((m,i)=>clumps.setMatrixAt(i,m))
  scene.add(clumps)
- const sites=[[[-3.6,3.25,1.32],[4,3.7,1.8],[4.9,-2.7,1.85]],[[-5,-2.65,2],[4.85,2.95,1.34]]]
+ const sites=ledges211.map(row=>row.slice())
  for(let i=0;i<58;i++){
-  const x=random()*23-11.5,z=bank(x)+(i%2?1:-1)*(1.27+random()*.55)
-  if(Math.abs(x)>1.25)sites[i%3?0:1].push([x,z,.35+random()**2*1.33])
+  const x=random()*23-11.5,back=i%2&&Math.abs(x+.75)<5.1
+  const z=bank(x)+(back?-1:i%2?1:-1)*(1.27+random()*.55+(back?.40:0))
+  if(Math.abs(x)>1.25)sites[i%3?0:1].push([x,z,(.35+random()**2*1.33)*(back?.78:1)])
  }
  rocks.forEach(({scene:root},type)=>{
   root.updateMatrixWorld(true)

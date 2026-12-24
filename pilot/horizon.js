@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {EDEN_SCENERY_YAW} from './battleView207.js'
 
 // Separate angular scales let nearby ridges move faster than high clouds.
 export async function horizon(scene,clock,skyURL,ridgeURL){
@@ -10,7 +11,7 @@ export async function horizon(scene,clock,skyURL,ridgeURL){
  }
  const material=new T.ShaderMaterial({
   depthWrite:false,depthTest:false,
-  uniforms:{mist:{value:scene.fog.color},sky:{value:sky},ridge:{value:ridge},clock},
+  uniforms:{mist:{value:scene.fog.color},sky:{value:sky},ridge:{value:ridge},artYaw:{value:EDEN_SCENERY_YAW},clock},
   vertexShader:`
    varying vec3 ray;
    void main(){
@@ -20,10 +21,11 @@ export async function horizon(scene,clock,skyURL,ridgeURL){
   fragmentShader:`
    varying vec3 ray;
    uniform sampler2D sky,ridge;
-   uniform float clock;uniform vec3 mist;
+   uniform float clock,artYaw;uniform vec3 mist;
    void main(){
     vec3 dir=normalize(ray);
-    float yaw=atan(dir.x,-dir.z),alt=asin(dir.y)+max(0.,viewMatrix[1][2]-.09)*.80;
+    float raw=atan(dir.x,-dir.z)+artYaw;
+    float yaw=atan(sin(raw),cos(raw)),alt=asin(dir.y)+max(0.,viewMatrix[1][2]-.09)*.80;
     vec2 cloudUV=vec2(.5+yaw*.74+.014*sin(clock*.11),.12+alt*3.55);
     vec2 hillUV=vec2(.5+yaw*.92,max(.24,.31+alt*3.45));
     vec3 clouds=texture2D(sky,cloudUV).rgb;

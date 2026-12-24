@@ -34,7 +34,7 @@ let parityFrames=0,snakeFrames=0,contacts=0,statusTicks=0
 for(const [w,h] of [[1146,760],[390,844],[360,780]]){
  const a=await setTrial(build,w,h),b=await setTrial(base,w,h)
  // Same real combat/target-ray replay, no poison present.
- for(const [k,target] of [[0,1],[1,null],[1,null],[2,1],[0,0],[2,0],[1,1],[0,1],[0,1]]){
+ for(const [k,target] of [[0,1],[1,null],[1,null],[0,1],[0,0],[1,1],[0,1],[0,1],[0,0]]){
   if(target!==null){select(a,target);select(b,target)}
   assert.equal(a.skills[k].disabled,false);assert.equal(b.skills[k].disabled,false)
   a.skills[k].onclick();b.skills[k].onclick()
@@ -44,7 +44,7 @@ for(const [w,h] of [[1146,760],[390,844],[360,780]]){
    assert(n<599)
   }
  }
- assert.deepEqual(hp(a),[0,0]);assert.equal(snapshot(a).hero,59);assert(snapshot(a).done)
+ assert.deepEqual(hp(a),[0,0]);assert.equal(snapshot(a).hero,47);assert(snapshot(a).done)
  const trial=await setTrial(build,w,h)
  camDrag(trial)
  const by=id=>trial.scene.getObjectByName(id),snake=by('staff-snake191'),tube=by('snake-spine')
@@ -102,7 +102,7 @@ for(const [w,h] of [[1146,760],[390,844],[360,780]]){
  // Two normal waves, then sustained status testing with the naturally stronger late enemy.
  act(1);act(2,1)
  assert.equal(snapshot(trial).wave,2)
- act(1);act(2,1);act(0,0)
+ act(1);act(2,1)
  assert.equal(snapshot(trial).wave,3)
  act(3,1)
  assert.deepEqual(hp(trial),[31,18])

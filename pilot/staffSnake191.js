@@ -10,6 +10,11 @@ const v3=(...v)=>new T.Vector3(...v)
 const smooth=t=>{const x=Math.min(1,Math.max(0,t));return x*x*(3-2*x)}
 const phase=(t,a,b)=>smooth((t-a)/(b-a))
 const up=v3(0,1,0),forward=v3(0,0,1),mouth=v3(0,.018,.37)
+// Follow the crooked top as well as the straight shaft when wood becomes skin.
+const woodKnot=[ROD_TIP,[.186,.458,0],[.103,.492,0],[.024,.435,0],[0,.33,0],ROD_FOOT]
+ .map(p=>v3(...p))
+const woodArc=new T.CatmullRomCurve3(woodKnot)
+const travel=t=>.61*phase(t,1.015,1.346)+.39*phase(t,1.412,SNAKE_BITE)
 
 const bodyVertex=`
  varying vec2 band; varying vec3 norm;
@@ -22,7 +27,7 @@ const bodyFragment=`
  void main(){
   float u=band.x,v=band.y;
   float born=smoothstep(.90+u*.11,1.04+u*.11,age);
-  float woodBack=smoothstep(1.66+u*.034,1.84,age);
+  float woodBack=smoothstep(1.677+(1.-u)*.067,1.84,age);
   float life=born*(1.-woodBack);
   float seam=max(0.,1.-abs(life-.48)*2.7);
   float side=abs(v-.5)*2.;
@@ -100,14 +105,19 @@ function rigBody(segments,sides){
 }
 const flashVertex=`varying vec2 flashUv;void main(){flashUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`
 const flashFragment=`
- uniform float flash,bite;varying vec2 flashUv;
+ uniform float flash,bite,phase;varying vec2 flashUv;
  void main(){
   vec2 d=flashUv*2.-1.;float r=length(d),a=atan(d.y,d.x);
-  float ring=1.-smoothstep(.02,.08,abs(r-(.56+.14*bite+.045*sin(a*6.))));
-  float ray=pow(abs(cos(a*3.5)),12.)*smoothstep(.20,.64,r)*(1.-smoothstep(.68,1.,r));
-  float body=(1.-smoothstep(0.,.29,r))*.44*bite;
-  vec3 c=mix(vec3(.58,.32,.10),vec3(.64,.94,.26),bite);
-  gl_FragColor=vec4(c,(ring*.71+ray*.61+body)*flash);
+  float scrape=.12*sin(a*5.+phase*6.)+.04*sin(a*9.-phase*8.);
+  float track=1.-smoothstep(.015,.061,abs(r-(.26+.62*phase+scrape)));
+  float sparks=pow(abs(cos(a*4.5)),19.)*smoothstep(.24,.54,r)*(1.-smoothstep(.57,.98,r));
+  float jaw=abs(abs(d.y)-(.29+.47*phase-.25*abs(d.x)));
+  float fang=(1.-smoothstep(.025,.12,jaw))*smoothstep(.08,.24,abs(d.x))*(1.-smoothstep(.39,.72,abs(d.x)));
+  float strike=(1.-smoothstep(.08,.41,length(d*vec2(.83,1.42))))*(1.-phase);
+  float amount=mix(track*.69+sparks*.48,fang*.95+strike*.67+track*.28,bite);
+  vec3 c=mix(vec3(.81,.56,.20),vec3(.57,.92,.20),bite);
+  c=mix(c,vec3(.97,1.,.77),.42*fang+.35*strike);
+  gl_FragColor=vec4(c,min(1.,amount*flash));
   #include <colorspace_fragment>
  }`
 
@@ -123,19 +133,47 @@ export function createStaffSnake(scene,ground,{compact=false}={}){
  const shell=new T.MeshToonMaterial({vertexColors:true})
  head.add(new T.Mesh(crownGeometry(),shell))
  const jaw=new T.Mesh(jawGeometry(),shell);jaw.name='snake-jaw';head.add(jaw)
+ // Rotate around the hinge behind the lips, not the centre of the muzzle.
+ jaw.geometry.translate(0,.026,-.088);jaw.position.set(0,-.026,.088)
  const flash=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({side:T.DoubleSide,transparent:true,forceSinglePass:true,depthWrite:false,toneMapped:false,
-  uniforms:{flash:{value:0},bite:{value:0}},vertexShader:flashVertex,fragmentShader:flashFragment}))
+  uniforms:{flash:{value:0},bite:{value:0},phase:{value:0}},vertexShader:flashVertex,fragmentShader:flashFragment}))
  flash.name='snake-contact';flash.visible=false;scene.add(flash)
  const tips=Array.from({length:segments+1},()=>v3()),radii=new Float32Array(segments+1)
+ const wooden=tips.map((_,i)=>woodArc.getPointAt(i/segments))
+ const rings=tips.map((_,i)=>{const u=i/segments;return {u,tail:u**1.11,neck:Math.exp(-21*u*u),sway:Math.sin(Math.PI*u),lag:.123*u*u}})
  const aim=v3(),rayStart=v3(),rayDirection=v3(),goal=v3(),localMark=v3(),floorTip=v3(),floorFoot=v3()
  const reachAxis=v3(),side=v3(),headForward=v3(),neck=v3(),headPoint=v3(),snap=v3(),an=v3()
- const tangent=v3(),ringRight=v3(),ringUp=v3(),swivel=v3(),mark=v3(),matrix=new T.Matrix4()
+ const tangent=v3(),ringRight=v3(),ringUp=v3(),swivel=v3(),mark=v3(),liveRod=v3()
+ const landed=new T.Matrix4()
  const ray=new T.Raycaster(),hits=[]
- let rod,anchor=null,anchorSet=false,frameOpen=false,contactLocked=false
+ let rod,anchor=null,anchorSet=false,frameOpen=false,contactLocked=false,floorLocked=false,groundParty=null
+ const bypasses=[]
  const positions=tube.geometry.attributes.position,normals=tube.geometry.attributes.normal
  function attach(rig){rod=rig.getObjectByName(ROD_NAME)||null}
+ function setGroundParty215(allies){groundParty=allies}
+ // The six-slot far diagonal passes the v215 frontline's feet. Bend both
+ // head and skin down the clear side; taper to zero at the staff and bite.
+ function avoidParty(distance){
+  bypasses.length=0
+  if(!groundParty)return
+  for(const ally of groundParty){
+   if(!ally.hp)continue
+   an.copy(ally.root.position).sub(floorTip)
+   const along=an.dot(reachAxis),gap=an.dot(side)
+   if(along<.50||along>distance-.48||Math.abs(gap)>=1.26)continue
+   bypasses.push(along,(gap>0?-1:1)*(1.26-Math.abs(gap)))
+  }
+ }
+ function detour(p,distance){
+  if(!bypasses.length)return 0
+  const u=(p.x-floorTip.x)*reachAxis.x+(p.z-floorTip.z)*reachAxis.z
+  const fade=phase(u,0,.54)*phase(distance-u,0,.42)
+  let offset=0
+  for(let i=0;i<bypasses.length;i+=2)offset+=bypasses[i+1]*(1-phase(Math.abs(u-bypasses[i]),.10,.96))
+  return fade*offset
+ }
  function clear(){
-  root.visible=flash.visible=false;anchor=null;anchorSet=frameOpen=contactLocked=false
+  root.visible=flash.visible=false;anchor=null;anchorSet=frameOpen=contactLocked=floorLocked=false
   if(rod)rod.visible=true
  }
  function aimAt(enemy){
@@ -160,14 +198,32 @@ export function createStaffSnake(scene,ground,{compact=false}={}){
   flash.position.copy(at);flash.rotation.set(0,0,0)
   if(isBite)flash.quaternion.setFromUnitVectors(forward,headForward)
   else flash.rotation.x=-Math.PI/2
-  flash.scale.setScalar((isBite?.19:.12)+(isBite?.64:.48)*k)
-  flash.material.uniforms.flash.value=(1-k)*.86
+  if(isBite){flash.scale.set(.32+.49*k,.38+.64*k,1)}
+  else flash.scale.setScalar(.17+.59*k)
+  flash.material.uniforms.flash.value=(1-k*k)*(isBite?.87:.79)
+  flash.material.uniforms.phase.value=k
   flash.material.uniforms.bite.value=isBite?1:0
+ }
+ function landAt226(){
+  // The staff's world transform comes from the real animated prop. Snapshot
+  // this once on contact; its now-hidden hand rig must NOT drag the live
+  // serpent around while the arm proceeds through the animation.
+  rod.updateWorldMatrix(true,false)
+  landed.copy(rod.matrixWorld)
+  floorTip.fromArray(ROD_TIP).applyMatrix4(landed)
+  floorFoot.fromArray(ROD_FOOT).applyMatrix4(landed)
+  const raise=Math.max(0,ground(floorTip.x,floorTip.z)+.012-floorTip.y,
+   ground(floorFoot.x,floorFoot.z)+.012-floorFoot.y)
+  landed.elements[13]+=raise
+  floorTip.y+=raise
+  floorFoot.y+=raise
+  floorLocked=true
  }
  function frame(t,enemy){
   if(!rod)return
-  if(t<SNAKE_FLOOR){if(frameOpen)clear();return}
-  rod.localToWorld(floorTip.fromArray(ROD_TIP));rod.localToWorld(floorFoot.fromArray(ROD_FOOT))
+  if(t<SNAKE_FLOOR){if(frameOpen||floorLocked)clear();return}
+  if(!floorLocked)landAt226()
+  rod.updateWorldMatrix(true,false)
   if(t<SNAKE_SWAP){
    mark.copy(floorTip).lerp(floorFoot,.5);mark.y=ground(mark.x,mark.z)+.036
    ring(mark,t,false);return
@@ -177,58 +233,82 @@ export function createStaffSnake(scene,ground,{compact=false}={}){
    clear();return
   }
   rod.visible=false;root.visible=true
-  if(!anchorSet)aimAt(enemy)
+  if(!anchorSet){if(enemy.getPlantRig223?.()){anchorSet=true;anchor=enemy.root}else aimAt(enemy)}
   // Save the target mesh point at the first contact tick, before the damage
   // handler's hit reaction or death shrink can move it.
   if(!contactLocked){
    const attached=anchor||enemy.root
-   attached.localToWorld(goal.copy(localMark))
+   if(!enemy.plantImpact223?.(goal))attached.localToWorld(goal.copy(localMark))
    if(t>=SNAKE_BITE)contactLocked=true
   }
   reachAxis.set(goal.x-floorTip.x,0,goal.z-floorTip.z)
   const distance=Math.max(.35,reachAxis.length())
   reachAxis.normalize();side.crossVectors(up,reachAxis)
-  const slither=phase(t,1.03,1.36),lunge=phase(t,1.395,SNAKE_BITE)
-  const anticipation=phase(t,1.11,1.33)*(1-phase(t,1.365,1.46))
-  const recall=phase(t,1.596,SNAKE_REFORM)
-  const grow=phase(t,SNAKE_SWAP,1.087)*(1-phase(t,1.67,SNAKE_REFORM))
-  const shape=grow>.995?1:grow
-  const contactWeight=lunge*(1-recall),stride=(.52*slither+.48*lunge)*(1-recall)
-  const size=.50+.40*shape
-  snap.copy(floorTip).addScaledVector(reachAxis,distance*stride-.23*anticipation)
+  avoidParty(distance)
+  const stride=travel(t),lunge=phase(t,1.412,SNAKE_BITE)
+  // Head comes up first, briefly shifts weight backward over the loaded
+  // S-shape, then lines up with the selected creature before closing the jaw.
+  const load=phase(t,1.10,1.335)*(1-phase(t,1.365,1.485))
+  const recall=phase(t,1.595,SNAKE_REFORM)
+  const birth=phase(t,SNAKE_SWAP,1.065)
+  const shape=birth*(1-phase(t,1.70,SNAKE_REFORM))
+  const contactWeight=lunge*(1-recall)
+  const steer=.23*Math.sin(stride*Math.PI*1.65)*(1-lunge)*(1-recall)
+  const size=.48+.42*shape
+  snap.copy(floorTip).addScaledVector(reachAxis,distance*stride*(1-recall)-.27*load)
+   .addScaledVector(side,steer)
+  const bend=detour(snap,distance)*shape
+  snap.addScaledVector(side,bend)
   const yGround=ground(snap.x,snap.z)
-  snap.y=yGround+.18+.71*anticipation
-  snap.y=T.MathUtils.lerp(snap.y,goal.y,contactWeight)
-  const turnIn=phase(t,1.385,1.52)*(1-recall)
-  headForward.copy(reachAxis)
-  headForward.y=T.MathUtils.lerp(.50*anticipation,Math.max(-.25,Math.min(.55,(goal.y-yGround-.2)*.48)),turnIn)
+  // A small recoil travels down the neck after contact. At the exact
+  // shared bite time both this and cant are zero, leaving the fang pin exact.
+  const recoil=phase(t,1.59,1.645)*(1-phase(t,1.67,1.792))
+  const hover=.027*Math.sin((t-1.04)*12.3)*phase(t,1.035,1.14)*(1-lunge)
+  snap.y=T.MathUtils.lerp(yGround+.16+.64*load+.10*phase(t,1.40,1.45)*(1-lunge)+hover,goal.y,contactWeight)+.095*recoil*(1-recall)
+  const aimIn=phase(t,1.38,1.522)*(1-recall)
+  headForward.copy(reachAxis).addScaledVector(side,steer*.52)
+  headForward.y=T.MathUtils.lerp(.33*load-.11*recall,Math.max(-.21,Math.min(.48,(goal.y-yGround-.20)*.45)),aimIn)
   headForward.normalize()
   head.quaternion.setFromUnitVectors(forward,headForward)
+  head.rotateZ((-.20*load+.117*Math.sin(stride*7.1)*(1-lunge)+.22*recoil)*(1-recall))
   headPoint.copy(snap).sub(an.copy(mouth).multiplyScalar(size).applyQuaternion(head.quaternion))
-  headPoint.lerpVectors(floorTip,headPoint,shape)
+  headPoint.lerpVectors(floorTip,headPoint,birth)
   head.position.copy(headPoint);head.scale.setScalar(size*shape)
   head.visible=shape>.015
-  const jawOpen=phase(t,1.34,1.49)*(1-phase(t,1.535,SNAKE_BITE))
-  jaw.rotation.x=.57*jawOpen
-  const length=1.93+.21*slither-.25*anticipation
+  const jawOpen=phase(t,1.341,1.468)*(1-phase(t,1.504,SNAKE_BITE))
+  jaw.rotation.x=.66*jawOpen+.086*recoil
+  const length=1.88+.20*phase(t,1.065,1.345)-.28*load+.19*lunge*(1-recall)
   for(let i=0;i<=segments;i++){
-   const u=i/segments,c=tips[i]
-   const amp=.17+.14*anticipation
-   const tail=u**1.14
-   const wave=Math.sin(10.8*u+19*t)*Math.sin(Math.PI*u)*amp+
-    Math.sin(2.65*Math.PI*u)*(anticipation*.34)
-   neck.copy(headPoint).addScaledVector(reachAxis,-length*tail).addScaledVector(side,wave)
-   const radius=(.082+.038*Math.sin(Math.PI*u)-.065*u**3)*(1+.13*anticipation)
-   radii[i]=T.MathUtils.lerp(.031,radius,shape)
+   const c=tips[i],{u,tail,neck:lift,sway,lag}=rings[i]
+   // Wood→scales runs from crook to foot; fabric-like, the reverse
+   // returns from the planted tail upward before the authored hand catch.
+   const emerged=phase(t,SNAKE_SWAP+u*.064,1.065+u*.077)*(1-phase(t,1.677+(1-u)*.067,SNAKE_REFORM))
+   const follow=Math.max(0,(stride-travel(t-lag))*distance)*.43*(1-recall)
+   const bodyRoll=phase(t,1.03,1.23)*(1-phase(t,1.515,1.65))
+   const stance=.047*bodyRoll*Math.sin(t*17.1-u*6.8)*sway
+   const sCurve=(.27+.24*load)*sway*Math.sin(Math.PI*3.1*u-(t-.9)*14.1)+stance
+   const weightWave=(.18*load*Math.sin(u*Math.PI*2.9)+.035*recoil*Math.sin(8*u-(t-SNAKE_BITE)*20))*sway
+   neck.copy(headPoint).addScaledVector(reachAxis,-length*tail-follow).addScaledVector(side,sCurve+weightWave)
+   if(bend||bypasses.length)neck.addScaledVector(side,(detour(neck,distance)*shape-bend)*phase(u,0,.21))
+   const radius=(.083+.039*Math.sin(Math.PI*u)-.064*u**3)*(1+.19*load*(1-u)+.035*recoil*Math.sin(u*6.))
+   radii[i]=T.MathUtils.lerp(.029,radius,emerged)
    const min=ground(neck.x,neck.z)+radii[i]+.018
-   neck.y=T.MathUtils.lerp(min,headPoint.y,Math.exp(-19*u*u))
-   c.lerpVectors(floorTip,floorFoot,u).lerp(neck,shape)
-   if(i)c.y=Math.max(c.y,ground(c.x,c.z)+radii[i]+.005)
+   // Slight belly lift rides the actual terrain S-curve after a compressed
+   // push and fades before bite; the contact-end mouth keeps its old pin.
+   const wave=.043*bodyRoll*sway*Math.max(0,Math.sin(t*15.2-u*7.9))
+   neck.y=T.MathUtils.lerp(min+wave,headPoint.y,lift)
+   c.copy(wooden[i]).applyMatrix4(landed)
+   const catchIn=phase(t,1.681+(1-u)*.044,SNAKE_REFORM)
+   if(catchIn>0)c.lerp(liveRod.copy(wooden[i]).applyMatrix4(rod.matrixWorld),catchIn)
+   c.lerp(neck,emerged)
+   if(i)c.y=Math.max(c.y,ground(c.x,c.z)+radii[i]+.004)
   }
   for(let i=0;i<=segments;i++){
    tangent.subVectors(tips[Math.max(0,i-1)],tips[Math.min(segments,i+1)]).normalize()
    if(i===0)tangent.lerp(headForward,shape*.78).normalize()
-   ringRight.crossVectors(up,tangent).normalize()
+   ringRight.crossVectors(up,tangent)
+   if(ringRight.lengthSq()<.001)ringRight.copy(side)
+   ringRight.normalize()
    ringUp.crossVectors(tangent,ringRight).normalize()
    const center=tips[i],r=radii[i]
    for(let j=0;j<=sides;j++){
@@ -245,5 +325,5 @@ export function createStaffSnake(scene,ground,{compact=false}={}){
    mark.copy(floorTip).lerp(floorFoot,.5);mark.y=ground(mark.x,mark.z)+.036;ring(mark,t,false)
   }else flash.visible=false
  }
- return {attach,clear,frame}
+ return {attach,clear,frame,setGroundParty215,impactPoint:()=>contactLocked?goal:null}
 }
