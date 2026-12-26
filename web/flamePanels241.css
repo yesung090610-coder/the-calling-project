@@ -1,0 +1,776 @@
+/* v241 · Flame Hero / companion hall, formation and armory.
+   Each selector is scoped to these native screens or their existing dialogs.
+   The v240 lobby, other menus and actual battle CSS are not replaced. */
+:root{
+ --flamePanel241:linear-gradient(156deg,#303c55,#18243b 56%,#101a2d);
+ --flameDeep241:#10182a;--flameRim241:#b98b62;
+ --flameText241:var(--calling240-ink);--flameMuted241:#d3c5b5;
+ --flameKey241:linear-gradient(180deg,#475472,#27374f 50%,#19263c 51%,#131d31);
+ --flameGold241:linear-gradient(180deg,#f8e4ae,#d2ad6e 49%,#b68549 50%,#a36c40);
+ --flameRed241:linear-gradient(180deg,#c15d55,#a23c47 49%,#8a2c40 50%,#682237);
+ --flameFont241:var(--calling240-text);--flameNum241:var(--calling240-number);
+ --flameCut241:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+}
+.realm20 #app:has(.flameHeader241){box-sizing:border-box;max-width:1440px;width:100%;padding:8px clamp(8px,2vw,28px) calc(92px + env(safe-area-inset-bottom));font-family:var(--flameFont241);font-weight:700;color:var(--flameText241)}
+body.realm20:has(#app .flameHeader241) #scene{background:linear-gradient(180deg,#172138e3,#0b1325f3 60%,#0b1120),url('/jerusalem.webp?v=20') center/cover no-repeat}
+#app :is(.flameHeader241,.flameSub241,.flameDock241,.flameWorkspace241),#app :is(.flameHeader241,.flameSub241,.flameDock241,.flameWorkspace241) button{
+ font-family:var(--flameFont241);letter-spacing:-.02em
+}
+#app :is(.flameHeader241,.flameSub241,.flameDock241,.flameWorkspace241) button:focus-visible,#app .flameWorkspace241 summary:focus-visible,#app .flameWorkspace241 select:focus-visible{
+ outline:2px solid #fff1a9;outline-offset:3px
+}
+#app :is(.flameHeader241,.flameSub241,.flameDock241,.flameWorkspace241) button{
+ min-width:44px;min-height:44px;touch-action:manipulation
+}
+#app .flameWorkspace241 button,#app .flameWorkspace241 select{
+ border:1px solid var(--flameRim241);border-radius:5px;background:var(--flameKey241);
+ color:var(--flameText241);font-weight:700;padding:8px 10px;
+ box-shadow:inset 0 1px #f9e5ae35,inset 0 -2px #070e20aa,0 2px 4px #04091855;text-shadow:0 1px #111727;
+ min-height:44px;font-size:clamp(12px,1.1vw,14px);line-height:1.28
+}
+#app .flameWorkspace241 button:hover:not(:disabled){filter:brightness(1.12)}
+#app .flameWorkspace241 button:is(.gold,.equipAction,[aria-pressed=true],.on):not(:disabled){
+ background:var(--flameGold241);color:#2c1c22;border-color:#ffe6a6;text-shadow:none
+}
+#app .flameWorkspace241 button.flamePrimary241:not(:disabled),#app .flameWorkspace241 .armoryFocusPrimary241:not(:disabled),
+#app .flameWorkspace241 .steps button[onclick="temper()"]:not(:disabled){
+ background:var(--flameRed241);border-color:#f4c87c;color:#fff3d7;text-shadow:0 1px 2px #501d31;font-weight:700
+}
+#app .flameWorkspace241 button:disabled{
+ opacity:1;background:linear-gradient(#303848,#232b3d);border-color:#6c737f;color:#b9c5d5;box-shadow:none;text-shadow:none;cursor:default
+}
+#app .flameWorkspace241 [hidden],#app .flameWorkspace241 button[hidden]{display:none!important}
+#app .flameWorkspace241 summary{
+ cursor:pointer;min-height:44px;padding:9px 12px;line-height:1.5;font-size:13px;color:#f8e0b3;overflow-wrap:anywhere
+}
+#app .flameWorkspace241 small{letter-spacing:normal}
+#app .flameWorkspace241 p{color:var(--flameMuted241);font-size:13px;line-height:1.55;margin:6px 0}
+#app .flameWorkspace241 h1,#app .flameWorkspace241 h2,#app .flameWorkspace241 h3{
+ font-family:var(--flameFont241);font-weight:700;color:var(--flameText241);letter-spacing:-.028em
+}
+#app .flameWorkspace241 h2{font-size:clamp(20px,2.1vw,29px);line-height:1.2;margin:3px 0}
+#app .flameWorkspace241 h3{font-size:16px;line-height:1.34;margin:4px 0}
+#app .flameWorkspace241 :is(.codex24,.flameOwned241,.flameAchievement241,.flameArmory241,.flameRelic241,.flameDeck241){
+ background:transparent;border:0;border-radius:0;box-shadow:none;position:relative;
+ --frameTop240:#28364f;--frameBottom240:#101b30;--cut240:15px;--rim240:#bd925f;
+ padding:clamp(12px,1.55vw,22px);margin:0 0 16px;animation:none
+}
+#app .flameWorkspace241 :is(.codex24,.flameOwned241,.flameAchievement241,.flameArmory241,.flameRelic241,.flameDeck241)::after{inset:2px;--cut240:13px}
+#app .flameWorkspace241 .segProgress240{height:9px;max-width:100%;border-color:#aa8f72}
+#app .flameWorkspace241 .job32,#moment.companion42 .job32{
+ font:700 12px/1.35 var(--flameFont241);white-space:nowrap;color:var(--job)
+}
+/* Game command frame: actual resources, native buttons, and existing routes. */
+#app .flameHeader241{
+ position:sticky;top:max(0px,env(safe-area-inset-top));z-index:11;
+ box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"title wallet controls";
+ align-items:center;gap:clamp(5px,1vw,12px);min-height:72px;
+ width:100%;margin:0 0 10px;padding:7px 12px 12px;
+ background:linear-gradient(155deg,#2e3a54f7,#151e34fa 67%);border:1px solid #d0a16b;
+ border-radius:7px;box-shadow:inset 0 1px #f2ce9470,inset 0 -2px #080e20,0 6px 20px #070b1880
+}
+.flameHeaderIdentity241{grid-area:title;display:flex;align-items:center;gap:8px;min-width:0}
+#app .flameHeader241 .flameBack241{
+ width:44px;height:44px;display:grid;place-items:center;min-width:44px;flex:none;
+ border:1.5px solid #d5b079;clip-path:var(--flameCut241);background:var(--flameKey241);color:#ffe1a1
+}
+.flameBack241 svg{width:23px;height:23px}
+.flameHeaderIdentity241>div{min-width:0;display:grid;gap:2px}
+.flameHeaderIdentity241 small{
+ font:400 clamp(11px,1.3vw,17px)/1 var(--calling240-display);
+ letter-spacing:.025em;color:#dbbd86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.flameHeaderIdentity241 strong{font:700 clamp(18px,2.0vw,27px)/1.16 var(--flameFont241);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff1d0}
+#app .flameHeader241 .flameWallet241{grid-area:wallet;justify-content:center;min-width:0}
+#app .flameHeader241 .flameControls241{grid-area:controls;justify-content:end}
+#app .flameHeader241 .miniControl240{min-height:44px;min-width:44px}
+#app .flameHeader241 .miniControl240 .miniLabel240{font-size:10px}
+#app .flameSub241{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:5px;margin:0 0 12px;padding:0}
+#app .flameSub241 button{
+ display:flex;align-items:center;justify-content:center;gap:7px;min-height:54px;
+ border:1px solid #997858;clip-path:var(--flameCut241);background:linear-gradient(#303d56,#18263b);
+ color:#f0e1cb;font-size:clamp(12px,1.3vw,16px);font-weight:700;padding:4px 8px;text-shadow:0 1px #151827;box-shadow:inset 0 1px #bba27d44
+}
+#app .flameSub241 button[aria-current=page]{color:#ffebaf;border-color:#ffe0a0;background:linear-gradient(#63434b,#402d42 53%,#242338);box-shadow:inset 0 -3px #f8c976}
+#app .flameSub241 button:focus-visible{outline-offset:-4px}
+.flameGem241{
+ width:40px;height:40px;display:grid;place-items:center;position:relative;isolation:isolate;flex:none;
+ color:#ffe2a0;filter:drop-shadow(0 2px 2px #070c1b)
+}
+.flameGem241::before,.flameGem241::after,.flameGem241>i{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ clip-path:polygon(26% 0,74% 0,100% 26%,100% 74%,74% 100%,26% 100%,0 74%,0 26%)
+}
+.flameGem241::before{background:linear-gradient(135deg,#fff1b3,#ae7640 34%,#ffe0a0 54%,#845d45);z-index:-3}
+.flameGem241::after{inset:2px;background:linear-gradient(#c59b64,#674854 60%,#c29157);z-index:-2}
+.flameGem241>i{inset:4px;z-index:-1;background:linear-gradient(#6380aa,#334a70 47%,#182844 52%,#0e192d)}
+#app .flameGem241 .art75{width:84%;height:84%;display:block;margin:0;aspect-ratio:1;position:relative;filter:drop-shadow(0 2px 1px #0c1020);pointer-events:none}
+.flameGem241 svg{width:66%;height:66%;display:block}
+#app .flameDock241{
+ position:fixed;z-index:15;bottom:max(5px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;
+ width:min(760px,calc(100% - 12px));height:70px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+ margin:0;padding:5px 8px;box-sizing:border-box;border:1px solid #c5a16a;border-radius:10px;
+ background:linear-gradient(#27354dfb,#0f192efa);box-shadow:inset 0 1px #f0ca8b60,0 5px 15px #060b16c9
+}
+#app .flameDock241 button{
+ min-width:44px;min-height:44px;padding:2px 4px;color:#e8dbca;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ border:1px solid transparent;background:none;box-shadow:none;font-size:12px;line-height:1.15;font-weight:700
+}
+#app .flameDock241 button[aria-pressed=true]{border-color:#cfa775;background:linear-gradient(#67434a,#292a42);color:#fff0bd}
+#app .flameDock241 button .flameGem241{width:44px;height:44px}
+#app .flameWorkspace241{display:block;min-width:0}
+#app .flameWorkspace241 #panel{display:block;min-width:0;width:100%}
+#app .flameWorkspace241 #wings18{display:flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:44px;margin:0 0 10px;padding-inline:16px;font-size:12px}
+#app .flameWorkspace241 #wings18::before{content:"◆";color:#efd18e;margin-right:7px}
+#app .flameWorkspace241 #sides18{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+#app .flameWorkspace241 #wings18[aria-expanded=false]+#sides18{display:none!important}
+#app .flameWorkspace241 .rail18{position:static;max-height:none;grid-row:auto;grid-column:auto;padding:12px;background:var(--flamePanel241);border-color:#9c7c59;border-radius:6px}
+#app .flameWorkspace241 .rail18 p{font-size:12px}
+#app .flameWorkspace241 .rail18 button{min-height:44px}
+/* A large game banner and command tabs, followed by the actual card collection. */
+#app .flameSceneBanner241{
+ position:relative;isolation:isolate;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
+ min-height:164px;padding:clamp(14px,2.8vw,32px);margin:0 0 12px;gap:12px;
+ border:1.5px solid #cba66d;border-radius:6px;overflow:hidden;
+ background:linear-gradient(90deg,#121b30f5,#172238d9 44%,#18213862 73%,#151d30a0),url('/temple74.webp?v=74') center 48%/cover;
+ box-shadow:inset 0 0 0 3px #0f172a,inset 0 0 0 4px #ebc27c44,0 8px 22px #070d1b60
+}
+#app .armoryBanner241{background:linear-gradient(90deg,#121b30f5,#172238d9 46%,#18213862 74%,#151d30a0),url('/rampart56.webp?v=56') center/cover}
+#app .deckBanner241{background:linear-gradient(90deg,#121b30f5,#172238d9 45%,#18213862 74%,#151d30a0),url('/valley55.webp?v=55') center/cover}
+.flameSceneBanner241>div:first-child{min-width:0}
+#app .flameSceneBanner241 small{font:400 clamp(15px,1.8vw,24px)/1.1 var(--calling240-display);color:#edcb87;text-shadow:0 2px #1b1729;letter-spacing:.04em}
+#app .flameSceneBanner241 h1{font:700 clamp(28px,4vw,48px)/1.15 var(--flameFont241);color:#fff3d4;letter-spacing:-.045em;margin:6px 0;text-shadow:0 2px 5px #090d1b,1px 1px #9c7754}
+#app .flameSceneBanner241 p{margin:4px 0;font:700 clamp(12px,1.25vw,16px)/1.35 var(--flameFont241);color:#f3dfba;text-shadow:0 1px 3px #0a0e1b}
+.bannerMetric241{--frameTop240:#653c4b;--frameBottom240:#17243b;--rim240:#e0b579;padding:10px 18px;min-width:clamp(122px,19vw,220px);display:grid;gap:5px;text-align:center;flex:none}
+.bannerMetric241 span{font-size:13px;color:#e7d1ae;white-space:nowrap}
+.bannerMetric241 strong{font-size:clamp(25px,3vw,43px);color:#ffedb3}
+#app .bannerMetric241 .item32{font-size:11px;color:#e8d8bf;display:flex;justify-content:center;gap:3px}
+#app .bannerMetric241 .item32 svg{width:20px;height:20px}
+#app .rosterTabs241{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px}
+#app .rosterTabs241 button{
+ min-height:57px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(13px,1.6vw,19px);font-weight:700;
+ clip-path:var(--flameCut241);border:1px solid #ae8c61;background:linear-gradient(#455674,#1b2b45);color:#f1dfc2;padding:6px
+}
+#app .rosterTabs241 button[aria-selected=true]{background:linear-gradient(#864b50,#4e3045 58%,#2c2941);border-color:#ffe3a4;color:#fff2c4;box-shadow:inset 0 -3px #f7c57d}
+#app .rosterTabs241 button:focus-visible{outline-offset:-4px}
+#app .flameCodex241 .rosterCommand241{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px;border-bottom:1px solid #9d80585c}
+.rosterCount241{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;min-width:clamp(135px,24vw,240px)}
+.rosterCount241 span{font-size:clamp(12px,1.2vw,15px);color:#d8c5a7;font-weight:700}
+.rosterCount241 b{font-size:clamp(24px,2.8vw,33px);color:#ffe2a0}
+.rosterCount241 progress{grid-column:1/-1;width:100%}
+.rosterActions241{display:flex;justify-content:end;gap:8px;min-width:0}
+#app .flameCodex241 .rosterActions241 button,#app .flameArmory241 .armoryRoutes241 button{
+ display:flex;align-items:center;justify-content:center;gap:7px;padding:5px 12px;min-height:54px
+}
+.rosterActions241 .number240{font-size:1.2em;color:#ffe2a1}
+#app .flameCodex241 .rosterActions241 .flameGem241,#app .flameArmory241 .armoryRoutes241 .flameGem241{width:38px;height:38px}
+#app .flameCodex241 .rosterTools241{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 0 12px}
+#app .flameCodex241 .classList32{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;margin:0}
+#app .flameCodex241 .classList32 button{padding:7px 10px;min-height:44px;min-width:44px;white-space:nowrap}
+#app .flameCodex241 .classList32 button[aria-pressed=true]{color:#2e2430}
+#app .flameCodex241 .classList32 button[aria-pressed=true] .job32{color:#2e2430}
+.fusionTools241{display:flex;gap:5px;align-items:flex-start;min-width:0}
+#app .fusionHelp241{position:relative;margin:0;z-index:3}
+#app .fusionHelp241 summary{background:#26354e;border:1px solid #b98f5f;border-radius:5px;white-space:nowrap;min-height:44px;padding:10px 9px;font-size:12px}
+#app .fusionHelp241>div{position:absolute;z-index:4;right:0;top:100%;width:min(280px,82vw);background:linear-gradient(#344057,#182438);border:1px solid #d1a879;border-radius:6px;box-shadow:0 6px 24px #030614d0;padding:8px;display:grid;gap:5px}
+#app .flameCodex241 .fusionTools241 button{padding:7px 10px;font-size:12px;white-space:nowrap}
+#app .flameCodex241 .flameCards241{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));
+ gap:clamp(6px,1.1vw,14px);align-items:stretch
+}
+#app .flameCodex241 .flameCards241 .rosterCard241{
+ --cut240:10px;--rim240:var(--rarity241);--frameTop240:#35445e;--frameBottom240:#121d32;
+ min-width:0;display:grid;grid-template-rows:auto auto minmax(18px,auto) auto auto auto auto;align-content:start;justify-items:stretch;gap:3px;
+ position:relative;background:transparent;border:0;border-radius:0;color:#fff3de;box-shadow:0 4px 11px #050c1965;
+ text-shadow:0 1px 2px #101422;text-align:center;padding:5px 5px 9px;letter-spacing:-.016em;overflow:visible;transform:none
+}
+#app .flameCodex241 .flameCards241 .rosterCard241::after{--cut240:8px;inset:2px}
+#app .flameCodex241 .flameCards241 .rosterCard241:not(.met24){--frameTop240:#283248;--frameBottom240:#161e2e;--rim240:#6f7b90}
+#app .flameCodex241 .flameCards241 .rosterCard241.inParty241{--rim240:#ffda85;--frameTop240:#65444a;--frameBottom240:#172740}
+#app .flameCodex241 .flameCards241 .rosterCard241:is(:hover,:focus-visible){transform:none;filter:brightness(1.10);outline:2px solid #ffe0a1;outline-offset:1px}
+.cardTop241{width:100%;display:flex;justify-content:space-between;align-items:center;gap:3px;padding:2px 2px 0;min-height:20px}
+#app .flameCodex241 .cardTop241 small{font:700 12px/1.15 var(--flameFont241);color:#e8d8bd;white-space:nowrap;letter-spacing:-.03em}
+#app .flameCodex241 .cardTop241 .rarity241{font:700 15px/1 var(--calling240-number);color:var(--rarity241)}
+#app .flameCodex241 .inParty241 .ownership241{color:#ffdd8e}
+.collectionArt241{display:block;position:relative;isolation:isolate;width:100%;height:auto;aspect-ratio:3/3.9;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 23%,color-mix(in srgb,var(--heroTint241) 40%,#273858),#1c2b46 50%,#101a30 83%);border:1px solid color-mix(in srgb,var(--heroTint241) 55%,#a79b81);border-radius:4px
+}
+.collectionArt241::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #e5c28a45;background:linear-gradient(0deg,#07132760,transparent 24%)}
+.collectionArt241 .hero24{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.collectionArt241 img{position:absolute;height:98%;width:100%;inset:1% 0 auto;object-fit:contain;display:block;visibility:hidden;filter:drop-shadow(0 3px 3px #050915)}
+.collectionArt241.imageReady241 img{visibility:visible}
+.collectionArt241.imageReady241 .hero24{visibility:hidden}
+.rosterCard241:not(.met24) .collectionArt241{filter:saturate(.63)}
+.rosterHints241{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:16px;align-items:center}
+#app .flameCodex241 .rosterHints241 small,#app .flameCodex241 .rosterHints241 .badge29{
+ position:static;box-shadow:none;border-radius:3px;background:#234d40;color:#c8ffcb;padding:2px 4px;font:700 10px/1.2 var(--flameFont241);margin:0;white-space:normal
+}
+#app .flameCodex241 .rosterHints241 .badge29,#app .flameCodex241 .rosterHints241 .rankReady241{color:#ffe5a4;background:#583f39}
+.rosterName241{font:700 clamp(13px,1.45vw,19px)/1.22 var(--flameFont241);color:#fff1d1;white-space:normal;overflow-wrap:anywhere}
+#app .flameCodex241 .rosterCard241 .job32{font-size:12px;justify-content:center}
+.rosterStats241{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;font-size:12px;line-height:1.2;color:#d7c7b5;flex-wrap:wrap}
+#app .flameCodex241 .rosterStats241 .number240{font-size:clamp(15px,1.7vw,21px);margin:0;color:#ffdf92}
+.rosterStars241{font-size:12px;line-height:1;color:#ffcb6d;letter-spacing:-1px;white-space:nowrap}
+.roleStory241{color:#bfcddd;font:400 11px/1.25 system-ui}
+/* Owned companions and titles become short separate, accessible native panels. */
+.flameSectionHead241{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 14px;border-bottom:1px solid #b6926159}
+.flameSectionHead241 small{font:400 17px/1 var(--calling240-display);color:#dabc85}
+.flameSectionHead241 .number240{color:#ffdd98}
+#app .flameOwned241 .rules241{margin:7px 0 12px;border:1px solid #766a5b;border-radius:4px;background:#172339}
+.ownedGrid241{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#app .ownedCard241{
+ --cut240:10px;--rim240:var(--rarity241);--frameTop240:#364460;--frameBottom240:#151f34;
+ display:grid;grid-template-columns:clamp(82px,12vw,138px) minmax(0,1fr);gap:12px;align-items:start;
+ margin:0;background:none;border:0;border-radius:0;min-height:0;padding:9px;box-shadow:none
+}
+.ownedModel241{position:relative;width:100%;display:grid;gap:4px}
+.ownedBadge241{text-align:center;display:block;padding:3px;border-radius:3px;border:1px solid #a47d59;background:#192941;color:#ffe0a1;font-size:11px}
+.ownedInfo241{min-width:0;display:grid;gap:5px}
+.ownedInfo241>div:first-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ownedInfo241>div:first-child>b{font-size:clamp(16px,1.65vw,22px);color:#fff0cd}
+.ownedInfo241 .number240{font-size:1.35em;color:#ffe0a1}
+.ownedStats241{display:flex;justify-content:space-between;gap:8px;color:#e2d0af;font-size:12px}
+#app .ownedInfo241 p{font-size:12px;margin:0}
+#app .ownedInfo241 details{margin:0;border:1px solid #5a6578;background:#172338;border-radius:4px}
+#app .ownedInfo241 details>summary{min-height:44px;padding:8px;font-size:12px}
+#app .ownedInfo241 details p{padding:0 8px 8px}
+.ownedActions241{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#app .ownedActions241 button{font-size:12px;padding:7px 4px}
+#app .ownedActions241 button:first-child{background:var(--flameGold241);color:#34252a;border-color:#ffdc95;text-shadow:none}
+#app .ownedActions241 .shardAction241{grid-column:1/-1;display:flex;gap:4px;align-items:center;justify-content:center;font-size:12px}
+#app .ownedActions241 .shardAction241 svg{width:20px;height:20px;flex:none}
+.achievementGrid241{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin:12px 0}
+#app .achievementGrid241 .achievementTile241{--cut240:10px;--frameTop240:#364660;--frameBottom240:#132139;display:grid;justify-items:center;align-content:start;gap:6px;position:relative;padding:12px 7px;background:none;border:0;border-radius:0;box-shadow:none;color:#f4e4cb}
+#app .achievementGrid241 .achievementTile241[aria-pressed=true]{--frameTop240:#815148;--frameBottom240:#263044;--rim240:#ffe29d;background:none;color:#fff0c0}
+#app .achievementGrid241 .achievementTile241:disabled{--frameTop240:#30394b;--frameBottom240:#202838;--rim240:#6e7788;background:none;color:#bcc7d5}
+#app .achievementGrid241 .achievementTile241:disabled .flameGem241{filter:grayscale(1)}
+.achievementTile241 small{font-size:11px;color:#ccbba2}
+.achievementTile241 span:last-child{font-size:12px;color:#e4c68f}
+.scholar241{display:flex;flex-wrap:wrap;gap:8px}
+.empty241{padding:22px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+/* Actual armory and inventory: large selected item, chamfered slots, clear
+   level/gauge and original equip/release/strengthen handler buttons. */
+#app .flameArmory241 .armoryHeader241{background:none;border:0;box-shadow:none;min-height:0;padding:0 0 10px;margin:0 0 10px;border-bottom:1px solid #b08d626b}
+#app .flameArmory241 .armoryHeader241 h2{font:700 clamp(20px,2.8vw,32px)/1.15 var(--flameFont241);color:#fff0cb;text-shadow:none;letter-spacing:-.03em}
+#app .flameArmory241 .armoryHeader241 small{font:400 16px/1.2 var(--calling240-display);color:#dcba80}
+#app .flameArmory241 .armoryHeader241 h2 span{font:700 1.05em/1 var(--calling240-number);color:#ffda92}
+#app .flameArmory241 .armoryHeader241 button{min-height:44px}
+#app .flameArmory241 .armoryRoutes241{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+#app .flameArmory241 .armoryRoutes241 button{min-height:50px}
+#app .flameArmory241 .rack{grid-template-columns:minmax(220px,1fr) minmax(0,1.85fr);gap:14px;margin:12px 0}
+#app .flameArmory241 .focusGear{
+ position:relative;isolation:isolate;box-sizing:border-box;margin:0;padding:14px 12px;border:1px solid #c8a071;border-radius:6px;
+ background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--tone) 23%,#4a3c55),#18273f 54%,#101b2e 83%);
+ box-shadow:inset 0 0 0 3px #101b2d,inset 0 0 0 4px #b18f5f55,0 6px 15px #060b1973;color:#e0d0b9
+}
+#app .flameArmory241 .focusGear>small{font:700 12px/1.2 var(--flameFont241);letter-spacing:.02em;color:var(--tone)}
+#app .flameArmory241 .focusGear h2{font:700 clamp(19px,2.0vw,27px)/1.2 var(--flameFont241);color:#fff0d2;margin:5px 0;overflow-wrap:anywhere}
+#app .flameArmory241 .focusGear h2 em{font:700 1.30em/1 var(--calling240-number);color:#ffdf94}
+#app .flameArmory241 .focusGear .anvil{height:clamp(170px,21vw,258px);background:linear-gradient(0deg,#101d304d,transparent 32%);margin:8px 0}
+#app .flameArmory241 .focusGear .anvil .relic{width:clamp(96px,13vw,172px);max-height:87%;filter:drop-shadow(0 5px 10px #0a1127) drop-shadow(0 0 14px color-mix(in srgb,var(--tone) 35%,transparent))}
+#app .flameArmory241 .focusGear .anvil::before{width:85%;max-width:230px;opacity:.45;border-color:#f9d996;outline:1px dashed #bc9c6255;outline-offset:5px;background:radial-gradient(ellipse at 50% 72%,#d3a77533,transparent 70%)}
+#app .flameArmory241 .focusGear .anvil::after{width:68%;max-width:185px;opacity:.5;border-color:#d6b77e}
+#app .flameArmory241 .focusGear .comparison{font-size:12px;line-height:1.45;color:#e1ccb0;margin:5px 0}
+#app .flameArmory241 .focusGear .steps{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+#app .flameArmory241 .focusGear .steps button{flex:1 1 auto;min-height:44px;padding:8px 7px}
+#app .flameArmory241 .steps button.release78{background:var(--flameKey241);color:#fbe2ac;border-color:#c4a174;text-shadow:0 1px #111827}
+#app .flameArmory241 .ticks{width:96%;margin:12px auto}
+#app .flameArmory241 .ticks i{height:8px;background:#384052;border:1px solid #716c73;transform:skew(-10deg);border-radius:1px}
+#app .flameArmory241 .ticks i.lit{background:linear-gradient(#ffedd1,var(--tone),#c47c42);border-color:#ffe0a0;box-shadow:0 0 6px #d7ac6a5c}
+#app .flameArmory241 .filters{justify-content:flex-start;gap:5px;margin:0 0 8px}
+#app .flameArmory241 .filters button,#app .flameArmory241 .filters select{min-height:44px;padding:6px 9px;font-size:12px}
+#app .flameArmory241 .gearGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,114px),1fr));gap:7px;padding:4px;max-height:560px;scrollbar-color:#c49e6f #162339}
+#app .flameArmory241 .gearGrid button{
+ position:relative;min-width:0;padding:7px 4px;display:grid;grid-template-rows:auto minmax(64px,1fr) auto auto;align-content:start;justify-items:center;gap:4px;border:1.5px solid color-mix(in srgb,var(--tone) 55%,#97704e);border-radius:3px;
+ background:radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--tone) 20%,#34405a),#15243b 64%,#101c2f);
+ box-shadow:inset 0 0 0 2px #0d172a,inset 0 0 0 3px #b18a6233,0 3px 6px #060a1866;color:#fff0d5;text-shadow:0 1px #0b111f
+}
+#app .flameArmory241 .gearGrid button[aria-pressed=true]{background:radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--tone) 38%,#66424c),#273046 62%);outline:2px solid #ffe3a0;outline-offset:-3px}
+#app .flameArmory241 .gearGrid .relic{width:clamp(48px,5vw,74px);height:76px;max-width:94%;animation:none}
+#app .flameArmory241 .gearGrid b{font-size:12px;color:#fff3dc;line-height:1.18;overflow-wrap:anywhere}
+#app .flameArmory241 .gearGrid span{font:700 13px/1.2 var(--calling240-number);color:var(--tone);min-height:0}
+#app .flameArmory241 .gearGrid em{color:#ffdb92;font-size:11px;min-height:14px}
+#app .flameArmory241 .bottomGear{border-color:#b2946170;padding:10px 0 0}
+#app .flameArmory241 .bottomGear .claimAction{background:var(--flameKey241)}
+#app .flameRelic241 .pairGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:9px}
+#app .flameRelic241 .holy{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:4px 8px;padding:10px;border:1px solid #987b5a;border-radius:5px;background:var(--flamePanel241);color:#f0dec0;min-width:0;margin:0;box-shadow:inset 0 0 0 2px #142139}
+#app .flameRelic241 .holy.worn{border-color:#e2c683;background:linear-gradient(150deg,#4b564d,#203449 70%,#142539)}
+#app .flameRelic241 .holy .badge18{width:58px;max-height:76px;grid-row:span 2;align-self:start}
+#app .flameRelic241 .holy small{font-size:11px;color:#ddc69e}
+#app .flameRelic241 .holy h3{font-size:15px;margin:0;line-height:1.3}
+#app .flameRelic241 .holy .actions,#app .flameRelic241 .holy p{grid-column:1/-1}
+#app .flameRelic241 .holy .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#app .flameRelic241 .holy .actions button{font-size:12px;padding:6px 4px}
+#app .flameRelic241 .sets19{border:1px solid #9b8060;background:#18253c;border-radius:5px}
+#app .flameRelic241 .sets19 section{background:linear-gradient(#34415b,#19263e);border-color:#927754}
+/* The original DOM formation detail, including actual retry and presets. */
+#app .flameDeck241 .lineup{
+ border:1px solid #c3a16d;border-radius:5px;background:
+ linear-gradient(#152441b8,#1b2741da),url('/valley55.webp?v=55') center/cover;
+ box-shadow:inset 0 0 0 3px #111b30,inset 0 0 0 4px #c6a16850;margin:12px 0
+}
+#app .flameDeck241 .unitRow button{min-height:96px;min-width:44px;max-width:160px;background:var(--flamePanel241);border-color:#a58961;position:relative}
+#app .flameDeck241 .unitRow [aria-pressed=true]{background:linear-gradient(#715052,#293047);border-color:#ffdc91;color:#ffe2a1;box-shadow:inset 0 0 0 2px #e6bd754b,0 0 10px #daa76a4d}
+#app .flameDeck241 .bench{max-height:410px;padding:4px;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr))}
+#app .flameDeck241 .bench button{min-height:112px;background:var(--flamePanel241);border-color:#9b805c;padding:8px 4px;line-height:1.3;font-size:12px}
+#app .flameDeck241 .bench button[aria-pressed=true]{background:linear-gradient(#644449,#25334a);border-color:#f6c780;color:#fff2c4}
+#app .flameDeck241 .row{border-color:#9c835e56}
+#app .flameDeck241 .bar button[onclick="practiceBattle()"]{background:var(--flameRed241);color:#fff0d6;box-shadow:inset 0 0 0 1px #ffe0a25d;text-shadow:0 1px #612734}
+/* Companion detail: keep the original model, rotation canvas, controls,
+   observer lifecycle, motion and skill effects. The decorative stage never
+   intercepts input. Explicit canvas stacking fixes the global legacy canvas
+   negative z-index from reaching this real viewer.
+ */
+#moment.companion42{
+ width:min(96vw,560px);max-width:min(96vw,560px);max-height:min(94dvh,850px);
+ border:1.5px solid #d4af77;border-radius:8px;
+ padding:clamp(10px,1.5vw,22px);
+ background:linear-gradient(155deg,#334159,#1a2940 40%,#111b2f 85%);
+ color:#fff0d5;box-shadow:inset 0 0 0 3px #10182d,inset 0 0 0 4px #c6a16d55,0 22px 80px #030612bf;
+ font:700 14px/1.32 var(--flameFont241);animation:none;transform:none;overscroll-behavior:contain;overflow:auto
+}
+#moment.companion42::backdrop{background:#060b19c7;backdrop-filter:blur(5px)}
+#moment.companion42.companionShowroomDialog230[open]{width:min(96vw,1220px);max-width:min(96vw,1220px);max-height:94dvh;animation:none;transform:none}
+#moment.companion42 :is(h2,h3,p,small,summary,button){font-family:var(--flameFont241);letter-spacing:normal}
+#moment.companion42 h2{font-size:clamp(26px,3vw,44px);font-weight:700;color:#fff1cb;text-shadow:0 2px 5px #0c1224;line-height:1.13}
+#moment.companion42 h3{font-size:clamp(14px,1.28vw,17px);color:#fff0ce}
+#moment.companion42 p{font-size:13px;color:#d9cbb8;line-height:1.5;font-weight:400}
+#moment.companion42 small{color:#d9c29c}
+#moment.companion42 button,#moment.merge29 button,#moment.batch31 button,#moment.finish34 button{
+ min-height:44px;min-width:44px;border-radius:4px;background:var(--flameKey241);border:1px solid #c29b6b;color:#fff0cf;
+ font:700 13px/1.3 var(--flameFont241);letter-spacing:-.015em;padding:8px 11px;text-shadow:0 1px #172339;
+ box-shadow:inset 0 1px #ffe5a53a,inset 0 -2px #0d1627;touch-action:manipulation
+}
+#moment.companion42 button:focus-visible,#moment.companion42 summary:focus-visible,#moment.merge29 button:focus-visible,#moment.batch31 button:focus-visible,#moment.finish34 button:focus-visible{
+ outline:2px solid #fff1a9;outline-offset:2px
+}
+#moment.companion42 button.gold:not(:disabled),#moment.merge29 button.gold:not(:disabled),#moment.batch31 button.gold:not(:disabled),#moment.finish34 button.gold:not(:disabled){
+ background:var(--flameGold241);color:#352426;border-color:#ffe4a3;text-shadow:none
+}
+#moment.companion42 button:disabled{background:#303a4b;color:#b7c5d5;border-color:#657487;opacity:1;box-shadow:none;text-shadow:none}
+#moment.companion42 .upgradeRow42.train25 button.gold:not(:disabled),
+#moment.companion42 button[onclick^="forgeSignature("]:not(:disabled),#moment.batch31 button.gold:not(:disabled){
+ background:var(--flameRed241);border-color:#f3cb86;color:#fff0d1;text-shadow:0 1px #4f2133
+}
+#moment.companion42 .compTitle230{
+ position:sticky;top:-1px;z-index:10;display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:7px;
+ margin:0 -2px 5px;padding:0 2px 6px;
+ background:linear-gradient(#334159,#24334c);border-bottom:1px solid #b6966d
+}
+#moment.companion42 .compTitle230>span{font:400 clamp(15px,1.7vw,21px)/1 var(--calling240-display);color:#f0cb88;letter-spacing:.02em}
+#moment.companion42 .close42{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;color:#ffe3aa;font-size:27px;clip-path:var(--flameCut241)}
+#moment.companion42 .compShowGrid230{gap:clamp(10px,1.55vw,22px);padding:.65rem 0;grid-template-columns:minmax(150px,.72fr) minmax(260px,1.65fr) minmax(220px,1fr)}
+#moment.companion42 .compIdentity230{padding:.5rem .25rem;align-self:center;min-width:0}
+#moment.companion42 .compIdentity230 h2{font-size:clamp(31px,4vw,49px);color:#fff1cb;margin:6px 0 10px;line-height:1.1}
+#moment.companion42 .compTier42{font:700 14px/1.35 var(--flameFont241);color:color-mix(in srgb,var(--tier42) 65%,#fff2c3)}
+#moment.companion42 .compRole42{gap:5px;align-items:center}
+#moment.companion42 .compRole42 .compStars230{font-size:15px;color:#ffce78}
+#moment.companion42 .compCaption230{color:#dfbf86;font:700 13px/1.4 var(--flameFont241)}
+#moment.companion42 .compStage230{
+ position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;
+ height:clamp(320px,50dvh,490px);min-height:285px;
+ background:radial-gradient(ellipse at 50% 28%,#a0887659,#38435b 40%,#17243d 75%,#111c31);
+ border:1.5px solid #d7ae6e;border-radius:5px;box-shadow:inset 0 0 0 4px #131d32,inset 0 0 0 5px #d4ad6d60,0 4px 12px #080f2255
+}
+#moment.companion42 .compStageRim230{z-index:-1;inset:11px;border:1px solid #f6d58e44;border-radius:3px;pointer-events:none}
+#moment.companion42 .compPedestal230{bottom:16%;left:16%;right:16%;height:12%;background:radial-gradient(ellipse,#e3bf774a,#312a2d66 52%,transparent 75%);border-color:#e7c6884d;pointer-events:none}
+#moment.companion42 .compFallback230,#moment.companion42 .compModel230{
+ position:absolute;inset:8px 8px 62px;display:grid;place-items:center;min-height:0;isolation:isolate;z-index:1
+}
+#moment.companion42 .compFallback230>svg,#moment.companion42 .compFallback230>img{grid-area:1/1;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#moment.companion42 .compFallback230>img{visibility:hidden;filter:drop-shadow(0 4px 3px #0b1429)}
+#moment.companion42 .compFallback230.detailImageReady241>img{visibility:visible}
+#moment.companion42 .compFallback230.detailImageReady241>svg{visibility:hidden}
+#moment.companion42 .compReal230 .compFallback230>*{visibility:hidden!important}
+#moment.companion42 .compModel230 canvas{
+ position:relative;z-index:0;width:100%;height:100%;display:block;object-fit:fill;object-position:center;image-rendering:auto;background:transparent;
+ touch-action:pan-y;cursor:grab
+}
+#moment.companion42 .compModel230 canvas:focus-visible{outline:2px solid #ffdb92;outline-offset:-2px}
+#moment.companion42 .compModelControls230{
+ min-height:60px;z-index:3;padding:5px 7px;gap:6px;align-items:center;
+ background:linear-gradient(0deg,#111b30,#17253de8 68%,#1b273b80)
+}
+#moment.companion42 .compModelStatus230{font:700 11px/1.36 var(--flameFont241);color:#ffebc6;flex:1;min-width:0}
+#moment.companion42 .compModelControls230 button{min-height:44px;font-size:11px;padding:5px 7px;white-space:nowrap;flex:none}
+#moment.companion42 .compInfo230{padding:6px 2px}
+#moment.companion42 .compStats42{
+ background:linear-gradient(#283953,#13233a);padding:0;border:1px solid #ba9361;border-radius:4px;margin:5px 0 9px
+}
+#moment.companion42 .compStats42>div{padding:8px 3px}
+#moment.companion42 .compStats42>div+div{border-color:#967c5980}
+#moment.companion42 .compStats42 dt{font-size:11px;color:#d6c2a2}
+#moment.companion42 .compStats42 dd{font:700 clamp(22px,2.2vw,31px)/1 var(--flameNum241);color:#ffe2a2;margin:5px 0 0}
+#moment.companion42 .compQuick230{border-color:#ae8d619c;padding:9px 0 0}
+#moment.companion42 .quickSpell230{border-bottom-color:#967d5c77;gap:4px;grid-template-columns:27px minmax(0,1fr) auto}
+#moment.companion42 .quickIndex230{background:#5b4345;border:1px solid #d6b279;color:#ffdc96;font:700 20px/1 var(--flameNum241);width:25px;height:27px}
+#moment.companion42 .quickSpell230 h3{font-size:13px}
+#moment.companion42 .quickSpell230 button{font-size:11px;padding:5px 6px;min-height:44px}
+#moment.companion42 .compHead42{border-bottom:1px solid #c2a57575;padding-bottom:10px}
+#moment.companion42 .compArt42{background:radial-gradient(#706049,#263a55 67%);border:1px solid #d3ad75;border-radius:3px;box-shadow:inset 0 0 0 2px #14233b}
+#moment.companion42 .compNav42{
+ position:sticky;top:51px;z-index:8;margin:0;padding:5px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+ background:linear-gradient(#26354d,#1b2940);border:0
+}
+#moment.companion42:not(.companionShowroomDialog230) .compNav42{top:0}
+#moment.companion42 .compNav42 button{
+ min-height:44px;background:var(--flameKey241);border:1px solid #977956;color:#efe1cf;clip-path:var(--flameCut241);padding:7px 3px;white-space:normal;font-size:13px
+}
+#moment.companion42 .compNav42 button[aria-selected=true]{background:linear-gradient(#9c5851,#693743 55%,#422e3e);border-color:#fadd9c;color:#fff3cd;box-shadow:inset 0 -3px #efbf7a;text-shadow:0 1px #4e2936}
+#moment.companion42 .compNav42 button:focus-visible{outline-offset:-4px}
+#moment.companion42 .compPanel42{padding:6px 0 0;min-width:0}
+#moment.companion42 .upgradeRow42,#moment.companion42 .spellList42>div{
+ background:linear-gradient(155deg,#34435d,#1c2c44 64%);border:1px solid #9b845f;border-radius:5px;margin:0 0 7px;padding:10px 10px;gap:6px 10px
+}
+#moment.companion42 .upgradeRow42.train25{background:linear-gradient(155deg,#37435d,#1f2f46);border:1px solid #b19267;margin:0 0 7px;padding:10px}
+#moment.companion42 .upgradeRow42 h3 span{font:700 18px/1.1 var(--flameNum241);color:#ffe3a4}
+#moment.companion42 .matNote42{color:#e6d5b7;font-size:12px}
+#moment.companion42 .upgradeRow42 button{min-height:44px;min-width:90px}
+#moment.companion42 .extra42,#moment.companion42 .compStoryMobile230,#moment.companion42 .compPilot230{
+ margin:7px 0;padding:4px 9px;background:#18283e;border:1px solid #917954;border-radius:4px;color:#f2d7a1
+}
+#moment.companion42 summary{min-height:44px;cursor:pointer;display:flex;align-items:center;font-size:13px;color:#f5dcb0;line-height:1.35}
+#moment.companion42 .weaponArt42{padding:8px;border:1px solid #bb9a65;background:radial-gradient(ellipse at 25% 50%,#77604b,#202e48 70%);border-radius:5px}
+#moment.companion42 .compPilot230 article{background:none;border:0;border-top:1px solid #b6916066;padding:8px 0 0;margin:8px 0}
+#moment.companion42 .compPoseRow230 button{min-height:44px}
+#moment.companion42 .unowned42 .gold{background:var(--flameRed241);color:#fff2d0;text-shadow:0 1px #532c38}
+#moment.companion42 [hidden]{display:none!important}
+/* Existing cinematic fusion overlays receive only their UI frame/buttons,
+   never altered phase, ray, particle or original audio. */
+#moment:is(.merge29,.batch31,.finish34){border-color:#daad77;border-radius:6px;font-family:var(--flameFont241);max-height:min(94dvh,840px);overflow:auto}
+#moment:is(.merge29,.batch31,.finish34) h2{font-family:var(--flameFont241);font-weight:700;letter-spacing:-.02em;color:#fff0cf}
+#moment:is(.merge29,.batch31,.finish34) button{min-height:44px}
+body:has(#moment.companion42[open]) #skillRoom40[open]{
+ border-color:#d6ad76;border-radius:6px;font-family:var(--flameFont241);box-shadow:0 18px 60px #030617cf
+}
+body:has(#moment.companion42[open]) #skillRoom40[open] :is(header,footer,.views143,.pick67) button{
+ min-height:44px;border-color:#b89667;box-shadow:inset 0 1px #f6d99536;background:var(--flameKey241);color:#ffe8bf;font-family:var(--flameFont241)
+}
+body:has(#moment.companion42[open]) #skillRoom40[open] :is(.views143,.pick67) button[aria-pressed=true]{
+ background:linear-gradient(#74464d,#352d43);border-color:#f3d38d
+}
+@media(max-width:900px){
+ #app .flameHeader241{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title controls" "wallet wallet";gap:5px;min-height:0;padding:5px 6px}
+ #app .flameHeader241 .flameWallet241{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+ #app .flameHeader241 .resource240,#app .flameHeader241 .resource240:first-child{min-width:0;max-width:none;width:100%;height:37px;padding-inline:5px}
+ #app .flameHeader241 .resource240 small{position:static;transform:none;margin-left:auto;font-size:10px;white-space:nowrap}
+ #app .flameHeader241 .miniControl240{height:44px;width:44px;gap:0}
+ #app .flameHeader241 .miniLabel240{display:none}
+ .flameHeaderIdentity241 strong{font-size:clamp(14px,3.3vw,22px)}
+ .flameHeaderIdentity241 small{font-size:13px}
+ #app .flameSceneBanner241{min-height:124px}
+ #app .flameSub241 button{gap:4px;min-height:50px}
+ #app .flameSub241 .flameGem241{width:35px;height:35px}
+ #moment.companion42 .compShowGrid230{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}
+ #moment.companion42 .compInfo230{grid-column:1/-1;padding:0}
+ #moment.companion42 .compStage230{height:clamp(270px,43dvh,400px);min-height:260px}
+ #moment.companion42 .compQuick230{display:none}
+}
+@media(max-width:600px){
+ #app .flameHeader241{margin-bottom:7px;gap:4px}
+ .flameHeaderIdentity241{gap:5px}
+ #app .flameHeader241 .controls240{gap:1px}
+ .flameHeaderIdentity241 small{font-size:11px}
+ #app .flameHeader241 .resource240,#app .flameHeader241 .resource240:first-child{height:34px;gap:2px;padding-inline:3px}
+ #app .flameHeader241 .resource240 .number240{font-size:calc(clamp(15px,4.4vw,19px)*var(--digit240,1))}
+ #app .flameHeader241 .resource240 small{font-size:8px}
+ #app .flameHeader241 .resourceIcon240{width:23px;height:23px}
+ #app .flameSub241{gap:3px;margin-bottom:7px}
+ #app .flameSub241 button{flex-direction:column;gap:2px;padding:3px 2px;font-size:11px;text-align:center;min-height:55px}
+ #app .flameSub241 .flameGem241{width:29px;height:29px}
+ #app .flameDock241{height:65px;padding:3px 5px}
+ #app .flameDock241 button .flameGem241{width:39px;height:39px}
+ #app .flameDock241 button{font-size:11px}
+ #app .flameWorkspace241 #wings18{min-height:44px;margin-bottom:7px;font-size:11px;padding-inline:10px}
+ #app .flameWorkspace241 .rail18{padding:8px}
+ #app .flameSceneBanner241{min-height:99px;gap:6px;padding:11px 10px;margin-bottom:8px}
+ #app .flameSceneBanner241 small{font-size:14px;line-height:1}
+ #app .flameSceneBanner241 h1{font-size:clamp(24px,6.5vw,32px);margin:4px 0}
+ #app .flameSceneBanner241 p{font-size:11px;line-height:1.26}
+ .bannerMetric241{min-width:97px;padding:6px 9px;gap:2px}
+ .bannerMetric241 span{font-size:11px}.bannerMetric241 strong{font-size:25px}
+ #app .rosterTabs241{gap:4px;margin-bottom:8px}
+ #app .rosterTabs241 button{gap:3px;padding:4px 2px;font-size:12px;min-height:49px}
+ #app .rosterTabs241 button .flameGem241{width:31px;height:31px}
+ #app .flameWorkspace241 :is(.codex24,.flameOwned241,.flameAchievement241,.flameArmory241,.flameRelic241,.flameDeck241){padding:9px 7px;--cut240:10px}
+ #app .flameWorkspace241 :is(.codex24,.flameOwned241,.flameAchievement241,.flameArmory241,.flameRelic241,.flameDeck241)::after{--cut240:8px}
+ #app .flameCodex241 .rosterCommand241{display:grid;grid-template-columns:1fr;gap:7px;padding-bottom:8px}
+ .rosterCount241{width:100%;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}
+ .rosterActions241{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ #app .flameCodex241 .rosterActions241 button{padding:5px 3px;gap:4px;min-height:48px;font-size:12px}
+ #app .flameCodex241 .rosterActions241 .flameGem241{width:32px;height:32px}
+ #app .flameCodex241 .rosterTools241{display:grid;grid-template-columns:1fr;gap:7px;padding-block:8px}
+ #app .flameCodex241 .classList32{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;width:100%}
+ #app .flameCodex241 .classList32 button{padding:6px 2px;font-size:11px}
+ #app .flameCodex241 .classList32 .job32{font-size:11px}
+ .fusionTools241{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}
+ #app .fusionHelp241 summary{text-align:center;padding:10px 2px;font-size:11px}
+ #app .flameCodex241 .fusionTools241 button{width:100%;padding:7px 3px;font-size:11px}
+ #app .flameCodex241 .flameCards241{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #app .flameCodex241 .flameCards241 .rosterCard241{padding:4px 3px 7px;gap:2px;--cut240:8px}
+ #app .flameCodex241 .flameCards241 .rosterCard241::after{--cut240:6px}
+ #app .flameCodex241 .cardTop241 small{font-size:10px}
+ #app .flameCodex241 .cardTop241 .rarity241{font-size:14px}
+ #app .flameCodex241 .rosterHints241 small,#app .flameCodex241 .rosterHints241 .badge29{font-size:9px;padding:2px}
+ #app .flameCodex241 .rosterCard241 .job32{font-size:10px}
+ .rosterStats241{gap:2px}.rosterStars241{font-size:11px}
+ .rosterName241{font-size:13px}
+ .roleStory241{font-size:10px}
+ .ownedGrid241{grid-template-columns:1fr;gap:8px}
+ #app .ownedCard241{grid-template-columns:clamp(80px,23vw,106px) minmax(0,1fr);gap:7px}
+ #app .flameArmory241 .rack{display:grid;grid-template-columns:1fr;gap:9px;margin:8px 0}
+ #app .flameArmory241 .focusGear{padding:9px 8px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 6px}
+ #app .flameArmory241 .focusGear>small:first-child{grid-column:2;text-align:center;grid-row:1}
+ #app .flameArmory241 .focusGear .anvil{grid-column:1;grid-row:1/span 4;width:100%;height:136px;margin:0}
+ #app .flameArmory241 .focusGear .anvil .relic{width:74px;max-height:85%}
+ #app .flameArmory241 .focusGear h2{grid-column:2;font-size:19px;line-height:1.2;margin:0}
+ #app .flameArmory241 .focusGear .comparison,#app .flameArmory241 .focusGear>small:not(:first-child){grid-column:2;font-size:11px;margin:0}
+ #app .flameArmory241 .focusGear .ticks{grid-column:2;width:100%;margin:2px 0;gap:1px}
+ #app .flameArmory241 .focusGear .ticks i{height:6px}
+ #app .flameArmory241 .focusGear .steps{grid-column:1/-1;gap:5px;margin:4px 0 0}
+ #app .flameArmory241 .focusGear>div:not(.anvil):not(.steps):not(.ticks){grid-column:2;font-size:11px}
+ #app .flameArmory241 .gearGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:330px;padding:3px}
+ #app .flameArmory241 .gearGrid button{padding:5px 2px;gap:2px}
+ #app .flameArmory241 .gearGrid .relic{width:48px;height:58px}
+ #app .flameArmory241 .filters button,#app .flameArmory241 .filters select{padding:7px 6px;font-size:11px}
+ #app .flameArmory241 .armoryRoutes241 button{padding:5px 7px;min-height:44px;font-size:12px;gap:4px}
+ #app .flameArmory241 .armoryRoutes241 .flameGem241{width:30px;height:30px}
+ #app .flameRelic241 .pairGrid{grid-template-columns:1fr}
+ #moment.companion42{padding:9px;max-height:94dvh}
+ #moment.companion42 .compTitle230{margin:0 0 3px;padding:0 0 3px;min-height:44px;top:-1px}
+ #moment.companion42 .compTitle230>span{font-size:16px;line-height:1}
+ #moment.companion42 .compShowGrid230{display:grid;grid-template-columns:1fr;gap:5px;padding:3px 0}
+ #moment.companion42 .compIdentity230{display:grid;grid-template-columns:1fr auto;grid-template-areas:"tier tier" "name role";gap:2px;padding:0}
+ #moment.companion42 .compIdentity230 .compTier42{grid-area:tier;font-size:12px;line-height:1.2}
+ #moment.companion42 .compIdentity230 h2{grid-area:name;font-size:clamp(25px,7vw,33px);margin:0;line-height:1.1}
+ #moment.companion42 .compIdentity230 .compRole42{grid-area:role;justify-content:flex-end;gap:4px}
+ #moment.companion42 .compIdentity230 .compRole42 .compStars230{font-size:12px}
+ #moment.companion42 .compIdentity230 :is(hr,.compCaption230,.compStory230,.compRef230,.compStoryNote230){display:none}
+ #moment.companion42 .compStage230{width:100%;height:clamp(196px,33dvh,280px);min-height:190px}
+ #moment.companion42 .compFallback230,#moment.companion42 .compModel230{inset:5px 6px 53px}
+ #moment.companion42 .compModelControls230{min-height:51px;padding:3px 4px;gap:4px}
+ #moment.companion42 .compModelStatus230{font-size:10px}
+ #moment.companion42 .compInfo230{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;grid-column:auto;padding:0}
+ #moment.companion42 .compStoryMobile230{display:block;margin:0;padding:0 6px;order:2}
+ #moment.companion42 .compStoryMobile230 summary{min-height:44px;font-size:11px}
+ #moment.companion42 .compStats42{margin:0;padding:0}
+ #moment.companion42 .compStats42>div{padding:5px 2px}
+ #moment.companion42 .compStats42 dt{font-size:10px}
+ #moment.companion42 .compStats42 dd{font-size:23px;margin:3px 0 0}
+ #moment.companion42 .compPoseRow230{order:3}
+ #moment.companion42 .compNav42{top:46px;margin:0;padding:4px 0;gap:4px}
+ #moment.companion42 .compNav42 button{font-size:12px;min-height:44px}
+ #moment.companion42 .upgradeRow42,#moment.companion42 .upgradeRow42.train25{grid-template-columns:minmax(0,1fr) auto;padding:7px;gap:4px}
+ #moment.companion42 .upgradeRow42 button{min-width:76px;width:auto;padding:6px 5px;font-size:12px}
+ #moment.companion42 .upgradeRow42 h3{font-size:13px}
+ #moment.companion42 .upgradeRow42 h3 span{font-size:16px}
+ #moment.companion42 .upgradeRow42 p,#moment.companion42 .matNote42{font-size:11px}
+}
+@media(max-width:345px){
+ .flameHeaderIdentity241 small{display:none}
+ .flameHeaderIdentity241 strong{font-size:14px}
+ #app .flameHeader241 .resourceIcon240{width:21px;height:21px}
+ #app .flameHeader241 .resource240 .number240{font-size:calc(15px*var(--digit240,1))}
+ #app .rosterTabs241 .flameGem241{width:28px;height:28px}
+ #app .rosterTabs241 button{font-size:11px}
+ #app .flameCodex241 .rosterCard241 .job32{font-size:10px}
+}
+@media(max-height:520px) and (min-width:560px) and (orientation:landscape){
+ #app .flameHeader241{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"title wallet controls";padding:4px 6px;min-height:52px;position:relative;top:auto}
+ #app .flameHeader241 .flameWallet241{display:flex;gap:3px;width:auto}
+ #app .flameHeader241 .resource240,#app .flameHeader241 .resource240:first-child{width:auto;min-width:0;max-width:95px;height:36px;padding:2px 3px;gap:2px}
+ #app .flameHeader241 .resource240 small{font-size:8px}
+ #app .flameHeader241 .resource240 .number240{font-size:calc(16px*var(--digit240,1))}
+ #app .flameHeader241 .resourceIcon240{width:22px;height:22px}
+ .flameHeaderIdentity241 strong{font-size:16px}
+ .flameHeaderIdentity241 small{font-size:10px}
+ #app .flameSub241 button{min-height:44px;gap:3px}
+ #app .flameSub241 .flameGem241{width:30px;height:30px}
+ #app .flameDock241{height:56px;bottom:max(3px,env(safe-area-inset-bottom))}
+ #app .flameDock241 button .flameGem241{width:32px;height:32px}
+ #app .flameDock241 button{font-size:11px}
+ .flameSceneBanner241{min-height:98px}
+ #moment.companion42.companionShowroomDialog230[open]{max-height:94dvh;padding:8px}
+ #moment.companion42 .compTitle230{min-height:44px;padding-bottom:2px;margin-bottom:3px}
+ #moment.companion42 .compShowGrid230{display:grid;grid-template-columns:minmax(100px,.8fr) minmax(170px,1.3fr) minmax(145px,1fr);gap:6px;align-items:start;padding:2px 0}
+ #moment.companion42 .compIdentity230{align-self:start;padding:4px 1px}
+ #moment.companion42 .compIdentity230 h2{font-size:25px;margin:3px 0}
+ #moment.companion42 .compIdentity230 .compStory230{font-size:11px;line-height:1.3}
+ #moment.companion42 .compIdentity230 hr{margin:5px 0}
+ #moment.companion42 .compIdentity230 .compStoryNote230{display:none}
+ #moment.companion42 .compStage230{height:186px;min-height:186px}
+ #moment.companion42 .compFallback230,#moment.companion42 .compModel230{inset:4px 4px 51px}
+ #moment.companion42 .compModelControls230{min-height:49px;padding:3px;gap:2px}
+ #moment.companion42 .compModelControls230 button{font-size:10px;padding:4px}
+ #moment.companion42 .compModelStatus230{font-size:10px}
+ #moment.companion42 .compInfo230{grid-column:auto;padding:0}
+ #moment.companion42 .compStats42{margin:4px 0}
+ #moment.companion42 .compStats42 dd{font-size:21px}
+ #moment.companion42 .compStats42>div{padding:4px 2px}
+ #moment.companion42 .compNav42{top:45px;min-height:44px;padding:3px 0}
+ #moment.companion42 .compPanel42{padding-top:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .flameWorkspace241 button,#moment.companion42 button{transition:none}
+}
+
+/* First-view composition: the compact command strip carries status and page
+   destinations without duplicating rows; role and fusion tools retain native
+   44px access. Full banners remain on taller desktop screens. */
+#app .flameHeader241 .headerTitleShort241{display:none}
+#app .flameSub241 button,#app .flameDock241 button{order:0!important}
+#app .flameSub241 #wings18{
+ margin:0;padding:5px;min-height:44px;display:flex!important;align-items:center;justify-content:center;font:700 12px/1.2 var(--flameFont241);white-space:nowrap
+}
+#app .flameSub241 #wings18::before{content:"◆";color:#f4c77c;margin:0}
+#app .flameSub241 #wings18[aria-expanded=true]{border-color:#ffe2a0;background:linear-gradient(#734a4c,#382d41);color:#fff2cb}
+#app .flameWorkspace241 #sides18{display:grid!important}
+#app:has(.flameSub241 #wings18[aria-expanded=false]) .flameWorkspace241 #sides18{display:none!important}
+#app .rosterTabs241 .rosterTabCount241{font-size:1.06em;color:#ffdf98;margin-left:3px}
+#app .flameCodex241 .rosterCommand241{display:block;padding:0 0 8px}
+#app .flameCodex241 .rosterActions241{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#app .flameCodex241 .rosterActions241 button{min-height:44px;padding:4px 6px;white-space:normal;overflow-wrap:anywhere}
+#app .flameCodex241 .rosterTools241{padding:6px 0 9px;display:block}
+#app .flameCodex241 .classList32{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+#app .ownedFusion241{display:flex;gap:6px;align-items:start;margin:9px 0}
+#app .ownedFusion241 .fusionHelp241 summary{padding-inline:10px}
+#app .flameSceneBanner241.rosterBanner241{min-height:112px;padding-block:10px}
+@media(min-width:901px){
+ #app .flameCodex241{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px 12px}
+ #app .flameCodex241 .rosterCommand241{padding:0;border:0}
+ #app .flameCodex241 .rosterTools241{padding:0}
+ #app .flameCodex241 .flameCards241{grid-column:1/-1}
+}
+@media(max-width:600px){
+ #app .flameSub241 button{flex-direction:row;height:44px;min-height:44px;padding:3px 2px;font-size:10px;gap:2px;white-space:normal;line-height:1.1}
+ #app .flameSub241 .flameGem241{width:25px;height:25px}
+ #app .flameSub241:has(#wings18) #wings18{gap:3px;font-size:11px}
+ #app .flameSceneBanner241.rosterBanner241{min-height:48px;padding:6px 9px;margin-bottom:5px}
+ #app .rosterBanner241 small,#app .rosterBanner241 p{display:none}
+ #app .rosterBanner241 h1{margin:0;font-size:24px}
+ #app .rosterBanner241 .bannerMetric241{min-width:88px;padding:3px 7px}
+ #app .rosterBanner241 .bannerMetric241 span,#app .rosterBanner241 .bannerMetric241 progress{display:none}
+ #app .rosterBanner241 .bannerMetric241 strong{font-size:23px}
+ #app .rosterTabs241{margin-bottom:6px;gap:3px}
+ #app .rosterTabs241 button{min-height:44px;padding:2px 3px;gap:2px}
+ #app .rosterTabs241 .rosterTabCount241{font-size:1em;margin:0}
+ #app .rosterTabs241 button .flameGem241{width:26px;height:26px}
+ #app .flameCodex241 .rosterActions241{gap:4px}
+ #app .flameCodex241 .rosterActions241 button{padding:3px 2px;min-height:44px;font-size:11px;line-height:1.2}
+ #app .flameCodex241 .rosterActions241 .flameGem241{width:25px;height:25px}
+ #app .flameCodex241 .rosterCommand241{padding-bottom:5px}
+ #app .flameCodex241 .rosterTools241{padding:4px 0 6px}
+ #app .flameCodex241 .flameCards241 .collectionArt241{aspect-ratio:3/3.45}
+}
+@media(max-width:345px) and (orientation:portrait){
+ #app .flameHeader241 .headerTitleLong241{display:none}
+ #app .flameHeader241 .headerTitleShort241{display:inline}
+ #app .flameSceneBanner241.rosterBanner241{display:none}
+ #app .rosterTabs241 .flameGem241{width:24px;height:24px}
+ #app .rosterTabs241 button{font-size:10px}
+}
+@media(max-height:520px) and (min-width:560px) and (orientation:landscape){
+ #app .flameSceneBanner241.rosterBanner241{display:none}
+ #app .rosterTabs241{margin:0 0 5px;gap:4px}
+ #app .rosterTabs241 button{min-height:44px;padding:2px 4px;gap:4px}
+ #app .rosterTabs241 .flameGem241{width:30px;height:30px}
+ #app .flameCodex241{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:5px;padding:7px}
+ #app .flameCodex241 .rosterCommand241,#app .flameCodex241 .rosterTools241{border:0;padding:0}
+ #app .flameCodex241 .rosterActions241{gap:3px}
+ #app .flameCodex241 .rosterActions241 button{padding:3px 2px;font-size:11px}
+ #app .flameCodex241 .rosterActions241 .flameGem241{display:none}
+ #app .flameCodex241 .classList32 button{font-size:10px;padding:3px 1px}
+ #app .flameCodex241 .classList32 .job32{font-size:10px}
+ #app .flameCodex241 .flameCards241{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+ #app .flameCodex241 .flameCards241 .collectionArt241{aspect-ratio:3/2.8}
+}
+
+/* Native browser findings: intrinsic grid sizes must not magnify the
+   transparent full-body render, and legacy global article/banner padding
+   must not push the actual roster/detail/inventory controls out of view. */
+#moment.companion42 .compFallback230{
+ display:block;overflow:hidden;min-width:0;min-height:0
+}
+#moment.companion42 .compFallback230>svg,#moment.companion42 .compFallback230>img{
+ position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain
+}
+#moment.companion42 .compModel230{
+ grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden;min-width:0;min-height:0
+}
+#moment.companion42 .compModel230 canvas{min-width:0;min-height:0;max-width:100%;max-height:100%}
+#moment.companion42 .quickSpell230{
+ min-height:0;background:transparent;border:0;border-bottom:1px solid #967d5c77;border-radius:0;margin:0;padding:7px 0;grid-template-columns:27px minmax(0,1fr) auto
+}
+#moment.companion42 .compPilot230 article{min-height:0;padding:8px 0 0;background:none;border-radius:0}
+#app .flameArmory241.arsenal>.armoryHeader241.bar:first-child{
+ background:none!important;background-image:none!important;padding:3px 0 8px!important;min-height:0;margin:0 0 8px;border:0;border-bottom:1px solid #b18d6266;border-radius:0;box-shadow:none
+}
+#app .flameArmory241 .armoryHeader241>div:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#app .flameArmory241 .armoryHeader241>div:last-child button{min-height:44px;padding:6px 10px;font-size:12px;white-space:nowrap}
+#app .flameSceneBanner241.armoryBanner241{min-height:84px;padding-block:8px;margin-bottom:7px}
+#app .armoryBanner241 small{font-size:15px}
+#app .armoryBanner241 h1{font-size:clamp(26px,3vw,36px);margin:4px 0}
+#app .armoryBanner241 p{margin:2px 0;font-size:12px}
+#app .armoryBonus241{margin:8px 0;border:1px solid #9a805b;background:#17283f;border-radius:4px}
+#app .armoryBonus241 p{padding:0 9px 8px}
+@media(max-width:600px){
+ #app .flameSceneBanner241.armoryBanner241{display:none}
+ #app .flameArmory241.arsenal>.armoryHeader241.bar:first-child{
+  display:grid;grid-template-columns:1fr;gap:5px;padding:2px 0 7px!important;margin:0 0 6px
+ }
+ #app .flameArmory241 .armoryHeader241>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ #app .flameArmory241 .armoryHeader241 h2{font-size:21px;white-space:normal}
+ #app .flameArmory241 .armoryHeader241 small{display:none}
+ #app .flameArmory241 .armoryHeader241>div:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ #app .flameArmory241 .armoryHeader241>div:last-child button{font-size:11px;padding:5px 3px}
+ #app .flameArmory241 .rack{margin:5px 0;gap:6px}
+ #app .flameArmory241 .focusGear{padding:6px 7px;gap:2px 4px}
+ #app .flameArmory241 .focusGear .anvil{height:112px}
+ #app .flameArmory241 .focusGear .steps{margin-top:2px}
+}
+@media(max-width:345px) and (orientation:portrait){
+ #app .flameArmory241 .focusGear .anvil{height:101px}
+ #app .flameArmory241 .gearGrid .relic{width:45px;height:49px}
+ #app .flameArmory241 .gearGrid b{font-size:11px}
+ #app .flameArmory241 .focusGear .anvil .relic{width:65px}
+}
+@media(max-height:520px) and (min-width:560px) and (orientation:landscape){
+ #app .flameSceneBanner241.armoryBanner241{display:none}
+ #app .flameArmory241.arsenal>.armoryHeader241.bar:first-child{margin:0 0 3px;padding:2px 0 5px!important}
+ #app .flameArmory241 .armoryHeader241 small{display:none}
+ #app .flameArmory241 .rack{margin:6px 0;gap:7px;grid-template-columns:minmax(176px,.78fr) minmax(0,1.55fr)}
+ #app .flameArmory241 .focusGear{padding:6px 7px}
+ #app .flameArmory241 .focusGear .anvil{height:116px;margin:3px 0}
+ #app .flameArmory241 .focusGear .anvil .relic{width:86px}
+ #app .flameArmory241 .gearGrid .relic{height:57px;width:46px}
+ #app .flameArmory241 .gearGrid{max-height:240px}
+ #moment.companion42 .compIdentity230 :is(hr,.compCaption230,.compStory230,.compRef230,.compStoryNote230){display:none}
+ #moment.companion42 .compStoryMobile230{display:block;padding:0 6px;margin:5px 0}
+ #moment.companion42 .compStage230{height:175px;min-height:175px}
+}
+/* Final PC gear focus keeps primary Enhance fully above the fixed dock,
+   while compact 320px puts the first inventory row nearer the command bar. */
+@media(min-width:901px){
+ #app .flameSceneBanner241.armoryBanner241{min-height:62px;padding:6px 16px}
+ #app .armoryBanner241 small,#app .armoryBanner241 p{display:none}
+ #app .armoryBanner241 h1{font-size:29px;margin:0}
+ #app .armoryBanner241 .bannerMetric241{display:flex;align-items:center;gap:9px;min-width:0;padding:7px 12px}
+ #app .armoryBanner241 .bannerMetric241 strong{font-size:29px}
+ #app .flameArmory241 .focusGear .anvil{height:clamp(148px,14vw,184px);margin:4px 0}
+ #app .flameArmory241 .focusGear .anvil .relic{width:clamp(105px,11vw,143px)}
+ #app .flameArmory241 .focusGear .anvil::before{max-width:169px}
+ #app .flameArmory241 .focusGear .anvil::after{max-width:136px}
+}
+#app .flameWorkspace241 .flameArmory241 .bottomGear.bar button{min-height:44px!important;min-width:44px}
+@media(max-width:345px) and (orientation:portrait){
+ #app .flameArmory241.arsenal>.armoryHeader241.bar:first-child{grid-template-columns:minmax(72px,.7fr) minmax(0,1.7fr);align-items:center;gap:4px}
+ #app .flameArmory241 .armoryHeader241 h2{font-size:15px;line-height:1.14}
+ #app .flameArmory241 .armoryHeader241 h2 span{font-size:17px;display:block}
+ #app .flameArmory241 .armoryHeader241>div:last-child{width:100%;gap:2px}
+ #app .flameArmory241 .armoryHeader241>div:last-child button{font-size:10px;padding:3px 1px;white-space:normal;min-width:44px}
+}
+@media(max-height:520px) and (min-width:560px) and (orientation:landscape){
+ /* Actual live-host canary: reserve the reset/rotation footer even when its
+    status text wraps. The model canvas and real controls remain disjoint. */
+ #moment.companion42 .compFallback230,#moment.companion42 .compModel230{bottom:61px}
+}

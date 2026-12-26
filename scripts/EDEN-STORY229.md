@@ -1,5 +1,7 @@
 # Eden Story 3D · developer-server preview v229
 
+**Version note:** This is the archived v229 contract. Since v231 the live map preview opts into the five-hero cinematic skills; the legacy/default worker mode is retained for regression. See [v231 rules and entry](../docs/EDEN-SKILLS231.md).
+
 ## Use
 Open **Story → Eden**, select an unlocked 1-1…1-10 stage and choose **내 편성으로 3D 전투 시험 → 3D 전투 시작**. The original 2D button/map remain available; `?story3d=off` removes the preview entry. An ongoing original battle or locked stage does not expose the preview. One to five of Samson/Joshua/Moses/David/Aaron, in any valid original party order and sparse formation, are supported. An empty team, unsupported hero, load failure or lost graphics context offers return to 2D; no replacement or fixed demonstration deck is presented in place of the actual user selection.
 

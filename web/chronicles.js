@@ -110,7 +110,7 @@ function cardArt24(i,star=stars26(i)){
 }
 function codex24(){
  const met=journey().met
- return `<section class="codex24"><div class="call25">${stash32('words')}<button onclick="summon25()">동료 · 장비 뽑기</button><button onclick="openPage(12)">덱 편성</button></div><p>같은 동료 카드 1장으로 별 하나를 올려. 1성부터 6성까지 중복 카드 5장이 필요해. 기존 전용 조각 1개는 카드 1장으로 인정돼.</p>${batchButton31()}<button onclick="showMerge29(13)">6성 합성 미리보기</button><button onclick="demo34()">일괄 합성 연출 보기</button><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2>${classList32()}<div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}${met.includes(i)&&!journey().fight?growth77(i).map((ok,k)=>ok?'<small class="hint77">'+['↑ 레벨업','★ 합성·돌파'][k]+'</small>':'').join(''):''}${met.includes(i)?badge29(i):''}<b>${name}</b>${badge32(i)}<em style="color:${tints26[tier26(i)]}">${tiers26[tier26(i)]} ${met.includes(i)?stars26(i)+'★':''}</em><small>${met.includes(i)?'Lv.'+level25(i)+' · '+allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
+ return `<section class="codex24"><div class="call25">${stash32('words')}<button onclick="summon25()">동료 · 장비 뽑기</button><button onclick="openPage(12)">덱 편성</button></div><p>같은 동료 카드 1장으로 별 하나를 올려. 1성부터 6성까지 중복 카드 5장이 필요해. 기존 전용 조각 1개는 카드 1장으로 인정돼.</p>${batchButton31()}<button onclick="showMerge29(13)">6성 합성 미리보기</button><button onclick="demo34()">일괄 합성 연출 보기</button><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2>${classList32()}${typeof classRosterFilters251==="function"?classRosterFilters251():""}<div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}${met.includes(i)&&!journey().fight?growth77(i).map((ok,k)=>ok?'<small class="hint77">'+['↑ 레벨업','★ 합성·돌파'][k]+'</small>':'').join(''):''}${met.includes(i)?badge29(i):''}<b>${name}</b>${typeof badges251==="function"?badges251(i):badge32(i)}<em style="color:${tints26[tier26(i)]}">${typeof classArt253==='function'?classArt253(0,tiers26[tier26(i)]):''}${tiers26[tier26(i)]} ${met.includes(i)?stars26(i)+'★':''}</em><small>${met.includes(i)?'Lv.'+level25(i)+' · '+allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
 }
 function inspect24(i){
  if(allies[i])viewSignature(i)
@@ -145,10 +145,11 @@ function lessons24(){
  <progress max="36000000" value="${w.sum}"></progress>
  <p>누적 5시간마다 로비 성전의 빛이 강해져. 과목마다 이번 주 공부 1시간당 능력치 +1, 최대 +3이야. 전투 시작 시 적용돼.</p>
  <div>${studyNames.map((n,i)=>`<span>${n}　${['STRIKE','동료 피해','스킬','첫 턴 DEF','첫 회복','첫 타격'][i]} +${w.skills[i]}</span>`).join('')}</div>
- ${done?'이번 주 전설 장비 수령 완료':ready?`<h3>전설 장비 한 개 선택</h3><div>${weapons.map((name,i)=>`<button onclick="award24(${i})">${name}</button>`).join('')}</div>`:'이번 주 10시간 달성 시 전설 장비 한 개 선택'} </section>`
+ ${done?'이번 주 전설 장비 수령 완료':ready?`<h3>전설 장비 한 개 선택</h3><div>${((typeof gearEnabled256==='function'&&gearEnabled256(s))?GEAR_CATALOG256.filter(a=>a.rank===2).map(a=>a.name):weapons).map((name,i)=>`<button onclick="award24(${i})">${name}</button>`).join('')}</div>`:'이번 주 10시간 달성 시 전설 장비 한 개 선택'} </section>`
 }
 function award24(i){
  const w=study24(),p=progression()
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){if(lockedTab||loot.open||!Number.isInteger(i)||i<0||i>=6||w.sum<36000000||p.study24?.[w.key]||!gearCanGrant256(s))return;p.study24??={};p.study24[w.key]=true;const a=grantGear256(s,i+":2");go(tab);return revealLoot(gearName256(a),2)}
  if(lockedTab||loot.open||!Number.isInteger(i)||!weapons[i]||w.sum<36000000||p.study24?.[w.key])return
  p.study24??={};p.study24[w.key]=true
  const name=ranks[4]+' · '+weapons[i]
@@ -162,7 +163,7 @@ function bonus24(f){
 }
 let beat24=0
 setInterval(()=>{
- if(!s?.fx||tab!==8||document.hidden||!window.AudioContext)return
+ if(typeof s==='undefined'||!s?.fx||tab!==8||document.hidden||!window.AudioContext)return
  const f=journey().fight
  if(!isBoss(f)||!f.enemy||!f.hp||bgmPlaying101('eden'))return
  const beats=[0,7,12,7,3,10,7,2,0,7,15,10,5,3,2,7]

@@ -23,6 +23,7 @@ function validatePack(raw){
  if(pack.format!=='calling-lab-1'||!dict(g)||!dict(c)||!nat(g.xp)||!nat(g.g)||!nat(g.n)||!dict(g.days)||!indexes(g.fav,verses.length)||!Array.isArray(g.bag)||!dict(c.days)||c.since!==null||!nat(c.session))throw Error()
  const validDay=k=>/^\d{4}-\d\d-\d\d$/.test(k)
  check59(g)
+ if(g.exclusive257!=null&&(typeof validateExclusive257!=="function"||!validateExclusive257(g)))throw Error("exclusive equipment")
  for(const a of g.bag)if(!nat(a.k)||a.k>=ranks.length||!weapons.some(w=>a.n===ranks[a.k]+' · '+w)||!nat(a.l)||a.l>15)throw Error()
  for(const [key,d] of Object.entries(g.days))if(!/^\d{1,6}$/.test(key)||!indexes(d.done,1000)||!nat(d.n)||!nat(d.v)||d.v>=verses.length||!indexes(d.miss||[],q.length)||!indexes([d.topic,d.lesson??0,d.unit??0],4)||d.lesson>2||d.unit>2)throw Error()
  for(const [key,value] of Object.entries(c.days))if(!validDay(key)||!nat(value))throw Error()
@@ -148,6 +149,6 @@ async function importStudy(file,undo=false){
  }catch(e){msg('복원하지 못했어. 백업 형식과 브라우저 저장 공간을 확인해 줘.')}
 }
 function backupPanel(){
- return `<section><h3>기록 백업 · 복원</h3><p>같은 ChatGPT 계정으로 이 테스트룸에 로그인하면 게임과 학습 기록이 동기화돼. 기기를 바꾸기 전에 위쪽의 계정 저장 완료 표시를 확인해 줘.</p><p>학습 노트, 기도, 공부 시간과 게임 진행을 한 파일에 저장해. 복원할 때 타이머는 일시정지돼. 개인 기록이 들어 있으니 파일을 안전하게 보관해 줘.</p>
+ return `<section><h3>기록 백업 · 복원</h3><p>같은 ChatGPT 계정으로 이 테스트룸에 로그인하면 게임과 학습 기록이 동기화돼. 기기를 바꾸기 전에 환경 설정의 계정 저장 완료 상태를 확인해 줘.</p><p>학습 노트, 기도, 공부 시간과 게임 진행을 한 파일에 저장해. 복원할 때 타이머는 일시정지돼. 개인 기록이 들어 있으니 파일을 안전하게 보관해 줘.</p>
  <div class="actions"><button onclick="exportStudy()">백업 저장</button><button onclick="document.getElementById('restoreStudy').click()">파일에서 복원</button><input type="file" hidden id="restoreStudy" accept=".json" onchange="importStudy(this.files[0]);this.value=''">${localStorage.getItem(rollbackKey)?'<button onclick="importStudy(null,true)">복원 되돌리기</button>':''}</div></section>`
 }

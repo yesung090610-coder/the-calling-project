@@ -107,6 +107,7 @@ export async function meadow(scene,land,hill,bank,wind,groundMask=clearing211){
   root.traverse(o=>{
    if(!o.isMesh)return
    const group=new T.InstancedMesh(o.geometry,o.material,matrices.length)
+   group.userData.elijahRock247=true // route collision reads native rock bounds only
    matrices.forEach((m,i)=>group.setMatrixAt(i,m.clone().multiply(o.matrixWorld)))
    group.castShadow=group.receiveShadow=true
    scene.add(group)

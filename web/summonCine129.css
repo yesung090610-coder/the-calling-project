@@ -108,3 +108,36 @@ html:has(:is(#moment,#loot).summonCine129[open]){overflow:hidden}
  @keyframes summonFoot129{0%,16%{opacity:0}72%,100%{opacity:.86}}
  @keyframes summonLand129{from{opacity:.38;transform:translateY(4px)}to{opacity:1;transform:none}}
 }
+
+/* v261: actual 3D theatrical camera, full-screen only during the film.
+   The earned list and existing focus/pointer safety keep their native layout. */
+:is(#moment,#loot).summonCine129.summonFilm261[open]{
+ inset:0;width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;
+ grid-template-rows:minmax(0,1fr);background:#080b13;box-shadow:none
+}
+:is(#moment,#loot).summonFilm261 .summonHead129{position:absolute;z-index:3;top:0;left:0;right:0;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 15px max(12px,env(safe-area-inset-left));background:linear-gradient(#090c17d9,#090c173b,transparent);border:0;pointer-events:none}
+:is(#moment,#loot).summonFilm261 .summonHead129 h2{color:#fff2d5;font-family:Georgia,Batang,serif;text-shadow:0 2px 8px #000}
+:is(#moment,#loot).summonFilm261 .summonContent129{height:100%;overflow:hidden;background:#101425}
+:is(#moment,#loot).summonFilm261 .summonTheatre129{height:100%;min-height:0;display:block;background:radial-gradient(ellipse at center,#454052,#12182a 56%,#080b14);}
+.summonCanvas261{display:block;width:100%;height:100%;position:absolute;inset:0;z-index:1}
+.summonLoad261{inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#f6e4be;z-index:2;text-align:center;letter-spacing:.08em;background:radial-gradient(ellipse at center,#171b2bc9,#090d18)}
+.summonLoad261 span{font:bold 15px Georgia,serif;color:#c7a06b;letter-spacing:.24em}
+.summonLoad261 b{font-size:22px}.summonLoad261 small{font-size:13px;color:#d4c8b7}
+.summonReady261 .summonLoad261{display:none}
+.summonCaption261{z-index:2;left:0;right:0;bottom:max(80px,calc(65px + env(safe-area-inset-bottom)));text-align:center;padding:75px 16px 12px;background:linear-gradient(transparent,#070b14bb 70%,#070b1488);display:grid;gap:7px;justify-items:center;text-shadow:0 2px 9px #000}
+.summonCaption261 small{color:#dfc18c;font:bold clamp(11px,2.5vw,15px)/1.2 Georgia,serif;letter-spacing:.22em}
+.summonCaption261 strong{color:#fff2d3;font:900 clamp(28px,7.5vw,54px)/1.1 Georgia,Batang,serif;word-break:keep-all}
+.summonCaption261 span{font-size:clamp(13px,3vw,16px);color:#f2dcae}
+:is(#moment,#loot).summonFilm261 .summonActions129{position:absolute;z-index:3;left:0;right:0;bottom:0;justify-content:flex-end;background:linear-gradient(transparent,#090b14db);border:0;padding:12px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom))}
+:is(#moment,#loot).summonFilm261 .summonActions129 .summonPrimary129{background:#151a2dcd;color:#fbe6bc;border-color:#cba86d;min-width:112px;font-size:14px}
+.summonCardArt129>img,.summonDisplay129>img{display:block;width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 4px 8px #0008)}
+@media(max-height:500px){.summonCaption261{bottom:50px;padding:30px 10px 7px}.summonCaption261 strong{font-size:27px}.summonCaption261 small{font-size:10px}}
+:is(#moment,#loot).summonCine129.summonFilm261 .summonHead129{
+ background:linear-gradient(#090c17c9,#090c1740,transparent);box-shadow:none;border:0
+}
+:is(#moment,#loot).summonCine129.summonFilm261 .summonActions129{
+ background:linear-gradient(transparent,#090b14af);box-shadow:none;border:0
+}
+:is(#moment,#loot).summonCine129.summonFilm261 .summonActions129 .summonPrimary129{
+ background:#151a2dcd;color:#fbe6bc;border:1px solid #cba86d;text-shadow:none
+}

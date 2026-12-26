@@ -1,0 +1,72 @@
+/* Flame Hero · visual language for meaning (not for rarity or user text).
+   Colors pass readable contrast against #101b2d and retain visible labels/signs.
+   No size or style change to actual buttons and no global +/- recoloring. */
+:root{
+ --meaning-positive260:#8cf1ae;--meaning-negative260:#ff9993;--meaning-reward260:#ffe18b;
+ --meaning-shield260:#92ddff;--meaning-neutral260:#e3dfd8;--meaning-damage260:#ffcf91;
+ --meaning-chance260:#d1d8e6;--meaning-action260:#fff3cd;
+}
+[data-tone260="positive"]{--meaning-tone260:var(--meaning-positive260)}
+[data-tone260="negative"]{--meaning-tone260:var(--meaning-negative260)}
+[data-tone260="reward"]{--meaning-tone260:var(--meaning-reward260)}
+[data-tone260="shield"]{--meaning-tone260:var(--meaning-shield260)}
+[data-tone260="neutral"]{--meaning-tone260:var(--meaning-neutral260)}
+[data-tone260="damage"]{--meaning-tone260:var(--meaning-damage260)}
+[data-tone260="chance"]{--meaning-tone260:var(--meaning-chance260)}
+[data-tone260="action"]{--meaning-tone260:var(--meaning-action260)}
+/* Scope explicit meaning attributes only. Inherited game fonts and line
+   heights are preserved, so compact and narrow layouts do not gain rows. */
+[data-tone260]{color:var(--meaning-tone260,currentColor)!important;font-weight:800!important;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #09121c}
+.meaning260{font-size:1.09em;letter-spacing:-.018em;white-space:normal;overflow-wrap:anywhere}
+.meaning260.compactMeaning260{font-size:1em}
+.meaning260:where(.semanticAmount260){white-space:nowrap}
+/* Light gold CTA interiors have insufficient contrast for pastel ink; same
+   semantic categories, dark shades. The sign and label remain readable. */
+button:is(.gold,.claimAction,.exclusiveGold257,.draw74):not(:disabled) .meaning260{
+ color:var(--meaning-tone260,currentColor)!important;
+}
+button.gold:not(:disabled) .meaning260[data-tone260="reward"]{--meaning-tone260:#4a2c00;text-shadow:none}
+button.gold:not(:disabled) .meaning260[data-tone260="positive"]{--meaning-tone260:#174727;text-shadow:none}
+button.gold:not(:disabled) .meaning260[data-tone260="negative"]{--meaning-tone260:#731e1d;text-shadow:none}
+button.gold:not(:disabled) .meaning260[data-tone260="shield"]{--meaning-tone260:#143d65;text-shadow:none}
+button.gold:not(:disabled) .meaning260[data-tone260="neutral"]{--meaning-tone260:#3f3424;text-shadow:none}
+button.gold:not(:disabled) .meaning260[data-tone260="action"]{--meaning-tone260:#3f3424;text-shadow:none}
+button.gold:not(:disabled) .meaning260[data-tone260="chance"]{--meaning-tone260:#3f3424;text-shadow:none}
+button.gold:not(:disabled) .meaning260[data-tone260="damage"]{--meaning-tone260:#6e2c0e;text-shadow:none}
+#moment .compStats42 dd[data-tone260],#moment .compStats230 dd[data-tone260]{font-size:clamp(17px,3vw,24px);line-height:1.08}
+#app .resource240 b[data-tone260]{font-variant-numeric:tabular-nums;font-weight:800}
+#app .resource240 small[data-tone260]{font-weight:700}
+#app .affinityHud252 .meaning260{white-space:nowrap}
+#app .turnOrder .meaning260{white-space:nowrap}
+#app .metric15[data-tone260]{white-space:nowrap}
+#app .stagePrep112 [data-tone260]{font-size:1.06em}
+#app .claimPanel [data-tone260],#app .wordsGrowth [data-tone260]{font-weight:800}
+#app .clockMain [data-tone260],#app .currentRun [data-tone260]{font-variant-numeric:tabular-nums}
+#app .timeRow [data-tone260]{font-variant-numeric:tabular-nums}
+#hall25 .sheet74 .meaning260[data-tone260="chance"]{font-weight:750}
+#hall25 .sheet74 .meaning260[data-tone260="reward"]{font-weight:850}
+#hall25 .draw74 .meaning260, #hall25 .pity74 .meaning260{font-size:1em}
+#hall25 .draw74:disabled .meaning260[data-tone260="negative"]{color:#ffb6a7!important;opacity:1}
+#hall25 .draw74:disabled .meaning260:not([data-tone260="negative"]){opacity:.85}
+/* Official 3D field uses a separate HTML document with this same sheet. */
+#hud #focus219 .meaning260{font-size:1em;white-space:nowrap}
+#hud #guard219[data-tone260],#hud .skillState219[data-tone260]{font-size:inherit;font-weight:800}
+#hud .partyFlag219[data-tone260]{font-size:inherit}
+#bars .meaning260,#bars [data-tone260]{font-variant-numeric:tabular-nums}
+#bars b[data-tone260]{font-weight:900!important}
+#bars [data-tone260="shield"]{text-shadow:0 1px 3px #082332,0 0 5px #102434}
+#hud .resultStars238 li[data-tone260]{font-weight:700!important}
+/* Existing result renderers: only the received-item/quantity region, never
+   their authored rank border, image, title or rarity color. */
+:is(#moment,#loot) .summonLedger129 p,
+:is(#moment,#loot) .summonCounts129 b{color:var(--meaning-reward260);font-weight:800;font-variant-numeric:tabular-nums}
+:is(#moment,#loot) .summonLedger129 .meaning260[data-tone260]{color:var(--meaning-tone260)!important}
+.hpValue260{white-space:nowrap;letter-spacing:-.025em;font-weight:900!important}
+/* Desktop native formation puts the main stage first. The matchup belongs
+   to its visible compact header, not under the full-height battlefield. */
+@media(min-width:640px){
+ #app .arena.depthStage52:has(.edenBoard85 .garden122):has(.battleControls43)>.affinityHud252{
+  order:-2;width:100%;box-sizing:border-box;min-height:27px;margin:0;padding:3px 10px;line-height:1.2
+ }
+}
+#hall25 .sheet74 .meaning260[data-tone260="chance"]{font-size:1.09em}

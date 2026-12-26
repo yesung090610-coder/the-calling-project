@@ -159,11 +159,12 @@ function edenStageInfo107(n,p,f){
   const schema=f.edenWaves107||2;
   return name+' '+edenWave107(n,i+1,schema).slots.length+'명';
  });
- const action=status.resume?(inProgress?'전투 이어하기':'결과 보기'):status.enter?(status.cleared?'다시 도전':'전투 시작'):f?'다른 전투 진행 중':'아직 잠김';
+ const official=!f&&status.enter&&typeof supportedStory234==='function'&&supportedStory234();
+ const action=status.resume?(inProgress?'전투 이어하기':'결과 보기'):status.enter?(official?(status.cleared?'3D 다시 도전':'3D 전투 시작'):(status.cleared?'다시 도전':'전투 시작')):f?'다른 전투 진행 중':'아직 잠김';
  const message=!status.accessible&&!status.resume?'1-'+(n-1)+'을 먼저 완료하면 길이 열려.':status.resume?'저장되어 있는 전투로 돌아가.':edenPlaces107[n-1];
  return '<div class="edenBrief107"><p><span>1-'+n+'</span><span>'+(old?'기존 편성':'Lv. '+edenLevelAt108(n))+'</span><span>'+status.label+'</span>'+(n===10?'<span>보스</span>':'')+'</p><h3>'+route.name+'</h3><p>'+message+'</p></div>'+
   '<div class="edenApproach107"><span>3웨이브'+(old?'':' · 전열 3 / 후열 3')+'</span><ol aria-label="출현 순서">'+groups.map((name,i)=>'<li><b>'+String(i+1)+'</b>'+name+'</li>').join('')+'</ol></div>'+
-  '<div class="edenEnter107"><span>입장 무료'+(n===1?' · <a href="/eden184.html" target="_blank" rel="noopener" style="color:#b7f6f2">3D 체험</a>':'')+'</span><button id="edenGo107" type="button" onclick="enterEdenStage106('+n+')"'+(status.enter?'':' disabled')+'>'+action+'</button></div>'+stagePrep112(0,n,p,f)+(typeof edenStoryReplayLink130==='function'?edenStoryReplayLink130(n,p,f):'');
+  '<div class="edenEnter107"><span>입장 무료'+(!f&&status.enter&&!official&&typeof supportedStory234==='function'?' · 현재 편성은 2D 전투':'')+'</span><button id="edenGo107" type="button" onclick="enterEdenStage106('+n+')"'+(status.enter?'':' disabled')+'>'+action+'</button>'+ (official?'<button type="button" onclick="enterEdenStage106('+n+',true)">2D</button>':'')+'</div>'+stagePrep112(0,n,p,f)+(typeof edenStoryReplayLink130==='function'?edenStoryReplayLink130(n,p,f):'');
 }
 function selectEdenNode107(n,focus=true){
  const map=document.getElementById('edenStages106');
@@ -216,12 +217,13 @@ function openEdenStages106(){
   '<section id="edenStagePanel107" aria-label="선택한 스테이지 정보" aria-live="polite"></section>';
  box.showModal();selectEdenNode107(current,false);
 }
-function enterEdenStage106(n){
+function enterEdenStage106(n,force2D234=false){
  if(lockedTab||crossing21||!edenStageAllowed106(n)&&!(edenStory106(journey().fight)&&edenStageNumber106(journey().fight)===n))return;
  const f=journey().fight;
  if(f&&(!edenStory106(f)||edenStageNumber106(f)!==n))return;
  document.getElementById('edenStages106')?.close();
  if(f){openPage(8);return;}
+ if(!force2D234&&typeof startOfficialStory234==='function'&&startOfficialStory234(n))return;
  mission('story',0,true,n);
 }
 function edenStageTrack106(f){

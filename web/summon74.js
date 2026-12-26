@@ -1,7 +1,7 @@
 // The renderer is given a settled list. It never rolls, charges, or grants rewards.
 const tour74=exhibition56?.[0]==='74'
 let gear74=0,light74
-const examples74=[1,2,4,13,0]
+const examples74=[1,2,24,18,4,13,0]
 function book74(){
  return `<div class="stand74" aria-hidden="true"><div class="tome74">
  <div class="leather74"></div>${Array.from({length:9},(_,i)=>'<i class="page74" style="--n:'+i+'"></i>').join('')}
@@ -34,7 +34,7 @@ function hall25(){
  <div class="sheet74" hidden></div></div>`
 }
 function choices74(){
- return gear74?'<button onclick="previewDraw28(true)">장비 10연속</button>':examples74.map(i=>`<button onclick="example74(${i})">${tiers26[tier26(i)]} · ${allies[i][0]}</button>`).join('')+'<button onclick="previewDraw28()">동료 10연속</button>'
+ return gear74?'<button onclick="previewDraw28(true)">장비 10연속</button>':examples74.map(i=>`<button onclick="example74(${i})">${tiers26[tier26(i)]} · ${allies[i][0]}</button>`).join('')+'<button onclick="previewSR261()">SR만 10연속</button><button onclick="previewDraw28()">혼합 10연속</button>'
 }
 function panel74(n){
  const el=byId('hall25').querySelector('.sheet74')

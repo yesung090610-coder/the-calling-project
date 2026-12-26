@@ -170,6 +170,9 @@ function togglePace(button){
 }
 let nextTurn=0
 function advanceAuto(){
+ // Slow first loads can tick before app.js creates its state. Never attempt
+ // journey initialization (or any save) until the normal game boot exists.
+ if(typeof s==='undefined'||!s)return
  if(typeof activeCanvas63!=='undefined'&&activeCanvas63?.isConnected){autoTarget=null;return}
  const f=journey().fight
  if(!autoEnabled38||tab!==8||!f?.enemy||!f.hp){autoTarget=null;return}

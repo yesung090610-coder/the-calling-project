@@ -23,12 +23,13 @@ const chapters=[
 const foes=[]
 const bossId=()=>progression().boss%foes.length
 function campaign(){return adventurePanel()}
-function mission(mode,chapter=null,siege=true,edenStage=null,regionStage=null){
+function mission(mode,chapter=null,siege=true,edenStage=null,regionStage=null,official234=false){
  const j=journey(),p=progression(),week=weekKey(todayNum())
  const stageChapter=mode==='story'?(chapter??p.chapter):p.chapter
  if(regionStage!=null&&(mode!=='story'||!siege||edenStage!=null||!regionAllowed110(stageChapter,regionStage,p)))return
  if(mode==='story'&&regionId110(stageChapter)&&regionStage==null){openRegion110(stageChapter);return;}
  if(edenStage!=null&&(mode!=='story'||stageChapter!==0||!siege||!edenStageAllowed106(edenStage,p)))return
+ if(official234&&(typeof supportedStory234!=='function'||!supportedStory234()))return
  if(crossing21||lockedTab||j.fight||!prepare25())return
  if(mode==='story'&&(!Number.isInteger(stageChapter)||!chapters[stageChapter]||stageChapter>p.chapter))return
  if(mode==='boss'){if(!p.tickets)return;p.tickets--}
@@ -40,12 +41,13 @@ function mission(mode,chapter=null,siege=true,edenStage=null,regionStage=null){
  j.fight={training24:study24().skills,field:deployLine(false),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  army30(j.fight,stage)
  if(mode==='boss'&&siege){j.fight.siege43={wave:1,base:max,stage};siegeSetup43(j.fight,1,stage);j.fight.log='적 선발대 5명 등장'}
- if(mode==='story'){j.fight.chapter=stageChapter;if(regionStage!=null)j.fight.regionStage110=regionStage;if(edenStage!=null){j.fight.edenStage106=edenStage;j.fight.edenSix108=true;}if(stageChapter<p.chapter&&!prepStage110(j.fight))j.fight.replay37=true;if(siege)startFront44(j.fight)}
+ if(mode==='story'){j.fight.chapter=stageChapter;if(official234&&edenStage!=null&&stageChapter===0){j.fight.cinOfficial234=true;j.fight.cinMode234=true;}if(regionStage!=null)j.fight.regionStage110=regionStage;if(edenStage!=null){j.fight.edenStage106=edenStage;j.fight.edenSix108=true;}if(stageChapter<p.chapter&&!prepStage110(j.fight))j.fight.replay37=true;if(siege)startFront44(j.fight)}
  if(mode==='story'){
   const [title,,theme,,ref]=chapters[stageChapter]
   const f=j.fight,sub=edenMinor106(f)?'에덴동산 · 1-'+edenStage:null
   return routeGate21({title:regionRun110(f)?title+' · 스테이지 '+regionNum110(regionStage):sub?edenPlan106(edenStage).name:title,subtitle:sub||'스토리 · 제 '+(stageChapter+1)+' 장',detail:theme+' · '+ref},()=>{
    if(journey().fight!==f)return
+   if(f.cinOfficial234&&typeof mountOfficialStory234==='function'){mountOfficialStory234(f);return}
    openPage(8);chapterIntro(stageChapter);sound22(stageChapter)
   })
  }
@@ -88,8 +90,8 @@ function victoryPrize(f){
   ledger25().words+=20
   return '말씀 +20 · 출전 동료 친밀도 +1'
  }
- if(f.mode==='trip'){p.ore+=2;return '강화석 +2 · '+findPiece(p.expeditions++)}
- if(f.mode==='boss'){p.boss++;p.chests[1]++;return '희귀 이상 상자 +1'}
- p.raid[f.week]=true;p.chests[2]++;return '전설 이상 상자 +1'
+ if(f.mode==='trip'){p.ore+=2;p.expeditions++;p.chests[0]++;return '기본 장비 상자 +1 · 강화석 +2'}
+ if(f.mode==='boss'){p.boss++;p.chests[1]++;return (typeof gearEnabled256==='function'&&gearEnabled256(s)?'SR 이상 상자 +1':'희귀 이상 상자 +1')}
+ p.raid[f.week]=true;p.chests[2]++;return (typeof gearEnabled256==='function'&&gearEnabled256(s)?'SSR 이상 상자 +1':'전설 이상 상자 +1')
 }
 function sealed(f){return !preBoss43(f)&&!beforeFinal44(f)&&!active19(3)&&!linked(3)&&f.i===2&&f.turn%2===1}

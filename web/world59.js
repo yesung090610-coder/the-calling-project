@@ -2,6 +2,7 @@
 let world59,activeCanvas63
 function launch59(start='shop'){
  if(leavingBattle126(()=>{go(9);launch59(start)}))return
+ if(start==='gear'&&typeof gearScope254==='function'&&gearScope254()){if(activeCanvas63?.isConnected&&typeof flameRemoveOverlay241==='function'){flameRemoveOverlay241(activeCanvas63);activeCanvas63.remove()}return openCompanionGear254()}
  if(world59){world59(start);return}
  const screen=document.createElement('canvas'),sheet=document.createElement('canvas'),c=sheet.getContext('2d')
  activeCanvas63=screen
@@ -60,7 +61,8 @@ function launch59(start='shop'){
  }
  screen.style.cssText='position:fixed;inset:0;width:100%;height:100dvh;z-index:1000;touch-action:none;cursor:pointer;object-fit:fill;background:#101528'
  screen.setAttribute('aria-label','예루살렘 · 로비, 동료 장비, 시장')
- screen.addEventListener('webglcontextlost',()=>screen.remove())
+ function closeScreen241(){if(typeof flameRemoveOverlay241==='function')flameRemoveOverlay241(screen);screen.remove()}
+ screen.addEventListener('webglcontextlost',closeScreen241)
  let page=start,index=0,offset=0,focus=-1,notice='',buttons=[],filter=-1,W,H,confirm=-1
  const icons=new Map(),cache=new Map(),gold='#ffdf94',white='#fff8e8',dark='#11182a'
  const atlas75=new Image();atlas75.onload=()=>{if(screen.isConnected)paint()};atlas75.src="icons75.webp"
@@ -99,6 +101,13 @@ function launch59(start='shop'){
   const src=figure(i,false,false,true,true).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="366" height="420" ')
   art('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src),x-size*.435,y-size/2,size*.87,size)
  }
+ function hero241(i,x,y,size,maxWidth){
+  const model=typeof flameHeroes241!=='undefined'?flameHeroes241[i]:null
+  if(!model||s.simple){sprite(i,x,y,Math.min(size,maxWidth/.87));return}
+  const [name,iw,ih]=model,src='/lobby240-'+name+'.webp?v=240',h=Math.min(size,maxWidth*ih/iw),w=h*iw/ih
+  art(src,x-w/2,y-h/2,w,h)
+  if(!cache.get(src)?.naturalWidth)sprite(i,x,y,Math.min(size,maxWidth/.87))
+ }
  function rect(x,y,w,h,color,edge='',rad=10){
   c.beginPath();c.roundRect(x,y,w,h,rad);c.fillStyle=color;c.fill()
   if(edge){c.lineWidth=1.5;c.strokeStyle=edge;c.stroke()}
@@ -118,8 +127,13 @@ function launch59(start='shop'){
   rect(x,y,w,h,fill,on?'#fff0ba':'#97794d',8)
   label(str,x+w/2,y+h/2,15,on?dark:white,w-9);buttons.push([x,y,w,h,fn])
  }
- function leave(fn){screen.remove();fn()}
- function change(n){reward=null;page=n;notice='';offset=0;filter=-1;focus=confirm=-1}
+ function leave(fn){closeScreen241();fn()}
+ function change(n){if(n==='gear'&&typeof gearScope254==='function'&&gearScope254()){closeScreen241();openCompanionGear254();return}reward=null;page=n;notice='';offset=0;filter=-1;focus=confirm=-1}
+ function itemArt241(item,x,y,w,h){
+  const key=item.name+':'+item.lv+':'+item.rank
+  if(!icons.has(key))icons.set(key,relic(s.bag[item.id].n,item.lv).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" '))
+  art('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(icons.get(key)),x,y,w,h)
+ }
  function tile(item,x,y,size,title,fn,on,better){
   const hue=item?colors[item.rank]:'#877a70'
   rect(x,y,size,size,'#17182a',on?gold:hue,9)
@@ -196,15 +210,45 @@ function launch59(start='shop'){
  }
  function paint(){
   if(!screen.isConnected)return
-  const box=screen.getBoundingClientRect(),scale=Math.min(box.width/360,box.height/(page!=="gear"&&box.width>box.height*1.25?470:655),1.4)
+  const flame=typeof flameCanvasTheme241==='function'&&flameCanvasTheme241(page)||typeof flameCanvasTheme243==='function'&&flameCanvasTheme243(page)
+  const flame243=typeof flameCanvasTheme243==='function'&&flameCanvasTheme243(page)
+  if(flame){flameLockViewport241(screen,true)}
+  else if(typeof flameRemoveOverlay241==='function')flameRemoveOverlay241(screen,false)
+  const box=screen.getBoundingClientRect(),scale=flame?1:Math.min(box.width/360,box.height/(page!=="gear"&&box.width>box.height*1.25?470:655),1.4)
   if(!scale)return
-  W=Math.min(page!=="gear"?1200:780,box.width/scale);H=box.height/scale
+  W=Math.min(flame?1280:page!=="gear"?1200:780,box.width/scale);H=box.height/scale
   const ratio=Math.min(2,devicePixelRatio,1850/Math.max(box.width,box.height))
   sheet.width=screen.width=box.width*ratio;sheet.height=screen.height=box.height*ratio
   c.setTransform(scale*ratio,0,0,scale*ratio,(box.width-W*scale)*ratio/2,0)
   buttons=[];grid63=[0,0,1,1,0]
   const j=journey(),ids=j.met,i=ids[index%ids.length],mid=W/2
   const base=H-64
+  if(flame){
+   screen.style.imageRendering='auto'
+   screen.setAttribute('aria-label',flame243?(Number.isInteger(page)?sectionStyle[page][1]:'게임 메뉴'):page==='gear'?'동료 장비':sectionStyle[page][1])
+   const set=patch=>{
+    if('offset'in patch)offset=patch.offset;if('focus'in patch)focus=patch.focus
+    if('index'in patch)index=patch.index;if('filter'in patch)filter=patch.filter
+    if('notice'in patch)notice=patch.notice;if('group'in patch)group=patch.group;if('confirm'in patch)confirm=patch.confirm
+   }
+   const add=(x,y,w,h,fn,label,key,pressed,artId=null,disabled=false)=>buttons.push([x,y,w,h,fn,artId,label,key,pressed,disabled])
+   if(flame243){
+    const icon=(id,x,y,size)=>paintIcon75(c,atlas75,id,x,y,size)
+    const ability=(id,x,y,size)=>{
+     art('abilities56.webp',0,0,0,0)
+     const im=cache.get('abilities56.webp')
+     if(im?.naturalWidth){const u=im.naturalWidth/4;c.drawImage(im,id%4*u,Math.floor(id/4)*u,u,u,x-size/2,y-size/2,size,size)}
+    }
+    const title=flameCanvasPainter243({c,W,H,page,j,hero:hero241,art,icon,ability,add,set,leave,change,close:closeScreen241,purchase,state:{index,offset,focus,filter,notice,group,confirm}})
+    if(title)screen.setAttribute('aria-label',title)
+    if(reward&&page==='shop')sparkle()
+   }else flameCanvasPainter241({c,W,H,page,j,ids,hero:hero241,art,itemArt:itemArt241,add,set,leave,change,pulse,state:{index,offset,focus,filter,notice,group,burst,off}})
+   draw(true)
+   flameSyncOverlay241(screen,buttons,W,H,hit=>{if(!lockedTab&&screen.isConnected){if(flame243&&hit[9])return;if(flame243&&hit[5]!=null){const b=screen.getBoundingClientRect();touch76(hit[5],b.left+(b.width-W)/2+hit[0]+hit[2]/2,b.top+hit[1]+hit[3]/2)}hit[4]();paint()}},closeScreen241,notice)
+   if(typeof flameMarkDisabled243==='function')flameMarkDisabled243(screen,buttons,flame243)
+   return
+  }
+  screen.style.imageRendering=''
   if(Number.isInteger(page)){
    screen.setAttribute('aria-label',sectionStyle[page][1])
    const p=progression(),deck=page===12,cards=deck||page===11,story=page===10,quest=page===0,gear=page===4
@@ -320,7 +364,7 @@ function launch59(start='shop'){
     label(cloudMessage,mid,y+gap*4.43,14,gold,span)
    }
    button('전체 메뉴',18,H-61,mid-24,48,()=>change('menu'))
-   button('닫기',mid+6,H-61,mid-24,48,()=>screen.remove(),true)
+   button('닫기',mid+6,H-61,mid-24,48,()=>closeScreen241(),true)
    draw(true);return
   }
   if(page==='menu'){
@@ -352,7 +396,7 @@ function launch59(start='shop'){
    })
    ;['닫기','타이머','설정','시장'].forEach((name,k)=>button(name,10+k*(W-12)/4,H-61,(W-12)/4-8,46,()=>{
     if(k===3){change('shop');return}
-    if(k===0)screen.remove();else change(k===1?'timer':'options')
+    if(k===0)closeScreen241();else change(k===1?'timer':'options')
    },k===3))
    draw(true);return
   }
@@ -483,9 +527,9 @@ function launch59(start='shop'){
   if(hit){if(hit[5]!=null)touch76(hit[5],e.clientX,e.clientY);hit[4]();paint()}
  }
  setInterval(()=>{if(screen.isConnected&&!document.hidden&&page==='timer')paint()},1000)
- if(document.fonts)Promise.allSettled(['Guild65','Ink31'].map(face=>document.fonts.load('700 16px '+face))).then(()=>{if(screen.isConnected)paint()})
+ if(document.fonts)Promise.allSettled(['Guild65','Ink31','Calling240KR','Calling240Numbers','Calling240Display'].map(face=>document.fonts.load((face==='Calling240Display'?'400 ':'700 ')+'16px '+face))).then(()=>{if(screen.isConnected)paint()})
  window.addEventListener('resize',paint)
- if(gl&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(screen.isConnected&&!document.hidden)draw(false)},70)
+ if(gl&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(screen.isConnected&&!document.hidden&&!(typeof flameCanvasTheme241==='function'&&flameCanvasTheme241(page))&&!(typeof flameCanvasTheme243==='function'&&flameCanvasTheme243(page)))draw(false)},70)
  world59=next=>{document.body.append(screen);group=0;change(next);paint()}
  document.body.append(screen);paint()
 }

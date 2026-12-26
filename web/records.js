@@ -15,9 +15,9 @@ function calendarView(c){
   return `<button style="--shade:${ms?Math.min(95,22+ms/190000):0}%" aria-label="${k} ${duration(ms)}" onclick="dateDetail('${k}')">${i+1}<span>${ms?duration(ms).slice(0,5):'·'}</span></button>`
  }).join('')
  return `<section><div class="bar"><button onclick="monthOffset--;redrawCalendar()">이전 달</button><h3>${month}</h3><button onclick="monthOffset++;redrawCalendar()">다음 달</button></div>
- <p>월 합계 <strong>${duration(sum)}</strong> · 날짜를 눌러 과목별 시간 보기</p>
+ <p>월 합계 <strong data-tone260="action">${duration(sum)}</strong> · 날짜를 눌러 과목별 시간 보기</p>
  <div class="monthGrid">${weekNames.map(n=>'<b>'+n+'</b>').join('')}${'<span></span>'.repeat((first.getDay()+6)%7)}${cells}</div>
- <p id="subjectDay"></p>${studyNames.map((n,i)=>`<div class="timeRow"><span>${n}</span><div><i style="width:${sum?100*totals[i]/sum:0}%"></i></div><b>${duration(totals[i])}</b></div>`).join('')}</section>`
+ <p id="subjectDay"></p>${studyNames.map((n,i)=>`<div class="timeRow"><span>${n}</span><div><i style="width:${sum?100*totals[i]/sum:0}%"></i></div><b data-tone260="action">${duration(totals[i])}</b></div>`).join('')}</section>`
 }
 function redrawCalendar(){document.getElementById('calendarBox').innerHTML=calendarView(accrue(readTimer(),Date.now()))}
 function dateDetail(k){
@@ -32,7 +32,7 @@ function scorePanel(){
  <label>시험일<input name="when" type="date" required value="${localKey(new Date())}"></label>
  <label>점수<input name="points" type="number" min="0" step="0.1" required></label>
  <label>목표 점수<input type="number" min="0" step="0.1" value="${Number(goal)||''}" onchange="s.targets??={};s.targets[examChoice]=+this.value;save()"></label><button class="gold">추가</button></form>
- ${scores.length?scores.map(a=>`<div class="timeRow"><span>${esc(a.d)}</span><div><i style="width:${100*a.v/max}%"></i></div><button title="점수 삭제" onclick="if(confirm('이 점수를 삭제할까?')){s.scores.splice(${a.i},1);save();refreshScores()}">${Number(a.v)} ×</button></div>`).join(''):'<p>첫 점수를 입력하면 날짜순 그래프가 생겨.</p>'}`
+ ${scores.length?scores.map(a=>`<div class="timeRow"><span>${esc(a.d)}</span><div><i style="width:${100*a.v/max}%"></i></div><button title="점수 삭제" onclick="if(confirm('이 점수를 삭제할까?')){s.scores.splice(${a.i},1);save();refreshScores()}">${tone260('action',Number(a.v),true)} ×</button></div>`).join(''):'<p>첫 점수를 입력하면 날짜순 그래프가 생겨.</p>'}`
 }
 function addScore(form){
  const a=form.elements

@@ -3,11 +3,15 @@ process.chdir(require("node:path").resolve(__dirname,"../web"))
 const html=fs.readFileSync('index.html','utf8')
 const el=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},scrollIntoView(){},insertAdjacentHTML(){},showModal(){this.open=true},querySelector(){return el()}})
 const els={skillRoom40:el(),app:el(),panel:el(),moment:el(),studyClock:el(),loot:el(),praisePlayer:el()}
-const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:()=>el()},setInterval(){},setTimeout(){},app:els.app,console})
+const ctx=vm.createContext({assert,fs,window:{addEventListener(){},scrollTo(){}},matchMedia:()=>({matches:true}),localStorage:{getItem(){},setItem(){}},document:{getElementById:id=>els[id],addEventListener(){},body:el(),querySelector:q=>/lobby240|lobbyMore240|sanctum20/.test(q)?null:el()},setInterval(){},setTimeout(){},app:els.app,console})
 for(const [,file] of html.matchAll(/<script src="(\w+\.js)\?v=[0-9]+"/g)){
  if(file==='art.js')ctx.sky={getContext:()=>({fillRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})})}
  vm.runInContext(fs.readFileSync(file,'utf8').replace('\nbootGame()','\ngo(9)'),ctx,{filename:file})
 }
+// Historical coordinate tests verify the retained legacy canvas fallback.
+// The new v241 visible canvas (different real coordinates) is tested below
+// through its original actual route and real action areas.
+vm.runInContext('flameCanvasTheme241=()=>false',ctx)
 let surface
 const canvas={getBoundingClientRect:()=>({width:360,height:655,left:0,top:0}),style:{},getContext:k=>k==='webgl'?null:new Proxy({},{get(o,k){return k==='measureText'?str=>({width:String(str).length*15}):k.startsWith('create')?()=>({addColorStop(){}}):()=>{}}}),setAttribute(){},addEventListener(){},remove(){this.isConnected=false}}
 ctx.document.createElement=()=>({...canvas})
@@ -88,3 +92,5 @@ for(const [width,height] of [[320,568],[360,655],[390,844],[768,1024],[844,390],
  assert(tiles.every(([x,y,w,h])=>x>=0&&w>0&&y+h<=pager[1]))
 }
 console.log('PASS gear grid clears pager on six viewport sizes')
+
+require('node:child_process').execFileSync(process.execPath,[require('node:path').resolve(__dirname,'test-flameCanvas241.mjs')],{cwd:require('node:path').resolve(__dirname,'..'),stdio:'inherit'})

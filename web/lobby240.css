@@ -1,0 +1,374 @@
+/* THE CALLING v240 · 불꽃의 용사. Reusable scoped design tokens; existing
+   Story/3D combat, non-lobby menus, and saved game retain their own styles. */
+@font-face{font-family:Calling240KR;src:url('/calling240-kr-bold.woff2?v=240') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:Calling240Numbers;src:url('/calling240-condensed.woff2?v=240') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:Calling240Display;src:url('/calling240-display.woff2?v=240') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+:root{
+ --calling240-gold:#f8d88e;--calling240-edge:#b98758;--calling240-ink:#fff3d6;
+ --calling240-muted:#d7c7b9;--calling240-navy:#121b30;--calling240-navy2:#303b55;
+ --calling240-crimson:#a94445;--calling240-crimsonDeep:#71263a;
+ --calling240-text:Calling240KR,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+ --calling240-number:Calling240Numbers,"Arial Narrow",system-ui,sans-serif;
+ --calling240-display:Calling240Display,Impact,"Arial Narrow",sans-serif;
+}
+.court20 #app{min-height:0;height:100dvh;max-height:100dvh;overflow:hidden}
+.court20 #app .lobby240{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:#172238;color:var(--calling240-ink);font-family:var(--calling240-text);font-weight:700}
+.court20 #app .lobbyHud240{
+ --safeLeft240:max(10px,env(safe-area-inset-left));--safeRight240:max(10px,env(safe-area-inset-right));
+ position:absolute;z-index:12;top:max(13px,env(safe-area-inset-top));left:var(--safeLeft240);right:var(--safeRight240);
+ display:flex;align-items:center;justify-content:space-between;gap:9px;pointer-events:none;flex-wrap:nowrap;margin:0;
+ color:var(--calling240-ink);font:700 14px/1.24 var(--calling240-text)
+}
+.court20 #app .lobbyHud240>*{pointer-events:auto}
+#app .lobbyHud240 button,#app .lobby240 button{
+ font:700 14px/1.24 var(--calling240-text);letter-spacing:-.018em;color:var(--calling240-ink);
+ background:none;border:0;box-shadow:none;padding:0;margin:0;min-width:44px;min-height:44px;max-width:none;
+ cursor:pointer;touch-action:manipulation;text-shadow:0 1px 3px #080c18;transition:filter .15s,scale .13s
+}
+#app .lobbyHud240 button:focus-visible,#app .lobby240 button:focus-visible{outline:2px solid #fff3b1;outline-offset:3px;border-radius:5px}
+#app .lobbyHud240 button:active,#app .lobby240 button:active{scale:.97}
+@media(hover:hover){#app .lobbyHud240 button:hover,#app .lobby240 button:hover{filter:brightness(1.12)}}
+#app .lobby240 small,#app .lobbyHud240 small{letter-spacing:normal}
+.number240{font:700 1.35em/1 var(--calling240-number);font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
+.frame240{--cut240:12px;--rim240:#bd885d;--frameTop240:#303b55;--frameBottom240:#131d32;position:relative;isolation:isolate}
+.frame240::before,.frame240::after{
+ content:"";position:absolute;pointer-events:none;z-index:-2;inset:0;
+ clip-path:polygon(var(--cut240) 0,calc(100% - var(--cut240)) 0,100% var(--cut240),100% calc(100% - var(--cut240)),calc(100% - var(--cut240)) 100%,var(--cut240) 100%,0 calc(100% - var(--cut240)),0 var(--cut240));
+ background:linear-gradient(145deg,#ebc78c 0%,var(--rim240) 30%,#815840 68%,#f8d792 100%);
+}
+.frame240::after{z-index:-1;inset:1.5px;--cut240:10px;background:linear-gradient(155deg,var(--frameTop240),var(--frameBottom240));box-shadow:inset 0 1px #ffffff3a,inset 0 -3px #080b16b3}
+/* Header: a real account identity, actual resources, and 44px command buttons. */
+.profile240{
+ width:clamp(176px,21vw,270px);min-width:0;height:72px;display:grid;
+ grid-template-columns:58px minmax(0,1fr);align-items:center;gap:8px;padding:7px 12px 7px 10px;filter:drop-shadow(0 4px 8px #02061680)
+}
+#app .lobbyHud240 .portrait240{position:relative;display:grid;place-items:center;width:58px;height:58px;min-height:44px}
+.portrait240 i{position:relative;width:100%;height:100%;display:grid;place-items:center;font-style:normal;isolation:isolate}
+.portrait240 i::before,.portrait240 i::after{content:"";position:absolute;inset:1px;clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%);background:linear-gradient(#f6df9c,#a77549);z-index:-2}
+.portrait240 i::after{inset:3px;background:radial-gradient(ellipse at 50% 24%,#73454a,#192c48 75%);z-index:-1}
+.portrait240 i>svg{width:94%;height:94%;display:block;margin:0;filter:drop-shadow(0 1px 2px #080b16)}
+#app .lobbyHud240 .profileXp240{display:grid;text-align:left;align-content:center;justify-items:stretch;gap:4px;min-width:0;height:56px;position:relative;padding:1px 0;font-size:clamp(12px,1.35vw,17px)}
+.profileXp240 b{display:flex;gap:5px;align-items:baseline;min-width:0}
+.profileXp240 .number240{font-size:1.15em;flex:none}
+.playerTitle240{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profileXp240 small{color:var(--calling240-muted);font:400 clamp(9px,.85vw,11px)/1.2 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pendingLobby240::after{content:"!";position:absolute;right:0;top:-2px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#ba3a39;color:#fff7d7;border:1px solid #ffdd99;z-index:3;font-weight:900}
+.segProgress240{display:block;width:100%;height:8px;appearance:none;border:1px solid #8c737c;background:#34364c;border-radius:4px;overflow:hidden;color:#f2a66c;max-width:none;accent-color:#f4ac72;margin:0;box-shadow:inset 0 1px 2px #111827}
+.segProgress240::-webkit-progress-bar{background:repeating-linear-gradient(90deg,#404251 0 calc(20% - 2px),#131b2a calc(20% - 2px) 20%);border-radius:3px}
+.segProgress240::-webkit-progress-value{background:repeating-linear-gradient(90deg,#0000 0 calc(20% - 2px),#482b34 calc(20% - 2px) 20%),linear-gradient(#fff1b8,#e68162);box-shadow:inset 0 1px #fff8bc;border-radius:3px}
+.segProgress240::-moz-progress-bar{background:linear-gradient(#fff1b8,#e68162);border-radius:3px}
+.brand240{position:absolute;left:50%;transform:translateX(-50%);display:grid;gap:4px;text-align:center;pointer-events:none!important;white-space:nowrap}
+.brand240 strong{font:400 clamp(25px,2.5vw,36px)/1 var(--calling240-display);color:#edc47c;text-shadow:0 2px 3px #302018;letter-spacing:.018em}
+#app .lobbyHud240 .brand240 small{font:700 12px/1.2 var(--calling240-text);letter-spacing:.24em;color:#e8cfaf;text-shadow:0 1px 3px #171321}
+.utility240{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;height:74px;padding:9px 12px 14px;filter:drop-shadow(0 4px 8px #05091799);--frameTop240:#242b44;--rim240:#a47a73;--cut240:14px}
+.wallet240{display:flex;align-items:center;gap:4px;min-width:0}
+.resource240{--cut240:8px;--frameTop240:#373e59;--frameBottom240:#171f33;--rim240:#a38166;display:flex;align-items:center;gap:4px;height:38px;padding:3px 6px 3px 5px;min-width:78px;max-width:142px}
+.resource240:first-child{min-width:106px}
+.resourceIcon240{display:grid;place-items:center;flex:none;width:28px;height:28px;position:relative;font-style:normal;isolation:isolate}
+.resourceIcon240::before{content:"";position:absolute;inset:0;clip-path:polygon(20% 0,80% 0,100% 20%,100% 80%,80% 100%,20% 100%,0 80%,0 20%);background:linear-gradient(#e7c88d,#6e4a45);z-index:-1}
+#app .resourceIcon240 svg.mat32{display:block;min-width:0;max-width:none;width:90%;height:90%;margin:0}
+.resource240 .number240{font-size:calc(clamp(17px,1.7vw,21px) * var(--digit240,1));color:#fff2c8;min-width:0}
+.resource240 small{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--calling240-muted);font:400 9px/1.1 system-ui}
+.controls240{display:grid;grid-template-columns:repeat(4,44px);gap:3px;flex:none;align-items:center}
+#app .lobbyHud240 .miniControl240{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;width:44px;height:57px;overflow:visible;padding:0;color:var(--calling240-gold)}
+.miniFace240{display:grid;place-items:center;position:relative;isolation:isolate;width:44px;height:44px;flex:none}
+.miniFace240::before,.miniFace240::after{content:"";position:absolute;inset:0;clip-path:polygon(23% 0,77% 0,100% 23%,100% 77%,77% 100%,23% 100%,0 77%,0 23%);background:linear-gradient(140deg,#f3c782,#a57549);z-index:-2}
+.miniFace240::after{inset:1.6px;background:linear-gradient(155deg,#653844,#222b46);z-index:-1}
+.miniFace240 svg{width:21px;height:21px;display:block;color:#ffdf93;filter:drop-shadow(0 1px #3a211a)}
+.miniControl240[aria-pressed=true] .miniFace240::after{background:linear-gradient(145deg,#676044,#27384b)}
+.miniLabel240{font:400 9px/1.1 system-ui;color:var(--calling240-muted)}
+/* Original, unchanged sunset and weather effects. The UI has no GL renderer. */
+.landscape240{position:absolute;inset:0;pointer-events:none;z-index:-2;overflow:hidden}
+.landscape240::before{content:"";position:absolute;inset:0;background:url('/jerusalem.webp?v=20') center 53%/cover no-repeat;filter:saturate(.92) brightness(.93)}
+.landscape240::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#10182bab 0%,#10182b00 22%,#10182b00 68%,#0d1318bf 100%),linear-gradient(90deg,#10182b48,transparent 18%,transparent 82%,#10182b48);pointer-events:none}
+.landscape240 .temple24{z-index:1;pointer-events:none}
+#app .lobby240 #air19{z-index:-1;pointer-events:none}
+.sceneTitle240{position:absolute;top:clamp(90px,11.8dvh,112px);left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:2px;text-align:center;z-index:2;pointer-events:none;max-width:44%;text-shadow:0 2px 3px #21151d}
+#app .lobby240 .sceneTitle240,#app .lobby240 .mission240{background:transparent;border:0;border-radius:0;padding:0;margin:0;box-shadow:none}
+.sceneTitle240 small{color:#f1cf86;font:700 clamp(11px,1.18vw,15px)/1.2 var(--calling240-text)}
+.sceneTitle240 .brandMobile240{display:none;font:400 19px/1 var(--calling240-display)}
+#app .sceneTitle240 h1{font:700 clamp(34px,3.8vw,49px)/1.22 var(--calling240-text);letter-spacing:-.035em;color:#fff4d5;margin:0;padding:0;text-shadow:1.3px 1.3px #846348,-1px -1px #29201b,0 3px 6px #261620;white-space:nowrap}
+.power240{--cut240:13px;--rim240:#e1b476;--frameTop240:#562e45;--frameBottom240:#19263d;width:clamp(182px,18.8vw,244px);display:flex;align-items:center;justify-content:space-between;gap:9px;padding:7px 14px;min-height:43px;margin:4px 0 0;filter:drop-shadow(0 4px 8px #10131d80)}
+.power240 span{font-size:clamp(11px,1.2vw,15px);color:#ded0bd;white-space:nowrap}
+.power240 strong{font-size:clamp(24px,2.45vw,31px);color:#ffefb4}
+.sceneTitle240 #streak22{min-height:0;margin:0}.sceneTitle240 .lamps22{font-size:10px;margin:0;padding:3px 5px;max-width:100%}
+/* Body stage: native buttons keep actual formation membership, without
+   requiring a GPU or loading five animation/mesh runtimes in the lobby. */
+.partyStage240{
+ position:absolute;left:50%;transform:translateX(-50%);top:40.6%;bottom:16.2%;
+ width:min(60vw,800px,calc(100% - clamp(390px,38.8vw,506px) - 54px));display:grid;grid-template-rows:minmax(0,1fr);place-items:end center;z-index:3;pointer-events:none
+}
+.partyLine240{position:relative;width:min(100%,calc(var(--partyCount240)*clamp(118px,12vw,160px)));height:100%;display:grid;grid-template-columns:repeat(var(--partyCount240),minmax(0,1fr));align-items:end;gap:0}
+#app .lobby240 .seat240{
+ width:100%;height:calc(100% - var(--depth240)*clamp(8px,1.6dvh,16px));min-width:0;min-height:44px;
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;z-index:var(--layer240);pointer-events:auto;
+ margin-bottom:calc(var(--depth240)*clamp(8px,1.6dvh,16px));isolation:isolate;overflow:visible;scale:none
+}
+#app .seat240:hover{filter:none}
+.heroFigure240{display:block;position:relative;width:100%;height:calc((100% - 31px)*var(--heroScale240,1));pointer-events:none;isolation:isolate;flex:none}
+.heroRender240,.heroFallback240{
+ position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:100%;width:auto;max-width:none;display:block;object-fit:contain;
+ filter:drop-shadow(0 1.5px 1px #2a1918c9);pointer-events:none;z-index:1
+}
+.heroFallback240{width:min(130%,190px);display:grid;place-items:end center}
+#app .heroFallback240>svg,#app .heroFallback240>img{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;animation:none;transform:none;translate:none}
+.heroGround240{position:absolute;bottom:-3px;left:50%;translate:-50% 0;width:94%;height:clamp(13px,2.5dvh,26px);border-radius:50%;background:radial-gradient(ellipse,#0b111dc9 0%,#121a2880 38%,transparent 72%);z-index:-1}
+.partyHalo240 .lead240 .heroGround240{background:radial-gradient(ellipse,#251e24c9 0%,#ebbc7855 40%,transparent 74%)}
+#app .lobby240 .nameplate240{--cut240:8px;--frameTop240:#293a55;--frameBottom240:#101a2a;--rim240:#b98653;display:grid;place-items:center;width:min(100%,102px);min-height:28px;padding:3px 7px;margin-top:3px;white-space:nowrap;font-size:clamp(11px,1.2vw,16px);flex:none;text-shadow:0 1px 2px #000}
+#app .seat240:is(:hover,:focus-visible) .nameplate240{color:#ffeab0;--frameTop240:#503b42;--rim240:#edc37a}
+.pet240{position:absolute;right:-6%;bottom:2%;width:clamp(27px,4vw,50px);height:auto;z-index:2;pointer-events:none}
+#app .pet240 svg{display:block;width:100%;height:auto;position:static}
+.emptyParty240{height:100%;min-height:0;width:100%;display:grid;grid-template-rows:minmax(44px,1fr) auto;align-content:stretch;align-items:end;justify-items:center;gap:4px}
+#app .lobby240 .emptySeat240{width:clamp(80px,18vw,180px);height:100%;max-height:220px;min-height:44px;pointer-events:auto}
+#app .emptySeat240 svg{display:block;width:100%;height:100%}
+.emptyCopy240{--cut240:12px;pointer-events:auto;text-align:center;padding:5px 10px;width:min(100%,310px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 4px}
+.emptyCopy240 b{display:block;grid-column:1/-1;color:#ffe0a5;margin:0;font-size:14px}
+#app .emptyCopy240 button{padding:5px 4px;min-width:44px;min-height:44px;color:#ffdb91;white-space:nowrap;font-size:12px}
+#app .lobby240 #speech27{position:absolute;z-index:14;top:30%;left:50%;translate:-50% 0;width:min(76%,440px);max-height:min(38dvh,220px);overflow:auto;padding:12px 16px;box-shadow:0 10px 28px #030615be;border:1.5px solid #e3b87b;border-radius:10px;background:linear-gradient(145deg,#2a344c,#131c2d);font:700 13px/1.55 var(--calling240-text)}
+#app .lobby240 #speech27 button{padding:6px 10px;color:#ffe49a}
+#app .lobby240 #speech27[hidden]{display:none!important}
+/* Premium, discrete octagonal jewels. Same original icon atlas/meaning. */
+#app .lobby240 .jewelAction240{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;min-width:44px;flex:none;white-space:nowrap;padding:0 2px;height:auto}
+.jewel240{--gemSize240:clamp(46px,5.1vw,67px);width:var(--gemSize240);height:var(--gemSize240);display:grid;place-items:center;position:relative;isolation:isolate;flex:none;filter:drop-shadow(0 4px 5px #080a16ca)}
+.jewel240::before,.jewel240::after,.jewelCore240{
+ content:"";position:absolute;inset:0;clip-path:polygon(27% 0,73% 0,100% 27%,100% 73%,73% 100%,27% 100%,0 73%,0 27%);pointer-events:none
+}
+.jewel240::before{z-index:-3;background:linear-gradient(132deg,#fff2b0 1%,#e9bc6a 18%,#7e5538 38%,#ffe4a1 55%,#90724d 72%,#c99b52 100%)}
+.jewel240::after{z-index:-2;inset:3px;background:linear-gradient(145deg,#c89958,#4c3952 53%,#987244)}
+.jewelCore240{z-index:-1;inset:5px;background:linear-gradient(180deg,#5677a1 0%,#253b63 44%,#14233f 51%,#101a31 100%);box-shadow:inset 0 1px 1px #fff0c154,inset 0 -3px #0008}
+#app .jewel240 .art75{display:block;position:relative;z-index:1;width:86%;height:86%;margin:0;aspect-ratio:1;background-size:400% 400%;filter:drop-shadow(0 2px 1px #091225);pointer-events:none}
+#app .jewel240 .art75[data-art75="0"]{width:97%;height:97%}
+.jewelLabel240{font:700 clamp(11px,1.1vw,15px)/1.2 var(--calling240-text);color:#fff4d7;text-shadow:0 1px 2px #100b14,0 0 6px #111627;white-space:nowrap}
+#app .lobby240 .jewelAction240:hover .jewelCore240,#app .lobby240 .jewelAction240:focus-visible .jewelCore240{background:linear-gradient(#6e91bb,#344d74 45%,#1a2c4d 50%,#152239)}
+#app .lobby240 .jewelAction240:active .art75{transform:scale(.93)}
+#app .lobby240 .ready20::after{z-index:5;right:4px;top:1px}
+#app .lobby240 .flags77{z-index:6;top:0;right:2px}
+/* Today’s actual missions. Navy panel and crimson accent counter, not a
+   dashboard card grid. Detail text follows the canonical current tasks. */
+.mission240{
+ --cut240:17px;--frameTop240:#29354e;--frameBottom240:#141c2f;--rim240:#bc9368;
+ position:absolute;left:max(17px,env(safe-area-inset-left));top:17.55%;width:clamp(195px,19.4vw,253px);
+ height:clamp(236px,36.8dvh,330px);z-index:5;display:flex;flex-direction:column;filter:drop-shadow(0 4px 9px #10132588);min-width:0
+}
+.mission240::after{--cut240:15px}
+.missionCounter240{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:end;column-gap:7px;
+ flex:none;height:25%;min-height:58px;padding:8px 15px 9px;position:relative;isolation:isolate
+}
+.missionCounter240::before{content:"";position:absolute;inset:1.5px;clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 11px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 11px),0 15px);background:linear-gradient(145deg,#913b49,#542944);z-index:-1;box-shadow:inset 0 1px #f3d28e,inset 0 -1px #e5ab76}
+.missionTitle240{grid-column:1/-1;font-size:clamp(19px,1.9vw,25px);color:#fff0cf;line-height:1.18;white-space:nowrap}
+.missionCounter240 small{font-size:clamp(11px,1.0vw,13px);color:#e5c9b9;white-space:nowrap}
+.missionCounter240 strong{font-size:clamp(23px,2.2vw,30px);color:#ffecb2}
+.missionBody240{display:flex;flex-direction:column;flex:1;min-height:0;padding:8px 12px 11px;gap:7px}
+.missionBody240 .segProgress240{height:10px;flex:none}
+.questRows240{list-style:none;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:0;flex:1;min-height:0;margin:0;padding:1px 0}
+.questRows240 li{display:flex;align-items:center;min-height:0;gap:7px;padding:2px 1px;min-width:0}
+.questIcon240{display:block;flex:none;width:32px;height:34px;background-image:url('/icons75.webp?v=75');background-size:400% 400%;background-repeat:no-repeat;filter:drop-shadow(0 2px 2px #060b19)}
+.questRows240 li>span:last-child{min-width:0;display:grid;gap:2px}
+.questRows240 b{font-size:clamp(11px,1.02vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff2dc}
+.questRows240 small{font:400 11px/1.2 system-ui;color:#ffd497}
+.questRows240 small.complete240{color:#b5e8be}
+.missionOpen240{--cut240:10px;--frameTop240:#b7874f;--frameBottom240:#8e5038;--rim240:#f9df9b}
+#app .lobby240 .missionOpen240{width:100%;height:44px;min-height:44px;flex:none;font-size:14px;text-shadow:0 1px 2px #61341b}
+.missionMobileLabel240,.missionMobileTitle240,.questNext240,.mobileQuest240{display:none!important}
+.quickRail240{
+ position:absolute;left:max(17px,env(safe-area-inset-left));top:calc(17.55dvh + clamp(236px,36.8dvh,330px) + 14px);width:clamp(195px,19.4vw,253px);
+ z-index:5;background:linear-gradient(155deg,#162239ba,#0d1725cc);border-radius:18px;display:grid;gap:5px;padding:8px 6px 3px
+}
+.quickButtons240{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center;gap:2px}
+.quickButtons240 .jewel240{--gemSize240:clamp(42px,4.4vw,57px)}
+.quickButtons240 .jewelLabel240{font-size:clamp(10px,.94vw,12px)}
+#app .lobby240 .studyClock240{width:100%;min-height:44px;font-size:clamp(11px,1vw,14px);white-space:nowrap;color:#f0d7af}
+.studyClock240 output{font:700 1.12em/1 var(--calling240-number);color:#ffe5ac}
+.adventureRail240{position:absolute;right:max(3.4vw,env(safe-area-inset-right));top:17.7%;width:clamp(94px,10.2vw,136px);z-index:5;display:grid;justify-items:center;gap:8px}
+#app .adventureRail240 h2{font:700 clamp(15px,1.5vw,20px)/1.2 var(--calling240-text);color:#fff4d8;margin:0;text-shadow:0 2px 3px #1a1321}
+.adventureButtons240{display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.0dvh,10px)}
+.adventureButtons240 .jewel240{--gemSize240:clamp(44px,min(5.2vw,7.3dvh),66px)}
+/* Hero action and original four study/growth destinations. */
+.lobbyDock240{position:absolute;z-index:6;left:max(13px,env(safe-area-inset-left));right:max(13px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));height:clamp(80px,12.3dvh,110px);
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.55fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"history notes cta story growth";
+ gap:clamp(6px,1.35vw,18px);align-items:center;isolation:isolate;padding:4px 10px;
+}
+.lobbyDock240::before{content:"";position:absolute;inset:0;border-radius:24px;background:linear-gradient(180deg,#18233b8f,#0a1221ba);z-index:-1;pointer-events:none}
+.lobbyDock240 .jewel240{--gemSize240:clamp(42px,min(5.4vw,7.7dvh),69px)}
+.historyAction240{grid-area:history}.notesAction240{grid-area:notes}.storyAction240{grid-area:story}.growthAction240{grid-area:growth}
+#app .lobby240 .adventureCta240{grid-area:cta;position:relative;isolation:isolate;display:grid;align-content:center;justify-items:center;gap:3px;width:100%;height:100%;min-height:44px;filter:drop-shadow(0 5px 7px #050915c7);text-shadow:0 2px 2px #6f3128}
+.adventureCta240::before,.adventureCta240::after{content:"";position:absolute;pointer-events:none;inset:0;clip-path:polygon(6% 0,94% 0,100% 21%,100% 79%,94% 100%,6% 100%,0 79%,0 21%);background:linear-gradient(180deg,#fff7c3 0%,#dfbd72 10%,#a46c48 47%,#ffedab 91%,#8c5f40 100%);z-index:-2}
+.adventureCta240::after{inset:4px;z-index:-1;clip-path:polygon(5.6% 0,94.4% 0,100% 20%,100% 80%,94.4% 100%,5.6% 100%,0 80%,0 20%);background:linear-gradient(180deg,#b4514c,#8d333e 53%,#71243b);box-shadow:inset 0 0 0 1px #f8c98b88}
+.adventureCta240 span{font-size:clamp(11px,1.15vw,15px);color:#ffdb9a;max-width:82%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px #763b36}
+.adventureCta240 b{font:700 clamp(24px,3vw,40px)/1.2 var(--calling240-text);color:#fff6db;letter-spacing:.02em;white-space:nowrap}
+.adventureCta240 i{position:absolute;right:7%;top:50%;transform:translateY(-50%);font:400 clamp(23px,2.9vw,35px)/1 var(--calling240-display);color:#ffe5a4;font-style:normal}
+/* Native popover access keeps every original shortcut on smaller screens. */
+#app .lobby240 .scroll20{font-family:var(--calling240-text);--ui65:var(--calling240-text);background:linear-gradient(155deg,#30394f,#111a2c);border:1.5px solid #d6a874;outline-color:#9e7658;max-height:min(85dvh,640px);overflow:auto;padding:18px}
+#app .lobby240 .scroll20 .cap20{font:700 20px/1.2 var(--calling240-text)}
+#app .lobby240 .scroll20 button{min-height:44px;padding:8px 12px}
+#app .lobby240 .scroll20 .cap20 button{width:44px;font-size:24px;color:#ffe7ad;padding:0}
+.moreActions240{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#app .lobby240 .moreActions240 button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:9px;background:linear-gradient(#303c54,#172239);border:1px solid #b58c61;border-radius:7px;position:relative}
+#app .lobby240 .moreActions240 button .art75{width:32px;height:32px;flex:none;margin:0}
+#app .lobby240 .moreActions240 button svg{width:24px;height:24px;flex:none;color:#ffdc95}
+#app .lobby240 .moreActions240 .moreAll240{grid-column:1/-1;min-height:68px;display:grid;grid-template-columns:auto minmax(0,1fr);text-align:left;justify-content:stretch;gap:2px 12px;background:none;padding-inline:18px;--frameTop240:#66503d;--frameBottom240:#30283a}
+.moreAll240 svg{grid-row:1/3;align-self:center}.moreAll240 small{font-size:11px;color:#efd0aa}
+.fontLicense240{display:block;color:#ccbda5;text-align:right;margin-top:12px;font:12px/1.4 system-ui;text-decoration:underline}
+@supports not selector(:popover-open){#app .lobby240 .scroll20[popover]:not([data-open]){display:none}#app .lobby240 .scroll20[data-open]{position:fixed;inset:0;display:block;z-index:40;width:min(92vw,560px);height:max-content;max-height:85dvh;margin:auto}}
+@media(max-width:1050px){.brand240{display:none}.sceneTitle240 .brandMobile240{display:block}.sceneTitle240 .titleKicker240{display:none}}
+/* Portrait: same hierarchy, actual resource amounts never disappear. Six
+   direct gems and a native menu popover for the remaining actions. */
+@media(max-width:900px) and (orientation:portrait){
+ .court20 #app .lobbyHud240{top:max(6px,env(safe-area-inset-top));left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"profile controls" "wallet wallet";gap:5px}
+ .utility240{display:contents}.brand240{display:none}
+ .profile240{grid-area:profile;width:auto;height:54px;grid-template-columns:44px minmax(0,1fr);gap:4px;padding:4px 7px 4px 4px;--cut240:10px}
+ #app .lobbyHud240 .portrait240{width:44px;height:44px;min-width:44px}
+ #app .lobbyHud240 .profileXp240{height:44px;min-width:0;font-size:clamp(10px,3vw,13px);gap:3px}
+ .profileXp240 b{gap:3px}.profileXp240 small{font-size:9px}.profileXp240 small span{display:none}.profileXp240 .segProgress240{height:6px}
+ .controls240{grid-area:controls;gap:clamp(1px,1vw,4px);grid-template-columns:repeat(4,44px)}
+ #app .lobbyHud240 .miniControl240{height:44px;width:44px}.miniLabel240{display:none}.miniFace240{width:44px;height:44px}
+ .wallet240{grid-area:wallet;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .resource240,.resource240:first-child{min-width:0;max-width:none;width:100%;height:36px;padding:3px 5px;gap:3px}
+ .resourceIcon240{width:27px;height:27px}.resource240 .number240{font-size:calc(clamp(15px,4.6vw,19px)*var(--digit240,1))}
+ .resource240 small{position:static;transform:none;margin-left:auto;font-size:clamp(8px,2.25vw,10px)}
+ .sceneTitle240{top:calc(max(6px,env(safe-area-inset-top)) + 106px);max-width:68%;gap:0}
+ .sceneTitle240 .brandMobile240{display:block;font-size:19px;line-height:1}
+ .sceneTitle240 .titleKicker240{display:none}
+ #app .sceneTitle240 h1{font-size:clamp(28px,8.7vw,36px);line-height:1.16}
+ .power240{width:clamp(162px,47vw,195px);min-height:36px;padding:5px 12px;margin-top:5px}
+ .power240 span{font-size:11px}.power240 strong{font-size:23px}
+ .sceneTitle240 #streak22{font-size:9px}
+ .lobby240{--navH240:clamp(64px,10.8dvh,92px);--ctaH240:clamp(58px,9.6dvh,81px);--missionH240:clamp(60px,10dvh,84px);--dockGap240:6px;--dockBottom240:max(7px,env(safe-area-inset-bottom));--dockTotal240:calc(var(--navH240) + var(--ctaH240) + var(--dockGap240) + var(--dockBottom240))}
+ .partyStage240{width:calc(100% - max(7px,env(safe-area-inset-left)) - max(7px,env(safe-area-inset-right)));top:40.8%;bottom:calc(var(--dockTotal240) + var(--missionH240) + 15px);left:50%}
+ .partyLine240{width:min(100%,calc(var(--partyCount240)*clamp(58px,19vw,82px)));gap:0}
+ #app .lobby240 .seat240{height:calc(100% - var(--depth240)*clamp(8px,2.0dvh,17px));margin-bottom:calc(var(--depth240)*clamp(8px,2.0dvh,17px));min-height:44px}
+ .heroFigure240{height:calc((100% - 23px)*var(--heroScale240,1))}
+ #app .lobby240 .nameplate240{font-size:clamp(10px,3.0vw,12px);width:min(100%,66px);min-height:23px;padding:2px 3px;margin-top:2px;--cut240:6px}
+ .pet240{right:0%;bottom:4%;width:29px}
+ .emptyCopy240{padding:6px 12px}.emptyCopy240 b{font-size:12px}.emptyCopy240 button{font-size:12px!important}
+ .quickRail240,.adventureRail240{top:max(calc(max(6px,env(safe-area-inset-top)) + 138px),17.1%);width:60px;display:block;padding:0;background:none;border-radius:0;z-index:5}
+ .quickRail240{left:max(4px,env(safe-area-inset-left))}.adventureRail240{right:max(4px,env(safe-area-inset-right))}
+ .quickButtons240,.adventureButtons240{display:flex;flex-direction:column;align-items:center;gap:3px}
+ .quickRail240 .studyClock240,.adventureRail240 h2,.desktopOnly240{display:none!important}
+ .quickButtons240 .mobileQuest240{display:flex!important}
+ .quickButtons240 .jewel240,.adventureButtons240 .jewel240{--gemSize240:44px}
+ #app .lobby240 .quickButtons240 .jewelAction240,#app .lobby240 .adventureButtons240 .jewelAction240{gap:2px}
+ .quickButtons240 .jewelLabel240,.adventureButtons240 .jewelLabel240{font-size:clamp(10px,2.85vw,12px)}
+ .adventureButtons240 .deckAction240{order:0}.adventureButtons240 .summonAction240{order:1}.adventureButtons240 .mapAction240{order:2}
+ .mission240{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:auto;width:auto;height:var(--missionH240);bottom:calc(var(--dockTotal240) + 5px);display:grid;grid-template-columns:24% minmax(0,1fr);--cut240:12px}
+ .missionCounter240{height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px}
+ .missionCounter240::before{inset:1px 0 1px 1px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 16%,100% 84%,calc(100% - 12px) 100%,12px 100%,0 84%,0 16%);background:linear-gradient(145deg,#903846,#45263b)}
+ .missionTitle240{display:none}.missionCounter240 small{font-size:0}.missionCounter240 small::before{content:"퀘스트";font-size:11px}
+ .missionCounter240 strong{font-size:clamp(24px,7.2vw,29px);white-space:nowrap}
+ .missionBody240{position:relative;padding:7px 9px 6px;gap:4px;justify-content:center;min-width:0}
+ .missionMobileTitle240,.questNext240,.missionMobileLabel240{display:block!important}
+ #app .missionMobileTitle240{font:700 15px/1.12 var(--calling240-text);margin:0;min-height:1.12em;flex:none;white-space:nowrap;padding-right:44px;overflow:hidden;text-overflow:ellipsis}
+ .questRows240,.missionDesktopLabel240{display:none!important}
+ .missionBody240 .segProgress240{height:7px;width:100%}
+ .questNext240{min-width:0;flex:none;font-size:10px;line-height:1.25;color:#f5ebd7;display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px}
+ .questNext240 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+ .questNext240 small{font:400 9px/1.2 system-ui;color:#e7cfae;white-space:nowrap}
+ .questNext240 output{font:700 12px/1 var(--calling240-number);color:#ffe4af}
+ #app .lobby240 .missionOpen240{position:absolute;right:6px;top:0;width:46px;height:44px;min-height:44px;font-size:11px;color:#e9c286;background:none;min-width:44px;text-shadow:0 1px 2px #14131b;border-radius:0}
+ .missionOpen240::before,.missionOpen240::after{display:none}
+ .lobbyDock240{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));height:calc(var(--ctaH240) + var(--navH240) + var(--dockGap240));bottom:var(--dockBottom240);grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:var(--ctaH240) var(--navH240);grid-template-areas:"cta cta cta cta" "history notes story growth";gap:var(--dockGap240) 2px;padding:0}
+ .lobbyDock240::before{top:calc(var(--ctaH240) + var(--dockGap240));border-radius:18px}
+ .lobbyDock240 .jewel240{--gemSize240:clamp(44px,14vw,56px)}
+ .lobbyDock240 .jewelLabel240{font-size:clamp(10px,3vw,12px)}
+ .adventureCta240 b{font-size:clamp(26px,8.25vw,34px)}.adventureCta240 span{font-size:clamp(11px,3.4vw,14px)}.adventureCta240 i{font-size:28px}
+ .adventureCta240::after{inset:3px}
+}
+/* Short portrait (not compressed/clipped desktop rails): a single 6-gem
+   band keeps all real 44px buttons away from the five clickable models. */
+@media(max-width:900px) and (max-height:720px) and (orientation:portrait){
+ .lobby240{--navH240:61px;--ctaH240:58px;--missionH240:57px;--dockGap240:5px;--dockBottom240:max(5px,env(safe-area-inset-bottom))}
+ .sceneTitle240{top:calc(max(6px,env(safe-area-inset-top)) + 108px);gap:0}
+ .sceneTitle240 .brandMobile240{font-size:13px}#app .sceneTitle240 h1{font-size:24px;line-height:1.0}
+ .power240{min-height:27px;margin-top:2px;padding:2px 9px;width:163px}.power240 strong{font-size:20px}
+ .sceneTitle240 .lamps22{padding:0 3px;font-size:8px;line-height:1.0}
+ .quickRail240,.adventureRail240{top:calc(max(6px,env(safe-area-inset-top)) + 186px);width:calc(50% - 5px)}
+ .quickRail240{left:max(4px,env(safe-area-inset-left));padding:0 2px}
+ .adventureRail240{right:max(4px,env(safe-area-inset-right));padding:0 2px}
+ .quickButtons240,.adventureButtons240{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;justify-items:center;align-items:center}
+ #app .lobby240 .quickButtons240 .jewelAction240,#app .lobby240 .adventureButtons240 .jewelAction240{padding:0;gap:2px}
+ .quickButtons240 .jewel240,.adventureButtons240 .jewel240{--gemSize240:44px}
+ .quickButtons240 .jewelLabel240,.adventureButtons240 .jewelLabel240{font-size:10px}
+ .partyStage240{top:calc(max(6px,env(safe-area-inset-top)) + 247px);bottom:calc(var(--dockTotal240) + var(--missionH240) + 14px)}
+ #app .lobby240 .seat240{height:calc(100% - var(--depth240)*7px);margin-bottom:calc(var(--depth240)*7px)}
+ .heroFigure240{height:calc((100% - 20px)*var(--heroScale240,1))}
+ #app .lobby240 .nameplate240{min-height:20px;padding:1px 2px;margin-top:1px;font-size:10px}
+ .pet240{width:23px}
+ .emptyParty240{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(44px,30%) minmax(0,1fr);gap:4px;align-items:center}
+ #app .lobby240 .emptySeat240{width:100%;height:100%;max-height:104px;align-self:center}
+ .emptyCopy240{width:100%;max-width:100%;align-self:center;padding:4px 6px;gap:0 1px}
+ .emptyCopy240 b{font-size:12px}
+ #app .lobby240 .emptyCopy240 button{font-size:11px!important;padding:3px 1px}
+ .missionCounter240 strong{font-size:24px}.missionBody240{padding:4px 7px;gap:3px}#app .missionMobileTitle240{font-size:13px}.questNext240{font-size:9px}
+ .lobbyDock240 .jewel240{--gemSize240:44px}
+ .adventureCta240 b{font-size:28px}
+}
+@media(max-width:345px) and (orientation:portrait){
+ .resource240,.resource240:first-child{padding-inline:3px;gap:2px}.resourceIcon240{width:23px;height:23px}.resource240 .number240{font-size:calc(16px*var(--digit240,1))}.resource240 small{font-size:8px}
+ .controls240{gap:1px}.profile240{padding-inline:3px;gap:2px}
+ .profileXp240 b{gap:1px}.profileXp240 .number240{font-size:11px}
+ .missionBody240{padding-inline:6px}.questNext240{gap:3px}.questNext240 small{font-size:8px}
+}
+/* A portrait tablet has room for the real model silhouettes rather than
+   keeping the phone's 82px seat cap and burying adjacent companions. */
+@media(min-width:600px) and (max-width:900px) and (orientation:portrait){
+ .partyLine240{width:min(100%,calc(var(--partyCount240)*clamp(114px,19vw,146px)))}
+ #app .lobby240 .nameplate240{width:min(100%,clamp(74px,13.4vw,102px));font-size:clamp(12px,1.65vw,15px)}
+}
+/* Landscape phone: keep 44px controls, a compact mission and the central
+   lineup without overlapping the native safe area or losing a destination. */
+@media(max-height:520px) and (min-width:500px) and (orientation:landscape){
+ .court20 #app .lobbyHud240{top:max(4px,env(safe-area-inset-top));left:max(4px,env(safe-area-inset-left));right:max(4px,env(safe-area-inset-right));height:50px;gap:5px;align-items:center}
+ .profile240{width:clamp(116px,22vw,160px);height:48px;grid-template-columns:44px minmax(0,1fr);gap:3px;padding:2px 5px}
+ #app .lobbyHud240 .portrait240{width:44px;height:44px}
+ #app .lobbyHud240 .profileXp240{height:44px;font-size:11px;gap:2px}.profileXp240 small{font-size:8px}.profileXp240 small span{display:none}.profileXp240 .segProgress240{height:5px}
+ .brand240{display:none}.utility240{display:flex;height:48px;padding:2px 4px;gap:5px;filter:none}
+ .utility240::before,.utility240::after{display:none}
+ .wallet240{gap:3px}.resource240,.resource240:first-child{min-width:0;width:auto;max-width:96px;height:40px;padding:2px 3px;gap:2px}.resourceIcon240{width:23px;height:23px}.resource240 .number240{font-size:calc(16px*var(--digit240,1))}.resource240 small{position:static;transform:none;font-size:8px}
+ .controls240{grid-template-columns:repeat(4,44px);gap:1px}#app .lobbyHud240 .miniControl240{height:44px;width:44px}.miniLabel240{display:none}
+ .sceneTitle240{top:max(57px,calc(env(safe-area-inset-top) + 52px));max-width:50%;gap:0}.sceneTitle240 .titleKicker240{display:none}.sceneTitle240 .brandMobile240{display:block;font-size:14px}
+ #app .sceneTitle240 h1{font-size:25px;line-height:1.1}.power240{width:165px;min-height:27px;padding:2px 7px;margin-top:2px}.power240 strong{font-size:20px}.power240 span{font-size:10px}
+ .sceneTitle240 .lamps22{font-size:8px;padding:1px 4px}
+ .partyStage240{left:max(150px,calc(env(safe-area-inset-left) + 135px));right:max(86px,calc(env(safe-area-inset-right) + 62px));width:auto;transform:none;top:110px;bottom:max(80px,calc(env(safe-area-inset-bottom) + 72px))}
+ .partyLine240{width:min(100%,calc(var(--partyCount240)*86px));height:100%}
+ #app .lobby240 .seat240{height:calc(100% - var(--depth240)*5px);margin-bottom:calc(var(--depth240)*5px)}
+ .heroFigure240{height:calc((100% - 23px)*var(--heroScale240,1))}#app .lobby240 .nameplate240{font-size:11px;min-height:22px;padding:2px 3px;margin-top:1px;width:min(100%,74px)}
+ .pet240{right:-4%;height:auto;width:25px;bottom:3%}
+ .lobbyDock240{left:max(5px,env(safe-area-inset-left));right:max(5px,env(safe-area-inset-right));height:68px;bottom:max(5px,env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.55fr) minmax(0,1fr) minmax(0,1fr);gap:4px;padding:1px 5px}
+ .lobbyDock240 .jewel240{--gemSize240:44px}.lobbyDock240 .jewelLabel240{font-size:11px}.adventureCta240 b{font-size:25px}.adventureCta240 span{font-size:11px}
+ .mission240{left:max(6px,env(safe-area-inset-left));width:140px;top:max(62px,calc(env(safe-area-inset-top) + 57px));height:106px;--cut240:9px}
+ .missionCounter240{height:39px;min-height:39px;padding:4px 7px 4px 7px;column-gap:3px;grid-template-rows:auto}
+ .missionTitle240{font-size:12px;grid-column:1;line-height:1.2;align-self:center;letter-spacing:-.04em}.missionCounter240 small{display:none}.missionCounter240 strong{font-size:20px;align-self:center}.missionCounter240::before{clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%,0 9px)}
+ .missionBody240{padding:5px 6px 5px;gap:4px;position:relative;justify-content:flex-start}.questRows240{display:none}.missionBody240 .segProgress240{height:6px}
+ #app .lobby240 .missionOpen240{height:44px;min-height:44px;font-size:11px}
+ .quickRail240{left:max(6px,env(safe-area-inset-left));top:max(175px,calc(env(safe-area-inset-top) + 170px));width:140px;display:grid;gap:0;padding:2px}
+ .quickButtons240{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}.quickButtons240 .mobileQuest240{display:flex!important}.desktopOnly240{display:none!important}
+ .quickButtons240 .jewel240{--gemSize240:44px}.quickButtons240 .jewelLabel240{font-size:10px}#app .lobby240 .quickButtons240 .jewelAction240{padding:0;gap:2px}
+ #app .lobby240 .studyClock240{height:44px;font-size:11px}
+ .adventureRail240{right:max(6px,env(safe-area-inset-right));top:max(62px,calc(env(safe-area-inset-top) + 57px));width:74px;gap:3px}
+ #app .adventureRail240 h2{font-size:12px}.adventureButtons240{gap:2px}.adventureButtons240 .jewel240{--gemSize240:44px}.adventureButtons240 .jewelLabel240{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#app .lobby240 button,#app .lobbyHud240 button,#app .lobby240 .art75{transition:none;animation:none}}
+
+/* v258: supported seats stay in a neutral loading state until the actual 3D
+   frame succeeds. The single transparent canvas never intercepts taps. */
+#app .lobby240 .partyLine240>.lobby3dCanvas254{
+ position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+ width:min(calc(100% + 96px),calc(100vw - 12px));height:100%;
+ display:block;max-width:none;z-index:12;pointer-events:none;
+}
+#app .lobby240 .seat240.lobby3dReady254{touch-action:pan-y;cursor:grab}
+#app .lobby240 .seat240.lobby3dDrag254{cursor:grabbing}
+#app .lobby240 .seat240:is(.lobby3dPending258,.lobby3dReady254) .heroRender240,
+#app .lobby240 .seat240:is(.lobby3dPending258,.lobby3dReady254) .heroFallback240{display:none!important}
+#app .lobby240 .seat240.lobby3dPending258 .heroFigure240::after{
+ content:"";position:absolute;left:50%;bottom:10%;width:34px;height:8px;
+ transform:translateX(-50%);border-radius:50%;background:#f4d79d50;
+ box-shadow:0 0 10px #f4d79d55;pointer-events:none
+}
+.lobby3dHint254{
+ position:absolute;top:-18px;left:50%;transform:translateX(-50%);z-index:13;
+ font:700 clamp(9px,2.2vw,11px)/1.1 var(--calling240-text);
+ color:#f9e6b9;text-shadow:0 1px 3px #080913,0 0 3px #080913;
+ white-space:nowrap;pointer-events:none;margin:0
+}

@@ -1,0 +1,348 @@
+{
+  "source_selection": "User approved B world-map and regions-A 01–12, existing originals only",
+  "method": "Pillow Lanczos, RGB WebP quality 92 method 6, full 16:9 composition, no crop or other processing",
+  "ssim_method": "Gaussian 11px window sigma1.5 luma SSIM, mean with 5px border ignored; RGB PSNR, p05 sampled stride4. End-to-end compares original with derivative Lanczos resized back to original dimensions.",
+  "originals_unchanged": true,
+  "records": [
+    {
+      "original": "B 입체 섬 지도.webp",
+      "source_bytes": 5223310,
+      "source_sha256": "2384b91ad95085345447b7463748910f4ee7ab83ed0106fb62ecd67351d29ac8",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-world245.webp",
+      "bytes": 991854,
+      "sha256": "3b5ee4c8e46f820c8117d747fdbe8d7941dac0092c71133e54230ec74cb3d273",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.983937,
+        "rgb_psnr_db": 40.821,
+        "ssim_p05": 0.964718
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.977927,
+        "rgb_psnr_db": 39.231,
+        "ssim_p05": 0.95369
+      }
+    },
+    {
+      "original": "01 에덴동산.webp",
+      "source_bytes": 4849172,
+      "source_sha256": "22ca5d63de4a666ac67d348b485ed6743062325a7e1793a8195073ed27ed54e7",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-01.webp",
+      "bytes": 817960,
+      "sha256": "4c35a25517661855b9d73f4e37f4e1901b1ba6a10363649204780687195b8555",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.980962,
+        "rgb_psnr_db": 41.316,
+        "ssim_p05": 0.961254
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.976036,
+        "rgb_psnr_db": 40.491,
+        "ssim_p05": 0.952275
+      }
+    },
+    {
+      "original": "02 아라랏 산지.webp",
+      "source_bytes": 4343890,
+      "source_sha256": "d0da85c9023fde36650e40eb1bd78e8d2454b21daa7a13e9b4da51e397e148a2",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-02.webp",
+      "bytes": 688596,
+      "sha256": "fe1eb586a5c1e5ca7156e4583a8efe1b0d8c4dd8c971b9c34bf93aa549ad2a4e",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.978534,
+        "rgb_psnr_db": 41.781,
+        "ssim_p05": 0.958664
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.973776,
+        "rgb_psnr_db": 40.979,
+        "ssim_p05": 0.95017
+      }
+    },
+    {
+      "original": "03 가나안.webp",
+      "source_bytes": 4800936,
+      "source_sha256": "e7f8201d063be2ec2a9e563915b873b6698362f0c12fb0f35182e814be18efd2",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-03.webp",
+      "bytes": 827856,
+      "sha256": "bf977e93e5c9b9cbd3008d9c41d01ef2e36e6d6b4e964424b30288a4f316de10",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.98324,
+        "rgb_psnr_db": 41.277,
+        "ssim_p05": 0.963344
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.978473,
+        "rgb_psnr_db": 40.235,
+        "ssim_p05": 0.953767
+      }
+    },
+    {
+      "original": "04 이집트.webp",
+      "source_bytes": 4581766,
+      "source_sha256": "64fc590b0cda9120fd4e7b618237b0e82ace4b5eba42df3ef28ff62e50d4ab3e",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-04.webp",
+      "bytes": 718218,
+      "sha256": "fca03e105677a2069772a341978f2385308a16ae46934058a28ee5df964c4c05",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.98236,
+        "rgb_psnr_db": 41.519,
+        "ssim_p05": 0.962863
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.977968,
+        "rgb_psnr_db": 40.639,
+        "ssim_p05": 0.953774
+      }
+    },
+    {
+      "original": "05 홍해.webp",
+      "source_bytes": 4541144,
+      "source_sha256": "828e0ecd57ea1b052497e3785b27b9887c7a03217a9cdd1fd9669f31995b56bc",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-05.webp",
+      "bytes": 800988,
+      "sha256": "e94f793c38af6c05fc117fb6459ed3e0c787cc952ddf6e67773aa590f64cb744",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.980584,
+        "rgb_psnr_db": 41.822,
+        "ssim_p05": 0.962545
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.975282,
+        "rgb_psnr_db": 40.938,
+        "ssim_p05": 0.953183
+      }
+    },
+    {
+      "original": "06 여리고.webp",
+      "source_bytes": 4404328,
+      "source_sha256": "81bf7faf432bf4830c1c607e17e3116bf64d0b6e631a2ff88094ede994d06ff1",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-06.webp",
+      "bytes": 685716,
+      "sha256": "046844898f80b79f327a9f7d20d701ffe265b204a62bb74d0aff327637813c09",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.980333,
+        "rgb_psnr_db": 41.599,
+        "ssim_p05": 0.959437
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.97589,
+        "rgb_psnr_db": 40.706,
+        "ssim_p05": 0.950497
+      }
+    },
+    {
+      "original": "07 엘라 골짜기.webp",
+      "source_bytes": 4682988,
+      "source_sha256": "c57d3854fe2fddb7f723b5589ae80bd6eab73e72a9d2e16f2d8595146c2b5afb",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-07.webp",
+      "bytes": 819000,
+      "sha256": "01a519a553376935200e2023ab488ae155764e2cb0e65e0a6c3f639abe4492f6",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.981677,
+        "rgb_psnr_db": 41.473,
+        "ssim_p05": 0.963042
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.97691,
+        "rgb_psnr_db": 40.524,
+        "ssim_p05": 0.954327
+      }
+    },
+    {
+      "original": "08 예루살렘.webp",
+      "source_bytes": 4679550,
+      "source_sha256": "7bde25cd51ecc94c4bb485076b4d150747e030765e6920de1a51c5bd27149027",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-08.webp",
+      "bytes": 812740,
+      "sha256": "e1f8eeb8d80a322ec621c29abef821965ce25d8e845894e1ed6e62f5ef7d031a",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.981638,
+        "rgb_psnr_db": 41.388,
+        "ssim_p05": 0.961562
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.976723,
+        "rgb_psnr_db": 40.354,
+        "ssim_p05": 0.952865
+      }
+    },
+    {
+      "original": "09 바벨론.webp",
+      "source_bytes": 4408008,
+      "source_sha256": "d6c013b8fc8f70d1d9cbaee4b28e4295f0dd2b7686a84029b92375fd8590a79f",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-09.webp",
+      "bytes": 674314,
+      "sha256": "26c74b67ecea05c694b44dd199dd9d7eb029c80ad6679453a9fc791dc429a8a1",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.980696,
+        "rgb_psnr_db": 41.614,
+        "ssim_p05": 0.960705
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.976313,
+        "rgb_psnr_db": 40.74,
+        "ssim_p05": 0.95205
+      }
+    },
+    {
+      "original": "10 갈릴리.webp",
+      "source_bytes": 4580792,
+      "source_sha256": "6cd63dd60c9236aac85b3dd936fabb0e5f1761302750ef787f1d6ffe6beceff8",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-10.webp",
+      "bytes": 774318,
+      "sha256": "c8132779f8bb16fc490b3e50030d4bafc1f4700d8587b5057dcb797af183acc3",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.982923,
+        "rgb_psnr_db": 41.619,
+        "ssim_p05": 0.964097
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.978528,
+        "rgb_psnr_db": 40.49,
+        "ssim_p05": 0.956056
+      }
+    },
+    {
+      "original": "11 다메섹.webp",
+      "source_bytes": 4481554,
+      "source_sha256": "42e770964aa0ac76c89f0c7b870707477b71c7eadd68f8c55c669ed41ae52b2b",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-11.webp",
+      "bytes": 745704,
+      "sha256": "1cafa4da952f34d78e74c2c97b75e807172a01df45c0272676a73ae7124df5e8",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.981984,
+        "rgb_psnr_db": 41.77,
+        "ssim_p05": 0.96391
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.977588,
+        "rgb_psnr_db": 40.806,
+        "ssim_p05": 0.955747
+      }
+    },
+    {
+      "original": "12 로마.webp",
+      "source_bytes": 4567710,
+      "source_sha256": "c7c14934746f3bb54e58ac33ef7c6196d6131d563aea23c1ebd8d44fc19db92c",
+      "source_dimensions": [
+        2720,
+        1530
+      ],
+      "derivative": "story-chapter245-12.webp",
+      "bytes": 744474,
+      "sha256": "055dcb6c08097f5e62448a89c6aff9b21ae2dcffa9fc8c94e98f9cd3c1004166",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "compression_vs_lanczos_reference": {
+        "luma_ssim": 0.98191,
+        "rgb_psnr_db": 41.458,
+        "ssim_p05": 0.961609
+      },
+      "end_to_end_vs_original_upscaled": {
+        "luma_ssim": 0.977324,
+        "rgb_psnr_db": 40.474,
+        "ssim_p05": 0.952914
+      }
+    }
+  ],
+  "total_source_bytes": 60145148,
+  "total_derivative_bytes": 10101738
+}

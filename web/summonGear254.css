@@ -1,0 +1,104 @@
+/* Scoped Flame Hero visual refresh, independent of legacy mechanics. */
+#hall25:has(.hall254){width:min(96vw,1100px);max-height:96dvh;background:#080e21;border:1px solid #a78049;padding:0;color:#f4e6c8;overflow:auto}
+.hall254{width:100%;max-width:none!important;background:linear-gradient(#0b1022,#170f1c)!important;min-height:0!important}
+.hall254 header,.hall254 .tabs74,.hall254 .base74{position:relative;z-index:2}
+.hall254 header button,.hall254 button,.inventory254 button,#gearDialog254 button{min-height:44px}
+.hall254 .tabs74{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.hall254 .tabs74 button{min-width:0;white-space:normal;padding:6px}
+.hall254 .stage254{position:relative;display:grid;grid-template-columns:44% 56%;height:clamp(220px,37vw,385px);min-height:0;background:linear-gradient(90deg,#090e20f5 0%,#10102099 50%,#10102022 100%),url('/temple74.webp') center 53%/cover;overflow:hidden;border-block:1px solid #9c793d}
+.hall254 .stage254:after{content:"";position:absolute;inset:0;box-shadow:inset 0 -42px 60px #090c17;pointer-events:none}
+.halo254{position:absolute;width:min(42%,360px);aspect-ratio:1;border:1px solid #ffd39588;border-radius:50%;right:10%;top:5%;box-shadow:0 0 35px #e4ad4d66,inset 0 0 40px #e4ad4d44;transform:rotate(-12deg);background:radial-gradient(ellipse,#fcd47721,transparent 64%)}
+.feature254{position:relative;z-index:3;align-self:center;padding:clamp(12px,3vw,36px);text-shadow:0 2px 4px #000}
+.feature254 small,.feature254 strong{display:block;color:#f6d894;font-size:clamp(10px,1.5vw,16px)}
+.feature254 strong{font-size:clamp(18px,3vw,32px);margin-top:12px}
+.feature254 strong svg,.feature254 strong img{width:28px;height:28px;vertical-align:middle}
+.feature254 h2{font-size:clamp(26px,4vw,58px);line-height:1.15;margin:8px 0;color:#fff0d2}
+.feature254 p{font-size:clamp(11px,1.5vw,16px);line-height:1.5;color:#c8d1e2}
+.featureTabs254{display:flex;flex-wrap:wrap;gap:4px}
+.featureTabs254 button,.heroStrip254 button{font-size:12px;border:1px solid #725c3e;background:#171b30;color:#e8d6b5;padding:6px 10px}
+.featureTabs254 button[aria-pressed=true],.heroStrip254 button[aria-pressed=true]{background:#85252b;border-color:#f0b46b;color:#fff1d6}
+.stageArt254{position:relative;display:grid;place-items:center;z-index:1;min-width:0;overflow:hidden}
+.heroArt254{position:relative;width:100%;height:100%;min-height:0;display:grid;place-items:center}
+.heroArt254>.hero24{width:100%;height:100%;max-width:180px;max-height:230px}
+.heroArt254>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;filter:drop-shadow(0 10px 18px #0009)}
+.heroArt254.ready254>img{opacity:1}.heroArt254.ready254>.hero24{visibility:hidden}
+.lootArt254{display:flex;width:100%;height:80%;align-items:center;justify-content:center;filter:drop-shadow(0 0 20px #d8a24388)}
+.lootArt254>.relic{width:32%;height:75%;transform:rotate(-12deg)}.lootArt254>.relic:nth-child(2){transform:none;height:95%}.lootArt254>.relic:last-child{transform:rotate(12deg)}
+.exclusiveArt254{width:65%;height:90%;filter:drop-shadow(0 0 12px #eba646)}.exclusiveArt254 svg{width:100%;height:100%}
+.hall254 .base74{padding:12px clamp(10px,3vw,28px)!important;background:linear-gradient(#13182a,#100f1c)}
+.hall254 .summons74{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hall254 .summons74 button{min-height:64px;border-radius:3px!important;background:linear-gradient(#9d3631,#4d1623);border:1px solid #f1c680;color:#fff3d4}
+.hall254 .summons74 button:last-child{background:linear-gradient(#a77731,#624119);color:#fff7d9}
+.hall254 .summons74 button:disabled{filter:grayscale(.8);opacity:.65}
+.hall254 .summons74 button small{display:block}
+.hall254 .links74 button{min-height:44px}
+.lead254{height:100px;display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,#a063252e,#2a172c);border:1px solid #b78b51;margin-bottom:8px}
+.lead254 .heroArt254{width:100px;min-width:100px}.lead254 small,.lead254 b{display:block;color:#ffde9d}
+.summonDisplay129>.heroArt254{min-height:150px}
+.inventory254 .rack{gap:12px}.inventory254 .focusGear{border:1px solid #9d7841;background:radial-gradient(ellipse at 50% 35%,#ac743324,transparent 52%),linear-gradient(#17192d,#0b1222)}
+.inventory254 .gearGrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:7px}.inventory254 .gearGrid button{border-radius:2px;border:1px solid var(--tone);background:linear-gradient(155deg,#25283c,#0e1426);min-width:0}
+.inventory254 .gearGrid button[aria-pressed=true]{outline:2px solid #f6ce83;outline-offset:-3px;background:linear-gradient(155deg,#553b32,#172133)}
+.inventory254 .bar button[onclick*="launch59"]{background:linear-gradient(#9d3631,#4d1623);border-color:#e8b46e;color:#fff4d1}
+#gearDialog254{width:min(96vw,1180px);max-height:94dvh;padding:0;overflow:auto;color:#f5e1be;background:linear-gradient(#121830,#090f20);border:1px solid #a98247;box-shadow:0 0 40px #000d}
+#gearDialog254::backdrop{background:#020611d9}
+#gearDialog254 header{display:flex;align-items:center;justify-content:space-between;padding:12px;background:#141325;border-bottom:1px solid #967549;gap:8px}
+#gearDialog254 header h2{margin:0;font-size:22px}#gearDialog254 header small{font-size:10px;letter-spacing:1.4px;color:#d0b277}
+#gearDialog254 button{cursor:pointer;color:#f6e8ce;border:1px solid #725a3b;background:#172035;padding:6px}
+#gearDialog254 button:disabled{opacity:.55;cursor:default}
+.heroStrip254{display:flex;overflow:auto;gap:5px;padding:8px;scrollbar-width:thin;white-space:nowrap}
+.heroStrip254 button{flex:none}
+.gearBoard254{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.25fr);gap:10px;padding:10px}
+.gearBoard254>section{min-width:0;border:1px solid #745638;background:linear-gradient(#191d33,#11192a);padding:10px}
+.heroEquip254{display:grid;grid-template-rows:minmax(0,260px) auto;gap:5px;text-align:center;background:radial-gradient(ellipse,#b67a2833,#10192a 60%)!important}
+.heroEquip254 h2{margin:4px 0;color:#ffe2a7}.heroEquip254 p{font-size:12px;color:#b9c4d6}
+.gearBoard254 h3{margin:5px 0 12px;font-size:16px;color:#ffdc98}
+.slotGrid254{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.slotGrid254 button{display:grid;grid-template-rows:auto 45px minmax(18px,auto);place-items:center;font-size:11px;min-width:0;overflow:hidden}
+.slotGrid254 button[aria-pressed=true],.candidate254[aria-pressed=true]{border:2px solid #f2cc86!important;background:#44363f!important}
+.slotGrid254 svg,.slotGrid254 img{width:42px;height:42px}.slotGrid254 b{overflow-wrap:anywhere}
+.signature254{display:grid;gap:4px;width:100%;margin-top:12px;border-color:#cda262!important;background:linear-gradient(#512b2f,#1f1724)!important;text-align:left}
+.signature254 span{color:#efbc72;font-size:11px}.signature254 small{color:#b9c9e0}
+.gearCandidates254 p{font-size:12px}.candidateList254{max-height:320px;overflow:auto;display:grid;gap:5px}
+.candidate254{display:grid;grid-template-columns:46px 1fr;align-items:center;text-align:left;gap:8px;border-color:var(--tone)!important;min-width:0}
+.candidate254 svg,.candidate254 img{width:44px;height:44px}
+.candidate254 small,.action254 strong{display:block;font-size:11px;color:#ddc7a5}.candidate254 b{font-size:12px;overflow-wrap:anywhere}
+.action254{margin-top:10px}.action254 button{width:100%;margin-top:6px;background:linear-gradient(#a33b34,#4d1827)!important;border-color:#f0c887!important}
+@media(max-width:680px){
+ #hall25:has(.hall254){width:96vw}.hall254 .stage254{height:260px;grid-template-columns:52% 48%}.feature254{padding:12px}.featureTabs254 button{padding:4px 6px;font-size:11px}
+ .gearBoard254{grid-template-columns:1fr 1.2fr;gap:6px;padding:6px}.gearBoard254>section{padding:7px}.gearCandidates254{grid-column:1/-1}.heroEquip254{grid-template-rows:155px auto}.slotGrid254{gap:4px}.slotGrid254 button{grid-template-rows:auto 30px auto;padding:4px}.slotGrid254 svg,.slotGrid254 img{width:30px;height:30px}.candidateList254{grid-template-columns:1fr 1fr;max-height:170px}.candidate254{grid-template-columns:32px 1fr;padding:4px!important;gap:4px}.candidate254 svg,.candidate254 img{width:32px;height:32px}
+ .inventory254 .gearGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+/* Override old sanctuary grid only inside the new layout. */
+#hall25 .sanctuary74.hall254{display:flex;flex-direction:column;min-height:100dvh!important;grid-template:none;gap:0;align-content:start}
+#hall25 .hall254 .tabs74{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:8px}
+#hall25 .hall254 .tabs74 button{min-width:0!important;width:100%;padding:6px 4px}
+#hall25 .hall254 .stage254{display:grid;grid-template-columns:44% 56%;place-items:stretch;flex:1;min-height:300px;height:clamp(300px,40vw,480px)}
+#hall25 .hall254 .stageArt254{width:100%;height:100%;min-height:0}
+#hall25 .hall254 .stageArt254 .heroArt254{height:100%;width:100%;min-height:100px}
+#hall25 .hall254 .stageArt254 .heroArt254>img{height:100%;width:100%}
+#hall25 .hall254 .feature254{text-align:left}
+#hall25 .hall254 .featureTabs254 button{padding:5px 8px;min-width:44px;font-size:12px}
+#hall25 .hall254 .base74{margin:0!important}
+#hall25 .hall254 .base74 .summons74 button{background:linear-gradient(#9d3631,#4d1623)!important;border-color:#e4b275!important}
+#hall25 .hall254 .base74 .summons74 button:last-child{background:linear-gradient(#a77731,#624119)!important}
+#gearDialog254 header button:first-child{width:44px;min-width:44px}
+#gearDialog254 .slotGrid254 button{border-radius:4px}
+#gearDialog254 .candidate254{min-height:60px}
+#gearDialog254 .candidate254 .relic,#gearDialog254 .slotGrid254 .relic{display:block;max-width:100%;visibility:visible}
+@media(max-width:680px){
+ #hall25 .hall254 .stage254{grid-template-columns:49% 51%;min-height:315px;height:auto}
+ #hall25 .hall254 .stageArt254{height:100%;min-height:280px}
+ #hall25 .hall254 .feature254{padding:12px 4px 12px 12px}
+ #hall25 .hall254 .featureTabs254 button{padding:4px 5px;font-size:11px}
+ #hall25 .hall254 .base74{padding-bottom:12px!important}
+}
+#hall25:has(.hall254){inset:0!important;margin:auto!important;max-width:calc(100vw - 8px);max-height:calc(100dvh - 8px);box-sizing:border-box}
+#hall25 .sanctuary74.hall254{min-height:0!important;padding:0!important}
+#hall25 .hall254 .tabs74{align-self:stretch;justify-content:stretch;width:100%;box-sizing:border-box}
+#hall25 .hall254 .base74{width:100%;max-width:none}
+#hall25 .hall254 .stage254{flex:0 0 auto;height:min(49dvh,465px);min-height:260px}
+@media(max-width:680px){
+ #hall25 .hall254 .stage254{height:clamp(245px,40dvh,340px);min-height:245px}
+ #hall25 .hall254 .stageArt254{min-height:0}
+ #hall25 .hall254 .featureTabs254{gap:3px}
+}

@@ -29,3 +29,6 @@ a misleading binary response; reapply its seed-only fallback if necessary.
 
 The maintained R2 binding and D1 DB name are independent: do not detach or
 rename either. No new public sharing, no new payment, no save-data mutation.
+
+## v245 approved Story paintings
+One `story-world245.webp` and 12 versioned `story-chapter245-NN.webp` quality derivatives are tracked, with the full approved sources retained separately. The initial local build embeds only those 13 new paintings and the exact prior lobby fallback, never old unseeded catalog copies. On the existing same developer Site, verify each new path using an exact full GET SHA/byte length and `x-calling-asset-store: r2` on a subsequent GET. After ALL 13 verify, build with `CALLING_STORY245_R2_VERIFIED=1 npm run build` to remove only the new embedded copies and retain their SHA-keyed R2 metadata; old lobby fallback unchanged. Do not use this flag before verified availability. Never alter a user record or delete old R2 objects; old Eden art remains tracked.

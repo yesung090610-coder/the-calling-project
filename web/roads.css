@@ -80,8 +80,6 @@
 .court20 #app .sanctum20:has(.lamps22[data-level="2"]) .company20 .playerStand:before{box-shadow:0 0 24px #82dcff,inset 0 0 18px #4ae7ff}
 .court20 #app .sanctum20:has(.lamps22[data-level="3"]) .company20 .playerStand:before{box-shadow:0 0 28px #ffbf54,0 -18px 52px #fff7b8,inset 0 0 21px #ffeead}
 @media(max-height:490px){.lamps22{display:none}}
-.realm20:has(#cloudLine.local22) .hudRight20 .round20:last-child{position:relative}
-.realm20:has(#cloudLine.local22) .hudRight20 .round20:last-child:after{content:'기기 저장';position:absolute;right:0;top:calc(100% + 2px);font-size:10px;line-height:15px;color:#ffe2a1;background:#0d1228ed;padding:0 5px;border-radius:3px;white-space:nowrap;pointer-events:none}
 .map22>svg{filter:drop-shadow(0 1px 1px #1f0f08) drop-shadow(0 0 3px #27160b)}
 .map22>svg path{stroke:#fff7df;stroke-width:3.5;stroke-dasharray:3 8}
 .pin22:before{content:'';position:absolute;inset:-10px}

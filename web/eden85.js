@@ -49,15 +49,15 @@ function edenDesc96(rows){
  return rows.map(x=>x.name+(x.turns==null?'':' '+x.turns+'턴 남음')).join(', ');
 }
 function edenMarksHtml96(rows){
- return rows.length?`<div class="edenMarks86" aria-label="${edenDesc96(rows)}" role="img">${rows.slice(0,2).map(x=>`<i class="${x.icon==='venom'?'edenStatus98 edenVenom96':x.turns!=null?'edenStatus98':'edenMark98'}" style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:'';
+ return rows.length?`<div class="edenMarks86" aria-label="${edenDesc96(rows)}" role="img">${rows.slice(0,2).map(x=>`<i class="${x.icon==='venom'?'edenStatus98 edenVenom96':x.turns!=null?'edenStatus98':'edenMark98'}" style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small data-tone260="${x.icon==='shield'?'shield':x.icon==='lock'?'neutral':'negative'}">${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:'';
 }
 function edenHeadHud86(f,k,id,{name,hp,max,lv,locked=false,end=false}){
- const rows=!end&&hp?edenMarks86(f,k,id,locked):[],base=name+' · '+lv,desc=edenDesc96(rows);
- return `<div class="edenUnitHud86" data-health85="${k}${id}" data-title96="${base}" data-down85="${!hp}" title="${base}${desc?' · '+desc:''}">${edenMarksHtml96(rows)}<progress class="edenHpSemantic87" aria-label="${name} 체력" max="${max}" value="${hp}"></progress><span class="edenHpTrack87" aria-hidden="true" style="--hp87:${Math.round(100*hp/max)}%"><i></i><strong class="edenHpValue86">${hp}/${max}</strong></span>${/^Lv[.] /.test(lv)?'<small class="edenLevel89">'+lv+'</small>':'<span class="edenLevelSpace89" aria-hidden="true"></span>'}</div>`;
+ const rows=!end&&hp?edenMarks86(f,k,id,locked):[],element=typeof element252==='function'?(k==='e'?foeElement252(f,id):element252(id)):null,base=name+' · '+lv+(element?' · '+element:''),desc=edenDesc96(rows);
+ return `<div class="edenUnitHud86" data-health85="${k}${id}" data-title96="${base}" data-down85="${!hp}" title="${base}${desc?' · '+desc:''}">${edenMarksHtml96(rows)}<progress class="edenHpSemantic87" aria-label="${name} 체력" max="${max}" value="${hp}"></progress><span class="edenHpTrack87" aria-hidden="true" style="--hp87:${Math.round(100*hp/max)}%"><i></i><strong class="edenHpValue86" data-tone260="${k==='a'?(hp<=max/4?'negative':'positive'):'neutral'}">${hp}/${max}</strong></span>${/^Lv[.] /.test(lv)?'<small class="edenLevel89">'+lv+(element?' '+(typeof elementArt253==='function'?elementArt253(element):element):'')+'</small>':'<span class="edenLevelSpace89" aria-hidden="true"></span>'}</div>`;
 }
 function edenShowHp85(card,value){
  const p=card?.querySelector('progress'),label=card?.querySelector('strong');if(!p||!label)return;
- const n=Math.max(0,Math.min(p.max,value));p.value=n;label.textContent=n+'/'+p.max;card.querySelector('.edenHpTrack87')?.style.setProperty('--hp87',Math.round(100*n/p.max)+'%');card.dataset.down85=String(!n);
+ const n=Math.max(0,Math.min(p.max,value));p.value=n;label.textContent=n+'/'+p.max;card.querySelector('.edenHpTrack87')?.style.setProperty('--hp87',Math.round(100*n/p.max)+'%');card.dataset.down85=String(!n);if(card.dataset.health85?.startsWith('a'))label.dataset.tone260=n<=p.max/4?'negative':'positive';
 }
 function edenTimeline85(board,v,f){
  const at=key=>board.querySelector(`[data-health85="${key}"]`),todo=new Map(),heals=new Map();
@@ -80,7 +80,7 @@ function edenLanded85(stage,target,f,m,hit,pace,venom=0,blocked=false){
  const text=(n,poison,dy)=>{
   if(!n&&!blocked)return;
   const stamp=document.createElement('span');stamp.className='edenContact85'+(poison?' venomTick96':blocked?' plantGuard127':'');
-  stamp.setAttribute('aria-hidden','true');stamp.textContent=blocked?'막음':(poison?'독 ':'')+'−'+n+' HP';stage.append(stamp);
+  stamp.setAttribute('aria-hidden','true');stamp.textContent=blocked?'막음':(poison?'독 ':'')+'−'+n+' HP';stamp.dataset.tone260=blocked?'shield':'negative';stage.append(stamp);
   stamp.style.left=Math.max(36,Math.min(a.width-36,b.left+b.width/2-a.left))+'px';stamp.style.top=Math.max(12,b.top+b.height*.38-a.top+dy)+'px';
   stamp.animate?.([{transform:'translate(-50%,0) scale(.93)',opacity:.95},{transform:'translate(-50%,-9px) scale(1.05)',opacity:1,offset:.28},{transform:'translate(-50%,-14px)',opacity:0}],{duration:660/pace,fill:'both'});setTimeout(()=>stamp.remove(),665/pace);
  };

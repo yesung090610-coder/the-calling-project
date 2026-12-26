@@ -28,7 +28,7 @@ export function connectEdenStory229(onMessage) {
     worker?.terminate()
   }
   try{
-    worker=new Worker(new URL('./edenStoryWorker229.js?v=229',import.meta.url),{type:'module',name:'EdenStoryFixture229'})
+    worker=new Worker(new URL('./edenStoryWorker229.js?v=232',import.meta.url),{type:'module',name:'EdenStoryFixture229'})
     worker.addEventListener('message',receive)
     worker.addEventListener('error',event=>{event.preventDefault();failure(pending.keys().next().value??0,'worker-unavailable')})
     worker.addEventListener('messageerror',()=>failure(pending.keys().next().value??0,'worker-protocol'))

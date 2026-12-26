@@ -35,4 +35,4 @@ for(const [key,spec] of Object.entries(VIEW_RIGS230)){
  peer.idle(.7);assert(peer.root.parent===other);peer.dispose();assert(releases>0)
  console.log('PASS isolated action',id,spec.demo,'duration',dur,'moving',moved+'/52','max extent',max.toFixed(3),'samples',tally,'closed-mid-action shared releases 0');samples+=tally;range=Math.max(range,max)
 }
-console.log('PASS all five demos, actual joint and prop projection samples',samples,'max',range)
+console.log('PASS all registered demos, actual joint and prop projection samples',samples,'max',range)

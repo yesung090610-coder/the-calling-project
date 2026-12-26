@@ -13,14 +13,14 @@
  async function open(b){
   const map=document.querySelector(MAP),stage=Number(b.dataset.stage);if(modal||!eligible(map,stage))return
   const unlocked=new Set([...map.querySelectorAll('.edenRouteNode107')].flatMap((a,i)=>a.classList.contains('edenLocked107')?[]:[i+1]))
-  const dlg=document.createElement('dialog');dlg.id='story229';dlg.setAttribute('aria-label','에덴 스토리 3D 시험');dlg.innerHTML='<div class="svBox229"><header><div><small>THE CALLING · 에덴동산</small><h2></h2></div><button class="svExit229" type="button" aria-label="3D 시험 닫기">닫기</button></header><section class="svIntro229"><small>개발 서버 · 저장되지 않는 전투</small><h3>내 동료와 에덴 전투</h3><p class="svParty229"></p><p>내 편성·레벨·장비 효과와 에덴 클리어 기록을 복사해 시험해요. 승패·별·보상·다음 스테이지 진행은 이 창 안에서만 적용돼요. 본게임 스토리의 기술과 판정을 그대로 사용해요. 독립 전장의 전용 기술(예: 여호수아의 ‘태양이 멈춘 날’)로 바뀌지 않으며, 일부 동작은 간략히 보여줘요.</p><button class="svStart229" type="button" disabled>3D 전투 시작</button><button class="svBack229" type="button">기존 2D 지도로</button><p class="svLoad229" role="status"></p></section><section class="svGame229" hidden></section></div>'
+  const dlg=document.createElement('dialog');dlg.id='story229';dlg.setAttribute('aria-label','에덴 스토리 3D 시험');dlg.innerHTML='<div class="svBox229"><header><div><small>THE CALLING · 에덴동산</small><h2></h2></div><button class="svExit229" type="button" aria-label="3D 시험 닫기">닫기</button></header><section class="svIntro229"><small>개발 서버 v233 · 저장되지 않는 전투</small><h3>내 동료와 에덴 전투</h3><p class="svParty229"></p><p>내 편성·레벨·장비 효과와 에덴 클리어 기록을 복사해 시험해요. 승패·별·보상·다음 스테이지 진행은 이 창 안에서만 적용돼요. 이 시험에서는 5인 전장의 전용 기술을 써요. 여호수아의 태양은 동료에게 추가 기본 행동을 주고, 아론의 보호 대상은 직접 고를 수 있어요. 기술 사용에는 스토리 게이지가 필요해요. 기존 2D 전투는 바뀌지 않아요.</p><button class="svStart229" type="button" disabled>3D 전투 시작</button><button class="svBack229" type="button">기존 2D 지도로</button><p class="svLoad229" role="status"></p></section><section class="svGame229" hidden></section></div>'
   dlg.querySelector('h2').textContent='에덴 1-'+stage+' · 3D 전투 시험'
-  let app=null,closed=false,party=null,eden=null;const controller=new AbortController()
-  function close(){if(closed)return;closed=true;controller.abort();app?.dispose();modal=null;if(dlg.open)dlg.close();dlg.remove();if(b.isConnected)b.focus({preventScroll:true});schedule()}
+  let app=null,attempt=null,closed=false,party=null,eden=null;const controller=new AbortController()
+  function close(){if(closed)return;closed=true;controller.abort();attempt?.abort();app?.dispose();modal=null;if(dlg.open)dlg.close();dlg.remove();if(b.isConnected)b.focus({preventScroll:true});schedule()}
   // BFCache can retain the entire page and its private render loop. Browser Back
   // must discard the trial just like closing it; do not change real navigation.
   globalThis.addEventListener?.('pagehide',close,{once:true,signal:controller.signal});
-  modal=dlg;document.body.append(dlg);if(!document.querySelector('#svCss229')){const link=document.createElement('link');link.rel='stylesheet';link.id='svCss229';link.href='storyPreview229.css?v=229';document.head.append(link)}dlg.showModal();dlg.querySelector('.svBack229').focus()
+  modal=dlg;document.body.append(dlg);if(!document.querySelector('#svCss229')){const link=document.createElement('link');link.rel='stylesheet';link.id='svCss229';link.href='storyPreview229.css?v=233';document.head.append(link)}dlg.showModal();dlg.querySelector('.svBack229').focus()
   dlg.addEventListener('cancel',e=>{e.preventDefault();close()});dlg.addEventListener('close',close,{once:true});dlg.querySelector('.svExit229').onclick=dlg.querySelector('.svBack229').onclick=close
   const start=dlg.querySelector('.svStart229'),status=dlg.querySelector('.svLoad229'),names=dlg.querySelector('.svParty229')
   try{const {currentLine229,projectParty229}=await import('./edenPartyProjection229.js?v=229');if(closed)return
@@ -29,8 +29,12 @@
    names.textContent=party.units.map((u,i)=>'【'+(i<2?'전열':'후열')+' '+(i<2?i+1:i-1)+'】 '+(u===null?'빈 자리':allies[u.id][0]+' Lv.'+u.lv)).join('　');start.disabled=false;start.focus()
   }catch(e){names.textContent='편성·장비 정보를 확인할 수 없어 기존 2D로 진행해 주세요.';start.hidden=true;return}
   start.onclick=async()=>{if(closed||start.disabled||!eligible(map,stage))return;start.disabled=true;status.textContent='에덴 전장과 선택한 동료를 불러오는 중…'
-   try{const mod=await import('./storyViewport229.js?v=229');if(closed)return;app=await mod.mountStory229(dlg,{stage,unlocked,party,eden,sound:s.fx===true,signal:controller.signal,onClose:close});if(closed)app?.dispose()}
-   catch(e){if(!closed){dlg.querySelector('.svGame229').hidden=true;dlg.querySelector('.svIntro229').hidden=false;status.textContent='이 기기에서 3D 전장을 열지 못했어요. 기존 2D 전투와 저장 기록은 그대로예요.';dlg.querySelector('.svBack229').focus()}}
+   attempt?.abort();app?.dispose();app=null;const run=attempt=new AbortController(),retry=()=>{if(closed||run!==attempt)return;start.disabled=false;start.onclick()}
+   const slow=globalThis.setTimeout?.(()=>{if(!closed&&run===attempt&&!dlg.querySelector('.svIntro229').hidden){status.textContent='전장 프로그램을 기다리고 있어요. 다시 시도하거나 기존 2D 지도로 돌아갈 수 있어요.';start.disabled=false;start.textContent='3D 전투 다시 시도'}},15000)
+   run.signal.addEventListener('abort',()=>globalThis.clearTimeout?.(slow),{once:true})
+   try{const mod=await import('./storyViewport229.js?v=232');if(closed||run.signal.aborted)return;const mounted=await mod.mountStory229(dlg,{onRetry:retry,stage,unlocked,party,eden,skillSet:'cinematic231',sound:s.fx===true,signal:run.signal,onClose:close});if(closed||run.signal.aborted)mounted?.dispose();else app=mounted}
+   catch(e){if(!closed&&!run.signal.aborted){dlg.querySelector('.svGame229').hidden=true;dlg.querySelector('.svIntro229').hidden=false;start.disabled=false;start.textContent='3D 전투 다시 시도';status.textContent=(e.message==='webgl-unavailable'?'이 기기에서 3D 그래픽(WebGL 2)을 사용할 수 없어요.':'에덴 전장 자료나 첫 화면을 열지 못했어요.')+' 기존 2D 전투와 저장 기록은 그대로예요.';dlg.querySelector('.svBack229').focus()}}
+   finally{globalThis.clearTimeout?.(slow)}
   }
  }
  document.addEventListener('click',e=>{const b=e.target.closest?.('#edenStoryOpen229');if(b){e.preventDefault();open(b)}},{capture:true})

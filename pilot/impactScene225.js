@@ -48,7 +48,7 @@ export function createImpactScene225(scene,{hill=()=>0,compact=false,reduced=fal
   if(e.type==='heal'||e.type==='protection')store(e.unit,true)
   if(e.type==='hit'&&!hitSeen){hitSeen=true;hit=st.clock;kick=reduced?0:prof.kick
    if(a.actor===4&&!a.finalStand){for(const u of a.friendlyTargets??[])store(u,true)}
-   if(prof.id==='sun'&&st.sun220){const recipient=g.allies.find((v,i)=>v.hp>0&&i!==3)??g.allies[3];store(recipient,true)}
+   if(prof.id==='sun'&&st.sun220){if(Object.prototype.hasOwnProperty.call(a,'sunRecipient244')){if(a.sunRecipient244?.hp)store(a.sunRecipient244,true)}else{const recipient=g.allies.find((v,i)=>v.hp>0&&i!==3)??g.allies[3];store(recipient,true)}}
    play('contact')
   }
  }

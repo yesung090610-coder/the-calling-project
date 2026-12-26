@@ -1,18 +1,19 @@
 // Stable active cadence and no background work during pause, hidden tabs,
 // or a parked battle result. One pending callback, including BFCache resume.
-export function createBattleFrame229(draw,{request=requestAnimationFrame,cancel=cancelAnimationFrame}={}){
- let running=false,suspended=false,closed=false,pending=null,epoch=0
+export function createBattleFrame229(draw,{request=requestAnimationFrame,cancel=cancelAnimationFrame,snapshot=null}={}){
+ let running=false,suspended=false,closed=false,pending=null,epoch=0,redraw=false
  function invalidate(){
-  epoch++
+  epoch++;redraw=false
   if(pending!==null){cancel(pending);pending=null}
  }
  function schedule(){
-  if(!running||suspended||closed||pending!==null)return
+  if(closed||pending!==null||(!running||suspended)&&!redraw)return
   const stamp=epoch
   pending=request(now=>{
    if(stamp!==epoch||closed)return
    pending=null
-   draw(now)
+   const live=running&&!suspended,again=redraw;redraw=false
+   if(live)draw(now);else if(again)snapshot?.(now)
    schedule()
   })
  }
@@ -24,6 +25,10 @@ export function createBattleFrame229(draw,{request=requestAnimationFrame,cancel=
    suspended=value
    if(value)invalidate();else schedule()
   },
+  // A visible paused or finished viewport resize redraws the same pose once.
+  // Never restarts a parked animation loop or advances its battle clock.
+  redraw(){if(!closed&&snapshot){redraw=true;schedule()}},
+  cancelRedraw(){if(redraw&&(!running||suspended))invalidate();else redraw=false},
   dispose(){if(!closed){closed=true;running=false;invalidate()}}
  }
 }

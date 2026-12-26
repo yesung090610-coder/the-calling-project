@@ -1,0 +1,8 @@
+/* Transparent accessible hit surface of the actual world59 game canvas. */
+.flameCanvasControls241{position:fixed;z-index:1001;pointer-events:none;isolation:isolate;touch-action:none}
+.flameCanvasControls241>button,.flameCanvasControls241>button:hover,.flameCanvasControls241>button:active,.flameCanvasControls241>button[aria-pressed=true]{position:absolute!important;box-sizing:border-box!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:7px!important;background:transparent!important;color:transparent!important;box-shadow:none!important;transform:none!important;scale:1!important;filter:none!important;opacity:1!important;cursor:pointer;pointer-events:auto;touch-action:manipulation;font-size:0!important;text-shadow:none!important;outline:none!important}
+.flameCanvasControls241>button:focus-visible{outline:3px solid #fff1b6!important;outline-offset:-3px!important;box-shadow:inset 0 0 0 5px #142337!important}
+/* Keep the underlying DOM deck/armory from stealing viewport width after a
+   canonical action rerenders it, but release the lock immediately on exit. */
+html.flameCanvasOpen241,html.flameCanvasOpen241 body{overflow:hidden!important;overscroll-behavior:none!important}
+.flameCanvasStatus241{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;pointer-events:none}

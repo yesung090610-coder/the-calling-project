@@ -1,0 +1,31 @@
+/* New classification shares the Flame Hero's navy/bronze framing. */
+.classBadges251{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;min-width:0}
+.classBadges251>span{display:inline-flex;align-items:center;justify-content:center;line-height:1.15;white-space:nowrap;color:var(--classTint251,#f2d7ac);border:1px solid color-mix(in srgb,var(--classTint251,#f2d7ac) 48%,#35435b);background:#14263b;border-radius:3px;padding:3px 4px;font:700 11px/1.15 var(--calling240-font,system-ui);letter-spacing:-.04em}
+.classFilters251{min-width:0;border:1px solid #987555a0;background:linear-gradient(#263953,#121e32);border-radius:5px;padding:7px;margin-top:6px}
+.classFilterGrid251{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.classFilterGrid251 label{display:grid;gap:3px;color:#f1d6a5;font-size:12px;line-height:1.2}
+#app .classFilters251 select{min-width:0;max-width:100%;width:100%;padding:6px 3px;min-height:44px;font-size:12px;color:#fff3d5;background:#17253c;border:1px solid #a17e59;border-radius:4px}
+#app .classFilters251 select:focus-visible{outline:2px solid #ffe0a1}
+.classFilterLine251{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:4px;color:#e3cb9f;font-size:12px}
+#app .classFilterLine251 button{font-size:12px;min-height:44px;padding:5px 8px}
+#app .classFilters251 p{font-size:11px;color:#c9d7e5;margin:2px 0 0;line-height:1.3}
+.classDetails251{color:#bdcada;font-size:11px;line-height:1.4;min-width:0;margin:5px 0}
+#moment .classDetails251>span{display:block;font-size:11px;color:#f0ce9c}
+#moment .classDetails251 details{margin:3px 0;border:1px solid #9b805e70;border-radius:4px;background:#172338;padding:0 6px}
+#moment .classDetails251 summary{min-height:44px;display:flex;align-items:center;color:#f7d6a2;cursor:pointer}
+#moment .classDetails251 p{margin:3px 0;font-size:11px;color:#ded8ce;line-height:1.45}
+#moment .classDetails251 small{letter-spacing:0;color:#d9bd95}
+#moment .compRole42 .classBadges251{justify-content:flex-start}
+.deckClass251{display:grid;gap:4px;padding:8px;border:1px solid #b2936b80;background:#17263b;border-radius:5px;margin:6px 0}
+.deckClass251 strong{font-size:13px;color:#f6d8a1}
+.deckClass251 small{font-size:11px;letter-spacing:0;color:#c1d1e0}
+#app .codex24 .cards24>button[hidden],#app .setupDeck .bench>button[hidden]{display:none!important}
+@media(max-width:600px){
+ .classFilterGrid251{gap:3px}
+ .classBadges251{gap:2px}
+ .classBadges251>span{font-size:10px;padding:3px}
+ #moment.companion42 .compIdentity230{grid-template-areas:"tier tier" "name role" "classification classification"}
+ #moment.companion42 .compIdentity230 .classDetails251{grid-area:classification}
+}
+
+.legacyLabel251{display:block;color:#c6bca8;font-size:11px;margin-bottom:3px}

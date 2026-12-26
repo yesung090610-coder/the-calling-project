@@ -79,7 +79,7 @@ function icon32(id){
  return `<svg class="mat32" viewBox="0 0 48 48" aria-hidden="true" fill="${c}" stroke="#371f30" stroke-width="1.3" stroke-linejoin="round"><title>${name}</title>${art}<path d="M9 12l4-4m-1 6 3-3" stroke="#fff" opacity=".65" stroke-linecap="round" stroke-width="2"/></svg>`
 }
 const wallet32=id=>['g','box'].includes(id)?s:['words','wild','friend','rare'].includes(id)?ledger25():progression()
-const stash32=(id,count=wallet32(id)[id]||0)=>`<span class="item32">${icon32(id)}${materials32[id][0]} <b>${count.toLocaleString()}</b></span>`
+const stash32=(id,count=wallet32(id)[id]||0)=>`<span class="item32">${icon32(id)}${materials32[id][0]} <b data-tone260="${id==='energy'?'shield':'reward'}">${count.toLocaleString()}</b></span>`
 function prize32(l){
  const gift={g:50+10*Math.min(50,l),words:10+5*Math.min(10,Math.floor(l/5))}
  const [id,n]=[['tickets',2],['box',1],['ore',2],['energy',5],['box',1],['tickets',1],['ore',3],['wild',1],['friend',1],['shards',1]][l%10]

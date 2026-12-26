@@ -22,5 +22,5 @@ function entryRule36(mode){
  return chip36('free','무료 입장','재화 소모 없음')
 }
 function depthReward36(k){
- return chip36(['words','ore','wild','shards','sling','box'][k],depths26[k][9],cleared26(k)?'오늘 수령 완료':'오늘 첫 승리 보상')
+ return chip36(['words','ore','wild','shards','box','box'][k],depthRewardLabel259(k),cleared26(k)?'오늘 수령 완료':'오늘 첫 승리 보상')
 }

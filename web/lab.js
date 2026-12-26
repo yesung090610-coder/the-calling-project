@@ -40,10 +40,15 @@ function forced(keep){
  if(!keep)loot.querySelector('.caption b').prepend('미리보기　')
 }
 function giveItem(n,k){
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){const d=GEAR_CATALOG256.find(a=>GEAR_TIERS256[a.rank]+" · "+a.name===n);return grantGear256(s,d?.key||gearLegacyKey256(n,k))}
  s.bag.unshift({n,k,l:0,fresh:true});selectedGear=s.bag[0];gearFilter=0
  if(s.equip>=0)s.equip++;if(s.armor>=0)s.armor++
+ // New items insert at the beginning of bag; preserve every equipped item
+ // identity, while negative auxiliary item IDs remain independent.
+ for(const row of Object.values(s.load59||{}))for(const [slot,id] of Object.entries(row))if(Number.isSafeInteger(id)&&id>=0)row[slot]=id+1
 }
 function unlock(){
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){for(const d of GEAR_CATALOG256)if(!s.gear256.items.some(a=>a.key===d.key))grantGear256(s,d.key);go(4);return msg("신규 장비 24종 해금")}
  for(const [k,r] of ranks.entries())for(const w of weapons){
  const n=r+' · '+w
  if(!s.bag.some(a=>a.n===n))giveItem(n,k)

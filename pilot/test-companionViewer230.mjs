@@ -8,7 +8,7 @@ import {createCompanionPose230,frameCompanion230,companionDensity230,VIEW_RIGS23
 // native weighted bones with real Three math/mixers. fixture212 only strips
 // image buffers from materials for a Node/no-GPU test; browser textures are
 // unmodified.
-assert.deepEqual(Object.keys(VIEW_RIGS230).map(Number),[4,5,13,26,28])
+assert.deepEqual(Object.keys(VIEW_RIGS230).map(Number),[4,5,11,13,14,18,26,28])
 assert.equal(companionDensity230(375,420,3,false,true),1.5)
 assert.equal(companionDensity230(375,420,3,true,true),1.15)
 assert.equal(companionDensity230(450,520,2,false,false),2)

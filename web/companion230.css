@@ -95,3 +95,23 @@
 #moment.companion42.companionShowroomDialog230 :is(.compNav230,.compPoseRow230,.quickSpell230,.compModelControls230,.upgradeRow42) button,
 #moment.companion42.companionShowroomDialog230 .compTitle230 .close42,
 #moment.companion42.companionShowroomDialog230 .compStoryMobile230 summary{min-height:47px}
+
+/* Native 3D ability rehearsal. Separate modal and GPU lifetime from gallery. */
+.compInfo230 .compQuick230{display:block}
+#moment .quickSpell230 .previewBtn250,#moment .previewBtn250{min-height:47px;min-width:75px;padding:.38rem .55rem;border:1px solid #cf9e49;background:linear-gradient(#503e28,#2b2526);color:#ffe1a5;font-weight:800;font-size:.76rem;white-space:nowrap}
+.previewSkillTitle250{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+.previewSkillTitle250>div{min-width:0}
+.previewSkillTitle250 small{font-size:.78rem;color:#d6ba85}
+.quickIndex230{font-size:11px!important;letter-spacing:-.05em;white-space:nowrap}
+#compSkillPreview250{position:fixed;inset:0;box-sizing:border-box;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;padding:0;margin:0;border:0;border-radius:0;background:#172836;overflow:hidden;color:#fff0ce}
+#compSkillPreview250[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#compSkillPreview250>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:5px;padding:5px max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));padding-top:max(5px,env(safe-area-inset-top));background:linear-gradient(130deg,#182739,#3c3033);border-bottom:1px solid #d8b270}
+#compSkillPreview250>header>strong{font-size:clamp(.85rem,2.2vw,1.2rem);min-width:0;overflow-wrap:anywhere}
+#compSkillPreview250>header>span{grid-column:1;grid-row:2;color:#d7c49d;font-size:.70rem}
+#compSkillPreview250>header>button{grid-row:1/3;min-width:44px;min-height:44px;padding:.3rem .65rem;background:#51402d;border:1px solid #c6a05f;border-radius:7px;color:#ffe3ad;font-size:.78rem}
+#compSkillPreview250>header>button[disabled]{opacity:.45}
+#compSkillPreview250>iframe{display:block;width:100%;height:100%;border:0;min-height:0}
+#compSkillPreview250>div:not([hidden]){position:absolute;bottom:9%;left:50%;transform:translateX(-50%);max-width:80%;padding:10px;background:#1d2a35eb;border:1px solid #c9a064;border-radius:9px;text-align:center}
+/* Later Flame Hero stylesheet hid the mobile shortcuts with a stronger
+   selector. Keep this native preview list available on every screen. */
+#moment.companion42 .compQuick230{display:block!important}

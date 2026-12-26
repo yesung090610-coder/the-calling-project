@@ -9,6 +9,7 @@ function seal28(){
  <circle r="68" stroke-dasharray="42 12"/><circle r="64"/></svg>`
 }
 function previewDraw28(gear=false){
+ if(gear&&typeof gearEnabled256==='function'&&gearEnabled256(s)){const list=[0,1,4,5,8,10,12,17,20,23].map(i=>gearResult256({key:GEAR_CATALOG256[i].key},"장비 예시"));return summonScene129(byId("moment"),list,true,true)}
  const list=Array.from({length:10},(_,j)=>{
   if(gear){const k=[1,0,3,1,4,0,2,5,1,6][j],name=ranks[k]+' · '+weapons[j%7]
    return {title:name,rank:k,art:relic(name),tone:colors[k],note:'장비 예시'}}

@@ -64,6 +64,7 @@ function chestArt(){
  </g></svg>`
 }
 function revealLoot(name,k,fromHall=false){
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){const d=GEAR_CATALOG256.find(d=>GEAR_TIERS256[d.rank]+" · "+d.name===name);if(d)return summonScene129(loot,[gearResult256({key:d.key})],true)}
  const result=[{title:name,rank:k,art:relic(name),tone:colors[k],note:'무기고에 추가'}];
  if(fromHall&&typeof summonScene129==='function')return summonScene129(loot,result,true);
  vision28(loot,result,true);
@@ -75,7 +76,7 @@ const cloaks=['#e84b59','#5689ff','#19b793','#a867f8','#f7be56']
 const hairs=['#503046','#d99349','#323355','#e0d4f4']
 const suitNo=a=>a?suits.findIndex(v=>a.n.endsWith(v)):-1
 function initHero(){
- if(s.heroVersion)return
+ if(s.heroVersion||(typeof gearEnabled256==='function'&&gearEnabled256(s)))return
  s.heroVersion=1
  s.bag.push({n:'일반 · '+suits[0],k:0,l:0},{n:'희귀 · '+suits[2],k:2,l:0})
  s.armor=s.bag.length-2
@@ -91,7 +92,7 @@ function equipAt(i){
  msg(s[slot]<0?'장착 해제':s.bag[i].n+' 장착')
 }
 function avatar(){
- const armor=s.bag[s.armor],hand=s.bag[s.equip],u=suitNo(armor),edge=colors[armor?.k??0],cape=cloaks[s.cape||0],hair=hairs[s.hair||0]
+ const armor=(typeof gearEnabled256==='function'&&gearEnabled256(s))?gearLegacyView256(s,3):s.bag[s.armor],hand=(typeof gearEnabled256==='function'&&gearEnabled256(s))?gearLegacyView256(s,0):s.bag[s.equip],u=suitNo(armor),edge=colors[armor?.k??0],cape=cloaks[s.cape||0],hair=hairs[s.hair||0]
  const [dark,mid,light]=[['#312040','#714646','#b57956'],['#384068','#8595bc','#dbe9ff'],['#803644','#e5972c','#fff6ac'],['#201d4b','#493779','#9b8aff']][u+1]
  const tool=hand?relic(hand.n,hand.l).replace('class="relic"','x="3" y="16" width="15" height="23" style="color:'+colors[hand.k]+'"'):''
  return `<svg class="knight" role="img" aria-label="픽셀 순례자" viewBox="0 0 48 48" shape-rendering="crispEdges">
@@ -138,10 +139,10 @@ function avatar(){
  </g></svg>`
 }
 function wardrobe(){
- return `<section class="wardrobe"><div class="portrait">${avatar()}<b>Lv. ${levelAt(s.xp)}　${esc(s.role||'순례자')}</b></div>
+ return `<section class="wardrobe"><div class="portrait">${avatar()}<b>Lv. ${tone260('action',levelAt(s.xp))}　${esc(s.role||'순례자')}</b></div>
  <div><small>✦　나의 캐릭터</small><form onsubmit="event.preventDefault();s.role=this.elements.nick.value.trim().slice(0,12)||'순례자';go(7)"><input name="nick" aria-label="캐릭터 이름" maxlength="12" value="${esc(s.role||'순례자')}"><button class="equipAction">이름 저장</button></form>
  ${[['hair','머리색',hairs],['cape','망토색',cloaks]].map(([key,label,list])=>`<div class="swatches">${label} ${list.map((color,i)=>`<button aria-label="${label} ${i+1}" aria-pressed="${(s[key]||0)===i}" style="background:${color}" onclick="s.${key}=${i};go(7)"></button>`).join('')}</div>`).join('')}
- ${[['armor','갑옷'],['equip','손 장비']].map(([key,label])=>`<label class="slot">${label}<select onchange="s.${key}=+this.value;go(7)"><option value="-1">장착 해제</option>${s.bag.map((a,i)=>(suitNo(a)>=0)===(key==='armor')?`<option value="${i}" ${s[key]===i?'selected':''}>${esc(a.n)} +${a.l}</option>`:'').join('')}</select></label>`).join('')}
+ ${(typeof gearEnabled256==='function'&&gearEnabled256(s))?wardrobeGear256():[['armor','갑옷'],['equip','손 장비']].map(([key,label])=>`<label class="slot">${label}<select onchange="s.${key}=+this.value;go(7)"><option value="-1">장착 해제</option>${s.bag.map((a,i)=>(suitNo(a)>=0)===(key==='armor')?`<option value="${i}" ${s[key]===i?'selected':''}>${esc(a.n)} +${a.l}</option>`:'').join('')}</select></label>`).join('')}
  <div class="actions"><button class="gold" onclick="go(4)">무기고 · 강화 →</button><button onclick="celebrate('연출 미리보기',50,10,true,true)">완료 효과 보기</button></div></div></section>`
 }
 let rewardTimer
@@ -153,7 +154,7 @@ function celebrate(title,xp,gold,up,preview=false){
  ${Array.from({length:32},(_,i)=>`<i style="--angle:${i*11.25}deg;--dist:${95+i%6*16}px;--lag:${(i%4)*60}ms"></i>`).join('')}
  <small>${preview?'미리보기':up?'✦　LEVEL UP　✦':'✦　QUEST COMPLETE　✦'}</small>
  <h2>${up?'레벨 업!　Lv. '+(levelAt(s.xp)+(preview?1:0)):doneCount()===activeCount()?'오늘의 퀘스트 모두 완료!':'퀘스트 완료!'}</h2>
- <div>${esc(title)}</div><strong>+${xp} XP　 ◆ +${gold} G　 뽑기권 +1　말씀 +5</strong></div>`
+ <div>${esc(title)}</div><strong>${tone260('reward','+'+xp+' XP')}　 ◆ ${tone260('reward','+'+gold+' G')}　 뽑기권 ${tone260('reward','+1')}　말씀 ${tone260('reward','+5')}</strong></div>`
  void el.offsetWidth
  el.className='playing'
  rewardTimer=setTimeout(()=>{el.className='';el.replaceChildren()},2350)
@@ -202,10 +203,15 @@ function forced(keep){
  if(!keep)loot.querySelector('.caption b').prepend('미리보기　')
 }
 function giveItem(n,k){
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){const d=GEAR_CATALOG256.find(a=>GEAR_TIERS256[a.rank]+" · "+a.name===n);return grantGear256(s,d?.key||gearLegacyKey256(n,k))}
  s.bag.unshift({n,k,l:0,fresh:true});selectedGear=s.bag[0];gearFilter=0
  if(s.equip>=0)s.equip++;if(s.armor>=0)s.armor++
+ // New items insert at the beginning of bag; preserve every equipped item
+ // identity, while negative auxiliary item IDs remain independent.
+ for(const row of Object.values(s.load59||{}))for(const [slot,id] of Object.entries(row))if(Number.isSafeInteger(id)&&id>=0)row[slot]=id+1
 }
 function unlock(){
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){for(const d of GEAR_CATALOG256)if(!s.gear256.items.some(a=>a.key===d.key))grantGear256(s,d.key);go(4);return msg("신규 장비 24종 해금")}
  for(const [k,r] of ranks.entries())for(const w of weapons){
  const n=r+' · '+w
  if(!s.bag.some(a=>a.n===n))giveItem(n,k)
@@ -497,11 +503,11 @@ function renderTimer(){
  if(!el)return
  const c=readTimer(),running=c.since!==null
  el.classList.toggle('running',running)
- el.innerHTML=`<div class="clockMain"><div><span class="dial"></span>오늘 공부 시간　<time id="realDate"></time></div><b id="studyTime"></b></div>
- <div class="currentRun"><span>${running?'공부 중':c.session?'일시정지':'이번 공부'}</span><output id="sessionTime"></output></div>
+ el.innerHTML=`<div class="clockMain"><div><span class="dial"></span>오늘 공부 시간　<time id="realDate"></time></div><b id="studyTime" data-tone260="action"></b></div>
+ <div class="currentRun"><span>${running?'공부 중':c.session?'일시정지':'이번 공부'}</span><output id="sessionTime" data-tone260="action"></output></div>
  <div class="clockBtns"><select aria-label="공부 과목" onchange="changeTimer(this.selectedIndex)">${selectList(studyNames,c.subject??0)}</select><button class="timerAction" onclick="changeTimer('${running?'pause':'start'}')">${running?'Ⅱ　일시정지':c.session?'▶　계속하기':'▶　타이머 시작'}</button>
  ${running||c.session?'<button onclick="changeTimer(\'end\')">종료</button>':''}<button onclick="showStudyLog()">시간 기록</button><button onclick="focusRoomOpen()">집중 모드</button></div>
- <div class="clockNote">${running?'창을 닫아도 계속 측정돼. 쉬는 동안에는 일시정지를 눌러 줘.':'기기 날짜 기준 · 계정 동기화 상태는 화면 위에서 확인'}${date!==todayNum()?' · 테스트 날짜와 별도로 기록돼.':''}</div>`
+ <div class="clockNote">${running?'창을 닫아도 계속 측정돼. 쉬는 동안에는 일시정지를 눌러 줘.':'기기 날짜 기준 · 계정 동기화 상태는 환경 설정에서 확인'}${date!==todayNum()?' · 테스트 날짜와 별도로 기록돼.':''}</div>`
  tickStudy()
 }
 function tickStudy(){
@@ -514,7 +520,7 @@ function tickStudy(){
  document.getElementById('sessionTime').textContent=duration(clock.session)
  updateFocus(clock,today)
  const pending=document.getElementById('pendingTime')
- if(pending){const points=unclaimed().reduce((v,[,n,m])=>v+n-m,0)*5;pending.textContent=points?'행동력 +'+points+' 받기':'받을 시간 보상 없음';pending.parentElement.disabled=!points;pending.parentElement.classList.toggle('attention',!!points)}
+ if(pending){const points=unclaimed().reduce((v,[,n,m])=>v+n-m,0)*5;pending.dataset.tone260=points?'reward':'neutral';pending.textContent=points?'행동력 +'+points+' 받기':'받을 시간 보상 없음';pending.parentElement.disabled=!points;pending.parentElement.classList.toggle('attention',!!points)}
  const history=document.getElementById('studyLog')
  if(history){
   const token=today+':'+Math.floor((clock.days[today]||0)/1000)
@@ -662,6 +668,7 @@ function validatePack(raw){
  if(pack.format!=='calling-lab-1'||!dict(g)||!dict(c)||!nat(g.xp)||!nat(g.g)||!nat(g.n)||!dict(g.days)||!indexes(g.fav,verses.length)||!Array.isArray(g.bag)||!dict(c.days)||c.since!==null||!nat(c.session))throw Error()
  const validDay=k=>/^\d{4}-\d\d-\d\d$/.test(k)
  check59(g)
+ if(g.exclusive257!=null&&(typeof validateExclusive257!=="function"||!validateExclusive257(g)))throw Error("exclusive equipment")
  for(const a of g.bag)if(!nat(a.k)||a.k>=ranks.length||!weapons.some(w=>a.n===ranks[a.k]+' · '+w)||!nat(a.l)||a.l>15)throw Error()
  for(const [key,d] of Object.entries(g.days))if(!/^\d{1,6}$/.test(key)||!indexes(d.done,1000)||!nat(d.n)||!nat(d.v)||d.v>=verses.length||!indexes(d.miss||[],q.length)||!indexes([d.topic,d.lesson??0,d.unit??0],4)||d.lesson>2||d.unit>2)throw Error()
  for(const [key,value] of Object.entries(c.days))if(!validDay(key)||!nat(value))throw Error()
@@ -787,7 +794,7 @@ async function importStudy(file,undo=false){
  }catch(e){msg('복원하지 못했어. 백업 형식과 브라우저 저장 공간을 확인해 줘.')}
 }
 function backupPanel(){
- return `<section><h3>기록 백업 · 복원</h3><p>같은 ChatGPT 계정으로 이 테스트룸에 로그인하면 게임과 학습 기록이 동기화돼. 기기를 바꾸기 전에 위쪽의 계정 저장 완료 표시를 확인해 줘.</p><p>학습 노트, 기도, 공부 시간과 게임 진행을 한 파일에 저장해. 복원할 때 타이머는 일시정지돼. 개인 기록이 들어 있으니 파일을 안전하게 보관해 줘.</p>
+ return `<section><h3>기록 백업 · 복원</h3><p>같은 ChatGPT 계정으로 이 테스트룸에 로그인하면 게임과 학습 기록이 동기화돼. 기기를 바꾸기 전에 환경 설정의 계정 저장 완료 상태를 확인해 줘.</p><p>학습 노트, 기도, 공부 시간과 게임 진행을 한 파일에 저장해. 복원할 때 타이머는 일시정지돼. 개인 기록이 들어 있으니 파일을 안전하게 보관해 줘.</p>
  <div class="actions"><button onclick="exportStudy()">백업 저장</button><button onclick="document.getElementById('restoreStudy').click()">파일에서 복원</button><input type="file" hidden id="restoreStudy" accept=".json" onchange="importStudy(this.files[0]);this.value=''">${localStorage.getItem(rollbackKey)?'<button onclick="importStudy(null,true)">복원 되돌리기</button>':''}</div></section>`
 }
 ;
@@ -1025,9 +1032,9 @@ function wordsGrowthHint(gained, source, inDialog=false){
  const note=lockedTab||exhibition56?'말씀은 동료 레벨 업에 사용해.':
   j.fight?'전투를 마친 뒤 말씀을 동료 레벨 업에 사용할 수 있어.':
   !costs.length?(j.met.length?'모든 동료가 최고 레벨이야.':'동료를 영입하면 말씀으로 레벨 업할 수 있어.'):
-  ready?'지금 레벨 업 가능한 동료 '+ready+'명':'다음 동료 레벨 업까지 말씀 '+(Math.min(...costs)-words).toLocaleString()+'개 부족'
+  ready?'지금 레벨 업 가능한 동료 '+tone260('positive',ready+'명'):'다음 동료 레벨 업까지 말씀 '+tone260('negative',(Math.min(...costs)-words).toLocaleString()+'개 부족')
  const action=ready&&!j.fight&&!lockedTab&&!exhibition56?'<button type="button" class="claimAction" onclick="'+(inDialog?"this.closest('dialog').close();":'')+'openPage(11)">동료 성장 →</button>':''
- return `<div class="wordsGrowth"><p><strong>${icon32('words')}${esc(source)} · 말씀 +${gained.toLocaleString()}</strong> · 보유 ${words.toLocaleString()}개<br>${note}</p>${action}</div>`
+ return `<div class="wordsGrowth"><p><strong>${icon32('words')}${esc(source)} · 말씀 ${tone260('reward','+'+gained.toLocaleString())}</strong> · 보유 ${tone260('reward',words.toLocaleString()+'개',true)}<br>${note}</p>${action}</div>`
 }
 function collectTime(){
  const p=progression(),waiting=unclaimed()
@@ -1038,8 +1045,8 @@ function collectTime(){
   ;[2,6,10].forEach((stage,i)=>{if(n>=stage&&m<stage)p.chests[i]++})
   if(m<2&&n>=2)prizes.push('장비 소환 상자')
   if(m<4&&n>=4){p.ore+=3;prizes.push('강화석 ×3')}
-  if(m<6&&n>=6){p.shards=(p.shards||0)+1;prizes.push('희귀 이상 상자 · 각성석 ×1')}
-  if(m<10&&n>=10)prizes.push('전설 이상 상자')
+  if(m<6&&n>=6){p.shards=(p.shards||0)+1;prizes.push((typeof gearEnabled256==='function'&&gearEnabled256(s)?'SR 이상 상자 · 각성석 ×1':'희귀 이상 상자 · 각성석 ×1'))}
+  if(m<10&&n>=10)prizes.push((typeof gearEnabled256==='function'&&gearEnabled256(s)?'SSR 이상 상자':'전설 이상 상자'))
   if(m<16&&n>=16&&!p.scholar){p.scholar=p.halo=true;s.title='새벽의 학자';prizes.push('새벽의 학자 칭호 · 황금 후광')}
   if(m<1&&n>=1){p.ore++;prizes.push('여정의 등불 · 강화석 ×1')}
   goals26(n,m,prizes)
@@ -1052,6 +1059,7 @@ function collectTime(){
 function prizeBox(i){
  const p=progression()
  if(!p.chests[i]||loot.open)return
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){if(!gearCanGrant256(s))return msg("무기고가 가득 찼습니다.");p.chests[i]--;const k=Math.min(6,[0,2,4][i]+Math.floor(Math.random()**3*4)),a=grantGear256(s,Math.floor(Math.random()*6)+":"+GEAR_OLD_RANK256[k]);go(tab);return revealLoot(gearName256(a),gearMeta256(a).rank)}
  p.chests[i]--
  const k=Math.min(6,[0,2,4][i]+Math.floor(Math.random()**3*4))
  const n=ranks[k]+' · '+weapons[Math.floor(Math.random()*weapons.length)]
@@ -1060,8 +1068,8 @@ function prizeBox(i){
 function rewardsPanel(){
  const p=progression(),count=unclaimed().reduce((v,[,n,m])=>v+n-m,0)
  return `<section class="claimPanel"><small>학습 보상 · 실제 공부 시간 기준</small><h3>${stash32('energy')} ${stash32('tickets')} ${stash32('ore')}</h3>
- <p>30분마다 말씀 10개 · 10 XP · 행동력 +5 · 다음 목표 <span id="milestone">${nextMilestone()}</span></p><details><summary>시간별 보상 보기</summary>매일 첫 30분 강화석 1개 · 1시간 공용 뽑기권 1장과 장비 소환 상자 · 2시간 강화석 3개 · 3시간 동료권 2장과 희귀 이상 상자, 각성석 · 5시간 SR 이상 동료권과 전설 이상 상자 · 7시간 전설 이상 상자 추가 · 8시간 새벽의 학자 칭호와 황금 후광(최초 1회)<br>매일 30분 이상 공부하고 보상을 받으면 연속 7일에 공용권 3장, 30일에 SR 이상 동료권 2장을 받아. 각 1회 지급해.</details>
- <div class="actions"><button class="claimAction" ${count?'':'disabled'} onclick="collectTime()"><span id="pendingTime">${count?'행동력 +'+count*5+' 받기':'받을 시간 보상 없음'}</span></button>${['기본','희귀 이상','전설 이상'].map((n,i)=>`<button class="claimAction ${p.chests[i]?'attention':''}" onclick="prizeBox(${i})" ${!p.chests[i]?'disabled':''}>${icon32('chest')}${n} 상자 ×${p.chests[i]}</button>`).join('')}</div>
+ <p>30분마다 말씀 ${tone260('reward','10개')} · ${tone260('reward','10 XP')} · 행동력 ${tone260('reward','+5')} · 다음 목표 <span id="milestone">${nextMilestone()}</span></p><details><summary>시간별 보상 보기</summary>매일 첫 30분 강화석 1개 · 1시간 공용 뽑기권 1장과 장비 소환 상자 · 2시간 강화석 3개 · 3시간 동료권 2장과 희귀 이상 상자, 각성석 · 5시간 SR 이상 동료권과 전설 이상 상자 · 7시간 전설 이상 상자 추가 · 8시간 새벽의 학자 칭호와 황금 후광(최초 1회)<br>매일 30분 이상 공부하고 보상을 받으면 연속 7일에 공용권 3장, 30일에 SR 이상 동료권 2장을 받아. 각 1회 지급해.</details>
+ <div class="actions"><button class="claimAction" ${count?'':'disabled'} onclick="collectTime()"><span id="pendingTime" data-tone260="${count?'reward':'neutral'}">${count?'행동력 +'+count*5+' 받기':'받을 시간 보상 없음'}</span></button>${((typeof gearEnabled256==='function'&&gearEnabled256(s))?['기본','SR 이상','SSR 이상']:['기본','희귀 이상','전설 이상']).map((n,i)=>`<button class="claimAction ${p.chests[i]?'attention':''}" onclick="prizeBox(${i})" ${!p.chests[i]?'disabled':''}>${icon32('chest')}${n} 상자 ×${p.chests[i]}</button>`).join('')}</div>
  <details><summary>퀘스트 보상 기준</summary>하루 전체 완료 시 도전권 1장과 기본 상자 1개, 월~일 모두 완료 시 전설 이상 상자 1개. 오답 정리와 복습은 강화석 1개, 묵상은 동행 동료 친밀도 +2. 날짜를 바꾸는 테스트는 퀘스트에만 적용돼.</details></section>`
 }
 function bondLevel(i){
@@ -1079,7 +1087,7 @@ function collection(){
  ${p.scholar?`<section><button onclick="s.title='새벽의 학자';go(11)">새벽의 학자 칭호 장착</button><button onclick="progression().halo=!progression().halo;go(11)">황금 후광 ${p.halo?'끄기':'켜기'}</button></section>`: ''}<section><h3>동료 ${j.met.length} / ${allies.length}　·　연계 공격 +${synergy()}</h3>
  <p>두 명 이상 동행 시 공격 +1, 솔로몬과 다윗 · 베드로와 나다나엘 · 룻과 다비다는 +2. 친밀도 4마다 능력이 성장해. 전용 무기는 영입 즉시 장착되고, 친밀도 4단계에서 동료가 각성해.</p>
  <div class="pairGrid">${j.met.map(i=>`<section><div class="encounter">${face(i)}<b>${allies[i][0]}</b> ${allyStage(i)}</div><p>친밀도 ${p.bond[i]||0} · ${allies[i][1]}<br>${effect(i)}</p>
- ${(p.shards||0)&&bondLevel(i)<4?`<button onclick="useShard(${i})">${icon32('shards')}각성석 사용 · 친밀도 +4 (보유 ${Number(p.shards)})</button>`:''}<button onclick="viewSignature(${i})">${tokens[i]} +${signatureRank(i)} · 상세</button><p>${allies[i][2]} ${allies[i][3]}</p>
+ ${(p.shards||0)&&bondLevel(i)<4?`<button onclick="useShard(${i})">${icon32('shards')}각성석 사용 · 친밀도 +4 (보유 ${Number(p.shards)})</button>`:''}<button onclick="viewSignature(${i})">${typeof exclusiveSupported257==='function'&&exclusiveSupported257(s,i)?exclusiveLabel257(s,i)+' · '+exclusiveStatus257(i):tokens[i]+' +'+signatureRank(i)} · 상세</button><p>${allies[i][2]} ${allies[i][3]}</p>
  <button onclick="partyChange(${i})">${j.party.includes(i)?'동행 해제':'동행하기'}</button></section>`).join('')||'<button onclick="summon25()">동료 뽑기</button>'}</div></section>`
 }
 function partyChange(i){
@@ -1125,12 +1133,13 @@ const chapters=[
 const foes=[]
 const bossId=()=>progression().boss%foes.length
 function campaign(){return adventurePanel()}
-function mission(mode,chapter=null,siege=true,edenStage=null,regionStage=null){
+function mission(mode,chapter=null,siege=true,edenStage=null,regionStage=null,official234=false){
  const j=journey(),p=progression(),week=weekKey(todayNum())
  const stageChapter=mode==='story'?(chapter??p.chapter):p.chapter
  if(regionStage!=null&&(mode!=='story'||!siege||edenStage!=null||!regionAllowed110(stageChapter,regionStage,p)))return
  if(mode==='story'&&regionId110(stageChapter)&&regionStage==null){openRegion110(stageChapter);return;}
  if(edenStage!=null&&(mode!=='story'||stageChapter!==0||!siege||!edenStageAllowed106(edenStage,p)))return
+ if(official234&&(typeof supportedStory234!=='function'||!supportedStory234()))return
  if(crossing21||lockedTab||j.fight||!prepare25())return
  if(mode==='story'&&(!Number.isInteger(stageChapter)||!chapters[stageChapter]||stageChapter>p.chapter))return
  if(mode==='boss'){if(!p.tickets)return;p.tickets--}
@@ -1142,12 +1151,13 @@ function mission(mode,chapter=null,siege=true,edenStage=null,regionStage=null){
  j.fight={training24:study24().skills,field:deployLine(false),mode,week,i,max,enemy:max,hp:24,turn:0,used:[],charge:0,log:foes[i][1]}
  army30(j.fight,stage)
  if(mode==='boss'&&siege){j.fight.siege43={wave:1,base:max,stage};siegeSetup43(j.fight,1,stage);j.fight.log='적 선발대 5명 등장'}
- if(mode==='story'){j.fight.chapter=stageChapter;if(regionStage!=null)j.fight.regionStage110=regionStage;if(edenStage!=null){j.fight.edenStage106=edenStage;j.fight.edenSix108=true;}if(stageChapter<p.chapter&&!prepStage110(j.fight))j.fight.replay37=true;if(siege)startFront44(j.fight)}
+ if(mode==='story'){j.fight.chapter=stageChapter;if(official234&&edenStage!=null&&stageChapter===0){j.fight.cinOfficial234=true;j.fight.cinMode234=true;}if(regionStage!=null)j.fight.regionStage110=regionStage;if(edenStage!=null){j.fight.edenStage106=edenStage;j.fight.edenSix108=true;}if(stageChapter<p.chapter&&!prepStage110(j.fight))j.fight.replay37=true;if(siege)startFront44(j.fight)}
  if(mode==='story'){
   const [title,,theme,,ref]=chapters[stageChapter]
   const f=j.fight,sub=edenMinor106(f)?'에덴동산 · 1-'+edenStage:null
   return routeGate21({title:regionRun110(f)?title+' · 스테이지 '+regionNum110(regionStage):sub?edenPlan106(edenStage).name:title,subtitle:sub||'스토리 · 제 '+(stageChapter+1)+' 장',detail:theme+' · '+ref},()=>{
    if(journey().fight!==f)return
+   if(f.cinOfficial234&&typeof mountOfficialStory234==='function'){mountOfficialStory234(f);return}
    openPage(8);chapterIntro(stageChapter);sound22(stageChapter)
   })
  }
@@ -1190,9 +1200,9 @@ function victoryPrize(f){
   ledger25().words+=20
   return '말씀 +20 · 출전 동료 친밀도 +1'
  }
- if(f.mode==='trip'){p.ore+=2;return '강화석 +2 · '+findPiece(p.expeditions++)}
- if(f.mode==='boss'){p.boss++;p.chests[1]++;return '희귀 이상 상자 +1'}
- p.raid[f.week]=true;p.chests[2]++;return '전설 이상 상자 +1'
+ if(f.mode==='trip'){p.ore+=2;p.expeditions++;p.chests[0]++;return '기본 장비 상자 +1 · 강화석 +2'}
+ if(f.mode==='boss'){p.boss++;p.chests[1]++;return (typeof gearEnabled256==='function'&&gearEnabled256(s)?'SR 이상 상자 +1':'희귀 이상 상자 +1')}
+ p.raid[f.week]=true;p.chests[2]++;return (typeof gearEnabled256==='function'&&gearEnabled256(s)?'SSR 이상 상자 +1':'전설 이상 상자 +1')
 }
 function sealed(f){return !preBoss43(f)&&!beforeFinal44(f)&&!active19(3)&&!linked(3)&&f.i===2&&f.turn%2===1}
 ;
@@ -1217,50 +1227,20 @@ const sacred=[
  ['투구','솔로몬의 왕관','skill','스킬','M3 6L8 11 12 3 16 11 21 6 19 19H5Z']
 ]
 const setIds=[0,2,9,10,11,12]
-function findPiece(n){
- const p=progression(),i=n%sacred.length
- if(!p.pieces[i])p.pieces[i]=1
- else p.ore+=2
- return sacred[i][1]
-}
+// Legacy sacred definitions remain for validating and retaining prior saves.
 function growPet(){if(journey().party.length)progression().pet++}
-function equippedIds(){return Object.values(progression().slots)}
+// The owner retired expedition relics. Preserve legacy pieces/slots in saved records, never activate them.
+function equippedIds(){return []}
 function setCount(){return equippedIds().filter(i=>setIds.includes(i)).length}
 function gearStat(key){
- const p=progression()
- let total=equippedIds().reduce((n,i)=>n+(sacred[i][2]===key?p.pieces[i]:0),0)
+ let total=0
+ // General equipment and its own set bonus remain active; expedition relics do not.
  if(set27()&&['attack','guard','skill'].includes(key))total+=key==='skill'?5:2
- if(key==='guard')total+=Math.floor((s.bag[s.armor]?.l||0)/5)
- if(key==='attack'&&setCount()>=3)total+=2
- if(key==='skill'&&setCount()>=5)total+=4
- if(active19(0)){if(key==='crit')total+=2;if(key==='attack')total++}
- if(active19(1)&&key==='skill')total+=2
- if(active19(4)&&['guard','skill','attack'].includes(key))total++
+ if(key==='guard')total+=Math.floor((typeof playerLevel256==='function'?playerLevel256(s,3):s.bag[s.armor]?.l||0)/5)
  return total
 }
-function changeSacred(i,upgrade=false){
- const p=progression(),slot=sacred[i][0]
- if(!p.pieces[i])return
- if(upgrade){
-  if(p.ore<3||p.pieces[i]>=4)return
-  p.ore-=3;p.pieces[i]++
- }else if(p.slots[slot]===i)delete p.slots[slot]
- else p.slots[slot]=i
- const y=scrollY;go(4);scrollTo(0,y)
- cue34(document.getElementById('sacred'+i),upgrade?'#ffbf5f':'#8aeaff',upgrade?[196,392,587,784]:[392,587],upgrade)
- if(upgrade){document.getElementById('sacred'+i)?.classList.add('bigStrike');msg(sacred[i][1]+' 강화 성공')}
-}
-function relicPanel(){
- const p=progression()
- return `<section><small>원정 장비 · ${p.pieces.filter(Boolean).length}/${sacred.length}　${stash32('ore')}</small>
- <h2>성경 속 장비</h2><p>스토리의 원정에서 순서대로 얻어. 기존 손 장비와 갑옷 위에 부위별로 한 개씩 적용돼. 강화석 3개로 4단계까지 성장해.</p>
- <p>전신갑주 ${setCount()}/5 · 3개 공격 +2 · 5개 스킬 +4<br>총 보너스　공격 +${gearStat('attack')} · DEF +${gearStat('guard')} · 스킬 +${gearStat('skill')} · 치명타 +${gearStat('crit')*6}%p</p>
- ${setsPanel19()}<div class="pairGrid">${sacred.map(([slot,n,key,stat,path],i)=>{
- const l=p.pieces[i]||0,on=p.slots[slot]===i
- return `<section id="sacred${i}" class="holy ${on?'worn':''}">${sacred18(i,l,path)}
- <small>${slot}${setIds.includes(i)?' · 전신갑주':''}</small><h3>${n}</h3>${i>=13?'<p>✦ '+perks24[i-13]+'</p>':''}${l?`${stat} +${key==='crit'?l*6+'%p':l} · ${l}단계<div class="actions"><button class="${on?'':'equipAction'}" onclick="changeSacred(${i})">${on?'장착 해제':'장착'}</button><button onclick="changeSacred(${i},true)" ${l===4||p.ore<3?'disabled':''}>${icon32('ore')}${l===4?'최대 강화':p.ore<3?'강화석 '+(3-p.ore)+'개 부족':'강화석 3개'}</button></div>`:'원정 '+(i+1)+'회 승리 시 획득'}</section>`
- }).join('')}</div></section>`
-}
+function changeSacred(){return false}
+function relicPanel(){return ''}
 function petView(){
  const p=progression(),level=s.pet||Math.min(3,1+Math.floor(p.pet/3))
  return `<section>${petArt()}<h3>펫 · ${companions[level-1]}</h3><p>동료와 여정 전투 ${p.pet}회 승리 · 3회에 아기 용, 6회에 빛의 용으로 성장해.</p>
@@ -1295,9 +1275,9 @@ function calendarView(c){
   return `<button style="--shade:${ms?Math.min(95,22+ms/190000):0}%" aria-label="${k} ${duration(ms)}" onclick="dateDetail('${k}')">${i+1}<span>${ms?duration(ms).slice(0,5):'·'}</span></button>`
  }).join('')
  return `<section><div class="bar"><button onclick="monthOffset--;redrawCalendar()">이전 달</button><h3>${month}</h3><button onclick="monthOffset++;redrawCalendar()">다음 달</button></div>
- <p>월 합계 <strong>${duration(sum)}</strong> · 날짜를 눌러 과목별 시간 보기</p>
+ <p>월 합계 <strong data-tone260="action">${duration(sum)}</strong> · 날짜를 눌러 과목별 시간 보기</p>
  <div class="monthGrid">${weekNames.map(n=>'<b>'+n+'</b>').join('')}${'<span></span>'.repeat((first.getDay()+6)%7)}${cells}</div>
- <p id="subjectDay"></p>${studyNames.map((n,i)=>`<div class="timeRow"><span>${n}</span><div><i style="width:${sum?100*totals[i]/sum:0}%"></i></div><b>${duration(totals[i])}</b></div>`).join('')}</section>`
+ <p id="subjectDay"></p>${studyNames.map((n,i)=>`<div class="timeRow"><span>${n}</span><div><i style="width:${sum?100*totals[i]/sum:0}%"></i></div><b data-tone260="action">${duration(totals[i])}</b></div>`).join('')}</section>`
 }
 function redrawCalendar(){document.getElementById('calendarBox').innerHTML=calendarView(accrue(readTimer(),Date.now()))}
 function dateDetail(k){
@@ -1312,7 +1292,7 @@ function scorePanel(){
  <label>시험일<input name="when" type="date" required value="${localKey(new Date())}"></label>
  <label>점수<input name="points" type="number" min="0" step="0.1" required></label>
  <label>목표 점수<input type="number" min="0" step="0.1" value="${Number(goal)||''}" onchange="s.targets??={};s.targets[examChoice]=+this.value;save()"></label><button class="gold">추가</button></form>
- ${scores.length?scores.map(a=>`<div class="timeRow"><span>${esc(a.d)}</span><div><i style="width:${100*a.v/max}%"></i></div><button title="점수 삭제" onclick="if(confirm('이 점수를 삭제할까?')){s.scores.splice(${a.i},1);save();refreshScores()}">${Number(a.v)} ×</button></div>`).join(''):'<p>첫 점수를 입력하면 날짜순 그래프가 생겨.</p>'}`
+ ${scores.length?scores.map(a=>`<div class="timeRow"><span>${esc(a.d)}</span><div><i style="width:${100*a.v/max}%"></i></div><button title="점수 삭제" onclick="if(confirm('이 점수를 삭제할까?')){s.scores.splice(${a.i},1);save();refreshScores()}">${tone260('action',Number(a.v),true)} ×</button></div>`).join(''):'<p>첫 점수를 입력하면 날짜순 그래프가 생겨.</p>'}`
 }
 function addScore(form){
  const a=form.elements
@@ -1469,7 +1449,7 @@ function presetDeck(index,load){
 function artValues(i,awake){
  const a=arts[i],v=awake?a.slice(5,8):a.slice(2,5)
  if(v[1]&&linked(2))v[1]+=3
- v[0]+=gearStat('skill')+Math.floor((s.bag[s.equip]?.l||0)/5)
+ v[0]+=gearStat('skill')+Math.floor((typeof playerLevel256==='function'?playerLevel256(s,0):s.bag[s.equip]?.l||0)/5)
  return v
 }
 function statLine([d,h,b]){
@@ -1491,7 +1471,7 @@ function battleStats(i){
 }
 function deckPage(){
  const j=journey(),line=formation(),pair=equippedArts(),retry=storyRetryDeckTarget113()
- const slot=(i,n)=>`<button data-slot34="${n}" aria-pressed="${slotPick===n}" onclick="slotPick=${n};updateDeck()">${i===null?'<span>＋</span>':face(i)}${i===null?'빈 자리':allies[i][0]+' Lv.'+level25(i)+badge32(i)}</button>`
+ const slot=(i,n)=>`<button data-slot34="${n}" aria-pressed="${slotPick===n}" onclick="slotPick=${n};updateDeck()">${i===null?'<span>＋</span>':face(i)}${i===null?'빈 자리':allies[i][0]+' Lv.'+level25(i)+(typeof badges251==='function'?badges251(i,true):badge32(i))}</button>`
  return `<section class="setupDeck">
  <div class="bar"><div><small>THE CALLING　/　FORMATION</small><h2>출전 덱　${j.party.length}/5</h2></div>
  ${j.fight?'<button class="gold" onclick="openPage(8)">전투로 복귀</button>':'<button onclick="summon25()">뽑기</button>'+(retry?'':'<button class="gold" onclick="practiceBattle()">연습 전투 →</button>')}</div>
@@ -1504,7 +1484,7 @@ function deckPage(){
  <div class="bar"><b>받는 피해 −${forwardGuard()}　연계 공격 +${synergy()}</b><button onclick="placeMember(null)">선택 자리 비우기</button></div>
  <p><b class="cursorLabel">선택 중 · ${slotPick<2?'전열 '+(slotPick+1):'후열 '+(slotPick-1)}</b> 아래 동료를 누르면 선택한 자리에 배치돼. 이미 출전 중인 동료를 누르면 두 자리가 바뀌어.</p>
  <p>${classes32.map(([n,,b])=>n+' '+b).join(' · ')}</p><p>덱 전투력 ${power27()} · 수집 효과 평타 +${collection27()} (8명마다 +1)</p>${duoBook27()}
- <div class="bench">${j.met.map(i=>`<button aria-pressed="${line.includes(i)}" onclick="placeMember(${i})">${face(i)}<b>${allies[i][0]} Lv.${level25(i)} ${rankBonus(i)}</b> ${badge32(i)}<br>${allies[i][1]}<br><em>${statLine(battleStats(i))}</em></button>`).join('')||'<button onclick="summon25()">동료 뽑기</button>'}</div>
+ ${typeof deckInfo251==="function"?deckInfo251()+classRosterFilters251("deck"):""}<div class="bench">${j.met.map(i=>`<button data-class-id251="${i}" aria-pressed="${line.includes(i)}" onclick="placeMember(${i})">${face(i)}<b>${allies[i][0]} Lv.${level25(i)} ${rankBonus(i)}</b> ${typeof badges251==="function"?badges251(i,true):badge32(i)}<br>${allies[i][1]}<br><em>${statLine(battleStats(i))}</em></button>`).join('')||'<button onclick="summon25()">동료 뽑기</button>'}</div>
  ${linkPanel()}<p>평타로 각자의 게이지를 두 칸 모으면 고유 스킬을 쓸 수 있어.</p>
  <h3>저장한 편성</h3>${[0,1,2].map(k=>`<div class="row"><span>${k+1}번　${j.presets?.[k]?j.presets[k].line.filter(i=>i!==null).map(i=>allies[i][0]).join(' · ')||'단독':'비어 있음'}</span><button onclick="presetDeck(${k},false)">저장</button><button ${j.presets?.[k]?'':'disabled'} onclick="presetDeck(${k},true)">불러오기</button></div>`).join('')}
  </fieldset></section>`
@@ -1554,8 +1534,9 @@ const signatures=[
  ['실라의 풀린 사슬','옥문이 열리고 벗겨진 차꼬','행 16:25–26','court','#59467d','#251e27',2]
 ]
 signatures.forEach(([n],i)=>tokens[i]=n)
-function signatureRank(i){return progression().relicRanks?.[i]||0}
+function signatureRank(i){if(typeof exclusiveSupported257==="function"&&exclusiveSupported257(s,i))return exclusiveEquipped257(s,i)?exclusiveOwned257(s,i).rank:0;return progression().relicRanks?.[i]||0}
 function signatureBuff(i){
+ if(typeof exclusiveSkillMode257==="function"&&exclusiveSkillMode257(s,i))return [0,0,0]
  const rank=signatureRank(i)+1+exalt27(i)*2,stat=signatures[i][6]===2&&allies[i][6]===99?(allies[i][5]?1:0):signatures[i][6]
  return [0,1,2].map(k=>stat===k?rank:0)
 }
@@ -1703,6 +1684,7 @@ function viewSignature(i){
  if(typeof mountCompanionViewer230==='function')mountCompanionViewer230(el,i)
 }
 function forgeSignature(i){
+ if(typeof exclusiveSupported257==="function"&&exclusiveSupported257(s,i))return forgeExclusive257(i)
  const p=progression()
  if(!journey().met.includes(i)||signatureRank(i)>=5||p.ore<2)return
  p.ore-=2;p.relicRanks??={};p.relicRanks[i]=signatureRank(i)+1
@@ -1971,6 +1953,9 @@ function togglePace(button){
 }
 let nextTurn=0
 function advanceAuto(){
+ // Slow first loads can tick before app.js creates its state. Never attempt
+ // journey initialization (or any save) until the normal game boot exists.
+ if(typeof s==='undefined'||!s)return
  if(typeof activeCanvas63!=='undefined'&&activeCanvas63?.isConnected){autoTarget=null;return}
  const f=journey().fight
  if(!autoEnabled38||tab!==8||!f?.enemy||!f.hp){autoTarget=null;return}
@@ -2015,12 +2000,12 @@ function sigil(key){
 }
 function metric(key,value){
  const label=combatSymbols[key][0]
- return `<span class="metric15 ${key}" title="${label}" role="img" aria-label="${label} ${esc(value)}">${sigil(key)}${esc(value)}</span>`
+ return `<span class="metric15 ${key}" data-tone260="${({blade:'damage',guard:'shield',heart:'positive',danger:'negative',loss:'negative'})[key]}" title="${label}" role="img" aria-label="${label} ${esc(value)}">${sigil(key)}${esc(value)}</span>`
 }
 function turnSummary(f){
  const v=f.summary
- if(!v||!f.enemy)return esc(f.log).replaceAll('방어 반격','GUARD')
- return `<b>${esc(v.name)}</b> ${v.weakness?'✦ WEAK +4':''} ${v.resisted?'<small>피해 차단 −'+Number(v.resisted)+'</small>':''} ${statLine([v.damage,v.heal,v.absorbed])} ${v.answer?' · '+esc(v.answer):''} ${v.hit?metric('loss','−'+v.hit):''}`
+ if(!v||!f.enemy)return (typeof combatLog260==='function'?combatLog260(f.log):esc(f.log)).replaceAll('방어 반격','GUARD')
+ return `<b>${typeof combatLog260==='function'?combatLog260(v.name):esc(v.name)}</b> ${v.weakness?'✦ '+tone260('positive','WEAK +4',true):''} ${v.resisted?'<small>피해 차단 '+tone260('shield','−'+Number(v.resisted),true)+'</small>':''} ${statLine([v.damage,v.heal,v.absorbed])} ${v.answer?' · '+esc(v.answer):''} ${v.hit?metric('loss','−'+v.hit):''}`
 }
 // Normalized time within a strike. Geometry is relative to the two character centers.
 function renderStrike(ctx,w,h,t,side,tone,kind,strong){
@@ -2290,7 +2275,7 @@ function fieldEnemy(f,k,end){
  const label=k?rank36(f,k):fightName(f)
  const active=!end&&targetIndex(f)===k
  const selectable=!end&&hp&&(escortPower(f)||edenV84(f)),locked=selectable&&!canAim32(f,k)
- return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''} ${edenMarked82(f,k)?'edenMark82':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}${typeof groundShadow52==='function'?groundShadow52():''}<b title="${label}">${label} <em>${hp}/${k?guardMax36(f,k):f.max}</em></b>${edenV84(f)?edenHeadHud86(f,'e',k,{name:label,hp,max:k?guardMax36(f,k):f.max,lv:'Lv. '+edenLevel93(f,k),locked,end}):`<progress max="${k?guardMax36(f,k):f.max}" value="${hp}"></progress>${badges35(f,k)}`}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${!edenV84(f)&&k?k:''} ${edenMarked82(f,k)?'반격 예고 표적 ':''}${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
+ return `<div data-enemy="${k}" class="enemy17 ${locked?'sealed32':''} foe${k} ${active?'locked17':''} ${edenMarked82(f,k)?'edenMark82':''}" ${k&&!hp?'hidden':''}>${k?guardArt30(f,k):foeArt26(f)}${typeof groundShadow52==='function'?groundShadow52():''}<b title="${label}">${label} <em>${hp}/${k?guardMax36(f,k):f.max}</em></b>${edenV84(f)?edenHeadHud86(f,'e',k,{name:label,hp,max:k?guardMax36(f,k):f.max,lv:'Lv. '+edenLevel93(f,k),locked,end}):`<progress max="${k?guardMax36(f,k):f.max}" value="${hp}"></progress>${badges35(f,k)}`}${selectable?`<button class="aim17" ${locked?'disabled':''} aria-pressed="${active}" aria-label="${label}${typeof foeElement252==='function'&&edenV84(f)?' · '+foeElement252(f,k):''}${!edenV84(f)&&k?k:''} ${edenMarked82(f,k)?'반격 예고 표적 ':''}${locked?'후열 잠김':'조준'}" onclick="pickTarget(${k})"></button>`:''}</div>`
 }
 function arena(){
  const f=journey().fight,end=!f.hp||!f.enemy
@@ -2305,7 +2290,7 @@ function arena(){
  <header class="head17">${s.simple?'':`<button class="home56" onclick="arenaExit56()" aria-label="예루살렘 로비">${icon20('back')}</button>`}<div><small>${exhibition56?'전장 체험':region(f)}　 /　 TURN ${String(end?f.turn:f.turn+1).padStart(2,'0')}</small><h2>${exhibition56&&!end&&!eden82(f)?theatres56[scene][1]:title}</h2></div>
  ${exhibition56&&eden82(f)?'<button class="setupButton56" onclick="rehearsal56()">처음부터</button>':exhibition56?'<button class="setupButton56" onclick="showSetup56()">전장 · 편성</button>':''}
  ${end?'':stageDepth?'<div class="stageTools52">'+fightTools(f)+stageCameraButton52()+compare81()+bgm+`<button onclick="sound57(this)" aria-pressed="${!!s.fx}">${s.fx?'소리 켬':'소리 끔'}</button>`+'</div>':fightTools(f)+bgm}</header>
- ${typeof mosesBattleToggle144==='function'?mosesBattleToggle144(f,end):''}${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}${eden82(f)?edenGuide82(f):''}
+ ${typeof mosesBattleToggle144==='function'?mosesBattleToggle144(f,end):''}${end?outcomeBanner39(f):''}${siegeBanner43(f)}${waveTrack44(f)}${eden82(f)?edenGuide82(f):''}${!end&&edenV84(f)&&typeof aimAffinityHtml253==='function'?'<div class="edenGuide82 affinityHud252"><b>상성</b><span>'+aimAffinityHtml253(f,chosenActor43(f),targetIndex(f))+'</span></div>':''}
  ${edenReplayControls95(f)}
  ${isBoss(f)&&!edenV84(f)?bossBar27(f)+(end||eden82(f)?'':giant47(f)?giantCue47(f):telegraph35(f)):''}${tower27(f)?'<div class="law27">'+rules27[law27(f.floor)]+'</div>':''}
  <div class="stage56" data-place="${theatres56[scene][0]}">
@@ -2317,7 +2302,7 @@ function arena(){
  ${(f.field?.escorts||[]).map((_,i)=>fieldEnemy(f,i+1,end)).join('')}${edenSwarm83(f)?'':fieldEnemy(f,0,end)}</div>
  ${end?'':companyMoves25(f,'controls')}</div>
  ${end&&exhibition56?'<button class="gold" onclick="rehearsal56()">다시 대결</button>':''}
- ${end?'':`<div class="turnOrder"><span>${allies[chosenActor43(f)][0]+' 차례'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}${edenV84(f)?' · 반격 예상 '+forecast35(f):''}</span>${escort?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
+ ${end?'':`<div class="turnOrder"><span>${allies[chosenActor43(f)][0]+' 차례'}</span><span>${sigil('blade')} ${tell31(f)} → ${threat==null?'—':allies[threat][0]}${edenV84(f)?' · 반격 예상 '+tone260('negative',forecast35(f),true):''}</span>${(escort||edenV84(f))?`<small>조준 · ${targetIndex(f)?rank36(f,targetIndex(f)):fightName(f)}${typeof aimAffinityHtml253==='function'&&edenV84(f)?' · '+aimAffinityHtml253(f,chosenActor43(f),targetIndex(f)):''}　표적 선택 후 평타 또는 스킬</small>`:''}</div>`}
  ${end?'':arenaPower43(f)+aimBar32(f)+(edenV84(f)?'':badges35(f,'team'))}${!end&&dungeon26(f)?status26(f):''}${f.legion&&!end&&!preBoss43(f)?enemyBar19(f):''}${f.tactics&&!end?warning18(f):''}<p role="status">${turnSummary(f)}</p>
  ${!end&&f.mode==='story'&&!prepStage110(f)&&chapters[f.chapter]?'<details><summary>별 조건 · '+turnGoal37(f.chapter,f)+'턴 이내</summary>'+objectives37(f.chapter,f)+'</details>':''}
  ${end?recap(f)+storyEnding(f):companyMoves25(f,"notes")}${end?'':'<details class="battleExtra43"><summary>전투 보조 효과</summary>'+terrain22(f)+bonus24(f)+eliteWarn36(f)+'</details>'}
@@ -2363,12 +2348,12 @@ function sides18(){
   const hp=f?.field?.hp[i]
   return slot(face(i),allies[i][0],hp==null?rankBonus(i)+' · '+roleOf(i):hp?hp+'/'+unitMax(i)+'　'+(full25(f,i)?'READY':meter25(f,i)+'/2'):'OUT',hp,units18(hp,i))
  }).join('')
- const worn=[s.equip,s.armor].map(index=>s.bag[index]).filter(Boolean).map(a=>slot(relic(a.n,a.l),esc(gearName(a)),ranks[a.k]+' · +'+a.l,null,null,colors[a.k])).join('')
+ const worn=(typeof gearEnabled256==='function'&&gearEnabled256(s))?[0,3].map(k=>gearPlayer256(s,k)).filter(Boolean).map(a=>{const d=gearMeta256(a);return slot(gearArt256(d),d.name,GEAR_TIERS256[d.rank]+" · +"+a.level,null,null,GEAR_TONE256[d.rank])}).join(""):[s.equip,s.armor].map(index=>s.bag[index]).filter(Boolean).map(a=>slot(relic(a.n,a.l),esc(gearName(a)),ranks[a.k]+' · +'+a.l,null,null,colors[a.k])).join('')
  let left=`<small>PARTY　/　${j.party.length} OF 5</small>${f?'':slot(avatar(),esc(s.role||'순례자'),f?'HP '+f.hp+'/24':'Lv. '+levelAt(s.xp)+' · '+progressXP()+' XP',f?f.hp:progressXP(),f?24:need(),'#f4ca80')}${group}`
  let right=''
  if(f){
   const done=!f.hp||!f.enemy
-  left+='<small>COMBAT LOG</small>'+((f.events||[]).slice(-4).reverse().map(x=>'<p>'+esc(x)+'</p>').join('')||'<p>첫 행동을 선택해 줘.</p>')
+  left+='<small>COMBAT LOG</small>'+((f.events||[]).slice(-4).reverse().map(x=>'<p>'+combatLog260(x)+'</p>').join('')||'<p>첫 행동을 선택해 줘.</p>')
   right=`<small>OPPOSITION</small>${slot(foeArt26(f),fightName(f),f.enemy+' / '+f.max,f.enemy,f.max,'#ff9285')}
   <h4>${tell31(f)}</h4><p>${intent31(f).tip}</p><p>${rival(f)[5]}</p>
   ${done?'':`<div class="intent18">${metric('danger',incoming(f))} 이번 턴</div><p>${f.i===3?'다음 공격은 무작위':('다음 기본 위력　'+(f.army?power30(f,rival(f)[4][(f.turn+1)%rival(f)[4].length]):rival(f)[4][(f.turn+1)%rival(f)[4].length]))}</p>`}
@@ -2381,7 +2366,8 @@ function sides18(){
   left+=`<button onclick="openPage(12)">덱 편성 →</button>`
   right=`<small>ARMORY</small>${worn||'<p>장착한 장비 없음</p>'}<button onclick="openPage(4)">무기고 →</button><small>RESOURCES</small>
   <p>${icon32('words')}말씀 <b>${ledger25().words}</b></p><p>${icon32('g')}골드 <b>${s.g.toLocaleString()} G</b></p><p>${icon32('ore')}강화석 <b>${p.ore}</b></p><p>${icon32('energy')}행동력 <b>${p.energy}</b></p><p>보스 도전권 <b>${p.tickets}</b></p>`
-  if(tab===4||tab===6)right+=`<small>SUMMON</small><p>전설 이상까지 최대 ${50-s.pity}회</p><p>신화 이상까지 최대 ${200-s.rare}회</p><button onclick="summon25()">동료 · 장비 뽑기</button>`
+  if((tab===4||tab===6)&&typeof gearEnabled256==='function'&&gearEnabled256(s))right+='<small>SUMMON</small><p>'+gearPityHTML256()+'</p><button onclick="summon25()">동료 · 장비 뽑기</button>'
+  else if(tab===4||tab===6)right+=`<small>SUMMON</small><p>전설 이상까지 최대 ${50-s.pity}회</p><p>신화 이상까지 최대 ${200-s.rare}회</p><button onclick="summon25()">동료 · 장비 뽑기</button>`
   else right+=`<button onclick="openPage(10)">${p.chapter<12?chapters[p.chapter][0]:'스토리'} →</button>`
  }
  host.innerHTML=`<aside class="rail18 left18">${left}</aside><aside class="rail18 right18">${right}</aside>`
@@ -2967,7 +2953,7 @@ function cardArt24(i,star=stars26(i)){
 }
 function codex24(){
  const met=journey().met
- return `<section class="codex24"><div class="call25">${stash32('words')}<button onclick="summon25()">동료 · 장비 뽑기</button><button onclick="openPage(12)">덱 편성</button></div><p>같은 동료 카드 1장으로 별 하나를 올려. 1성부터 6성까지 중복 카드 5장이 필요해. 기존 전용 조각 1개는 카드 1장으로 인정돼.</p>${batchButton31()}<button onclick="showMerge29(13)">6성 합성 미리보기</button><button onclick="demo34()">일괄 합성 연출 보기</button><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2>${classList32()}<div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}${met.includes(i)&&!journey().fight?growth77(i).map((ok,k)=>ok?'<small class="hint77">'+['↑ 레벨업','★ 합성·돌파'][k]+'</small>':'').join(''):''}${met.includes(i)?badge29(i):''}<b>${name}</b>${badge32(i)}<em style="color:${tints26[tier26(i)]}">${tiers26[tier26(i)]} ${met.includes(i)?stars26(i)+'★':''}</em><small>${met.includes(i)?'Lv.'+level25(i)+' · '+allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
+ return `<section class="codex24"><div class="call25">${stash32('words')}<button onclick="summon25()">동료 · 장비 뽑기</button><button onclick="openPage(12)">덱 편성</button></div><p>같은 동료 카드 1장으로 별 하나를 올려. 1성부터 6성까지 중복 카드 5장이 필요해. 기존 전용 조각 1개는 카드 1장으로 인정돼.</p>${batchButton31()}<button onclick="showMerge29(13)">6성 합성 미리보기</button><button onclick="demo34()">일괄 합성 연출 보기</button><small>THE CALLING　✦　동료 도감</small><h2>믿음의 사람들　${met.length} / 32</h2>${classList32()}${typeof classRosterFilters251==="function"?classRosterFilters251():""}<div class="cards24">${allies.map(([name],i)=>`<button class="${met.includes(i)?'met24':''}" onclick="inspect24(${i})">${cardArt24(i)}${met.includes(i)&&!journey().fight?growth77(i).map((ok,k)=>ok?'<small class="hint77">'+['↑ 레벨업','★ 합성·돌파'][k]+'</small>':'').join(''):''}${met.includes(i)?badge29(i):''}<b>${name}</b>${typeof badges251==="function"?badges251(i):badge32(i)}<em style="color:${tints26[tier26(i)]}">${typeof classArt253==='function'?classArt253(0,tiers26[tier26(i)]):''}${tiers26[tier26(i)]} ${met.includes(i)?stars26(i)+'★':''}</em><small>${met.includes(i)?'Lv.'+level25(i)+' · '+allyStage(i):'미영입'}</small></button>`).join('')}</div></section>`
 }
 function inspect24(i){
  if(allies[i])viewSignature(i)
@@ -3002,10 +2988,11 @@ function lessons24(){
  <progress max="36000000" value="${w.sum}"></progress>
  <p>누적 5시간마다 로비 성전의 빛이 강해져. 과목마다 이번 주 공부 1시간당 능력치 +1, 최대 +3이야. 전투 시작 시 적용돼.</p>
  <div>${studyNames.map((n,i)=>`<span>${n}　${['STRIKE','동료 피해','스킬','첫 턴 DEF','첫 회복','첫 타격'][i]} +${w.skills[i]}</span>`).join('')}</div>
- ${done?'이번 주 전설 장비 수령 완료':ready?`<h3>전설 장비 한 개 선택</h3><div>${weapons.map((name,i)=>`<button onclick="award24(${i})">${name}</button>`).join('')}</div>`:'이번 주 10시간 달성 시 전설 장비 한 개 선택'} </section>`
+ ${done?'이번 주 전설 장비 수령 완료':ready?`<h3>전설 장비 한 개 선택</h3><div>${((typeof gearEnabled256==='function'&&gearEnabled256(s))?GEAR_CATALOG256.filter(a=>a.rank===2).map(a=>a.name):weapons).map((name,i)=>`<button onclick="award24(${i})">${name}</button>`).join('')}</div>`:'이번 주 10시간 달성 시 전설 장비 한 개 선택'} </section>`
 }
 function award24(i){
  const w=study24(),p=progression()
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){if(lockedTab||loot.open||!Number.isInteger(i)||i<0||i>=6||w.sum<36000000||p.study24?.[w.key]||!gearCanGrant256(s))return;p.study24??={};p.study24[w.key]=true;const a=grantGear256(s,i+":2");go(tab);return revealLoot(gearName256(a),2)}
  if(lockedTab||loot.open||!Number.isInteger(i)||!weapons[i]||w.sum<36000000||p.study24?.[w.key])return
  p.study24??={};p.study24[w.key]=true
  const name=ranks[4]+' · '+weapons[i]
@@ -3019,7 +3006,7 @@ function bonus24(f){
 }
 let beat24=0
 setInterval(()=>{
- if(!s?.fx||tab!==8||document.hidden||!window.AudioContext)return
+ if(typeof s==='undefined'||!s?.fx||tab!==8||document.hidden||!window.AudioContext)return
  const f=journey().fight
  if(!isBoss(f)||!f.enemy||!f.hp||bgmPlaying101('eden'))return
  const beats=[0,7,12,7,3,10,7,2,0,7,15,10,5,3,2,7]
@@ -3096,7 +3083,7 @@ const meter25=(f,i)=>f.meters?.[i]||0
 const full25=(f,i)=>meter25(f,i)>=2
 const charged25=(f,i)=>bondLevel(i)===4||((f.casts?.[i]||0)+1)%2===0
 function basic25(i){
- return bonus59(i)[0]+3+(jobs32[i][0]===2?1:0)+collection27()+stars26(i)+Math.ceil(allies[i][4]/4)+level25(i)+Math.floor((s.bag[s.equip]?.l||0)/5)+gearStat('attack')+synergy()
+ return bonus59(i)[0]+3+(jobs32[i][0]===2?1:0)+collection27()+stars26(i)+Math.ceil(allies[i][4]/4)+level25(i)+Math.floor((typeof playerLevel256==='function'?playerLevel256(s,0):s.bag[s.equip]?.l||0)/5)+gearStat('attack')+synergy()
 }
 function companyMoves25(f,part="all"){
  const active=journey().party,chosen=chosenActor43(f)
@@ -3104,10 +3091,10 @@ function companyMoves25(f,part="all"){
  const wait=order26(f)[0]!==i,hp=f.field.hp[i],m=meter25(f,i),max=unitMax(i),ready=full25(f,i),charged=charged25(f,i)
  const title=name40(i,charged)
  return `<div data-action34="${i}" ${i!==chosen?'hidden':''} class="unit25 ${wait?'wait26':''} ${hp?'':'ko25'} ${ready&&hp?'ready25':''}" style="--c:${allies[i][7]};${abilityStyle56(i)}">
- <div>${cardArt24(i)}<span><b>${allies[i][0]}　Lv.${level25(i)}</b>${badge32(i)}<small>HP ${hp} / ${max}</small><progress value="${hp}" max="${max}"></progress></span></div>
- <button onclick="act(${i},false)" ${hp&&!wait?'':'disabled'}>${sigil('blade')} 평타 · ${basic25(i)}</button>
+ <div>${cardArt24(i)}<span><b>${allies[i][0]}　Lv.${level25(i)}</b>${badge32(i)}<small>HP ${tone260(hp<=max/4?'negative':'positive',hp+' / '+max,true)}</small><progress value="${hp}" max="${max}"></progress></span></div>
+ <button onclick="act(${i},false)" ${hp&&!wait?'':'disabled'}>${sigil('blade')} 평타 · ${tone260('damage',basic25(i),true)}</button>
  ${i===moses45?mosesControls45(f,hp,wait):stories47[i]?kitButtons47(f,i,hp,wait):rosterKits51[i]?rosterButtons51(f,i,hp,wait):`<div class="gauge25" aria-label="스킬 게이지 ${m}/2"><i class="${m?'fill25':''}"></i><i class="${ready?'fill25':''}"></i></div>
- <button class="magic25" onclick="act(${i},true)" ${wait||!hp||!ready||sealed(f)?'disabled':''}><b>${title}</b><span class="scope35">${skillInfo35(i)}</span><small>${!hp?'OUT':sealed(f)?'봉인':wait&&ready?"충전 완료":ready?(charged?'✦ 각성':'사용 가능'):'충전 '+m+' / 2'}</small></button>`}</div>`
+ <button class="magic25" onclick="act(${i},true)" ${wait||!hp||!ready||sealed(f)?'disabled':''}><b>${title}</b><span class="scope35">${skillInfo35(i)}</span><small data-tone260="${!hp||sealed(f)?'negative':ready?'positive':'shield'}">${!hp?'OUT':sealed(f)?'봉인':wait&&ready?"충전 완료":ready?(charged?'✦ 각성':'사용 가능'):'충전 '+m+' / 2'}</small></button>`}</div>`
  }).join('')}</div></div>`
  if(part==="controls")return controls54
  return `${part==="notes"?"":controls54}${comboPanel27(f)}<details><summary>개인 게이지와 스킬 효과</summary>평타 두 번으로 해당 동료의 스킬을 충전해. 스킬을 쓰면 그 동료만 0으로 돌아가. 두 번째 스킬마다 각성하며 친밀도 4단계는 매번 각성해. 전체 지원은 살아 있는 모든 아군에게 적용돼. 다른 회복 기술은 가장 많이 다친 생존 동료를 회복해.
@@ -3170,37 +3157,39 @@ function act(i,skill=false,pair=-1,moses=null){
  const j=journey(),f=j.fight
  if(lockedTab||battleExitPending105||!f||!f.hp||!f.enemy||!j.party.includes(i)||!standing(i)||document.querySelector('.arena[aria-busy="true"]'))return
  if(order26(f)[0]!==i)return
- const windPace157=i===13&&!skill&&typeof mosesWindImpact157==='function'?mosesWindImpact157(f):0
- if(i===13&&!skill&&pair===-1&&moses==null&&!windPace157&&typeof beginMosesWind157==='function'&&beginMosesWind157(f,()=>act(i,skill,pair,moses)))return
+ const cin=cinAction231(f,i,skill,pair,moses);if(cinematicFor234(f))f.cinGuards231=[]
+ const windPace157=!cinematicFor234(f)&&i===13&&!skill&&typeof mosesWindImpact157==='function'?mosesWindImpact157(f):0
+ if(!cinematicFor234(f)&&i===13&&!skill&&pair===-1&&moses==null&&!windPace157&&typeof beginMosesWind157==='function'&&beginMosesWind157(f,()=>act(i,skill,pair,moses)))return
  const mosesWasStanding144=!!f.field.hp[13]
  const duo=duos27[pair]
  if(pair!==-1&&(!skill||!duo||duoActor27(f,pair)!==i))return
  selected43={fight:f,i}
- if(moses!=null&&(!skill||duo||!(i===moses45?[0,1,2].includes(moses):artAct47(i,moses)||!!rosterKits51[i]?.[moses])))return
- const kit=stories47[i]&&skill&&!duo?(moses??(i===5?0:1)):null
- const rosterK=skill&&!duo&&rosterKits51[i]?(moses??0):null
+ if(moses!=null&&(!skill||duo||!(i===moses45?[0,1,2].includes(moses):artAct47(i,moses)||!!rosterKits51[i]?.[moses]||i===11&&moses===2&&cin?.logical==="noahProcession"||i===18&&moses===2&&cin?.logical==="elijahChariot"&&cinElijahReady247(f)||i===14&&moses===2&&cin?.logical==="danielAngel"&&cinDanielReady248(f)||i===0&&!!cin&&(moses<3||moses===3&&cinSolomonReady249(f)))))return
+ const kit=!cin&&stories47[i]&&skill&&!duo?(moses??(i===5?0:1)):null
+ const rosterK=!cin&&skill&&!duo&&rosterKits51[i]?(moses??0):null
  const rosterKit=rosterK==null?null:rosterKits51[i][rosterK]
  const identity=rosterKit?identity52(i,rosterK):null
- const artKey=rosterKit?rosterKey51(i,rosterK):stories47[i]&&!duo&&(!skill||kit!=null)?storyKey136(i,skill?kit:2):null
- const mKind=i===moses45&&skill&&!duo?(moses??1):null
+ const artKey=cin?null:rosterKit?rosterKey51(i,rosterK):stories47[i]&&!duo&&(!skill||kit!=null)?storyKey136(i,skill?kit:2):null
+ const mKind=!cin&&i===moses45&&skill&&!duo?(moses??1):null
  const ultimate=mKind===2
  const snakePace158=mKind===0&&typeof snakeContact158==='function'?snakeContact158(f):0
  if(skill&&(ultimate?!exodusReady45(f)||sealed(f):!full25(f,i)||(rosterKit?!canRoster51(f,i,rosterK):sealed(f)&&!duo)))return
  if(mKind===0&&!snakePace158&&typeof beginMosesSnake158==='function'&&beginMosesSnake158(f,()=>act(i,skill,pair,moses)))return
  const plague=ultimate?plague45():null
  if(ultimate)f.exodus45=0
- else if(i===moses45||duo&&duo.slice(0,2).includes(moses45))addExodus45(f,skill?2:1)
+ else if(!cin&&(i===moses45||duo&&duo.slice(0,2).includes(moses45)))addExodus45(f,skill?2:1)
  const wasFull=full25(f,i),guarded=shield32(f),newArmy36=f.army&&Object.hasOwn(f.army,'elite36'),escortBefore35=newArmy36?troopsPower36(f):escortPower(f)
  const edenGroup=edenSwarm83(f)
  let mark=targetIndex(f)
  const phaseBefore=secondPhase(f),planned=intent31(f),attack=incoming(f)
- const [scope,fx]=mKind!=null?[mosesScope45(mKind,plague),mKind===1?'stun':'']:kit!=null?[(i===0||i===4)&&kit===0?'allies':i===4&&kit===1?'enemies':'single','']:rosterKit?[rosterKit[1],'']:skill&&!duo?spellBook35[i]:['single','']
- const target=frontTarget(f),patient=injured(f),procs={},burst=skill&&!ultimate&&(!!duo||charged25(f,i))
- let [d,h,b]=mKind!=null?mosesStats45(i,mKind,plague):kit!=null?customStats47(i,kit):rosterKit?rosterStats51(i,rosterK):skill?battleStats(i):[basic25(i),0,0]
- if(skill){const extra=bonus59(i)[2];if(d)d+=extra;else if(h)h+=extra;else b+=extra}
+ const [scope,fx]=cin?[cin.scope,'']:mKind!=null?[mosesScope45(mKind,plague),mKind===1?'stun':'']:kit!=null?[(i===0||i===4)&&kit===0?'allies':i===4&&kit===1?'enemies':'single','']:rosterKit?[rosterKit[1],'']:skill&&!duo?spellBook35[i]:['single','']
+ const target=frontTarget(f),patient=cin?.ally??injured(f),procs={},burst=skill&&!ultimate&&(!!duo||charged25(f,i))
+ let [d,h,b]=cin?cinStats231(i,cin):mKind!=null?mosesStats45(i,mKind,plague):kit!=null?customStats47(i,kit):rosterKit?rosterStats51(i,rosterK):skill?battleStats(i):[basic25(i),0,0]
+ if(skill&&(!cin||cin.damage||cin.heal)){const extra=bonus59(i)[2];if(d)d+=extra;else if(h)h+=extra;else b+=extra}
  let name=allies[i][0]+' · '+(mKind==null?kit!=null?artName47(i,kit,burst):artKey?stageNames47[artKey]+(rosterKit&&burst?' · 각성':''):skill?name40(i,burst):'평타':mosesName45(mKind,burst)+(ultimate?' · '+calamities45[plague][0]:''))
+ if(cin)name=allies[i][0]+' · '+cin.name+(burst?' · 각성':'')
  if(skill&&!ultimate){f.meters[i]=equippedIds().includes(16)?1:0;f.casts[i]=(f.casts[i]||0)+1}
- else if(!skill)f.meters[i]=Math.min(2,meter25(f,i)+1+(!f.turn&&equippedIds().includes(15)?1:0))
+ else if(!skill&&!cin?.bonus)f.meters[i]=Math.min(2,meter25(f,i)+1+(!f.turn&&equippedIds().includes(15)?1:0))
  if(duo){
   const partner=duo[0]===i?duo[1]:duo[0],v=battleStats(partner)
   f.meters[partner]=f.meters[i]=0;f.casts[partner]=(f.casts[partner]||0)+1
@@ -3214,13 +3203,14 @@ function act(i,skill=false,pair=-1,moses=null){
  }
  if(burst){const mult=stars26(i)===6?2:1;d+=d?5*mult:0;h+=h?4*mult:0;b+=b?3*mult:0}
  if(stars26(i)>=3)b+=2
- if(skill&&d)d+=Math.floor((s.bag[s.equip]?.l||0)/5)
+ if(skill&&d)d+=Math.floor((typeof playerLevel256==='function'?playerLevel256(s,0):s.bag[s.equip]?.l||0)/5)
  const [basic,friend,spell,guard,restore,first]=f.training24||[0,0,0,0,0,0]
  if(d)d+=friend+(skill?spell:basic)+(!f.turn?first:0)
  if(!f.turn)b+=guard
  if(equippedIds().includes(13))h++
  if(!dungeon26(f)&&!giant47(f)&&!preBoss43(f)&&!beforeFinal44(f)&&!edenMinor106(f)&&!skill&&(f.i===1||f.i===0&&f.turn%3===2))d=Math.max(1,d-2)
- if(!skill&&Math.random()<.12+gearStat('crit')*.06+(linked(1)?.2:0)){
+ const solBuffUsed249=!!(cin?.damage&&d>0&&cinSolomonBuff249(f,i));if(solBuffUsed249)d=Math.ceil(d*1.25)
+ if(!skill&&(!cin||cin.damage)&&Math.random()<.12+gearStat('crit')*.06+(linked(1)?.2:0)+(solBuffUsed249?.12:0)){
   d*=2;name+=" · CRIT";if(linked(1))procs[1]='CRIT'
  }
  if(linked(0)){b+=2;procs[0]='DEF +2'}
@@ -3236,24 +3226,34 @@ function act(i,skill=false,pair=-1,moses=null){
  if((i===0||i===4||i===14)&&kit===0)d=0
  if(i===4&&kit===0)h=0
  if(rosterKit&&!rosterKit[2])d=0
+ if(cin){if(!cin.damage)d=0;if(!cin.heal)h=0}
+ if(skill&&typeof exclusiveSkillMode257==="function"&&exclusiveSkillMode257(s,i)){const x=exclusivePower257(s,i);if(x){if(cin&&["aaronWard","noahFlood","noahArk"].includes(cin.logical))cin.exclusiveShield257=x;else [d,h,b]=exclusiveActionBonus257(s,i,true,d,h,b);tags.push("전용 장비 +"+x)}}
+ if(skill&&duo&&typeof exclusiveSkillMode257==="function"){const partner=duo[0]===i?duo[1]:duo[0];if(exclusiveSkillMode257(s,partner)){const x=exclusivePower257(s,partner);if(x){[d,h,b]=exclusiveActionBonus257(s,partner,true,d,h,b);tags.push("동료 전용 장비 +"+x)}}}
  if(edenV84(f)){const a=edenRedirect84(f,i,mark,d,tags);mark=a.mark;d=a.damage}
  const quarry=i===5&&kit===1&&affliction46(f,mark,'quarry47')>0,open=gap47(f)
  // Lock reachable targets before dealing damage; a spell cannot spill through a line it just broke.
- const targets=enemyTargets35(f,mark,scope)
- const ailHits=tickAil46(f)
- const bleedHits=tickBleed35(f,!phaseBefore&&secondPhase(f))
+ const targets=cin?cinTargets231(f,mark,cin):enemyTargets35(f,mark,scope)
+ const ailHits=cin?.bonus?[]:tickAil46(f)
+ const bleedHits=cin?.bonus?[]:tickBleed35(f,!phaseBefore&&secondPhase(f))
  const boundary=!phaseBefore&&secondPhase(f)
- const connected=targets.filter(k=>(k||!boundary)&&canAim32(f,k))
+ const connected=targets.filter(k=>(k||!boundary)&&(cin?cinTargets231(f,mark,cin).includes(k):canAim32(f,k)))
  const target35=connected.includes(mark)?mark:connected[0]
  const strikes=connected.map(k=>{
-  let force=k===target35?d:Math.ceil(d*(mKind===1?.73:ultimate?calamities45[plague][6]:.55))
+  let force=cin?cinForce231(cin,d,connected,k,target35):k===target35?d:Math.ceil(d*(mKind===1?.73:ultimate?calamities45[plague][6]:.55))
   if(quarry&&k===mark)force=Math.ceil(force*1.3)
   if(open&&!k&&force>0)force=Math.ceil(force*1.22)
   const input={f,i,k,mark,primary:target35,isPrimary:k===target35,baseForce:d,force,attack,patient,planned,burst}
   if(force>0&&identity?.force){const next=identity.force(input);if(Number.isFinite(next))force=Math.max(1,Math.round(next))}
   const pierce=identity?.armor?.({...input,force})??(i===4&&kit===1?Math.ceil(hitArmor35(f,k)*.55):0)
-  return strike35(f,k,boostAil46(f,k,force),Math.max(0,Math.round(pierce)||0))
+  const raw=boostAil46(f,k,force),affinity=typeof attackAffinity252==='function'&&edenV84(f)&&raw>0?attackAffinity252(f,i,k):null
+  const power=affinity?scale252(raw,affinity.totalPct):raw,hit=strike35(f,k,power,Math.max(0,Math.round(pierce)||0),!!cin)
+  return affinity?{...hit,affinity252:{...affinity,raw,power}}:hit
  })
+ if(cin){cin.enemyTargets=connected.slice();cin.friendlyTargets=(cin.logical==="aaronBudding"?living231(f):cin.ally!=null?[cin.ally]:[]).map(cinSlot234);if(cin.logical==="aaronWard"){const shield=24+(cin.exclusiveShield257||0);f.cinWard231={unit:cin.ally,amount:shield,hits:2};tags.push("개인 보호막 "+shield+" · 2회")}if(cin.logical==="joshuaSun"){f.cinSun231=true;tags.push("이번 편성 순회 후 추가 평타")}if(cin.logical==="noahFlood"){cin.enemyTargets=[...f.field.escorts.flatMap((hp,k)=>hp?[k+1]:[]),...(edenKit93(f)&&f.enemy?[0]:[])];cin.friendlyTargets=living231(f).map(cinSlot234);cin.noahCast246=cinNoahCast246(f,cin);tags.push("적 반격 −25% · 살아있는 아군 보호막 4"+(cin.exclusiveShield257?" + 전용 장비 합계 "+cin.exclusiveShield257:"")+" · 적 반격 2회")}if(cin.logical==="noahArk"){cin.friendlyTargets=living231(f).map(cinSlot234);cin.noahCast246=cinNoahCast246(f,cin);tags.push("구원의 방주 · 살아있는 아군 보호막 8"+(cin.exclusiveShield257?" + 전용 장비 합계 "+cin.exclusiveShield257:"")+" · 적 반격 2회")}}
+ if(cin&&i===24)cinJonahCast254(f,cin,connected,tags)
+ if(cin&&i===14)cinDanielCast248(f,cin,connected,mark,tags)
+ if(cin&&i===0)cinSolomonCast249(f,cin,connected,mark,tags)
+ if(cin?.logical==='elijahDrought'){cin.elijahStatus247=cinDroughtCast247(f,connected);tags.push('적 방어력 −40% · 엘리야의 다음 2행동')}
  const gapHit=open&&strikes.some(v=>v.k===0&&v.damage)
  const marked=quarry&&strikes.some(v=>v.k===mark&&v.damage)
  if(marked){delete f.ail46[mark].quarry47;tags.push('표식 적중 +30%')}
@@ -3291,8 +3291,10 @@ function act(i,skill=false,pair=-1,moses=null){
  }
  f.field.mark=targetIndex(f)
  if(h&&patient!=null&&!f.restored24){h+=restore;f.restored24=true}
+ const healRaw252=h,environmentHeal252=Math.min(h,land?.[5]??0),healPct252=typeof mission252==='function'&&h>environmentHeal252?mission252(f,i):0
+ if(healPct252)h=environmentHeal252+scale252(h-environmentHeal252,healPct252)
  const receivers=scope==='allies'?j.party.filter(standing):patient==null?[]:[patient]
- const heals=receivers.map(n=>({n,amount:Math.min(n===patient?h:Math.ceil(h*.5),unitMax(n)-f.field.hp[n])})).filter(v=>v.amount)
+ const heals=cin?cinHeal231(f,cin,h):receivers.map(n=>({n,amount:Math.min(n===patient?h:Math.ceil(h*.5),unitMax(n)-f.field.hp[n])})).filter(v=>v.amount)
  for(const {n,amount} of heals)f.field.hp[n]+=amount
  const heal=heals.reduce((sum,v)=>sum+v.amount,0)
  b+=gearStat('guard')+forwardGuard()
@@ -3308,10 +3310,14 @@ function act(i,skill=false,pair=-1,moses=null){
  if(eden82(f)&&move.special)reply=edenCounter82(f,move,strikes,skill,reply,tags)
  if(authoredFx==='cleanse')reply=Math.floor(reply*.75)
  if(Number.isFinite(signature?.reply))reply=Math.max(0,Math.floor(reply*Math.max(0,Math.min(1,signature.reply))))
- move.breach=guarded&&!shield32(f);move.ready=!wasFull&&full25(f,i);move.stopped=!!f.stun||threatened35(f,'stun')||entering
- const result=(preBoss43(f)||beforeFinal44(f))&&!f.enemy?{counter:0,blocked:0}:counterFx35(f,entering?0:reply,b)
- ageAil46(f)
- const status=mKind===0?'bite':mKind===1?'soak':ultimate?calamities45[plague][3]:i===5&&artKey&&kit!==1?'quarry47':i===0&&kit===1&&!ruling?'counsel47':i===4&&kit===1?'breach47':''
+ move.breach=guarded&&!shield32(f);move.ready=!wasFull&&full25(f,i);move.stopped=!!cin?.bonus||!!f.stun||threatened35(f,'stun')||entering
+ const danielBlocked248=cin&&cinDanielBlock248(f,move,reply)
+ if(danielBlocked248){move.stopped=true;reply=0;tags.push('사자의 입을 막다 · 반격 차단')}
+ const solBlocked249=cin&&cinSolomonBlock249(f,move);if(solBlocked249){move.stopped=true;reply=0;tags.push('지혜의 판결 · 반격 차단')}
+ const relation=typeof counterAffinity252==='function'?counterAffinity252(f,move,target):{source:null,elementPct:0}
+ const result=cin?.bonus?{counter:0,blocked:0}:(preBoss43(f)||beforeFinal44(f))&&!f.enemy?{counter:0,blocked:0}:counterFx35(f,entering?0:reply,b,relation.elementPct)
+ if(!cin?.bonus)ageAil46(f)
+ const status=cin?(cin.logical==='staffSnake'?'bite':''):mKind===0?'bite':mKind===1?'soak':ultimate?calamities45[plague][3]:i===5&&artKey&&kit!==1?'quarry47':i===0&&kit===1&&!ruling?'counsel47':i===4&&kit===1?'breach47':''
  if(status){
   const inflicted=strikes.filter(({k,damage})=>damage&&addAil46(f,k,status)).length
   if(inflicted)tags.push(ailDefs46[status][0]+' '+ailDuration46(status)+'턴'+(inflicted>1?' ×'+inflicted:''))
@@ -3324,10 +3330,18 @@ function act(i,skill=false,pair=-1,moses=null){
  if(periodic){const names=[...new Set(ailHits.map(x=>ailDefs46[x.ail46][0]))];tags.push(names.join('·')+' 피해 '+periodic)}
  if(entering&&dungeon26(f))f.stun=false
  const counter=entering?0:f.enemy&&dungeon26(f)?retaliate26(f,i,result.counter,b,tags):result.counter
- const hit=f.enemy?Math.min(f.field.hp[target],Math.max(0,counter-b-bonus59(target)[1])):0
+ const hit=f.enemy?Math.min(f.field.hp[target],cinShield231(f,target,Math.max(0,counter-b-bonus59(target)[1]))):0
  move.blows=blows31(f,move,hit)
  f.field.hp[target]-=hit;
- move.edenHitRows93=edenResolve93(f,move,target,hit,counter,b,result.blocked,tags);
+ move.edenHitRows93=edenResolve93(f,move,target,hit,counter,b,result.blocked,tags,result.raw252??counter);
+ if(edenV84(f)&&typeof relation252==='function'){
+  const changed=strikes.filter(v=>v.affinity252?.totalPct).map(v=>v.affinity252)
+  const values=[...new Set(changed.map(a=>a.elementPct))].filter(Boolean)
+  if(values.length)tags.push(values.map(affinityLabel252).join(' / '))
+  const m=strikes.find(v=>v.affinity252?.missionPct)?.affinity252.missionPct??healPct252;if(m&&(changed.length||heals.length))tags.push('사명 +'+m+'%')
+  if(relation.elementPct&&f.enemy&&!move.stopped)tags.push('반격 '+affinityLabel252(relation.elementPct))
+ }
+ if(cin){cinJonahAge254(f,move);cinNoahAge246(f,move);cinDroughtAge247(f,i,cin.logical);cinElijahAge247(f,i,cin.logical);cinDanielAge248(f,i,cin.logical,move,danielBlocked248);cinSolomonAge249(f,i,cin.logical,move,solBlocked249,solBuffUsed249)}
  f.hp=teamHP25(f);if(dungeon26(f)&&!f.queue.some(standing))f.changed=false
  edenAfter84(f,move,target,tags)
  if(tags.length)name+=' · '+tags.join(' · ')
@@ -3341,10 +3355,12 @@ function act(i,skill=false,pair=-1,moses=null){
   const cast=plantCaster126(f,move);
   if(cast&&cast.key!==plantKey101(move))move.name=plants101[cast.key][0];
  }
- const answer=f.enemy?fightName(f)+" · "+(move.stopped?(entering?"2페이즈 전환":"기절"):(move.special?"✦ ":"평타 ")+move.name)+" → "+allies[target][0]:""
+ const answer=cin?.bonus?"":f.enemy?fightName(f)+" · "+(move.stopped?(entering?"2페이즈 전환":(danielBlocked248||solBlocked249)?"반격 봉인":"기절"):(move.special?"✦ ":"평타 ")+move.name)+" → "+allies[target][0]:""
  if(answer)f.log+=" · "+answer
  f.summary={answer,name,pair,weakness:weak,damage,heal,hit,resisted,absorbed:f.enemy&&!move.stopped?Math.min(counter,b)+result.blocked:0,procs,patient,exposed:target,mark:target35??mark,hits,heals,entering,burst,skill,i,land:!!land}
  if(move.edenHitRows93)f.summary.edenHitRows93=move.edenHitRows93;
+ if(edenV84(f)&&typeof relation252==='function')f.summary.affinity252={healing:{raw:healRaw252,environment:environmentHeal252,power:h,missionPct:healPct252},counter:{...relation,raw:result.base252??counter+result.blocked,scaled:result.scaled252??counter+result.blocked,power:counter,blocked:result.blocked},splash:move.edenAffinity252??[]};
+ if(cin)f.summary.cinematic231=cin;if(cinematicFor234(f)){f.summary.cinGuards231=f.cinGuards231.slice();f.summary.absorbed+=f.cinGuards231.reduce((n,w)=>n+w.absorbed,0)}
  if(artKey){f.summary.trio47=artKey;f.summary.marked47=marked;f.summary.gapHit47=gapHit;f.summary.charge49=charge49??rosterCharge}
  if(mKind!=null){f.summary.moses45=mKind;if(ultimate)f.summary.plague45=plague}
  const row=f.field.stats[i]??=[0,0,0]
@@ -3370,6 +3386,7 @@ function act(i,skill=false,pair=-1,moses=null){
   f.prize=victoryPrize(f);f.log+=' · '+f.prize+(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':'')
   if(f.mode&&!prepStage110(f)&&!f.replay37&&!tower27(f)&&!dungeon26(f))growPet()
  }
+ if(f.cinOfficial234&&cinematicFor234(f)){f.cinCapture234={summary:f.summary,move};return}
  if(typeof redrawEdenTurn146!=='function'||!redrawEdenTurn146(f))go(8)
  turnEffects(f,move,plantExit,mosesWasStanding144,windPace157,snakePace158)
 }
@@ -3605,12 +3622,13 @@ const depths26=[
  ['여리고 성','여호수아 6장',5,6,65,'성벽','성벽 위 화살',[4,4,7],'마지막 웨이브에서 일곱 번째 행진에 성벽이 무너져. 여호수아가 있으면 두 턴 단축.','강화석 5','#ffc581'],
  ['사자굴','다니엘 6장',8,7,79,'굶주린 사자','발톱 습격',[6,8,12],'세 턴마다 맹공이 와. 다니엘과 함께하면 매 턴 피해 −3.','공용 돌파 조각 2','#c7b1ff'],
  ['풀무불','다니엘 3장',3,4,74,'느부갓네살','불꽃 채찍',[4,5,9],'마지막 웨이브에서 짝수 턴마다 모두 HP −1. 치유 특기 동료가 그 턴 불길을 꺼.','각성석 2','#ff9873'],
- ['골리앗의 전장','사무엘상 17장',6,0,108,'골리앗','거인의 창',[4,6,14],'골리앗의 강공격 직후, 갑옷의 빈틈을 노리면 피해 +22%.','다윗의 물매','#ffd47a'],
+ ['골리앗의 전장','사무엘상 17장',6,0,108,'골리앗','거인의 창',[4,6,14],'골리앗의 강공격 직후, 갑옷의 빈틈을 노리면 피해 +22%.','장비 상자','#ffd47a'],
  ['광야 40일','마태복음 4장',10,9,36,'광야의 시험','모래 폭풍',[4,6,8],'체력과 게이지를 이어서 세 번의 시험을 넘어. 식수는 한 번만 쓸 수 있어.','공용 뽑기권 2','#ffe2a6']
 ]
 let gate26=0
 const dungeon26=f=>f?.mode==='depth'
 const cleared26=k=>ledger25().cleared?.[k]===localKey(new Date())
+const depthRewardLabel259=k=>k===4?(typeof gearEnabled256==='function'&&gearEnabled256(s)?'SR 이상 상자':'희귀 이상 상자')+' 1개':depths26[k][9]
 function gatePage26(){
  const k=gate26,a=depths26[k],f=journey().fight
  return `<section class="gates26" style="--glow:${a[10]}"><div class="land26" style="${vista22(a[2])}"><div><small>THE CALLING　/　0${k+1}　·　${a[1]}</small><h2>${a[0]}</h2><p>${a[8]}</p><b>난이도 ${k+1} / 6 · 권장 동료 Lv.${depthLevel36(k)} · ${k===5?'3연전 · HP '+[1,2,3].map(w=>depthHP36(5,w)).join(' / '):'3웨이브 · 최종 HP '+lineSpec44('depth',k,3,size30()).max}</b>
@@ -3644,12 +3662,13 @@ function spoils26(f){
  if(k===1)p.ore+=5
  if(k===2)l.wild=(l.wild||0)+2
  if(k===3)p.shards=(p.shards||0)+2
- if(k===4){if(p.pieces[7]){p.ore+=2;return '다윗의 물매 중복 · 강화석 +2'}findPiece(7)}
+ if(k===4)p.chests[1]++
  if(k===5)s.box+=2
- return depths26[k][9]+' 획득'
+ return depthRewardLabel259(k)+' 획득'
 }
 const speed26=i=>({'제어':15,'지원':14,'공격':13,'치유':12,'수호':11}[trait26(i)])+i%3
 function order26(f){
+ if(cinematicFor234(f))return cinOrder231(f)
  const line=formation().filter(i=>i!=null)
  const start=line.indexOf(f.summary?.i)+1
  return line.slice(start).concat(line.slice(0,start)).filter(standing)
@@ -3715,7 +3734,7 @@ function foeArt26(f){
 }
 
 const tiers26=['R','SR','SSR','UR'],tints26=['#7bbaff','#d298ff','#ffdc81','#ff7955']
-const tier26=i=>[0,13].includes(i)?3:[4,5,14,15,16,18,26,28].includes(i)?2:[1,7,8,9,10,19,20,25,30,31].includes(i)?0:1
+const tier26=i=>[0,13].includes(i)?3:[4,5,11,14,15,16,18,26,28].includes(i)?2:[1,7,8,9,10,19,20,25,30,31].includes(i)?0:1
 const stars26=i=>ledger25().stars?.[i]||1
 function roll25(rare=false){
  const l=ledger25(),j=journey(),floor=(l.pity||0)>=29?2:rare?1:0
@@ -3740,13 +3759,15 @@ function draw26(type,n,label){
  const el=byId('hall25'),l=ledger25()
  if(lockedTab||!el.open||loot.open||byId('moment').open||journey().fight||![0,1].includes(type)||![1,10].includes(n))return
  const c=cost26(type,n)
+ if(type&&typeof gearEnabled256==='function'&&gearEnabled256(s)&&!gearCanGrant256(s,n))return msg("무기고가 가득 찼습니다.")
  if(label!==c.label||s.g<c.gold)return summon25()
  l.rare=(l.rare||0)-c.rare;l.friend=(l.friend||0)-c.friend;s.box-=c.ticket;s.g-=c.gold
  el.close()
  if(type&&n===1){draw(true);return}
  const results=Array.from({length:n},(_,pos)=>{
   if(type){
-   const [name,k]=gearRoll26()
+   const [name,k,item]=gearRoll26()
+   if(item)return gearResult256(item)
    return {title:name,art:relic(name),rank:k,tone:colors[k],note:'무기고에 추가'}
   }
   const {i,dup}=roll25(pos<c.rare),rank=tier26(i)
@@ -3761,7 +3782,7 @@ function goals26(n,m,prizes){
  if(m<2&&n>=2){s.box++;prizes.push('공용 뽑기권 +1')}
  if(m<6&&n>=6){l.friend=(l.friend||0)+2;prizes.push('동료권 +2')}
  if(m<10&&n>=10){l.rare=(l.rare||0)+1;prizes.push('SR 이상 동료권 +1')}
- if(m<14&&n>=14){p.chests[2]++;prizes.push('전설 이상 상자 +1')}
+ if(m<14&&n>=14){p.chests[2]++;prizes.push((typeof gearEnabled256==='function'&&gearEnabled256(s)?'SSR 이상 상자 +1':'전설 이상 상자 +1'))}
 }
 function chains26(prizes){
  const l=ledger25(),days=Object.keys(progression().claimed).filter(k=>progression().claimed[k]>=1).sort()
@@ -3829,17 +3850,19 @@ function bossBar27(f){
 }
 const ascent27=()=>ledger25().ascent??={floor:0,wins:{},exalt:{}}
 const mastery27=i=>Math.min(10,Math.floor((ascent27().wins[i]||0)/5))
-const exalt27=i=>ascent27().exalt[i]||0
+const exalt27=i=>typeof exclusiveSupported257==="function"&&exclusiveSupported257(s,i)?(exclusiveEquipped257(s,i)?exclusiveOwned257(s,i).exalt:0):ascent27().exalt[i]||0
 const collection27=()=>Math.floor(journey().met.length/8)
-const set27=()=>[s.equip,s.armor].every(n=>s.bag[n]?.k===6)
+const set27=()=>(typeof gearEnabled256==='function'&&gearEnabled256(s))?gearPlayerSet256(s):[s.equip,s.armor].every(n=>s.bag[n]?.k===6)
 function power27(){
- return journey().party.reduce((sum,i)=>sum+unitMax(i)+basic25(i)*5+battleStats(i).reduce((a,n)=>a+Math.min(n,30),0)*2,0)
+ return journey().party.reduce((sum,i)=>sum+unitMax(i)+basic25(i)*5+battleStats(i).reduce((a,n)=>a+Math.min(n,30),0)*2+(typeof exclusiveSkillMode257==="function"&&exclusiveSkillMode257(s,i)?2*exclusivePower257(s,i):0),0)
 }
 function growth27(i){
+ if(typeof exclusiveSupported257==="function"&&exclusiveSupported257(s,i))return exclusiveGrowth257(i)
  const x=exalt27(i),p=progression(),m=mastery27(i)
  return `<div class="master27"><b>숙련 ${m}/10 · 스킬 주 능력 +${m}</b><small>${m===10?'최대 숙련':'다음 단계까지 보상 전투 '+(5-(ascent27().wins[i]||0)%5)+'승'}</small><b>전용 무기 초월 ${x}/3 · 고유 효과 +${2*x}</b><button onclick="transcend27(${i})" ${journey().fight||signatureRank(i)<5||x===3||!(p.shards>=2)?'disabled':''}>${icon32('shards')}${x===3?'최종 초월':signatureRank(i)<5?'무기 +5에서 초월 가능':'초월 · 각성석 2개 / 보유 '+(p.shards||0)}</button></div>`
 }
 function transcend27(i){
+ if(typeof exclusiveSupported257==="function"&&exclusiveSupported257(s,i))return awakenExclusive257(i)
  const p=progression()
  if(lockedTab||journey().fight||!journey().met.includes(i)||signatureRank(i)<5||exalt27(i)>=3||!(p.shards>=2))return
  p.shards-=2;ascent27().exalt[i]=exalt27(i)+1
@@ -3894,8 +3917,7 @@ function summit27(n){
  if(n%5===0){p.ore+=3;label+=' · 강화석 +3'}
  if(n%10===0){p.shards=(p.shards||0)+2;s.box++;label+=' · 각성석 +2 · 뽑기권 +1'}
  if(n===100){
-  s.title='시련의 정복자';giveItem(ranks[6]+' · '+weapons[0],6);s.bag[0].l=15;s.bag[0].summit27=true
-  label+=' · 시련의 정복자 · 정복자의 새벽검 +15'
+  s.title='시련의 정복자';if((typeof gearEnabled256==='function'&&gearEnabled256(s))){const a=grantGear256(s,'0:3',15);label+=a?' · 시련의 정복자 · 성령의 검 +15':' · 시련의 정복자 · 무기고 한도';if(!a)progression().pendingSummit256=true}else{giveItem(ranks[6]+' · '+weapons[0],6);s.bag[0].l=15;s.bag[0].summit27=true;label+=' · 시련의 정복자 · 정복자의 새벽검 +15'}
  }
  return label
 }
@@ -3939,6 +3961,7 @@ function seal28(){
  <circle r="68" stroke-dasharray="42 12"/><circle r="64"/></svg>`
 }
 function previewDraw28(gear=false){
+ if(gear&&typeof gearEnabled256==='function'&&gearEnabled256(s)){const list=[0,1,4,5,8,10,12,17,20,23].map(i=>gearResult256({key:GEAR_CATALOG256[i].key},"장비 예시"));return summonScene129(byId("moment"),list,true,true)}
  const list=Array.from({length:10},(_,j)=>{
   if(gear){const k=[1,0,3,1,4,0,2,5,1,6][j],name=ranks[k]+' · '+weapons[j%7]
    return {title:name,rank:k,art:relic(name),tone:colors[k],note:'장비 예시'}}
@@ -4546,7 +4569,7 @@ function icon32(id){
  return `<svg class="mat32" viewBox="0 0 48 48" aria-hidden="true" fill="${c}" stroke="#371f30" stroke-width="1.3" stroke-linejoin="round"><title>${name}</title>${art}<path d="M9 12l4-4m-1 6 3-3" stroke="#fff" opacity=".65" stroke-linecap="round" stroke-width="2"/></svg>`
 }
 const wallet32=id=>['g','box'].includes(id)?s:['words','wild','friend','rare'].includes(id)?ledger25():progression()
-const stash32=(id,count=wallet32(id)[id]||0)=>`<span class="item32">${icon32(id)}${materials32[id][0]} <b>${count.toLocaleString()}</b></span>`
+const stash32=(id,count=wallet32(id)[id]||0)=>`<span class="item32">${icon32(id)}${materials32[id][0]} <b data-tone260="${id==='energy'?'shield':'reward'}">${count.toLocaleString()}</b></span>`
 function prize32(l){
  const gift={g:50+10*Math.min(50,l),words:10+5*Math.min(10,Math.floor(l/5))}
  const [id,n]=[['tickets',2],['box',1],['ore',2],['energy',5],['box',1],['tickets',1],['ore',3],['wild',1],['friend',1],['shards',1]][l%10]
@@ -4767,9 +4790,12 @@ function enemyTargets35(f,main,scope){
  return possible.slice(0,1)
 }
 const hitArmor35=(f,k)=>k?guardArmor36(f,k):(tower27(f)&&law27(f.floor)===1?3:0)+(f.tactics&&!f.opening?escortPower(f)*(f.army?guardDEF30(f.army.stage):2):0)
-function strike35(f,k,power,pierce=0){
+function strike35(f,k,power,pierce=0,elijahDirect247=false){
  if(power<=0)return {k,damage:0,resisted:0,down:false}
- const flat=Math.min(Math.max(0,power-1),Math.max(0,hitArmor35(f,k)-(k?pierce:0)))
+ const baseArmor=hitArmor35(f,k),drought=elijahDirect247&&f.cinMode234&&f.cinDrought247?.targets.includes(k)
+ // DEF cuts flat armor, not the targetability, boss phase floor, cover, or DOT.
+ const armor=drought?Math.max(0,baseArmor-Math.ceil(baseArmor*.40)):baseArmor
+ const flat=Math.min(Math.max(0,power-1),Math.max(0,armor-(k?pierce:0)))
  const resisted=flat+(k?0:Math.floor((power-flat)*cover30(f)/100))
  const hp=k?f.field.escorts[k-1]:f.enemy
  let damage=Math.min(power-resisted,hp)
@@ -4804,13 +4830,19 @@ function ward35(f,power){
  a.ward=Math.max(a.ward||0,Math.max(4,Math.min(10,Math.ceil(power/2))))
  a.wardTurns=2
 }
-function counterFx35(f,counter,b){
+function counterFx35(f,counter,b,elementPct252=0){
+ const raw246=counter,weak246=f.cinMode234===true&&(f.cinNoah246?.weaken>0||f.cinJonahWeak254>0),seal248=f.cinMode234===true&&f.cinDanielSeal248?.turns>0
  counter=weakenAil46(f,counter)
  const a=f.fx35
- if(!a)return {counter,blocked:0}
+ if(!a){const raw=seal248?Math.min(counter,Math.floor(raw246*.70)):weak246?Math.min(counter,Math.floor(raw246*.75)):counter
+  return {counter:elementPct252?scale252(raw,elementPct252):raw,blocked:0,...(elementPct252?{raw252:raw,base252:raw,scaled252:scale252(raw,elementPct252)}:{})}}
  if(threatened35(f,'stun'))counter=0
  if(threatened35(f,'silence'))counter=Math.min(counter,5+Math.floor((f.army?.stage||0)/2))
  if(threatened35(f,'weaken'))counter=Math.floor(counter*.75)
+ // Do not multiply Noah's ATK reduction with the original weakening; use
+ // whichever effect already produces the lower counter.
+ if(weak246)counter=Math.min(counter,Math.floor(raw246*.75));if(seal248)counter=Math.min(counter,Math.floor(raw246*.70))
+ const raw252=counter;if(elementPct252)counter=scale252(counter,elementPct252)
  const blocked=Math.min(a.ward||0,Math.max(0,counter-b))
  if(a.wardTurns){
   a.ward-=blocked
@@ -4820,12 +4852,12 @@ function counterFx35(f,counter,b){
   for(const n of ['stun','silence','weaken'])if(e[n]&&!--e[n])delete e[n]
   if(!Object.keys(e).length||!(+k?f.field.escorts[k-1]:f.enemy))delete a.en[k]
  }
- return {counter:counter-blocked,blocked}
+ return {counter:counter-blocked,blocked,...(elementPct252?{raw252:Math.max(0,raw252-blocked),base252:raw252,scaled252:counter}:{})}
 }
 function badges35(f,k){
  const e=enemyFx35(f,k),ward=k==='team'&&f.fx35?.ward,ail=ailBadges46(f,k)
  if(!e&&!ward&&!ail)return ''
- return '<span class="effects35">'+(ward?'<span class="effect35" aria-label="보호막 '+ward+' · 남은 '+f.fx35.wardTurns+'턴">⬡ '+ward+' · '+f.fx35.wardTurns+'턴</span>':Object.entries(e||{}).filter(([n,v])=>effects35[n]&&v>0).map(([n,v])=>'<span class="effect35 '+n+'35" title="'+effects35[n][2]+'" aria-label="'+effects35[n][0]+' '+v+'턴">'+effects35[n][1]+' '+effects35[n][0]+' '+v+'T</span>').join(''))+ail+'</span>'
+ return '<span class="effects35">'+(ward?'<span class="effect35" data-tone260="shield" aria-label="보호막 '+ward+' · 남은 '+f.fx35.wardTurns+'턴">⬡ '+ward+' · '+f.fx35.wardTurns+'턴</span>':Object.entries(e||{}).filter(([n,v])=>effects35[n]&&v>0).map(([n,v])=>'<span class="effect35 '+n+'35" data-tone260="'+(n==='ward'?'shield':'negative')+'" title="'+effects35[n][2]+'" aria-label="'+effects35[n][0]+' '+v+'턴">'+effects35[n][1]+' '+effects35[n][0]+' '+v+'T</span>').join(''))+ail+'</span>'
 }
 function telegraph35(f){
  if(!isBoss(f)||!f.enemy)return ''
@@ -4837,7 +4869,8 @@ function forecast35(f){
  if(threatened35(f,'stun'))return 0
  if(threatened35(f,'silence'))power=Math.min(power,5+Math.floor((f.army?.stage||0)/2))
  if(threatened35(f,'weaken'))power=Math.floor(power*.75)
- return power
+ const pct=typeof counterAffinity252==='function'?counterAffinity252(f,intent31(f),frontTarget(f)).elementPct:0
+ return pct?scale252(power,pct):power
 }
 ;
 // canonical: entry36.js
@@ -4865,7 +4898,7 @@ function entryRule36(mode){
  return chip36('free','무료 입장','재화 소모 없음')
 }
 function depthReward36(k){
- return chip36(['words','ore','wild','shards','sling','box'][k],depths26[k][9],cleared26(k)?'오늘 수령 완료':'오늘 첫 승리 보상')
+ return chip36(['words','ore','wild','shards','box','box'][k],depthRewardLabel259(k),cleared26(k)?'오늘 수령 완료':'오늘 첫 승리 보상')
 }
 ;
 // canonical: balance36.js
@@ -5000,13 +5033,13 @@ function stagePower112(i,n){
   hp+=a.max-Number(i===0&&(w<3||s<10))+Array.from({length:a.count},(_,k)=>guardMax36(stub,k+1)).reduce((x,y)=>x+y,0);
  }return hp;}
  const rec=n===10?final:Math.max(5,Math.round(final*(.38+.62*burden(n)/Math.max(1,burden(10)))/5)*5);
- return '<small>권장 전투력 <b>'+powerNumber41(rec)+'</b> · 내 전투력 '+(cur?powerNumber41(cur):'미편성')+' · 참고치</small>';
+ return '<small>권장 전투력 '+tone260('action',powerNumber41(rec))+' · 내 전투력 '+(cur?tone260(cur>=rec?'positive':'negative',powerNumber41(cur)):tone260('negative','미편성',true))+' · 참고치</small>';
 }
 function stageOutcome112(f){
  if(!realStory112(f))return '';
  const i=f.chapter,n=storySlot112(f),best=bestStage112(i,n),earned=f.enemy===0?(f.stageRun112??(n===10?f.runStars37:null)):0;
  const missed=earned==null?[]:conditionLabels112(i,n,f).filter((_,k)=>!(earned&(1<<k)));
- return '<div class="stageResult112"><div><strong>이번 전투</strong> '+(earned==null?'이전 기록 없음':stageBadge112(earned))+' <span>최고 '+countStars37(best)+'/3</span></div><small>'+(earned==null?'기존 저장 기록은 그대로 보존했어.':missed.length?'미달성: '+missed.join(' · '):'세 조건을 모두 달성했어.')+'</small></div>';
+ return '<div class="stageResult112"><div><strong>이번 전투</strong> '+(earned==null?'이전 기록 없음':stageBadge112(earned))+' <span>최고 '+countStars37(best)+'/3</span></div><small>'+(earned==null?'기존 저장 기록은 그대로 보존했어.':missed.length?tone260('negative','미달성: '+missed.join(' · '),true):tone260('positive','세 조건을 모두 달성했어.',true))+'</small></div>';
 }
 ;
 // canonical: outcome39.js
@@ -5025,13 +5058,13 @@ function outcomeParticles39(win){
 }
 function outcomeStats39(f){
  if(victory39(f)){
-  if(prepStage110(f))return '<p class="outcomeLoot39"><b>스테이지 진행</b><span>'+esc(f.prize||'스테이지 완료')+'</span></p>'+stageOutcome112(f);
+  if(prepStage110(f))return '<p class="outcomeLoot39"><b>스테이지 진행</b><span data-tone260="'+(String(f.prize||'').includes('추가 보상 없음')?'neutral':'reward')+'">'+esc(f.prize||'스테이지 완료')+'</span></p>'+stageOutcome112(f);
   const extra=f.mode&&!f.replay37&&!tower27(f)&&!dungeon26(f)?' · +50 XP · +25 G':''
-  return '<p class="outcomeLoot39"><b>획득 보상</b><span>'+esc(f.prize||'전투가 끝났어.')+extra+'</span></p>'+
+  return '<p class="outcomeLoot39"><b>획득 보상</b><span data-tone260="'+(f.replay37?'neutral':'reward')+'">'+esc(f.prize||'전투가 끝났어.')+extra+'</span></p>'+
    (realStory112(f)?stageOutcome112(f):f.mode==='story'&&chapters[f.chapter]?'<div class="outcomeStars39">'+(edenV84(f)&&exhibition56?starIcons37(f.runStars37||0)+' · 이번 체험 · 저장 안 됨':starIcons37(chapterStars37(f.chapter))+(f.runStars37?' · 이번 전투 '+countStars37(f.runStars37)+'/3':''))+'</div>':'')
  }
  const timeout=dungeon26(f)&&f.depth===0&&f.turn>=12
- return '<p class="outcomeLoot39"><b>'+(timeout?'턴 제한 초과':'아군 전원 전투 불능')+'</b><span>적 남은 HP '+f.enemy+' / '+f.max+' · 이번 전투 보상 없음</span></p>'+stageOutcome112(f)
+ return '<p class="outcomeLoot39"><b data-tone260="negative">'+(timeout?'턴 제한 초과':'아군 전원 전투 불능')+'</b><span>적 남은 HP '+f.enemy+' / '+f.max+' · 이번 전투 보상 없음</span></p>'+stageOutcome112(f)
 }
 function outcomeBanner39(f){
  const win=victory39(f),retry=storyRetryButtons113(f)
@@ -5350,7 +5383,7 @@ function comparePower41(mode,stage,compact=false){
 // canonical: companion42.js
 // All companion dialogs share a short summary followed by one task at a time.
 const tabs42=['성장','스킬·각성','전용 무기']
-const material42=(key,label,have,cost)=>`<span class="matNote42">${icon32(key)} ${label} <b>${have}</b>${cost==null?'':' 보유 · '+cost+' 필요'}</span>`
+const material42=(key,label,have,cost)=>`<span class="matNote42">${icon32(key)} ${label} <b data-tone260="reward">${have}</b>${cost==null?'':' 보유 · '+tone260(affordability260(have,cost),cost+' 필요',true)+(have<cost?' '+tone260('negative','부족 '+(cost-have),true):'')}</span>`
 function growth42(i,owned){
  const book=ledger25(),lv=level25(i),cost=price25(i),n=stars26(i),own=copies29(i),wild=book.wild||0,busy=!!journey().fight
  if(!owned)return `<div class="unowned42"><h3>아직 영입하지 않은 동료</h3><p>스킬과 각성 외형은 미리 볼 수 있어.</p><button class="gold" onclick="this.closest('dialog').close();summon25()">동료 뽑기</button></div>`
@@ -5358,10 +5391,10 @@ function growth42(i,owned){
 
  const label=n===6?'6성 완성':busy?'전투 중':possible?(n+1)+'성 '+(own?'합성':'돌파'):'재료 부족'
  return `<div class="upgrade42">
- <div class="upgradeRow42 train25"><div><h3>레벨 업 <span>Lv. ${lv}${lv<50?' → '+(lv+1):''}</span></h3><p>${lv===50?'최고 레벨':'최대 HP +2 · 평타 +1'}</p>${lv<50?material42('words','말씀',book.words,cost):''}</div><button class="gold" onclick="levelUp25(${i})" ${lv>=50||busy||book.words<cost?'disabled':''}>${lv>=50?'최고 레벨':busy?'전투 중':book.words<cost?'말씀 부족':'레벨 업'}</button></div>
- <div class="upgradeRow42"><div><h3>별 올리기 <span>${n}성${n<6?' → '+(n+1)+'성':''}</span></h3><p>${n===6?'최고 등급 · 남는 카드는 공용 조각으로 전환':'평타 +1'+(n===2?' · 피해 차단 +2':n===5?' · 각성 추가 효과 2배':'')}</p>${n===6?'':own?'<span class="matNote42">중복 카드 <b>'+own+'</b>장 보유 · 1장 필요</span>':material42('wild','공용 조각',wild,n)}</div><button class="gold" onclick="merge29(${i},${n},${!own})" ${possible?'':'disabled'}>${label}</button></div>
+ <div class="upgradeRow42 train25"><div><h3>레벨 업 <span>Lv. ${lv}${lv<50?' → '+tone260('positive',lv+1):''}</span></h3><p>${lv===50?'최고 레벨':'최대 HP '+tone260('positive','+2')+' · 평타 '+tone260('positive','+1')}</p>${lv<50?material42('words','말씀',book.words,cost):''}</div><button class="gold" ${book.words<cost&&lv<50&&!busy?'data-tone260="negative"':''} onclick="levelUp25(${i})" ${lv>=50||busy||book.words<cost?'disabled':''}>${lv>=50?'최고 레벨':busy?'전투 중':book.words<cost?'말씀 부족':'레벨 업'}</button></div>
+ <div class="upgradeRow42"><div><h3>별 올리기 <span>${n}성${n<6?' → '+tone260('positive',(n+1)+'성'):''}</span></h3><p>${n===6?'최고 등급 · 남는 카드는 공용 조각으로 전환':'평타 '+tone260('positive','+1')+(n===2?' · 피해 차단 '+tone260('shield','+2'):n===5?' · 각성 추가 효과 '+tone260('positive','2배'):'')}</p>${n===6?'':own?'<span class="matNote42">중복 카드 <b>'+own+'</b>장 보유 · 1장 필요</span>':material42('wild','공용 조각',wild,n)}</div><button class="gold" ${!possible&&n<6&&!busy?'data-tone260="negative"':''} onclick="merge29(${i},${n},${!own})" ${possible?'':'disabled'}>${label}</button></div>
  </div>${plan31().length&&!busy?'<div class="batchLink42">'+batchButton31()+'</div>':''}
- <details class="extra42"><summary>성장 규칙과 숙련도</summary><p>같은 동료 카드가 있으면 카드 1장을 먼저 사용해. 없으면 현재 별 수만큼 공용 조각을 사용해.</p><p>별마다 평타 +1 · 3성 피해 차단 +2 · 6성 황금 후광과 각성 추가 효과 2배</p><p>숙련 ${mastery27(i)} / 10 · 스킬 주 능력 +${mastery27(i)}${mastery27(i)<10?' · 다음 단계까지 보상 전투 '+(5-(ascent27().wins[i]||0)%5)+'승':''}</p></details>`
+ <details class="extra42"><summary>성장 규칙과 숙련도</summary><p>같은 동료 카드가 있으면 카드 1장을 먼저 사용해. 없으면 현재 별 수만큼 공용 조각을 사용해.</p><p>별마다 평타 ${tone260('positive','+1')} · 3성 피해 차단 ${tone260('shield','+2')} · 6성 황금 후광과 각성 추가 효과 ${tone260('positive','2배')}</p><p>숙련 ${mastery27(i)} / 10 · 스킬 주 능력 ${tone260('positive','+'+mastery27(i))}${mastery27(i)<10?' · 다음 단계까지 보상 전투 '+(5-(ascent27().wins[i]||0)%5)+'승':''}</p></details>`
 }
 function skills42(i,owned){
  const [name,skill,story,ref]=allies[i],[,event,verse]=signatures[i]
@@ -5371,18 +5404,20 @@ function skills42(i,owned){
  <details class="extra42"><summary>${name}의 이야기와 던전 특기</summary>${bio32(i)}<p>${story} · ${ref}</p><blockquote>“${linesComp19[i]}”<small>창작 대사</small></blockquote><p>${event} · ${verse}</p><small>외형과 무기는 성경 일화에서 영감을 받은 게임 디자인이야.</small></details>`
 }
 function weapon42(i,owned){
+ if(typeof exclusiveSupported257==="function"&&exclusiveSupported257(s,i))return exclusiveDetail257(i,owned)
  const [w]=signatures[i],rank=signatureRank(i),p=progression(),x=exalt27(i),shards=p.shards||0,busy=!!journey().fight
  return `<div class="relicView weaponArt42">${previewActor136(i,false)}<div><small>동료 전용 무기 · 영입 시 자동 장착</small><h3>${w}${owned?' +'+rank:''}</h3>${owned?'<p>'+statLine(signatureBuff(i))+' 추가</p>':''}</div></div>
  ${!owned?'<p class="weaponHint42">영입 후 강화할 수 있어.</p>':`<div class="upgrade42">
- <div class="upgradeRow42"><div><h3>무기 강화 <span>+${rank}${rank<5?' → +'+(rank+1):''}</span></h3>${rank<5?material42('ore','강화석',p.ore,2):'<p>최대 강화 · 초월 가능</p>'}</div><button class="gold" onclick="forgeSignature(${i})" ${rank>=5||p.ore<2?'disabled':''}>${rank>=5?'최대 강화':p.ore<2?'강화석 부족':'무기 강화'}</button></div>
- <div class="upgradeRow42"><div><h3>초월 <span>${x}/3</span></h3><p>${rank<5?'전용 무기 +5에서 열림':x>=3?'최종 초월 · 고유 효과 +6':'다음 단계 · 고유 효과 +2'}</p>${rank>=5&&x<3?material42('shards','각성석',shards,2):''}</div><button onclick="transcend27(${i})" ${busy||rank<5||x>=3||shards<2?'disabled':''}>${busy?'전투 중':rank<5?'잠김':x>=3?'초월 완료':shards<2?'각성석 부족':'초월하기'}</button></div></div>`}`
+ <div class="upgradeRow42"><div><h3>무기 강화 <span>+${rank}${rank<5?' → '+tone260('positive','+'+(rank+1)):''}</span></h3>${rank<5?material42('ore','강화석',p.ore,2):'<p>최대 강화 · 초월 가능</p>'}</div><button class="gold" ${rank<5&&p.ore<2?'data-tone260="negative"':''} onclick="forgeSignature(${i})" ${rank>=5||p.ore<2?'disabled':''}>${rank>=5?'최대 강화':p.ore<2?'강화석 부족':'무기 강화'}</button></div>
+ <div class="upgradeRow42"><div><h3>초월 <span>${x}/3</span></h3><p>${rank<5?'전용 무기 +5에서 열림':x>=3?'최종 초월 · 고유 효과 '+tone260('positive','+6'):'다음 단계 · 고유 효과 '+tone260('positive','+2')}</p>${rank>=5&&x<3?material42('shards','각성석',shards,2):''}</div><button onclick="transcend27(${i})" ${busy||rank<5||x>=3||shards<2?'disabled':''}>${busy?'전투 중':rank<5?'잠김':x>=3?'초월 완료':shards<2?'각성석 부족':'초월하기'}</button></div></div>`}`
 }
 function profile42(i,tab42=0){
  const a=allies[i],owned=journey().met.includes(i),tier=tier26(i),n=stars26(i)
  const statistics=owned?[['최대 HP',unitMax(i)],['평타',basic25(i)],['속도',speed26(i)]]:[['역할',roleOf(i)],['속도',speed26(i)]]
  if(typeof companionKits230!=='undefined'&&companionKits230[i])return companionProfile230(i,owned,tier,n,statistics,tab42)
- return `<header class="compHead42"><div class="compArt42">${figure(i,false,bondLevel(i)===4,false,true)}</div><div><small class="compTier42" style="--tier42:${tints26[tier]}">${tiers26[tier]} · ${owned?'Lv. '+level25(i):'미영입'}</small><h2 id="momentTitle">${a[0]}</h2><div class="compRole42">${badge32(i)}${owned?`<span role="img" aria-label="${n}성">${'★'.repeat(n)}<span class="empty42">${'☆'.repeat(6-n)}</span></span>`:''}</div></div><button class="close42" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
- <dl class="compStats42" style="--count42:${statistics.length}">${statistics.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+ return `<header class="compHead42"><div class="compArt42">${figure(i,false,bondLevel(i)===4,false,true)}</div><div><small class="compTier42" style="--tier42:${tints26[tier]}">${classArt253(0,tiers26[tier])}${tiers26[tier]} · ${owned?'Lv. '+level25(i):'미영입'}</small><h2 id="momentTitle">${a[0]}</h2><div class="compRole42">${badges251(i)}${owned?`<span role="img" aria-label="${n}성">${'★'.repeat(n)}<span class="empty42">${'☆'.repeat(6-n)}</span></span>`:''}</div></div><button class="close42" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></header>
+ ${classDetail251(i)}
+ <dl class="compStats42" style="--count42:${statistics.length}">${statistics.map(([label,value])=>`<div><dt>${label}</dt><dd data-tone260="${statTone260(label)}">${value}</dd></div>`).join('')}</dl>
  <div class="compNav42" role="tablist" aria-label="동료 상세 보기" onkeydown="moveComp42(event)">${tabs42.map((name,k)=>`<button id="compTab42-${k}" role="tab" aria-controls="compPanel42-${k}" aria-selected="${k===tab42}" tabindex="${k===tab42?0:-1}" onclick="selectComp42(this,${k})">${name}</button>`).join('')}</div>
  ${[growth42,skills42,weapon42].map((section,k)=>`<section class="compPanel42" role="tabpanel" id="compPanel42-${k}" aria-labelledby="compTab42-${k}" ${k===tab42?'':'hidden'}>${section(i,owned)}</section>`).join('')}`
 }
@@ -12233,11 +12268,13 @@ function medal57(f){
 const slots59=['무기','목걸이','장갑','갑옷','허리띠','신발']
 const extra59=['','언약의 목걸이','용기의 장갑','','진리의 띠','평안의 신발']
 function inventory59(g=s){
+ if((typeof gearEnabled256==='function'&&gearEnabled256(g)))return g.gear256.items.map(a=>{const d=gearMeta256(a);return {id:a.id,name:d.name,slot:d.slot,rank:d.rank,lv:a.level,artKey256:d.art,key:d.key}})
  return g.bag.map((a,k)=>({id:k,name:a.n.split(' · ')[1],slot:suitNo(a)<0?0:3,rank:a.k,lv:a.l})).concat((g.extras59||[]).map((slot,k)=>({id:-k-1,name:extra59[slot],slot,rank:2,lv:0})))
 }
-function owner59(id,g=s){return Object.keys(g.load59||{}).find(i=>Object.values(g.load59[i]).includes(id))}
+function owner59(id,g=s){if((typeof gearEnabled256==='function'&&gearEnabled256(g))){const owner=gearOwner256(g,id);return owner===null?undefined:String(owner)}return Object.keys(g.load59||{}).find(i=>Object.values(g.load59[i]).includes(id))}
 function equip59(i,id){
  if(lockedTab||exhibition56||journey().fight||!journey().met.includes(i))return false
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){if(!gearEquipPure256(s,i,id))return false;save();return true}
  const item=inventory59().find(a=>a.id===id)
  if(!item)return false
  const prior=owner59(id)
@@ -12247,11 +12284,14 @@ function equip59(i,id){
  save();return true
 }
 function bonus59(i){
+ if(typeof fixtureGearBonus256!=='undefined'&&fixtureGearBonus256&&fixtureGearBonus256[i])return fixtureGearBonus256[i].slice()
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s)))return gearCompBonus256(s,i)
  const kit=s.load59?.[i]||{}
  const power=k=>{const a=s.bag[kit[k]];return a?1+Math.floor((a.k+a.l)/3):0}
  return [power(0)+Number(kit[2]!=null),power(3)+Number(kit[4]!=null),2*Number(kit[1]!=null)+Number(kit[5]!=null)]
 }
 function check59(g){
+ if(g.gear256!=null){if(!validateGear256(g))throw Error("equipment v256");return}
  if(g.extras59&&(!Array.isArray(g.extras59)||!g.extras59.every(n=>[1,2,4,5].includes(n))))throw Error('equipment')
  const seen=new Set(),items=new Map(inventory59(g).map(a=>[a.id,a.slot]))
  for(const [who,row] of Object.entries(g.load59||{})){
@@ -12265,20 +12305,22 @@ function check59(g){
 function stock59(){
  const day=localKey(new Date()),seed=+day.replaceAll('-','')
  const bag=(n,k)=>()=>s.bag.push({n:ranks[k]+' · '+weapons[n],k,l:0,fresh:true})
+ const active=typeof gearEnabled256==='function'&&gearEnabled256(s),ng=(slot,rank)=>{const d=gearDefinition256(slot+':'+rank);return [GEAR_TIERS256[rank]+' · '+d.name,()=>grantGear256(s,d.key),d.key]},newStock=active?[ng(0,1),ng(3,1),... [1,2,4,5].map(slot=>ng(slot,1)),ng(seed%6,2)]:null
  const list=[
  ['오늘의 선물 · 강화석 1',0,1,()=>progression().ore++],
  ['행동력 5',120,3,()=>progression().energy+=5],
  ['강화석 3',200,3,()=>progression().ore+=3],
  ['동료 소환권',450,2,()=>{const l=ledger25();l.friend=(l.friend||0)+1}],
- ['새벽의 검',300,5,bag(0,2)],['은빛 기사 갑옷',300,5,bag(4,2)],
- ...[1,2,4,5].map(n=>[extra59[n],240,5,()=>(s.extras59??=[]).push(n)]),
- ['신비 상인 · 전설 '+weapons[seed%weapons.length],850,1,bag(seed%weapons.length,4)],
+ [active?newStock[0][0]:'새벽의 검',300,5,active?newStock[0][1]:bag(0,2)],[active?newStock[1][0]:'은빛 기사 갑옷',300,5,active?newStock[1][1]:bag(4,2)],
+ ...[1,2,4,5].map((n,i)=>[active?newStock[i+2][0]:extra59[n],240,5,active?newStock[i+2][1]:()=>(s.extras59??=[]).push(n)]),
+ ['신비 상인 · '+(active?newStock[6][0]:'전설 '+weapons[seed%weapons.length]),850,1,active?newStock[6][1]:bag(seed%weapons.length,4)],
  ['공용 돌파 조각',15,2,()=>{const l=ledger25();l.wild=(l.wild||0)+1},true]]
- return list.map(([name,cost,limit,give,word],k)=>({name,cost:k===1+seed%9?Math.floor(cost*.7):cost,sale:k===1+seed%9,left:limit-(s.market59?.day===day?s.market59.count[k]||0:0),give,word,day}))
+ return list.map(([name,cost,limit,give,word],k)=>({name,cost:k===1+seed%9?Math.floor(cost*.7):cost,sale:k===1+seed%9,left:limit-(s.market59?.day===day?s.market59.count[k]||0:0),give,word,day,...(active&&k>=4&&k<=10?{gearKey256:newStock[k-4][2]}:{})}))
 }
 function buy59(k,day){
  const a=stock59()[k]
  if(!a||a.day!==day||lockedTab||exhibition56||a.left<1)return false
+ if(typeof gearEnabled256==='function'&&gearEnabled256(s)&&k>=4&&k<=10&&!gearCanGrant256(s))return false
  const wallet=a.word?ledger25():s,key=a.word?'words':'g'
  if(wallet[key]<a.cost)return false
  if(s.market59?.day!==day)s.market59={day,count:{}}
@@ -13006,7 +13048,7 @@ function staff71(actor,kind,hit,pace){
 // The renderer is given a settled list. It never rolls, charges, or grants rewards.
 const tour74=exhibition56?.[0]==='74'
 let gear74=0,light74
-const examples74=[1,2,4,13,0]
+const examples74=[1,2,24,18,4,13,0]
 function book74(){
  return `<div class="stand74" aria-hidden="true"><div class="tome74">
  <div class="leather74"></div>${Array.from({length:9},(_,i)=>'<i class="page74" style="--n:'+i+'"></i>').join('')}
@@ -13039,7 +13081,7 @@ function hall25(){
  <div class="sheet74" hidden></div></div>`
 }
 function choices74(){
- return gear74?'<button onclick="previewDraw28(true)">장비 10연속</button>':examples74.map(i=>`<button onclick="example74(${i})">${tiers26[tier26(i)]} · ${allies[i][0]}</button>`).join('')+'<button onclick="previewDraw28()">동료 10연속</button>'
+ return gear74?'<button onclick="previewDraw28(true)">장비 10연속</button>':examples74.map(i=>`<button onclick="example74(${i})">${tiers26[tier26(i)]} · ${allies[i][0]}</button>`).join('')+'<button onclick="previewSR261()">SR만 10연속</button><button onclick="previewDraw28()">혼합 10연속</button>'
 }
 function panel74(n){
  const el=byId('hall25').querySelector('.sheet74')
@@ -13219,6 +13261,7 @@ function growth77(i){
 function upgrades77(ids=journey().met){
  const upgrades=new Set()
  if(!ids.length||journey().fight||lockedTab||exhibition56)return upgrades
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){const a=s.gear256;const min=GEAR_SLOTS256.map((_,slot)=>Math.min(...ids.map(i=>gearLevelPower256(gearItem256(s,a.owners.companions[i]?.[slot])))));for(const item of a.items){const d=gearMeta256(item);if(gearOwner256(s,item.id)===null&&gearLevelPower256(item)>min[d.slot])upgrades.add(item.id)}return upgrades}
  const worn=new Set(Object.values(s.load59||{}).flatMap(row=>Object.values(row)))
  const min=slots59.map((_,slot)=>Math.min(...ids.map(i=>{
   const id=s.load59?.[i]?.[slot]
@@ -13976,10 +14019,13 @@ function edenCut84(f,m,strikes,skill,reply,tags){
  return Math.max(0,reply-(edenExtra84[p]||0)-(p==='rain'?edenRainBonus111(f):0));
 }
 function edenGaze84(f,i=null){const a=f?.edenGaze84;return edenV84(f)&&f.front44?.wave===3&&Array.isArray(a)&&a[1]>=f.turn&&(i==null||a[0]===i)?a:null;}
+// Shared pure target candidate: the 3D camera can follow the exact same
+// canonical temptation redirect before a swing, without consuming the mark.
+function edenRedirectTarget238(f,mark){return [1,2,3,4,5,6,0].find(k=>k!==mark&&canAim32(f,k))}
 function edenRedirect84(f,i,mark,damage,tags){
  if(damage<=0||!edenGaze84(f,i))return {mark,damage};
  delete f.edenGaze84;
- const other=[1,2,3,4,5,6,0].find(k=>k!==mark&&canAim32(f,k));
+ const other=edenRedirectTarget238(f,mark);
  if(other!=null){tags.push('유혹 · '+edenFoe82(f,other)+'로 조준 변경');return {mark:other,damage}}
  tags.push('유혹 · 공격 피해 −25%');return {mark,damage:Math.max(1,Math.floor(damage*.75))};
 }
@@ -14149,15 +14195,15 @@ function edenDesc96(rows){
  return rows.map(x=>x.name+(x.turns==null?'':' '+x.turns+'턴 남음')).join(', ');
 }
 function edenMarksHtml96(rows){
- return rows.length?`<div class="edenMarks86" aria-label="${edenDesc96(rows)}" role="img">${rows.slice(0,2).map(x=>`<i class="${x.icon==='venom'?'edenStatus98 edenVenom96':x.turns!=null?'edenStatus98':'edenMark98'}" style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small>${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:'';
+ return rows.length?`<div class="edenMarks86" aria-label="${edenDesc96(rows)}" role="img">${rows.slice(0,2).map(x=>`<i class="${x.icon==='venom'?'edenStatus98 edenVenom96':x.turns!=null?'edenStatus98':'edenMark98'}" style="--edenInk86:${x.tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${edenIcon86[x.icon]}"/></svg>${x.turns==null?'':`<small data-tone260="${x.icon==='shield'?'shield':x.icon==='lock'?'neutral':'negative'}">${x.turns}</small>`}</i>`).join('')}${rows.length>2?`<i class="edenMore86">+${rows.length-2}</i>`:''}</div>`:'';
 }
 function edenHeadHud86(f,k,id,{name,hp,max,lv,locked=false,end=false}){
- const rows=!end&&hp?edenMarks86(f,k,id,locked):[],base=name+' · '+lv,desc=edenDesc96(rows);
- return `<div class="edenUnitHud86" data-health85="${k}${id}" data-title96="${base}" data-down85="${!hp}" title="${base}${desc?' · '+desc:''}">${edenMarksHtml96(rows)}<progress class="edenHpSemantic87" aria-label="${name} 체력" max="${max}" value="${hp}"></progress><span class="edenHpTrack87" aria-hidden="true" style="--hp87:${Math.round(100*hp/max)}%"><i></i><strong class="edenHpValue86">${hp}/${max}</strong></span>${/^Lv[.] /.test(lv)?'<small class="edenLevel89">'+lv+'</small>':'<span class="edenLevelSpace89" aria-hidden="true"></span>'}</div>`;
+ const rows=!end&&hp?edenMarks86(f,k,id,locked):[],element=typeof element252==='function'?(k==='e'?foeElement252(f,id):element252(id)):null,base=name+' · '+lv+(element?' · '+element:''),desc=edenDesc96(rows);
+ return `<div class="edenUnitHud86" data-health85="${k}${id}" data-title96="${base}" data-down85="${!hp}" title="${base}${desc?' · '+desc:''}">${edenMarksHtml96(rows)}<progress class="edenHpSemantic87" aria-label="${name} 체력" max="${max}" value="${hp}"></progress><span class="edenHpTrack87" aria-hidden="true" style="--hp87:${Math.round(100*hp/max)}%"><i></i><strong class="edenHpValue86" data-tone260="${k==='a'?(hp<=max/4?'negative':'positive'):'neutral'}">${hp}/${max}</strong></span>${/^Lv[.] /.test(lv)?'<small class="edenLevel89">'+lv+(element?' '+(typeof elementArt253==='function'?elementArt253(element):element):'')+'</small>':'<span class="edenLevelSpace89" aria-hidden="true"></span>'}</div>`;
 }
 function edenShowHp85(card,value){
  const p=card?.querySelector('progress'),label=card?.querySelector('strong');if(!p||!label)return;
- const n=Math.max(0,Math.min(p.max,value));p.value=n;label.textContent=n+'/'+p.max;card.querySelector('.edenHpTrack87')?.style.setProperty('--hp87',Math.round(100*n/p.max)+'%');card.dataset.down85=String(!n);
+ const n=Math.max(0,Math.min(p.max,value));p.value=n;label.textContent=n+'/'+p.max;card.querySelector('.edenHpTrack87')?.style.setProperty('--hp87',Math.round(100*n/p.max)+'%');card.dataset.down85=String(!n);if(card.dataset.health85?.startsWith('a'))label.dataset.tone260=n<=p.max/4?'negative':'positive';
 }
 function edenTimeline85(board,v,f){
  const at=key=>board.querySelector(`[data-health85="${key}"]`),todo=new Map(),heals=new Map();
@@ -14180,7 +14226,7 @@ function edenLanded85(stage,target,f,m,hit,pace,venom=0,blocked=false){
  const text=(n,poison,dy)=>{
   if(!n&&!blocked)return;
   const stamp=document.createElement('span');stamp.className='edenContact85'+(poison?' venomTick96':blocked?' plantGuard127':'');
-  stamp.setAttribute('aria-hidden','true');stamp.textContent=blocked?'막음':(poison?'독 ':'')+'−'+n+' HP';stage.append(stamp);
+  stamp.setAttribute('aria-hidden','true');stamp.textContent=blocked?'막음':(poison?'독 ':'')+'−'+n+' HP';stamp.dataset.tone260=blocked?'shield':'negative';stage.append(stamp);
   stamp.style.left=Math.max(36,Math.min(a.width-36,b.left+b.width/2-a.left))+'px';stamp.style.top=Math.max(12,b.top+b.height*.38-a.top+dy)+'px';
   stamp.animate?.([{transform:'translate(-50%,0) scale(.93)',opacity:.95},{transform:'translate(-50%,-9px) scale(1.05)',opacity:1,offset:.28},{transform:'translate(-50%,-14px)',opacity:0}],{duration:660/pace,fill:'both'});setTimeout(()=>stamp.remove(),665/pace);
  };
@@ -14209,7 +14255,7 @@ function edenPlan93(f,open,beat){
  if(f.edenGauge93===edenGaugeMax93)return 'fruit';
  return beat%3===2?'coil':'bite';
 }
-function edenResolve93(f,m,target,hit,counter,guard,blocked,tags){
+function edenResolve93(f,m,target,hit,counter,guard,blocked,tags,splashCounter=counter){
  if(!edenKit93(f))return null;
  const rows=new Map(),wounds=f.edenVenom96??={...f.edenBleed93};
  delete f.edenBleed93;
@@ -14224,9 +14270,15 @@ function edenResolve93(f,m,target,hit,counter,guard,blocked,tags){
    if(left<=1||!f.field.hp[id])delete wounds[id];else wounds[id]=left-1;
   }
   const p=m.edenPattern84;
-  if(p==='coil'&&!m.edenCut&&counter>0){
-   const splash=Math.max(0,Math.min(6,Math.floor(counter*.33)-Math.floor((guard+blocked)*.42)));
-   const splashed=journey().party.filter(i=>i!==target&&extra(i,Math.max(0,splash-bonus59(i)[1])));
+  if(p==='coil'&&!m.edenCut&&splashCounter>0){
+   const splash=Math.max(0,Math.min(6,Math.floor(splashCounter*.33)-Math.floor((guard+blocked)*.42)));
+   const splashed=journey().party.filter(i=>{
+    if(i===target)return false
+    const pct=typeof relation252==='function'?relation252(foeElement252(f,0),element252(i)):0,power=pct?scale252(splash,pct):splash
+    const loss=extra(i,cinShield231(f,i,Math.max(0,power-bonus59(i)[1])))
+    if(typeof relation252==='function')(m.edenAffinity252??=[]).push({id:i,raw:splash,power,elementPct:pct,loss})
+    return loss
+   });
    m.edenImpactIds94.push(...splashed);const n=splashed.length;
    if(n)tags.push('흙먼지 · 추가 '+n+'명');
   }
@@ -14247,7 +14299,7 @@ function edenResolve93(f,m,target,hit,counter,guard,blocked,tags){
 function edenGuide93(f,p,label){
  const d=edenSkills93[p]||edenSkills93.bite,n=f.edenGauge93,max=edenGaugeMax93;
  const counter=p==='fruit'?' 금빛 표적 '+label+'에 공격 스킬을 맞히면 끊을 수 있어.':'';
- return '<div class="edenKit93"><div class="edenGauge93"><b>뱀 궁극기</b><span class="edenPips93" aria-hidden="true">'+Array.from({length:max},(_,i)=>'<i'+(i<n?' class="filled93"':'')+'></i>').join('')+'</span><span aria-label="뱀 궁극기 게이지 '+n+' / '+max+'">'+n+' / '+max+(n===max?' · 준비':'')+'</span></div><b>'+d.name+'</b><span>'+d.info+counter+'</span><details><summary>스킬 3종 · 성경 근거</summary>'+Object.values(edenSkills93).map(x=>'<p><b>'+x.name+' · '+x.verse+'</b> '+x.info+'</p>').join('')+'<small>전투 효과는 창세기 본문을 바탕으로 한 게임 각색이야.</small></details></div>';
+ return '<div class="edenKit93"><div class="edenGauge93"><b>뱀 궁극기</b><span class="edenPips93" aria-hidden="true">'+Array.from({length:max},(_,i)=>'<i'+(i<n?' class="filled93"':'')+'></i>').join('')+'</span><span data-tone260="'+(n===max?'negative':'shield')+'" aria-label="뱀 궁극기 게이지 '+n+' / '+max+'">'+n+' / '+max+(n===max?' · 준비':'')+'</span></div><b>'+d.name+'</b><span>'+d.info+counter+'</span><details><summary>스킬 3종 · 성경 근거</summary>'+Object.values(edenSkills93).map(x=>'<p><b>'+x.name+' · '+x.verse+'</b> '+x.info+'</p>').join('')+'<small>전투 효과는 창세기 본문을 바탕으로 한 게임 각색이야.</small></details></div>';
 }
 function edenSkillTargets93(stage,m,target){
  return m.edenPattern84==='coil'?(m.edenImpactIds94||[]).map(id=>stage.querySelector('[data-unit="'+id+'"]')).filter(Boolean):[target];
@@ -15444,11 +15496,12 @@ function edenStageInfo107(n,p,f){
   const schema=f.edenWaves107||2;
   return name+' '+edenWave107(n,i+1,schema).slots.length+'명';
  });
- const action=status.resume?(inProgress?'전투 이어하기':'결과 보기'):status.enter?(status.cleared?'다시 도전':'전투 시작'):f?'다른 전투 진행 중':'아직 잠김';
+ const official=!f&&status.enter&&typeof supportedStory234==='function'&&supportedStory234();
+ const action=status.resume?(inProgress?'전투 이어하기':'결과 보기'):status.enter?(official?(status.cleared?'3D 다시 도전':'3D 전투 시작'):(status.cleared?'다시 도전':'전투 시작')):f?'다른 전투 진행 중':'아직 잠김';
  const message=!status.accessible&&!status.resume?'1-'+(n-1)+'을 먼저 완료하면 길이 열려.':status.resume?'저장되어 있는 전투로 돌아가.':edenPlaces107[n-1];
  return '<div class="edenBrief107"><p><span>1-'+n+'</span><span>'+(old?'기존 편성':'Lv. '+edenLevelAt108(n))+'</span><span>'+status.label+'</span>'+(n===10?'<span>보스</span>':'')+'</p><h3>'+route.name+'</h3><p>'+message+'</p></div>'+
   '<div class="edenApproach107"><span>3웨이브'+(old?'':' · 전열 3 / 후열 3')+'</span><ol aria-label="출현 순서">'+groups.map((name,i)=>'<li><b>'+String(i+1)+'</b>'+name+'</li>').join('')+'</ol></div>'+
-  '<div class="edenEnter107"><span>입장 무료'+(n===1?' · <a href="/eden184.html" target="_blank" rel="noopener" style="color:#b7f6f2">3D 체험</a>':'')+'</span><button id="edenGo107" type="button" onclick="enterEdenStage106('+n+')"'+(status.enter?'':' disabled')+'>'+action+'</button></div>'+stagePrep112(0,n,p,f)+(typeof edenStoryReplayLink130==='function'?edenStoryReplayLink130(n,p,f):'');
+  '<div class="edenEnter107"><span>입장 무료'+(!f&&status.enter&&!official&&typeof supportedStory234==='function'?' · 현재 편성은 2D 전투':'')+'</span><button id="edenGo107" type="button" onclick="enterEdenStage106('+n+')"'+(status.enter?'':' disabled')+'>'+action+'</button>'+ (official?'<button type="button" onclick="enterEdenStage106('+n+',true)">2D</button>':'')+'</div>'+stagePrep112(0,n,p,f)+(typeof edenStoryReplayLink130==='function'?edenStoryReplayLink130(n,p,f):'');
 }
 function selectEdenNode107(n,focus=true){
  const map=document.getElementById('edenStages106');
@@ -15501,12 +15554,13 @@ function openEdenStages106(){
   '<section id="edenStagePanel107" aria-label="선택한 스테이지 정보" aria-live="polite"></section>';
  box.showModal();selectEdenNode107(current,false);
 }
-function enterEdenStage106(n){
+function enterEdenStage106(n,force2D234=false){
  if(lockedTab||crossing21||!edenStageAllowed106(n)&&!(edenStory106(journey().fight)&&edenStageNumber106(journey().fight)===n))return;
  const f=journey().fight;
  if(f&&(!edenStory106(f)||edenStageNumber106(f)!==n))return;
  document.getElementById('edenStages106')?.close();
  if(f){openPage(8);return;}
+ if(!force2D234&&typeof startOfficialStory234==='function'&&startOfficialStory234(n))return;
  mission('story',0,true,n);
 }
 function edenStageTrack106(f){
@@ -15930,18 +15984,18 @@ function summonPortrait129(art){
 function summonCard129(r,n,lead,gear,stagger){
  const {badge,name}=summonLabel129(r.title);
  return '<li class="summonCard129'+(lead?' summonLead129':'')+'" style="--cardtone129:'+summonTone129(r.tone)+';--order129:'+n+';--spread129:'+stagger+'ms">'+
- '<div class="summonCardArt129" aria-hidden="true">'+summonPortrait129(r.art)+'</div><div class="summonCardCopy129"><span class="summonRank129">'+esc(badge)+'</span>'+
- '<b>'+esc(name)+'</b><small>'+esc(r.note)+'</small></div></li>';
+ '<div class="summonCardArt129" aria-hidden="true">'+summonPortrait129(r.art)+'</div><div class="summonCardCopy129"><span class="summonRank129">'+(r.gearV256&&typeof classArt253==='function'?classArt253(0,badge):'')+esc(badge)+'</span>'+
+ '<b>'+esc(name)+'</b><small>'+summonNote260(r.note)+'</small></div></li>';
 }
 function summonSummary129(list,best,gear,demo,many,time){
  const {badge,name}=summonLabel129(best.title),sum=summonRecap129(list,gear);
  if(!many)return '<section class="summonSingle129" aria-label="소환 결과"><div class="summonDisplay129" aria-hidden="true">'+summonPortrait129(best.art)+'</div>'+
- '<div class="summonPrize129"><span class="summonRank129">'+esc(badge)+'</span><h3>'+esc(name)+'</h3><p>'+esc(best.note)+'</p></div></section>';
- const ledger=demo?null:gear?'무기고에 장비 '+list.length+'개 추가':[
+ '<div class="summonPrize129"><span class="summonRank129">'+(best.gearV256&&typeof classArt253==='function'?classArt253(0,badge):'')+esc(badge)+'</span><h3>'+esc(name)+'</h3><p>'+summonNote260(best.note)+'</p></div></section>';
+ const ledger=demo?null:best.exclusiveV257?exclusiveRecap257(list):gear?'무기고에 장비 '+list.length+'개 추가':[
   sum.fresh&&'새 동료 '+sum.fresh+'명',sum.dup&&'중복 '+sum.dup+'장',
   sum.words&&'말씀 +'+sum.words,sum.card&&'중복 카드 +'+sum.card,sum.wild&&'공용 조각 +'+sum.wild
  ].filter(Boolean).join(' · ');
- const grading=gear?ranks:tiers26,lead=list.indexOf(best);
+ const grading=best.exclusiveV257?['강화 재료','','각성 재료','전용 무기']:gear?(best.gearV256?GEAR_TIERS256:ranks):tiers26,lead=list.indexOf(best);
  return '<section class="summonBatch129" aria-label="소환 결과"><div class="summonLedger129"><div><h3>'+list.length+'회 소환 결과</h3>'+
  (ledger?'<p>'+esc(ledger)+'</p>':'')+'</div><div class="summonCounts129" aria-label="등급별 수량">'+
  sum.ranks.map(([k,n])=>'<span>'+esc(grading[k])+' <b>'+n+'</b></span>').join('')+'</div></div>'+
@@ -15951,10 +16005,10 @@ function summonScene129(el,list,gear,demo=false,settled=false){
  if(!el||!Array.isArray(list)||!list.length)return;
  const previous=summonScenes129.get(el);previous?.stop();
  const best=list.reduce((a,b)=>b.rank>a.rank?b:a),many=list.length>1,
-  grade=summonGrade129(best.rank,gear),time=summonTime129(grade,many),
+  grade=summonGrade129(best.rank,gear&&!best.gearV256&&!best.exclusiveV257),time=summonTime129(grade,many),
   reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, immediate=reduced||settled||document.hidden,
   titleId=el.id==='loot'?'summonLootTitle129':'momentTitle',
-  section=gear?'장비 소환':'동료 소환', focusFrom=previous?previous.focusFrom:document.activeElement;
+  section=best.exclusiveV257?'전용 무기 소환':gear?'장비 소환':'동료 소환', focusFrom=previous?previous.focusFrom:document.activeElement;
  const cleanupLabel=previous?previous.cleanupLabel:el.getAttribute('aria-labelledby');
  el.setAttribute('aria-labelledby',titleId);
  el.className='summonCine129';
@@ -15976,14 +16030,14 @@ function summonScene129(el,list,gear,demo=false,settled=false){
  el.scrollTop=0;
  const main=el.querySelector('.summonContent129'),theatre=el.querySelector('.summonTheatre129'),result=el.querySelector('.summonResult129'),
   more=el.querySelector('.summonMore129'),button=el.querySelector('.summonPrimary129'),status=el.querySelector('.summonAnnouncement129');
- const hooks=new AbortController(),options={signal:hooks.signal};
+ const hooks=new AbortController(),filmHooks=new AbortController(),options={signal:hooks.signal};
  let timer=0,ready=false,skipPoint=null,formerSkip=null,pressedOnSkip=null;
- const lifetime={focusFrom,cleanupLabel,stop(){clearTimeout(timer);hooks.abort();if(summonScenes129.get(el)===lifetime)summonScenes129.delete(el)}};
+ const lifetime={focusFrom,cleanupLabel,stop(){clearTimeout(timer);filmHooks.abort();hooks.abort();if(summonScenes129.get(el)===lifetime)summonScenes129.delete(el)}};
  summonScenes129.set(el,lifetime);
  const owns=()=>el.open&&summonScenes129.get(el)===lifetime&&el.querySelector('.summonPrimary129')===button;
  function finish(skip){
   if(!owns()||ready)return;
-  clearTimeout(timer);
+  clearTimeout(timer);filmHooks.abort();
   // The final painted film frame may still be under a finger when the
   // automatic reveal moves the footer. Protect that exact old hit area.
   if(!skip){
@@ -15991,7 +16045,7 @@ function summonScene129(el,list,gear,demo=false,settled=false){
    if(width>0&&height>0)formerSkip={left,top,right,bottom,until:performance.now()+summonRevealGrace129};
   }
   ready=true;
-  el.dataset.summonState129='results';el.classList.toggle('summonDirect129',skip);
+  el.dataset.summonState129='results';el.classList.remove('summonFilm261');el.classList.toggle('summonDirect129',skip);
   theatre.hidden=true;theatre.replaceChildren();
   result.inert=false;result.removeAttribute('aria-hidden');if(many)main.tabIndex=0;more.hidden=false;button.textContent='확인';
   status.textContent=many?section+' 결과 '+list.length+'개':summonLabel129(best.title).name+' · '+best.note;
@@ -16000,7 +16054,7 @@ function summonScene129(el,list,gear,demo=false,settled=false){
   if(el.open)return; // a previously queued close must not destroy a later showModal
   lifetime.stop();
   if(el.querySelector('.summonPrimary129')!==button)return;
-  el.replaceChildren();el.classList.remove('summonCine129','summonDirect129');
+  el.replaceChildren();el.classList.remove('summonCine129','summonDirect129','summonFilm261');
   delete el.dataset.summonState129;delete el.dataset.summonType129;delete el.dataset.summonGrade129;
   el.style.removeProperty('--summontone129');el.style.removeProperty('--summonbeat129');
   if(cleanupLabel)el.setAttribute('aria-labelledby',cleanupLabel);else el.removeAttribute('aria-labelledby');
@@ -16050,11 +16104,20 @@ function summonScene129(el,list,gear,demo=false,settled=false){
  if(!el.open)el.showModal();
  main.scrollTop=0;button.focus({preventScroll:true});
  if(immediate){finish(true);return}
- timer=setTimeout(()=>{if(!owns())return;finish(false);if(s.fx)noteHz(587,.24,.028)},time.end);
+ // Full-screen, true WebGL environment for the selected A/B scene. All
+ // presentation is downstream of already settled results. Skip, reduced
+ // motion, WebGL failure and navigation always reveal the same list.
+ el.classList.add('summonFilm261');
+ theatre.replaceChildren();
+ theatre.innerHTML='<div class="summonLoad261"><span>THE CALLING</span><b>소환 준비 중</b><small>언약의 빛이 깨어납니다</small></div>';
+ const reveal=()=>{if(owns()&&!ready){finish(false);if(s.fx)noteHz(587,.24,.028)}};
+ timer=setTimeout(reveal,85000);
+ if(typeof mountSummonFilm261==='function')mountSummonFilm261(theatre,list,{gear,signal:filmHooks.signal,done:reveal,failed:reveal});else reveal();
 }
 ;
 // canonical: edenStory130.js
-// Story presentation only. Never start or settle a fight in a story callback.
+// Story presentation only. Never create or settle a fight in a story callback;
+// optional official dismissal mounts the already-created native presentation.
 const edenPages130=Object.freeze({
  1:{title:'동산의 첫걸음',ref:'2:8–9',bible:'하나님은 에덴에 동산을 마련하시고, 지으신 사람을 그곳에 두셨다.',game:'동료들이 잎 사이로 난 오솔길에 첫발을 뗀다.'},
  5:{title:'열매 앞에서',ref:'3:1–6',bible:'뱀의 말을 들은 여자가 열매를 따 먹었고, 함께 있던 남편도 먹었다.',game:'동료들 앞에서 가시덩굴이 길을 가로막는다.'},
@@ -16074,18 +16137,19 @@ function replayEdenStory130(n){
  if(!map?.open||Number(map.dataset.selected)!==n||lockedTab||crossing21||journey().fight||exhibition56||!edenPages130[n]||!edenStoryKnown130(n,progression()))return;
  showEdenStory130(n,'replay');
 }
-function edenStoryEntry130(f){
- const n=f?.edenStage106;
- if(!edenStory106(f)||f.practice||exhibition56||!battleCurrent105(f)||!(n===1||n===5)||f.turn!==0||f.enemy<=0||f.hp<=0||edenStoryKnown130(n,progression()))return false;
- if(!showEdenStory130(n,'enter'))return false;
+function edenStoryScope238(f,official=false){return official?!!f?.cinOfficial234&&journey().fight===f&&!lockedTab:battleCurrent105(f)}
+function edenStoryEntry130(f,onDismiss=null){
+ const n=f?.edenStage106,official=typeof onDismiss==='function';
+ if(!edenStory106(f)||f.practice||exhibition56||!edenStoryScope238(f,official)||!(n===1||n===5)||f.turn!==0||f.enemy<=0||f.hp<=0||edenStoryKnown130(n,progression()))return false;
+ if(!showEdenStory130(n,'enter',onDismiss))return false;
  const p=progression();p.edenStorySeen130=(p.edenStorySeen130||0)|(n===1?1:2);save();
  return true;
 }
-function edenStoryEnding130(f){
- if(!battleCurrent105(f)||!edenStory106(f)||f.edenStage106!==10||f.front44?.wave!==3||!f.prize||f.hp<=0||f.enemy!==0||f.practice||f.replay37||exhibition56||edenEndingShown130.has(f))return;
+function edenStoryEnding130(f,official=false){
+ if(!edenStoryScope238(f,official)||!edenStory106(f)||f.edenStage106!==10||f.front44?.wave!==3||!f.prize||f.hp<=0||f.enemy!==0||f.practice||f.replay37||exhibition56||edenEndingShown130.has(f))return;
  if(showEdenStory130(10,'ending'))edenEndingShown130.add(f);
 }
-function showEdenStory130(n,mode){
+function showEdenStory130(n,mode,onDismiss=null){
  const scene=edenPages130[n];if(!scene||document.getElementById('edenStory130')||!document.createElement)return false;
  const dialog=document.createElement('dialog');if(!dialog?.showModal||!document.body?.appendChild)return false;
  const replay=mode==='replay',label=replay?'지도 돌아가기':mode==='enter'?'전투 시작':'전투 결과 보기';
@@ -16095,10 +16159,14 @@ function showEdenStory130(n,mode){
  dialog.innerHTML='<article><div class="edenVignette130" aria-hidden="true">'+art+'</div><header><span>에덴동산 · 1-'+n+(n===10?' · 에필로그':'')+'</span><h2 id="edenStoryTitle130">'+scene.title+'</h2></header><div class="edenPassage130"><h3>본문 요약 · 창세기 '+scene.ref+'</h3><p id="edenStoryBible130">'+scene.bible+'</p></div><div class="edenFable130"><h3>게임 각색</h3><p id="edenStoryGame130">'+scene.game+'</p></div><footer>'+(replay?'':'<button type="button" class="edenSkip130">건너뛰기</button>')+'<button type="button" class="edenContinue130" autofocus>'+label+'</button></footer></article>';
  // All continuation state already belongs to the arena, result, or map underneath.
  // Only dismiss this exact layer; never schedule a delayed navigation or award.
- const dismiss=()=>{if(dialog.open)dialog.close();dialog.remove();};
+ // For the official 3D entry only, dismissal opens the already-created
+ // transient fight. Closing a replay/ending remains presentation-only.
+ let dismissed=false;
+ const complete=()=>{if(dismissed)return;dismissed=true;dialog.remove();onDismiss?.()};
+ const dismiss=()=>{if(dialog.open)dialog.close();complete()};
  dialog.querySelectorAll('button').forEach(b=>b.addEventListener('click',dismiss));
  dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
- dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.addEventListener('close',complete,{once:true});
  document.body.appendChild(dialog);
  try{dialog.showModal();return true;}catch{dialog.remove();return false;}
 }
@@ -16410,6 +16478,810 @@ const serpent163=(()=>{
  return {mesh,mount,software,vs,fs}
 })()
 ;
+// canonical: edenCinematic234.js
+// Canonical combat hooks shared by actual 3D Story and isolated regression worker.
+function cinematicFor234(f){return f?.cinMode234===true}
+const cinSlot234=id=>formation().indexOf(id)
+let cinRequestedAlly234=null
+// Shared original pilot skill kit. All actual damage still passes native armor, stage
+// gates, boss phase floor and turn settlement. Native two-basic charge,
+// equipment/training and awakening remain; pilot fixed stats/cooldowns do not.
+const kit231=Object.freeze({
+ 24:[['깊음의 물결','jonahWater','single',12],['깊음 속 부르짖음','jonahPrayer','allies',0,10],['큰 물고기 · 깊음의 파도','jonahFish','enemies',17]],
+  0:[['왕의 인장','solomonSeal','single',14],['지혜의 간구','solomonWisdom','allies',0],['지혜의 판결','solomonJudgment','single',12],['상아의 왕좌','solomonThrone','allies',0],['성전의 영광','solomonTemple','enemies',23,13]],
+ // Full Noah kit: protection, a single-target basic and one canonical AoE.
+  11:[['물결의 일격','noahWater','single',14],['창조의 분노','noahFlood','enemies',0],['구원의 방주','noahArk','allies',0],['방주의 대행진','noahProcession','enemies',22]],
+  14:[['지혜의 빛','danielLight','single',14],['열린 창의 기도','danielPrayer','none',0,18],['사자의 입을 막다','danielSeal','single',12],['천사의 보호','danielAngel','allies',0]],
+  18:[['지팡이의 불씨','elijahEmber','single',14],['갈멜산을 덮는 불','elijahCarmel','enemies',20],['닫힌 하늘','elijahDrought','enemies',0],['불수레의 승천','elijahChariot','enemies',27]],
+  26:[['턱뼈 평타','samsonJaw','single',14],['마지막 힘','samsonPillars','row',20],['가사 성문','samsonGate','single',30]],
+  4:[['지휘관의 검격','joshuaBlade','single',14],['여리고 성벽 붕괴','joshuaJericho','enemies',16],['태양이 멈춘 날','joshuaSun','none',0]],
+  13:[['돌풍','mosesWind','single',14],['홍해','redSea','enemies',20],['우박','mosesHail','row',30],['뱀','staffSnake','single',18]],
+  5:[['물맷돌','davidSling','single',14],['엘라의 한 발','davidEla','single',24],['골리앗의 검','davidSword','single',30]],
+  28:[['대언의 격려','aaronHeal','none',0,8],['산꼭대기의 버팀목','aaronWard','none',0],['싹 난 지팡이의 결계','aaronBudding','allies',0,16]]
+})
+const living231=f=>formation().filter(i=>i!==null&&f.field.hp[i]>0)
+const patient231=f=>living231(f).reduce((a,i)=>a===null||f.field.hp[i]/unitMax(i)<f.field.hp[a]/unitMax(a)?i:a,null)
+function cinAction231(f,i,skill,pair,variant){
+  if(!cinematicFor234(f)||pair!==-1)return null
+  const v=kit231[i]?.[skill?(variant??0)+1:0]
+  if(!v)return null
+  let [name,logical,scope,damage,heal=0]=v
+  if(logical==='aaronHeal'&&living231(f).length===1){name='지팡이 평타';logical='aaronStaff';scope='single';damage=8;heal=0}
+  const ally=logical==='aaronWard'?(cinRequestedAlly234??patient231(f)):['aaronHeal','danielPrayer'].includes(logical)?patient231(f):null
+  return {name,logical,scope,damage,heal,ally,bonus:f.cinBonus231===i}
+}
+function cinStats231(i,c){
+  const scaled=n=>n?Math.max(1,Math.round(n*basic25(i)/14)):0
+  return [scaled(c.damage),scaled(c.heal),0]
+}
+function cinTargets231(f,mark,c){
+  if(c.scope==='none'||c.scope==='allies')return []
+  if(c.scope==='single')return canAim32(f,mark)?[mark]:[]
+  // All-enemy power may reach protected rear plants. The serpent keeps its
+  // canonical final-wave escort gate; no player can manually aim through it.
+  return [...new Set([mark,...f.field.escorts.map((_,k)=>k+1),0])].filter(k=>
+    (k?f.field.escorts[k-1]>0:canAim32(f,0))&&(c.scope==='enemies'||front32(k,f)===front32(mark,f)))
+}
+function cinForce231(c,d,targets,k,primary){
+  if(c.logical!=='mosesHail')return d
+  return Math.floor(d/Math.max(1,targets.length))+(k===primary?d%Math.max(1,targets.length):0)
+}
+function cinHeal231(f,c,h){
+  const receivers=['aaronHeal','danielPrayer'].includes(c.logical)&&c.ally!==null?[c.ally]:['aaronBudding','solomonTemple','jonahPrayer'].includes(c.logical)?living231(f):[]
+  return receivers.map(n=>({n,amount:Math.min(h,unitMax(n)-f.field.hp[n])})).filter(v=>v.amount>0)
+}
+// Noah phase-two provisional support: no direct damage, the greater existing
+// weakening (not a stacked multiplier), independent brief shields on living
+// party members. Counts actual enemy response opportunities, not wall seconds.
+const noahFloodRules246=Object.freeze({weakPercent:25,counters:2,shield:4,arkShield:8})
+// Local candidate: track only targets actually alive/eligible at cast time.
+// Two *subsequent Elijah actions* let him follow his own drought even in a five-hero party.
+// The SSR ultimate has the ordinary skill gauge plus three preceding Elijah
+// actions; otherwise its stronger AoE would always obsolete his Carmel skill.
+// Charge belongs only to this transient encounter and never to the account.
+const ELIJAH_ULT_CHARGE247=3
+function cinElijahReady247(f){return (f?.cinElijahCharge247||0)>=ELIJAH_ULT_CHARGE247}
+function cinElijahAge247(f,id,logical){
+ if(!cinematicFor234(f))return
+ if(!f.field.hp[18]||!f.hp){delete f.cinElijahCharge247;return}
+ if(id===18)f.cinElijahCharge247=logical==='elijahChariot'?0:Math.min(ELIJAH_ULT_CHARGE247,(f.cinElijahCharge247||0)+1)
+}
+function cinDrought247(f){return f.cinDrought247??null}
+function cinDroughtCast247(f,targets){if(!targets.length)return null;return f.cinDrought247={actions:2,targets:[...targets]}}
+function cinDroughtAge247(f,id,logical){const s=f.cinDrought247;if(!s)return
+ s.targets=s.targets.filter(k=>k?f.field.escorts[k-1]>0:f.enemy>0)
+ if(id===18&&logical!=='elijahDrought')s.actions--
+ if(s.actions<=0||!s.targets.length||!f.field.hp[18])delete f.cinDrought247}
+function cinNoahSnapshot246(f){const v=f.cinNoah246;return {weaken:v?.weaken||0,shieldTurns:v?.shieldTurns||0,shields:{...v?.shields},...(v?.arkUnits?.length?{arkUnits:[...v.arkUnits]}:{})}}
+function cinNoahCast246(f,c){
+ if(!cinematicFor234(f)||!['noahFlood','noahArk'].includes(c?.logical))return null
+ const prev=f.cinNoah246,isArk=c.logical==='noahArk',amount=isArk?noahFloodRules246.arkShield:noahFloodRules246.shield,ids=living231(f),boost=c.exclusiveShield257||0,shields=Object.fromEntries(ids.map((i,k)=>[i,Math.max(prev?.shields?.[i]||0,amount+Math.floor(boost/Math.max(1,ids.length))+Number(k<boost%Math.max(1,ids.length)))]))
+ const arkUnits=living231(f).filter(i=>isArk||prev?.arkUnits?.includes(i)&&(prev.shields[i]||0)>=amount)
+ f.cinNoah246={weaken:isArk?(prev?.weaken||0):noahFloodRules246.counters,shieldTurns:Math.max(prev?.shieldTurns||0,noahFloodRules246.counters),shields,arkUnits}
+ return cinNoahSnapshot246(f)
+}
+function cinNoahAge246(f,move){const v=f.cinNoah246;if(!cinematicFor234(f)||!v)return
+ for(const id of Object.keys(v.shields))if(!f.field.hp[id]||!v.shields[id])delete v.shields[id]
+ if(f.enemy&&!move.stopped){v.weaken=Math.max(0,v.weaken-1);v.shieldTurns=Math.max(0,v.shieldTurns-1)}
+ if(!v.shieldTurns)v.shields={};v.arkUnits=(v.arkUnits||[]).filter(i=>v.shields[i]);if(!v.weaken&&!Object.keys(v.shields).length)delete f.cinNoah246
+}
+// Daniel: no extra damage from summons, no duplicate mitigation or persistent account state.
+const DANIEL_ULT_CHARGE248=3
+function cinDanielReady248(f){return (f?.cinDanielCharge248||0)>=DANIEL_ULT_CHARGE248}
+function cinDanielSnapshot248(f){return {charge:f.cinDanielCharge248||0,seal:f.cinDanielSeal248?{...f.cinDanielSeal248}:null,protected:f.cinDanielProtection248===true}}
+function cinDanielCast248(f,c,connected,mark,tags){
+ if(c.logical==='danielPrayer'){
+  const other=living231(f).filter(i=>i!==14&&meter25(f,i)<2).sort((a,b)=>meter25(f,a)-meter25(f,b)||f.field.hp[a]/unitMax(a)-f.field.hp[b]/unitMax(b))[0]
+  if(other!=null){f.meters[other]=Math.min(2,meter25(f,other)+1);tags.push(allies[other][0]+' 게이지 +1');c.danielChargeTarget248=other}
+ }
+ if(c.logical==='danielSeal'){
+  f.cinDanielSeal248={turns:2,target:connected.includes(mark)?mark:null}
+  tags.push('적 반격 −30% · 지정 적 반격 봉인')
+ }
+ if(c.logical==='danielAngel'){
+  const live=living231(f);c.friendlyTargets=live.map(cinSlot234)
+  for(const i of live){if(f.edenVenom96)delete f.edenVenom96[i];if(f.edenBleed93)delete f.edenBleed93[i]}
+  if(f.edenGaze84&&live.includes(f.edenGaze84[0]))delete f.edenGaze84
+  f.cinDanielProtection248=true;tags.push('아군 독·유혹 정화 · 다음 공격 피해 −60%')
+ }
+}
+function cinDanielBlock248(f,move,reply){
+ if(!cinematicFor234(f)||!f.cinDanielSeal248?.turns||!f.enemy||move.stopped)return false
+ const source=edenSwarm83(f)?plantCaster126(f,move)?.k:0
+ return source!=null&&source===f.cinDanielSeal248.target
+}
+function cinDanielAge248(f,i,logical,move,blocked){
+ if(!cinematicFor234(f))return
+ if(!f.field.hp[14]||!f.hp){delete f.cinDanielCharge248;delete f.cinDanielSeal248;delete f.cinDanielProtection248;return}
+ if(i===14)f.cinDanielCharge248=logical==='danielAngel'?0:Math.min(DANIEL_ULT_CHARGE248,(f.cinDanielCharge248||0)+1)
+ if(f.enemy&&(!move.stopped||blocked)&&f.cinDanielSeal248&&--f.cinDanielSeal248.turns<=0)delete f.cinDanielSeal248
+ if(f.enemy&&!move.stopped)delete f.cinDanielProtection248
+}
+// UR Solomon: transient tactical support; no write to permanent account state.
+const SOLOMON_ULT_CHARGE249=3
+function cinSolomonReady249(f){return (f?.cinSolomonCharge249||0)>=SOLOMON_ULT_CHARGE249}
+const cinSolomonBuff249=(f,i)=>cinematicFor234(f)?f.cinSolomonWisdom249?.[i]||0:0
+function cinSolomonSnapshot249(f){return {charge:f.cinSolomonCharge249||0,wisdom:{...f.cinSolomonWisdom249},judgment:f.cinSolomonJudgment249??null}}
+function cinSolomonCast249(f,c,connected,mark,tags){
+ if(c.logical==='solomonWisdom'){
+  const living=living231(f);f.cinSolomonWisdom249=Object.fromEntries(living.map(i=>[i,2]));c.friendlyTargets=living.map(cinSlot234);tags.push('생존 아군 공격력 +25% · 평타 치명타 +12%p · 다음 공격 2회')
+ }
+ if(c.logical==='solomonJudgment'){
+  if(connected.includes(mark)){f.cinSolomonJudgment249=mark;if(mark===0&&edenKit93(f)){const old=f.edenGauge93;f.edenGauge93=Math.max(0,old-2);if(old!==f.edenGauge93)tags.push('적 궁극기 게이지 −'+(old-f.edenGauge93))}tags.push('선택한 적의 다음 반격 억제')}
+ }
+ if(c.logical==='solomonThrone'){
+  const receivers=living231(f).filter(i=>i!==0&&meter25(f,i)<2);c.friendlyTargets=receivers.map(cinSlot234)
+  for(const i of receivers)f.meters[i]=Math.min(2,meter25(f,i)+1)
+  tags.push('다른 생존 아군 게이지 +1')
+ }
+ if(c.logical==='solomonTemple'){
+  const living=living231(f);c.friendlyTargets=living.map(cinSlot234)
+  for(const i of living){if(f.edenVenom96)delete f.edenVenom96[i];if(f.edenBleed93)delete f.edenBleed93[i]}
+  if(f.edenGaze84&&living.includes(f.edenGaze84[0]))delete f.edenGaze84
+  tags.push('생존 아군 정화 · 회복')
+ }
+}
+function cinSolomonBlock249(f,move){
+ if(!cinematicFor234(f)||f.cinSolomonJudgment249==null||!f.enemy||move.stopped)return false
+ const source=edenSwarm83(f)?plantCaster126(f,move)?.k:0
+ return source!=null&&source===f.cinSolomonJudgment249
+}
+function cinSolomonAge249(f,i,logical,move,blocked,buffUsed){
+ if(!cinematicFor234(f)||!formation().includes(0))return
+ if(i===0)f.cinSolomonCharge249=logical==='solomonTemple'?0:Math.min(SOLOMON_ULT_CHARGE249,(f.cinSolomonCharge249||0)+1)
+ const buffs=f.cinSolomonWisdom249;if(buffs){if(buffUsed&&buffs[i]&&--buffs[i]<=0)delete buffs[i];for(const id of Object.keys(buffs))if(!f.field.hp[id])delete buffs[id]}
+ if(blocked||f.cinSolomonJudgment249!=null&&(!f.field.hp[0]||f.cinSolomonJudgment249!==0&&!f.field.escorts[f.cinSolomonJudgment249-1]))delete f.cinSolomonJudgment249
+ if(!f.field.hp[0]){delete f.cinSolomonCharge249;delete f.cinSolomonJudgment249}
+}
+// Jonah's SR support retains the original prayer and great fish motifs.
+function cinJonahCast254(f,c,connected,tags){
+ if(c.logical==='jonahPrayer'){
+  const living=living231(f);c.friendlyTargets=living.map(cinSlot234)
+  for(const i of living){if(f.edenVenom96)delete f.edenVenom96[i];if(f.edenBleed93)delete f.edenBleed93[i]}
+  if(f.edenGaze84&&living.includes(f.edenGaze84[0]))delete f.edenGaze84
+  f.cinJonahWeak254=Math.max(f.cinJonahWeak254||0,1)
+  tags.push('생존 아군 치유·정화 · 이번 반격 피해 −25%')
+ }
+ if(c.logical==='jonahFish'&&connected.length){
+  f.cinJonahWeak254=2;tags.push('큰 물고기 · 적 반격 피해 −25% · 2회')
+ }
+}
+function cinJonahAge254(f,move){if(!f.cinJonahWeak254)return;if(!f.field.hp[24]||!f.enemy||!move.stopped&&--f.cinJonahWeak254<=0)delete f.cinJonahWeak254}
+function cinShield231(f,unit,loss){
+ if(!cinematicFor234(f)||!loss)return loss
+ if(f.cinDanielProtection248===true){const absorbed=Math.floor(loss*.60);if(absorbed){loss-=absorbed;(f.cinGuards231??=[]).push({slot:cinSlot234(unit),absorbed,remaining:0,hits:0,daniel248:true})}}
+ const n=f.cinNoah246;if(n?.shieldTurns&&n.shields[unit]){const amount=Math.min(loss,n.shields[unit]);n.shields[unit]-=amount;loss-=amount
+  ;(f.cinGuards231??=[]).push({slot:cinSlot234(unit),absorbed:amount,remaining:n.shields[unit],hits:n.shieldTurns,noah246:true});if(!n.shields[unit]){delete n.shields[unit];n.arkUnits=(n.arkUnits||[]).filter(i=>i!==unit)}}
+ const w=f.cinWard231
+ if(!w||w.unit!==unit||!loss)return loss
+ const absorbed=Math.min(w.amount,loss);if(!absorbed)return loss
+ w.amount-=absorbed;w.hits--
+ if(!w.amount||!w.hits)delete f.cinWard231
+ ;(f.cinGuards231??=[]).push({slot:cinSlot234(unit),absorbed,remaining:f.cinWard231?.amount??0,hits:f.cinWard231?.hits??0})
+ return loss-absorbed
+}
+function cinOrder231(f){
+  const line=living231(f)
+  if(f.cinBonus231!=null&&line.includes(f.cinBonus231))return [f.cinBonus231,...line.filter(i=>i!==f.cinBonus231)]
+  return line.filter(i=>!(f.cinActed231??[]).includes(i))
+}
+function cinFinish231(f,action,before){
+  if(!cinematicFor234(f))return
+  if(f.cinWard231&&!f.field.hp[f.cinWard231.unit])delete f.cinWard231
+  const waveChanged=f.front44.wave!==before.wave
+  if(waveChanged){delete f.cinJonahWeak254;delete f.cinSolomonWisdom249;delete f.cinSolomonJudgment249;delete f.cinWard231;delete f.cinSun231;delete f.cinNoah246;delete f.cinDrought247;delete f.cinDanielSeal248;delete f.cinDanielProtection248}
+  if(!f.enemy||!f.hp){delete f.cinJonahWeak254;delete f.cinSolomonCharge249;delete f.cinSolomonWisdom249;delete f.cinSolomonJudgment249;delete f.cinWard231;delete f.cinSun231;delete f.cinBonus231;delete f.cinNoah246;delete f.cinDrought247;delete f.cinElijahCharge247;delete f.cinDanielCharge248;delete f.cinDanielSeal248;delete f.cinDanielProtection248;return}
+  if(f.cinBonus231!=null){delete f.cinBonus231;f.cinActed231=[];return}
+  ;(f.cinActed231??=[]).push(action.i)
+  if(!f.field.hp[4])delete f.cinSun231
+  if(cinOrder231(f).length)return
+  if(f.cinSun231&&f.field.hp[4]){
+    const line=living231(f)
+    f.cinBonus231=line.find(i=>i!==4)??4;delete f.cinSun231
+  }else{delete f.cinSun231;f.cinActed231=[]}
+}
+function cinChoose231(f){
+  const i=order26(f)[0],basic={i,skill:false,pair:-1}
+  if(f.cinBonus231!=null||!full25(f,i)||sealed(f))return basic
+  const patient=patient231(f),missing=patient==null?0:unitMax(patient)-f.field.hp[patient]
+  const targets=cinTargets231(f,targetIndex(f),{scope:'enemies'}),row=cinTargets231(f,targetIndex(f),{scope:'row'})
+  let variant=0
+  if(i===26)variant=row.length>1?0:1
+  if(i===4)variant=targets.length>1?0:!f.cinSun231?1:0
+  if(i===13)variant=targets.length>1?0:2
+  if(i===5)variant=foeHP46(f,targetIndex(f))>Math.round(24*basic25(i)/14)?1:0
+  if(i===0){const living=living231(f),injured=living.some(n=>unitMax(n)-f.field.hp[n]>=8||f.edenVenom96?.[n]||edenGaze84(f,n));if(cinSolomonReady249(f)&&(injured||targets.length>=3))variant=3;else if(living.length>1&&living.filter(n=>n!==0&&meter25(f,n)<2).length>=2)variant=2;else if(living.length>1&&!Object.values(f.cinSolomonWisdom249||{}).some(v=>v>0))variant=0;else if(f.cinSolomonJudgment249==null)variant=1;else if(cinSolomonReady249(f))variant=3;else return basic}
+  if(i===14){if(cinDanielReady248(f)&&(living231(f).some(n=>f.edenVenom96?.[n]||edenGaze84(f,n))||missing>=10))variant=2;else if(missing>=8)variant=0;else if(!f.cinDanielSeal248)variant=1;else if(cinDanielReady248(f))variant=2;else return basic}
+  if(i===18)variant=!cinDrought247(f)&&targets.some(k=>hitArmor35(f,k)>0)?1:cinElijahReady247(f)?2:0
+  if(i===11){if(missing>=10&&!Object.values(f.cinNoah246?.shields||{}).some(v=>v>=8))variant=1;else if(targets.length>=3&&missing<10)variant=2;else if(!f.cinNoah246?.weaken&&(targets.length>=2||missing>=6))variant=0;else if(targets.length>=2)variant=2;else return basic}
+  if(i===24){const living=living231(f),total=living.reduce((sum,n)=>sum+unitMax(n)-f.field.hp[n],0);variant=living.some(n=>f.edenVenom96?.[n]||edenGaze84(f,n))||total>=14?0:1}
+  if(i===28){
+    const total=living231(f).reduce((sum,n)=>sum+unitMax(n)-f.field.hp[n],0)
+    if(total>=Math.max(8,missing+4))variant=1
+    else if(!f.cinWard231)variant=0
+    else return basic
+  }
+  return {i,skill:true,pair:-1,moses:variant}
+}
+;
+// canonical: companionClass251.js
+// v251 display metadata only. Canonical jobs32/trait26/tier26, combat, save,
+// DB, progression and summoning remain authoritative and untouched.
+const companionClass251=Object.freeze([
+ ["지원","빛","왕·용사","왕상 3:5–28; 6–8장; 대하 7:1–3","판결·버프·게이지와 성전 영광."],
+ ["회복","땅","족장","룻 2:17–18; 3:8–13; 4:17–22","보리로 회복하고 옷자락으로 보호. 다윗의 선조 계보; 족장 직함 아님."],
+ ["회복","빛","사도","눅 1:26–38; 요 2:1–11","응답·회복·정화. 신약의 믿음 계열; 사도 직함 아님."],
+ ["제어","물","사도","눅 5:4–11; 마 14:28–31","그물 기절·물결 약점."],
+ ["공격","땅","왕·용사","수 6:16–20; 10:12–14","성벽 붕괴와 검격, 태양이 멈춘 날."],
+ ["공격","땅","왕·용사","삼상 17:38–51","시냇가의 돌·물맷돌·골리앗의 검."],
+ ["회복","땅","족장","창 41:47–49, 56; 45:4–15","곡식 비축·나눔·정화;"],
+ ["방어","빛","사도","행 10:1–8","나눔 보호막·환상; 신약 믿음 계열의 백부장, 사도 직함 아님."],
+ ["회복","빛","사도","행 9:36–42","옷 지어 돌보고 다시 일어남; 제자, 사도 직함 아님. 회복은 게임 효과."],
+ ["제어","땅","사도","요 1:47–51","무화과 나무·침묵·균열; 예수의 제자."],
+ ["지원","땅","족장","창 2:15, 19–20","동산 돌봄·이름의 울림(회복/약화). 창조·가족 계열; 통상적 족장 직함 아님."],
+ ["방어","물","족장","창 6:14–22; 7:17–24; 8:8–12","홍수·방주 보호막·동물 행진."],
+ ["지원","빛","족장","창 15:4–6; 18:22–33","별의 약속·간구·적 균열과 정화."],
+ ["제어","바람","선지자","출 14:21–22; 신 34:10","돌풍 평타·동풍으로 홍해가 열린 서술을 바탕."],
+ ["방어","빛","선지자","단 2:20–23; 6:10, 22","빛·기도 회복과 반격 억제·천사 보호."],
+ ["공격","바람","사도","행 20:24; 27:18–26","폭풍 권면(공격/약화), 서신 정화. 공격 중심에 회복 보조."],
+ ["방어","빛","왕·용사","에 4:16; 5:1–3; 7:1–6","금홀 보호막·왕 앞 폭로. 왕비."],
+ ["제어","빛","제사장","삼상 2:18; 3:3–10; 7:7–10","성소 섬김·제사/기도·미스바 천둥. 선지자이기도 함; 예배 계열로 분류, 제사장 직함 단정 금지."],
+ ["공격","불","선지자","왕상 17:1; 18:36–39; 왕하 2:11","불씨·하늘불·가뭄·불수레."],
+ ["회복","땅","사도","요 6:8–13; 1:40–42","보리떡 나눔·동료 게이지 지원."],
+ ["방어","어둠","왕·용사","수 2:4–6, 15–21","정탐꾼 숨김의 은폐/그림자 모티프·붉은 줄 보호막. 악의 속성이 아님. 정탐꾼을 도운 민간인."],
+ ["공격","땅","왕·용사","수 14:10–14; 민 13:27–31","헤브론 산지 단일 타격·보호막."],
+ ["지원","물","선지자","삿 4:4–5; 5:19–21","여선지자·사사, 기손 강의 승전가·게이지 지원."],
+ ["제어","불","왕·용사","삿 6:36–40; 7:16–22","횃불 기습·적 균열과 양털 보호막. 지휘관/사사."],
+ ["제어","물","선지자","욘 1:17; 2:1–10","깊음의 기도/큰 물고기·파도의 약화;"],
+ ["회복","빛","제사장","삼상 1:10–18; 2:1–8","성소에서 기도·찬양, 정화와 게이지. 예배 계열; 제사장 직함 아님."],
+ ["공격","땅","왕·용사","삿 14:5–6; 15:14–16; 16:1–3, 29–30","턱뼈·기둥·성문을 활용한 강력한 공격."],
+ ["지원","바람","선지자","출 15:20–21; 민 12:14–15","여선지자, 소고·찬양·게이지 지원·정화; 소리·바람은 게임 해석."],
+ ["회복","빛","제사장","출 17:10–13; 민 17:8","대언 회복·개인 실드·싹 난 지팡이 팀 회복."],
+ ["공격","바람","왕·용사","삼상 18:3–4; 20:18–22; 14:6–15","화살·원거리 바람 모티프·기절. 왕자."],
+ ["회복","빛","사도","행 3:1–8; 8:14–17","함께 기도·회복·게이지; 사도. 치유는 하나님께서 행하심."],
+ ["지원","어둠","사도","행 16:22–26","한밤의 찬송·사슬 풀림, 감옥의 밤/그림자 모티프. 바울의 동역자; 어둠 속성은 악과 무관."]
+].map(Object.freeze))
+const classAxes251=Object.freeze([
+ Object.freeze(['등급','UR','SSR','SR','R']),
+ Object.freeze(['유형','공격','방어','회복','지원','제어']),
+ Object.freeze(['속성','불','물','땅','바람','빛','어둠']),
+ Object.freeze(['사명','족장','선지자','왕·용사','제사장','사도'])
+])
+const classTint251=Object.freeze({'공격':'#f3a68c','방어':'#8cc9f7','회복':'#85ebbc','지원':'#f6d28d','제어':'#d5b5ff','불':'#ff9c79','물':'#8bd5ff','땅':'#e6b281','바람':'#83dcc8','빛':'#ffe49b','어둠':'#c6b4f5'})
+const classMission251='사명은 성경 인물의 직함이 아니라 게임 내 계열입니다. 족장(조상·계보), 제사장(예배·기도), 사도(신약 제자·동역자)를 포함하며, 속성은 전투 연출의 모티프이지 인물의 선악을 뜻하지 않습니다.'
+const classFuture251='에덴 전투 적용 · 속성 +8%/−5% · 사명 2명 +4%, 3명↑ +7%'
+// Six bespoke Flame Hero element emblems. These are presentation only.
+const elementIcon252=Object.freeze({'불':'/element-fire253.webp','물':'/element-water253.webp','땅':'/element-earth253.webp','바람':'/element-wind253.webp','빛':'/element-light253.webp','어둠':'/element-dark253.webp'})
+const roleIcon253=Object.freeze({'공격':'/type-attack253.webp','방어':'/type-defense253.webp','회복':'/type-heal253.webp','지원':'/type-support253.webp','제어':'/type-control253.webp'})
+const missionIcon253=Object.freeze({'족장':'/mission-patriarch253.webp','선지자':'/mission-prophet253.webp','왕·용사':'/mission-king253.webp','제사장':'/mission-priest253.webp','사도':'/mission-apostle253.webp'})
+const gradeIcon253=Object.freeze({'UR':'/grade-ur253.webp','SSR':'/grade-ssr253.webp','SR':'/grade-sr253.webp','R':'/grade-r253.webp'})
+function classAsset253(kind,value){return [gradeIcon253,roleIcon253,elementIcon252,missionIcon253][kind]?.[value]||null}
+function classArt253(kind,value,withText=true){
+ const src=classAsset253(kind,value);if(!src)return ''
+ return '<span class="elementArt253 classEmblem253 '+['gradeArt253','typeArt253','elementMark253','missionArt253'][kind]+'" data-element253="'+value+'" data-class-kind253="'+kind+'"'+(withText?' aria-hidden="true"':' role="img" aria-label="'+classAxes251[kind][0]+' '+value+'"')+'><img class="elementImage253" src="'+src+'" alt="" width="16" height="16" onload="this.parentElement.dataset.ready253=1" onerror="this.parentElement.dataset.ready253=0">'+(withText?'':'<bdi class="elementFallback253" aria-hidden="true">'+value+'</bdi>')+'</span>'
+}
+function elementArt253(e,withText=false){return classArt253(2,e,withText)}
+function identity251(i){return [tiers26[tier26(i)],...companionClass251[i].slice(0,3)]}
+function badges251(i,showGrade=false){
+ const [rank,r,e,m]=identity251(i)
+ return '<span class="classBadges251" aria-label="등급 '+rank+' · 유형 '+r+' · 속성 '+e+' · 사명 '+m+'">'+(showGrade?'<span style="--classTint251:'+tints26[tier26(i)]+'" title="등급 '+rank+'">'+classArt253(0,rank)+rank+'</span>':'')+'<span style="--classTint251:'+classTint251[r]+'" title="전투 유형 '+r+'">'+classArt253(1,r)+r+'</span><span style="--classTint251:'+classTint251[e]+'" title="속성 '+e+'">'+elementArt253(e,true)+e+'</span><span title="사명 계열 '+m+'">'+classArt253(3,m)+m+'</span></span>'
+}
+function classDetail251(i){const [,r,e,m]=identity251(i),[, , ,ref,note]=companionClass251[i];return '<div class="classDetails251"><span>'+loreRule260()+'</span><details><summary>분류와 성경 이야기</summary><p><b>'+classArt253(1,r)+r+' · '+elementArt253(e,true)+e+' · '+classArt253(3,m)+m+'</b><br>'+esc(note)+'<br><small>'+esc(ref)+'</small></p><p>'+classMission251+'</p><p>기존 전투 보너스: '+roleOf(i)+' · '+classes32[jobs32[i][0]][2]+'</p></details></div>'}
+function classRosterFilters251(scope='codex'){
+ return '<div class="classFilters251" data-scope251="'+scope+'"><div class="classFilterGrid251">'+classAxes251.map(([label,...values],axis)=>'<label><span class="classAxisName253">'+label+'<span class="classFilterGlyph253 '+(axis===2?'classFilterElement253':'')+'" data-filter-kind253="'+axis+'" aria-hidden="true"></span>'+'</span><select data-axis251="'+axis+'" aria-label="'+label+' 필터" onchange="applyClassFilters251(this)"><option value="">전체</option>'+values.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select></label>').join('')+'</div><div class="classFilterLine251"><span class="classFilterCount251" role="status">전체 동료</span><button type="button" onclick="resetClassFilters251(this)">분류 초기화</button></div><p>'+loreRule260()+'</p></div>'
+}
+function applyClassFilters251(node){
+ const host=node.closest('.codex24,.setupDeck')
+ if(!host)return
+ const f=host.querySelector('.classFilters251');if(!f)return
+ const axes=[...f.querySelectorAll('select')].map(s=>s.value)
+ f.querySelectorAll('.classFilterGlyph253').forEach((glyph,k)=>{if(glyph.dataset.element253!==axes[k]){glyph.dataset.element253=axes[k];glyph.innerHTML=classArt253(k,axes[k])}})
+ const legacy=[...host.querySelectorAll('.classList32 button')].findIndex(b=>b.getAttribute('aria-pressed')==='true')-1
+ const deck=f.dataset.scope251==='deck'
+ const cards=[...host.querySelectorAll(deck?'.bench>button[data-class-id251]':'.cards24>button')];let n=0
+ cards.forEach((b,k)=>{
+  const i=Number(b.dataset.classId251??b.dataset.companionId241??k)
+  b.hidden=!identity251(i).every((v,axis)=>!axes[axis]||axes[axis]===v)||(!deck&&legacy>=0&&jobs32[i][0]!==legacy)
+  if(!b.hidden)n++
+ })
+ f.querySelector('.classFilterCount251').textContent='표시 '+n+' / '+cards.length+'명'
+}
+function resetClassFilters251(node){const host=node.closest('.classFilters251');host.querySelectorAll('select').forEach(s=>s.value='');applyClassFilters251(host)}
+// Keep the existing three-class filters intact; intersect them with the new axes.
+const chooseClassBefore251=chooseClass32
+chooseClass32=function(btn,n){chooseClassBefore251(btn,n);applyClassFilters251(btn)}
+function deckInfo251(){const line=formation().filter(i=>i!=null),groups={};line.forEach(i=>{const m=companionClass251[i][2];groups[m]=(groups[m]||0)+1})
+ const summary=Object.entries(groups).map(([m,n])=>m+' '+n+'명'+(n>=3?' (+7%)':n===2?' (+4%)':'')).join(' · ')||'배치된 동료 없음'
+ return '<div class="deckClass251"><strong>사명 편성 · '+(Object.keys(groups).length?Object.entries(groups).map(([m,n])=>classArt253(3,m)+esc(m)+' '+n+'명'+(n>=3?' ('+tone260('positive','+7%',true)+')':n===2?' ('+tone260('positive','+4%',true)+')':'')).join(' · '):esc(summary))+'</strong><small>'+loreRule260()+'</small></div>'
+}
+// Canvas filters are session-only; world59 already clears its filter on page change.
+// Mixed-radix value encodes four independent choices, with -1 = all.
+function classDecode251(n){let v=Math.max(0,n+1);return classAxes251.map(a=>{const k=v%a.length;v=Math.floor(v/a.length);return k})}
+function classEncode251(a){return a.reduceRight((v,k,j)=>v*classAxes251[j].length+k,0)-1}
+function classMatches251(i,selection){return identity251(i).every((v,axis)=>!selection[axis]||classAxes251[axis][selection[axis]]===v)}
+
+// v252 · Canonical Eden-only battle rules. No permanent save fields.
+// A cycle is directional (reverse is disadvantage); light and darkness
+// mutually have the advantage. Integer power is rounded once after adding
+// element and living-same-mission bonuses, before native armor.
+const advantage252=Object.freeze({'물':'불','불':'바람','바람':'땅','땅':'물','빛':'어둠','어둠':'빛'})
+function relation252(a,b){return !a||!b||a===b?0:advantage252[a]===b?8:advantage252[b]===a?-5:0}
+const element252=i=>companionClass251[i]?.[1]??null
+// Matches the actual native 3D enemy families: front bramble/vine,
+// rear thistle/venom, and serpent. Special front variants retain earth.
+function foeElement252(f,k){
+ if(!edenV84(f)||k===0&&!edenKit93(f))return null
+ if(k===0)return '어둠'
+ return k<=3?'땅':species122(f,k)>=13?'어둠':'바람'
+}
+function mission252(f,i){
+ if(!edenV84(f)||!companionClass251[i]||!f.field.hp[i])return 0
+ const mission=companionClass251[i][2]
+ const count=new Set(formation().filter(n=>n!==null&&f.field.hp[n]>0&&companionClass251[n]?.[2]===mission)).size
+ return count>=3?7:count===2?4:0
+}
+function scale252(n,pct){return n>0&&pct?Math.max(1,Math.round(n*(100+pct)/100)):n}
+function attackAffinity252(f,i,k){const e=relation252(element252(i),foeElement252(f,k)),m=mission252(f,i);return {elementPct:e,missionPct:m,totalPct:e+m}}
+function counterAffinity252(f,m,target){
+ if(!edenV84(f)||!f.enemy||m.stopped)return {source:null,elementPct:0}
+ const source=edenSwarm83(f)?plantCaster126(f,m)?.k??null:edenKit93(f)?0:null
+ return {source,elementPct:source==null?0:relation252(foeElement252(f,source),element252(target))}
+}
+const affinityLabel252=n=>n>0?'유리 +'+n+'%':n<0?'불리 '+n+'%':'중립'
+function aimAffinity252(f,i,k){
+ if(!edenV84(f))return ''
+ const actual=edenGaze84(f,i)?edenRedirectTarget238(f,k)??k:k
+ const a=attackAffinity252(f,i,actual)
+ return element252(i)+' → '+foeElement252(f,actual)+' · '+affinityLabel252(a.elementPct)+(a.missionPct?' · 사명 +'+a.missionPct+'%':'')
+}
+// Preserve the canonical plain-label function for rules, logs and tests; art only embellishes rendered labels.
+function aimAffinityHtml253(f,i,k){
+ if(!edenV84(f))return ''
+ const actual=edenGaze84(f,i)?edenRedirectTarget238(f,k)??k:k
+ const attacker=element252(i),defender=foeElement252(f,actual),a=attackAffinity252(f,i,actual)
+ return elementArt253(attacker,true)+attacker+' → '+elementArt253(defender,true)+defender+' · '+affinityDisplay260(a.elementPct)+(a.missionPct?' · '+missionDisplay260(a.missionPct):'')
+}
+function unitClass252(f,i){return {element:element252(i),mission:companionClass251[i]?.[2]??null,missionPct:mission252(f,i)}}
+;
+// canonical: gearCore256.js
+// General equipment schema v1. Disabled for real accounts pending separate
+// migration approval. Core rules are shared by the native game and story worker.
+const AUTO_ENABLE_GEAR256=false
+const GEAR_CONFIG256=Object.freeze({rates:Object.freeze([60,27,11,2]),ssrPity:30,urPity:100,price:100,upgrade:20,maxLevel:15,maxItems:10000,archiveBytes:262144,maxGameBytes:1450000})
+const GEAR_TIERS256=Object.freeze(['R','SR','SSR','UR'])
+const GEAR_SLOTS256=Object.freeze(['무기','목걸이','장갑','갑옷','허리띠','신발'])
+const GEAR_OLD_RANK256=Object.freeze([0,0,1,1,2,2,3])
+const GEAR_TONE256=Object.freeze(['#7bbaff','#d298ff','#ffdc81','#ff7955'])
+const GEAR_CATALOG256=Object.freeze([
+ ['목자의 지팡이','shepherd-staff','시편 23:4','지팡이의 보호 비유','비유'],
+ ['용사의 활','hero-bow','시편 18:34','놋 활을 당기는 힘의 묘사','영감'],
+ ['믿음의 방패','faith-shield','에베소서 6:16','믿음으로 악한 화살을 막는 방패 비유','비유'],
+ ['성령의 검','spirit-sword','에베소서 6:17','하나님의 말씀을 성령의 검으로 표현','비유'],
+ ['인장 목걸이','signet-necklace','창세기 38:18','인장과 끈은 본문에 나오며 목걸이 형태는 창작','영감'],
+ ['지혜의 목걸이','wisdom-necklace','잠언 3:21–22','지혜와 근신이 목의 장식이라는 비유','비유'],
+ ['금사슬 목걸이','gold-chain','창세기 41:42','바로가 요셉에게 금사슬을 걸어 줌','본문 장신구'],
+ ['왕의 금목걸이','kings-gold-necklace','다니엘 5:29','다니엘에게 금사슬을 걸어 줌','본문 장신구'],
+ ['섬김의 장갑','service-gloves','잠언 31:13,19–20','부지런한 손과 섬김을 장갑으로 표현; 장갑은 창작','영감'],
+ ['힘의 장갑','strength-gloves','시편 18:34','힘 있는 손의 묘사; 장갑은 창작','영감'],
+ ['토기장이의 장갑','potter-gloves','예레미야 18:2–6','토기장이의 작업에서 영감; 장갑은 창작','영감'],
+ ['의로운 오른손 장갑','righteous-right-hand-gloves','이사야 41:10','하나님의 의로운 오른손 비유; 장갑은 창작','영감'],
+ ['전사의 갑옷','warrior-armor','사무엘상 17:5–6','전사의 비늘 갑옷 묘사에서 일반 장비 디자인','본문 장비'],
+ ['믿음과 사랑의 흉배','faith-love-breastplate','데살로니가전서 5:8','믿음과 사랑을 흉배로 표현','비유'],
+ ['의의 흉배','righteous-breastplate','에베소서 6:14','의를 흉배로 표현','비유'],
+ ['빛의 갑옷','light-armor','로마서 13:12','빛의 갑옷을 입으라는 비유','비유'],
+ ['가죽 허리띠','leather-belt','열왕기하 1:8; 마태복음 3:4','가죽 띠를 두른 인물의 옷차림','본문 의복'],
+ ['나그네의 띠','traveler-sash','출애굽기 12:11','허리에 띠를 띠고 떠날 준비, 명칭은 창작','영감'],
+ ['진리의 허리띠','truth-belt','에베소서 6:14','진리를 허리띠로 표현','비유'],
+ ['성실의 띠','faithfulness-belt','이사야 11:5','성실함을 몸의 띠로 표현','비유'],
+ ['출애굽의 신','exodus-sandals','출애굽기 12:11','발에 신을 신고 떠날 준비; 명칭은 창작','본문 의복'],
+ ['사도의 신','apostle-sandals','사도행전 12:8','천사가 베드로에게 신을 신으라 명함','본문 의복'],
+ ['평안의 신','peace-sandals','에베소서 6:15','평안의 복음이 준비한 신의 비유','비유'],
+ ['복음의 길','gospel-path','이사야 52:7; 로마서 10:15','좋은 소식을 전하는 발의 비유; 신발은 창작','영감']
+].map(([name,art,verse,source,kind],i)=>Object.freeze({key:Math.floor(i/4)+':'+i%4,slot:Math.floor(i/4),rank:i%4,name,art,verse,source,kind})))
+const gearDefinition256=key=>GEAR_CATALOG256.find(a=>a.key===key)
+const gearEnabled256=g=>g?.gear256?.version===1
+const gearNat256=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max
+const gearDict256=o=>o&&typeof o==='object'&&!Array.isArray(o)
+const gearRecord256=g=>gearEnabled256(g)?g.gear256:null
+const gearItem256=(g,id)=>gearRecord256(g)?.items.find(a=>a.id===id)
+const gearMeta256=a=>a&&gearDefinition256(a.key)
+const gearMaxLevel256=d=>d.slot===0||d.slot===3?15:[15,12,8,4][d.rank]
+function enableGear256(g){
+ if(gearEnabled256(g))return true
+ if(g?.journey?.fight)return false
+ const archive=JSON.parse(JSON.stringify(Object.fromEntries(['bag','equip','armor','extras59','load59','pity','rare','heroVersion'].filter(k=>Object.hasOwn(g,k)).map(k=>[k,g[k]]))))
+ if(new TextEncoder().encode(JSON.stringify(archive)).length>GEAR_CONFIG256.archiveBytes)return false
+ // Only these equipment fields are archived/cleared. No study, roster, stage,
+ // expedition, currency, or signature progression is changed.
+ const gear256={version:1,next:1,items:[],owners:{player:{},companions:{}},pity:{ssr:0,ur:0},legacyArchive:archive}
+ const equipment={gear256,bag:[],equip:-1,armor:-1,extras59:[],load59:{},pity:0,rare:0,heroVersion:1}
+ // Cloud currently accepts up to 1.5 MB; keep conservative room for the clock.
+ if(new TextEncoder().encode(JSON.stringify({...g,...equipment})).length>GEAR_CONFIG256.maxGameBytes)return false
+ Object.assign(g,equipment)
+ return true
+}
+function validateGear256(g){
+ if(g.gear256==null)return true
+ const a=g.gear256
+ if(!gearEnabled256(g)||!gearDict256(a)||!gearNat256(a.next,1)||!Array.isArray(a.items)||a.items.length>GEAR_CONFIG256.maxItems||!gearDict256(a.owners)||!gearDict256(a.owners.player)||!gearDict256(a.owners.companions)||!gearDict256(a.pity)||!gearNat256(a.pity.ssr,0,GEAR_CONFIG256.ssrPity-1)||!gearNat256(a.pity.ur,0,GEAR_CONFIG256.urPity-1))return false
+ const lookup=new Map()
+ for(const item of a.items){
+  if(!gearDict256(item)||!gearNat256(item.id,1,a.next-1)||lookup.has(item.id)||!gearDefinition256(item.key)||!gearNat256(item.level,0,gearMaxLevel256(gearDefinition256(item.key)))||typeof item.fresh!=='boolean')return false
+  lookup.set(item.id,item)
+ }
+ const seen=new Set()
+ const goodRow=(row,player)=>gearDict256(row)&&Object.entries(row).every(([slot,id])=>{
+  const d=gearMeta256(lookup.get(id));if(!d||String(d.slot)!==slot||player&&![0,3].includes(d.slot)||seen.has(id))return false
+  seen.add(id);return true
+ })
+ if(!goodRow(a.owners.player,true)||!Object.entries(a.owners.companions).every(([id,row])=>String(+id)===id&&g.journey?.met.includes(+id)&&goodRow(row,false)))return false
+ if(a.legacyArchive!=null&&(!gearDict256(a.legacyArchive)||Object.keys(a.legacyArchive).some(k=>!['bag','equip','armor','extras59','load59','pity','rare','heroVersion'].includes(k))||new TextEncoder().encode(JSON.stringify(a.legacyArchive)).length>GEAR_CONFIG256.archiveBytes))return false
+ // Legacy fields must stay empty under v1; prevents parallel grants.
+ return Array.isArray(g.bag)&&g.bag.length===0&&(!g.extras59||!g.extras59.length)&&(!g.load59||Object.keys(g.load59).length===0)&&(g.equip??-1)===-1&&(g.armor??-1)===-1
+}
+function gearCanGrant256(g,n=1){const a=gearRecord256(g);return !!a&&a.items.length+n<=GEAR_CONFIG256.maxItems&&Number.isSafeInteger(a.next+n)&&new TextEncoder().encode(JSON.stringify(g)).length+n*128<=GEAR_CONFIG256.maxGameBytes}
+function grantGear256(g,key,level=0){
+ if(!gearDefinition256(key)||!gearNat256(level,0,gearMaxLevel256(gearDefinition256(key)))||!gearCanGrant256(g))return null
+ const a=gearRecord256(g),item={id:a.next++,key,level,fresh:true}
+ a.items.unshift(item);return item
+}
+function gearRollRank256(record,rng=Math.random){
+ const cfg=GEAR_CONFIG256,v=rng()*100
+ if(!Number.isFinite(v)||v<0||v>=100)throw Error('invalid gear RNG')
+ let sum=0,rank=cfg.rates.findIndex(n=>{sum+=n;return v<sum})
+ if(record.pity.ur+1>=cfg.urPity)rank=3
+ else if(record.pity.ssr+1>=cfg.ssrPity)rank=Math.max(2,rank)
+ record.pity.ssr=rank>=2?0:record.pity.ssr+1
+ record.pity.ur=rank===3?0:record.pity.ur+1
+ return rank
+}
+function rollGear256(g,rng=Math.random){
+ if(!gearCanGrant256(g))return null
+ const rank=gearRollRank256(gearRecord256(g),rng),slot=Math.floor(rng()*6)
+ return grantGear256(g,slot+':'+rank)
+}
+function gearOwner256(g,id){
+ const a=gearRecord256(g);if(!a)return null
+ if(Object.values(a.owners.player).includes(id))return 'player'
+ const k=Object.keys(a.owners.companions).find(i=>Object.values(a.owners.companions[i]).includes(id))
+ return k==null?null:+k
+}
+function gearEquipPure256(g,who,id){
+ const a=gearRecord256(g),item=gearItem256(g,id),d=gearMeta256(item)
+ if(!a||!d||who==='player'&&![0,3].includes(d.slot)||who!=='player'&&!g.journey?.met.includes(who))return false
+ const prior=gearOwner256(g,id)
+ const row=k=>k==='player'?a.owners.player:(a.owners.companions[k]??={})
+ if(prior!==null)delete row(prior)[d.slot]
+ if(prior!==who)row(who)[d.slot]=id
+ item.fresh=false;return true
+}
+function gearLevelPower256(a){
+ const d=gearMeta256(a);if(!d)return 0
+ if(d.slot===0||d.slot===3)return 1+d.rank+Math.floor(a.level/5)
+ return 1+Number(a.level>=gearMaxLevel256(d))
+}
+function gearCompBonus256(g,i){
+ const a=gearRecord256(g);if(!a)return null
+ const row=a.owners.companions[i]||{},p=k=>gearLevelPower256(gearItem256(g,row[k]))
+ return [p(0)+p(2),p(3)+p(4),Math.min(3,p(1)+p(5))]
+}
+let fixtureGearBonus256=null
+function gearPlayer256(g,slot){return gearItem256(g,gearRecord256(g)?.owners.player[slot])}
+function playerLevel256(g,slot){return gearEnabled256(g)?gearPlayer256(g,slot)?.level||0:g.bag[slot===0?g.equip:g.armor]?.l||0}
+function gearPlayerSet256(g){return [0,3].every(slot=>gearMeta256(gearPlayer256(g,slot))?.rank===3)}
+function gearLegacyView256(g,slot){
+ const a=gearPlayer256(g,slot),d=gearMeta256(a);if(!d)return undefined
+ const k=[0,2,4,6][d.rank],w=slot===3?[4,4,5,6][d.rank]:[2,1,3,0][d.rank]
+ return {n:ranks[k]+' · '+weapons[w],k,l:a.level}
+}
+function gearName256(item){const d=gearMeta256(item);return d?GEAR_TIERS256[d.rank]+' · '+d.name:''}
+function gearResult256(item,note='무기고에 추가'){const d=gearMeta256(item);return {title:gearName256(item),rank:d.rank,art:gearArt256(d),tone:GEAR_TONE256[d.rank],note,gearV256:true}}
+function gearArt256(d){return '<img class="gearArt256" src="/gear-'+d.art+'.webp" alt="'+d.name+'" decoding="async">'}
+function gearLegacyKey256(name,k){
+ const w=weapons.findIndex(v=>name.endsWith(v)),slot=w>=4?3:0
+ return slot+':'+(GEAR_OLD_RANK256[k]??0)
+}
+
+function gearTerms256(text){return gearEnabled256(s)?text.replaceAll('희귀 이상','SR 이상').replaceAll('전설 이상','SSR 이상').replaceAll('전설 장비','SSR 장비'):text}
+// Offline rollback preview only; never writes a live account. Keep new gear
+// separately if a legacy restoration is ever explicitly authorized.
+function recoverLegacyGearPreview256(g){
+ const a=gearRecord256(g);if(!a?.legacyArchive)return null
+ const fresh=JSON.parse(JSON.stringify(g)),newGear=JSON.parse(JSON.stringify(a))
+ delete fresh.gear256
+ for(const k of ['bag','equip','armor','extras59','load59','pity','rare','heroVersion']){
+  if(Object.hasOwn(a.legacyArchive,k))fresh[k]=JSON.parse(JSON.stringify(a.legacyArchive[k]))
+  else delete fresh[k]
+ }
+ return {game:fresh,newGear}
+}
+;
+// canonical: exclusiveCore257.js
+// Confirmed summon rules; migration requires explicit per-account opt-in.
+const EXCLUSIVE_RULES_APPROVED257=true
+const EXCLUSIVE_CONFIG257=Object.freeze({gold:150,weaponChance:10,pity:30,forgeGrant:1,duplicateGrant:1,forgeCost:2,awakenCost:1,maxRank:5,maxExalt:3})
+const EXCLUSIVE_CATALOG257=Object.freeze([
+  {
+    "heroId": 13,
+    "hero": "모세",
+    "name": "모세의 지팡이",
+    "key": "moses-staff",
+    "verse": "출 4:2–5, 14:16",
+    "tag": "본문의 물건",
+    "note": "모세가 실제 사용한 지팡이"
+  },
+  {
+    "heroId": 26,
+    "hero": "삼손",
+    "name": "삼손의 턱뼈",
+    "key": "samson-jawbone",
+    "verse": "삿 15:15",
+    "tag": "본문의 물건",
+    "note": "나귀 턱뼈 모티프"
+  },
+  {
+    "heroId": 5,
+    "hero": "다윗",
+    "name": "다윗의 물매",
+    "key": "david-sling",
+    "verse": "삼상 17:40",
+    "tag": "본문의 물건",
+    "note": "다윗의 물매와 시냇돌"
+  },
+  {
+    "heroId": 4,
+    "hero": "여호수아",
+    "name": "여리고의 나팔",
+    "key": "joshua-jericho-horn",
+    "verse": "수 6:4–20",
+    "tag": "사건 모티프",
+    "note": "제사장 나팔 · 개인 소유 아님"
+  },
+  {
+    "heroId": 28,
+    "hero": "아론",
+    "name": "싹 난 지팡이",
+    "key": "aaron-almond-staff",
+    "verse": "민 17:8",
+    "tag": "본문의 물건",
+    "note": "아몬드 꽃 · 익은 열매"
+  },
+  {
+    "heroId": 11,
+    "hero": "노아",
+    "name": "방주의 나무",
+    "key": "noah-ark-wood",
+    "verse": "창 6:14",
+    "tag": "전용 유물 · 창작",
+    "note": "방주 목재 모티프 · 창작 유물"
+  },
+  {
+    "heroId": 18,
+    "hero": "엘리야",
+    "name": "엘리야의 겉옷",
+    "key": "elijah-mantle",
+    "verse": "왕하 2:8, 13",
+    "tag": "본문의 물건",
+    "note": "요단 가르는 겉옷 · 불꽃은 아님"
+  },
+  {
+    "heroId": 14,
+    "hero": "다니엘",
+    "name": "다니엘의 자주색 겉옷",
+    "key": "daniel-purple-robe",
+    "verse": "단 5:29",
+    "tag": "본문의 물건",
+    "note": "자주색 옷 본문 · 금빛 장식 각색"
+  },
+  {
+    "heroId": 0,
+    "hero": "솔로몬",
+    "name": "지혜의 판결검",
+    "key": "solomon-judgement-sword",
+    "verse": "왕상 3:24–28",
+    "tag": "전용 유물 · 창작",
+    "note": "판결 때 검 요청 · 소유 명시 없음"
+  },
+  {
+    "heroId": 24,
+    "hero": "요나",
+    "name": "깊은 물의 표징",
+    "key": "jonah-deep-water-sign",
+    "verse": "욘 1:17, 2:10",
+    "tag": "전용 유물 · 창작",
+    "note": "큰 물고기 일화 · 창작 유물"
+  }
+].map(Object.freeze))
+const exclusiveDef257=id=>EXCLUSIVE_CATALOG257.find(a=>a.heroId===id)
+const exclusiveActive257=g=>g?.exclusive257?.version===1
+const exclusiveSupported257=(g,id)=>exclusiveActive257(g)&&!!exclusiveDef257(id)
+const exclusiveRecord257=g=>exclusiveActive257(g)?g.exclusive257:null
+const exclusiveNat257=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max
+const exclusiveDict257=a=>!!a&&typeof a==='object'&&!Array.isArray(a)
+function exclusiveLegacy257(g,id){
+ return {rank:g.progress?.relicRanks?.[id]||0,exalt:g.progress?.fellow25?.ascent?.exalt?.[id]||0}
+}
+function migrateExclusive257(g,confirm){
+ if(exclusiveActive257(g))return true
+ if(confirm!==true||g?.journey?.fight)return false
+ const legacy=Object.fromEntries(EXCLUSIVE_CATALOG257.map(d=>[d.heroId,exclusiveLegacy257(g,d.heroId)]))
+ const a={version:1,owned:{},equipped:{},pity:{},forge:0,awaken:{},legacy}
+ // Records for all other progress remain exactly unchanged; archive only the
+ // former enhancement values for these ten heroes, not the full account.
+ if(new TextEncoder().encode(JSON.stringify({...g,exclusive257:a})).length>1450000)return false
+ if(!validateExclusive257({...g,exclusive257:a}))return false
+ g.exclusive257=a;return true
+}
+function validateExclusive257(g){
+ if(g.exclusive257==null)return true
+ const a=g.exclusive257,c=EXCLUSIVE_CONFIG257
+ if(!exclusiveActive257(g)||!exclusiveDict257(a)||!exclusiveDict257(a.owned)||!exclusiveDict257(a.equipped)||!exclusiveDict257(a.pity)||!exclusiveDict257(a.awaken)||!exclusiveDict257(a.legacy)||!exclusiveNat257(a.forge))return false
+ const hero=k=>String(+k)===k&&exclusiveDef257(+k)
+ const progress=v=>exclusiveDict257(v)&&exclusiveNat257(v.rank,0,c.maxRank)&&exclusiveNat257(v.exalt,0,c.maxExalt)&&(v.exalt===0||v.rank===c.maxRank)
+ if(Object.keys(a.legacy).length!==EXCLUSIVE_CATALOG257.length||!EXCLUSIVE_CATALOG257.every(d=>progress(a.legacy[d.heroId])))return false
+ if(!Object.entries(a.owned).every(([k,v])=>hero(k)&&progress(v)))return false
+ if(!Object.entries(a.equipped).every(([k,v])=>hero(k)&&v===true&&a.owned[k]&&g.journey?.met.includes(+k)))return false
+ return Object.entries(a.pity).every(([k,n])=>hero(k)&&exclusiveNat257(n,0,c.pity-1))&&Object.entries(a.awaken).every(([k,n])=>hero(k)&&exclusiveNat257(n))
+}
+function exclusiveOwned257(g,id){return exclusiveRecord257(g)?.owned[id]||null}
+function exclusiveEquipped257(g,id){const a=exclusiveRecord257(g);return a?.equipped[id]===true&&!!a.owned[id]}
+function exclusivePower257(g,id){
+ if(fixtureExclusiveBonus257&&Object.hasOwn(fixtureExclusiveBonus257,id))return fixtureExclusiveBonus257[id]
+ if(!exclusiveEquipped257(g,id))return 0
+ const a=exclusiveOwned257(g,id);return 1+a.rank+2*a.exalt
+}
+let fixtureExclusiveBonus257=null
+function exclusiveSkillMode257(g,id){return exclusiveSupported257(g,id)||!!fixtureExclusiveBonus257&&Object.hasOwn(fixtureExclusiveBonus257,id)}
+function exclusiveActionBonus257(g,id,skill,d,h,b){
+ if(!skill||!exclusiveSkillMode257(g,id))return [d,h,b]
+ const x=exclusivePower257(g,id)
+ if(d)d+=x;else if(h)h+=x;else b+=x
+ return [d,h,b]
+}
+function exclusiveEquipPure257(g,id){
+ const a=exclusiveRecord257(g)
+ if(!a||!exclusiveDef257(id)||!a.owned[id]||!g.journey?.met.includes(id)||g.journey.fight)return false
+ if(a.equipped[id])delete a.equipped[id];else a.equipped[id]=true
+ return true
+}
+function exclusiveForgePure257(g,id){
+ const a=exclusiveRecord257(g),c=EXCLUSIVE_CONFIG257,item=a?.owned[id]
+ if(!item||g.journey?.fight||item.rank>=c.maxRank||a.forge<c.forgeCost)return false
+ a.forge-=c.forgeCost;item.rank++;return true
+}
+function exclusiveAwakenPure257(g,id){
+ const a=exclusiveRecord257(g),c=EXCLUSIVE_CONFIG257,item=a?.owned[id]
+ if(!item||g.journey?.fight||item.rank!==c.maxRank||item.exalt>=c.maxExalt||(a.awaken[id]||0)<c.awakenCost)return false
+ a.awaken[id]-=c.awakenCost;item.exalt++;return true
+}
+function exclusiveCost257(n){return EXCLUSIVE_CONFIG257.gold*n}
+function exclusiveDrawPure257(g,id,n,rng=Math.random){
+ const a=exclusiveRecord257(g),c=EXCLUSIVE_CONFIG257
+ if(!a||!exclusiveDef257(id)||![1,10].includes(n)||!exclusiveNat257(g.g,exclusiveCost257(n))||g.journey?.fight)return null
+ // Stage the whole transaction so invalid RNG or overflow cannot partially charge.
+ const copy=JSON.parse(JSON.stringify(a)),results=[]
+ for(let k=0;k<n;k++){
+  const r=rng()*100;if(!Number.isFinite(r)||r<0||r>=100)return null
+  const pity=(copy.pity[id]||0)+1,hit=pity>=c.pity||r<c.weaponChance
+  copy.pity[id]=hit?0:pity
+  if(hit&&copy.owned[id]){
+   const v=(copy.awaken[id]||0)+c.duplicateGrant;if(!exclusiveNat257(v))return null
+   copy.awaken[id]=v;results.push({kind:'duplicate',id,count:c.duplicateGrant})
+  }else if(hit){
+   copy.owned[id]={...copy.legacy[id]};results.push({kind:'weapon',id,rank:copy.owned[id].rank,exalt:copy.owned[id].exalt})
+  }else{
+   if(!exclusiveNat257(copy.forge+c.forgeGrant))return null
+   copy.forge+=c.forgeGrant;results.push({kind:'forge',id,count:c.forgeGrant})
+  }
+ }
+ g.g-=exclusiveCost257(n);g.exclusive257=copy
+ return results
+}
+function exclusiveOdds257(g,id){const a=exclusiveRecord257(g),c=EXCLUSIVE_CONFIG257;return (a?.pity[id]||0)+1>=c.pity?100:c.weaponChance}
+function exclusiveArt257(id){const d=exclusiveDef257(id);return d?'<img class="exclusiveArt257" src="/exclusive-'+d.key+'.webp" alt="'+d.name+'" decoding="async">':''}
+function exclusiveLabel257(g,id){const a=exclusiveOwned257(g,id),d=exclusiveDef257(id);return d?d.name+(a?' +'+a.rank:''):'전용 무기'}
+function exclusiveRollbackPreview257(g){
+ if(!exclusiveActive257(g))return null
+ const game=JSON.parse(JSON.stringify(g)),exclusive=JSON.parse(JSON.stringify(g.exclusive257))
+ delete game.exclusive257;return {game,exclusive}
+}
+;
+// canonical: semanticTypography260.js
+// Flame Hero semantic typography. Rendering only: no game state mutation.
+// A sign is not a tone: "enemy attack −25%" is a debuff, "damage taken −25%"
+// is protection, "HP +5" is healing, "gold +5" is a reward. Callers specify
+// meaning explicitly; rates, grade, levels and raw data retain their meaning.
+const semanticPalette260=Object.freeze({
+ positive:'#8cf1ae',negative:'#ff9993',reward:'#ffe18b',shield:'#92ddff',neutral:'#e3dfd8',
+ damage:'#ffcf91',chance:'#d1d8e6',action:'#fff3cd'
+})
+const semanticEscape260=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+function tone260(kind,value,compact=false){
+ const type=Object.hasOwn(semanticPalette260,kind)?kind:'neutral'
+ return '<span class="meaning260'+(compact?' compactMeaning260':'')+'" data-tone260="'+type+'">'+semanticEscape260(value)+'</span>'
+}
+function affordability260(have,cost){return Number(have)>=Number(cost)?'reward':'negative'}
+const affinityTone260=p=>p>0?'positive':p<0?'negative':'neutral'
+function affinityDisplay260(p){return tone260(affinityTone260(p),p>0?'유리 +'+p+'%':p<0?'불리 '+p+'%':'중립')}
+function missionDisplay260(p){return p?tone260('positive','사명 +'+p+'%'):''}
+function loreRule260(){return '에덴 전투 적용 · 속성 '+tone260('positive','+8%',true)+' / '+tone260('negative','−5%',true)+' · 사명 2명 '+tone260('positive','+4%',true)+', 3명↑ '+tone260('positive','+7%',true)}
+// Exact, authored snippets of the official skill descriptions. The rest of
+// the sentence—including Scripture and context—is untouched. No number- or
+// plus/minus-wide regex is used, and no hidden gameplay value is rewritten.
+const skillEmphasis260=Object.freeze({
+ jonahPrayer:[['반격 피해를 25% 감소','shield'],['치유·정화','positive']],
+ jonahFish:[['반격 피해를 25% 감소','shield'],['광역 피해','damage']],
+ solomonWisdom:[['아군 공격 +25%','positive'],['기본 치명타 +12%p','positive']],
+ solomonJudgment:[['궁극기 게이지 −2','negative'],['다음 반격 억제','negative']],
+ solomonThrone:[['기술 게이지 +1','shield']],
+ solomonTemple:[['독·유혹 정화 및 회복','positive'],['게이지 2를 소모','shield'],['광역 피해','damage']],
+ danielPrayer:[['다른 아군 게이지 +1','shield'],['최저 체력 회복','positive']],
+ danielSeal:[['적 반격 −30%','negative'],['단일 봉인','negative']],
+ danielAngel:[['다음 적 공격 피해 −60%','shield'],['독·유혹 해제','positive'],['게이지 2 소모','shield']],
+ elijahDrought:[['방어력 40% 감소','negative']],
+ elijahChariot:[['광역 피해','damage'],['게이지 2를 사용','shield']],
+ noahWater:[['기본 피해량 14','damage']],
+ noahFlood:[['적 반격 피해 −25%','negative'],['물 보호막 4 HP','shield']],
+ noahArk:[['보호막 각각 8 HP','shield']],
+ noahProcession:[['기본 피해량 22','damage']],
+ mosesHail:[['우박 피해','damage']],
+ staffSnake:[['3라운드 동안 독 피해','negative']],
+ aaronWard:[['보호막','shield']],
+ aaronBudding:[['전체를 치유','positive']],
+ joshuaJericho:[['전체에 피해','damage']],
+ joshuaSun:[['기본 행동을 한 번 더','positive']],
+ davidEla:[['강한 돌 한 발','damage']],
+ davidSword:[['적 한 명에게 내리친다','damage']]
+})
+function authoredTone260(text,phrases){
+ const value=String(text??''),hits=[]
+ for(const [phrase,tone] of phrases||[]){const i=value.indexOf(phrase);if(i>=0)hits.push({i,n:phrase.length,phrase,tone})}
+ hits.sort((a,b)=>a.i-b.i||b.n-a.n)
+ let from=0,out=''
+ for(const h of hits){if(h.i<from)continue;out+=semanticEscape260(value.slice(from,h.i))+tone260(h.tone,h.phrase,true);from=h.i+h.n}
+ return out+semanticEscape260(value.slice(from))
+}
+const skillText260=(logical,text)=>authoredTone260(text,skillEmphasis260[logical])
+// Battle logs alone follow a documented grammar. Classify complete labels,
+// never arbitrary signed numbers. Enemy counter affinity reverses viewpoint.
+function combatLog260(value){
+ return String(value??'').split(' · ').map(part=>{
+  const p=part.trim()
+  if(/^유리 \+\d+%$/.test(p))return tone260('positive',p,true)
+  if(/^불리 [−-]\d+%$/.test(p))return tone260('negative',p,true)
+  if(/^반격 유리 \+\d+%$/.test(p))return tone260('negative',p,true)
+  if(/^반격 불리 [−-]\d+%$/.test(p))return tone260('positive',p,true)
+  if(/^사명 \+\d+%$/.test(p)||/^.+ HP \+\d+$/.test(p))return tone260('positive',p,true)
+  if(/^.+ HP [−-]\d+$/.test(p)||/^.+ 독 [−-]\d+$/.test(p))return tone260('negative',p,true)
+  if(/^피해 \d+$/.test(p))return tone260('damage',p,true)
+  if(/^(?:생존 아군 공격력|평타 치명타|표식 적중|갑옷의 빈틈) \+\d+%p?$/.test(p))return tone260('positive',p,true)
+  if(/^(?:적 방어력|적 반격|적 반격 피해|공격 피해) [−-]\d+%$/.test(p))return tone260('negative',p,true)
+  if(/^(?:다음 공격 피해|이번 반격 피해|반격 피해) [−-]\d+%$/.test(p))return tone260('shield',p,true)
+  if(/^[^·]+ 게이지 [−-]\d+$/.test(p))return tone260('negative',p,true)
+  if(['정화','회복','생존 아군 치유·정화','아군 독·유혹 정화','생존 아군 정화'].includes(p))return tone260('positive',p,true)
+  if(['유혹 표식','독 3턴','지정 적 반격 봉인','대장 기절','봉인','기절','침묵','약화','출혈'].includes(p))return tone260('negative',p,true)
+  if(['반격 차단','가시비 차단','예고 차단','유혹 차단','선악과의 유혹 차단','아군 보호막'].includes(p)||/^개인 보호막 \d+$/.test(p))return tone260('shield',p,true)
+  if(/^유리 \+\d+% \/ 불리 [−-]\d+%$/.test(p))return p.split(' / ').map(v=>tone260(v.startsWith('유리')?'positive':'negative',v,true)).join(' / ')
+
+  if(/^복구 \+\d+$/.test(p)||/^게이지 \+\d+$/.test(p)||/^.+ 게이지 \+\d+$/.test(p)||/^보호막\s*\d+(?: HP)?$/.test(p))return tone260('shield',p,true)
+  if(/^\+\d+ (?:XP|G)$/.test(p)||/^(?:골드|말씀|경험치|행동력) \+\d+(?:개)?$/.test(p))return tone260('reward',p,true)
+  return semanticEscape260(part)
+ }).join(' · ')
+}
+function statTone260(label){return label==='최대 HP'||label==='회복'?'positive':label==='평타'||label==='공격'||label==='스킬'?'damage':label==='방어'||label==='차단'||label==='게이지'?'shield':'neutral'}
+function resourceTone260(id){return id==='energy'?'shield':'reward'}
+function gearStatHTML260(label,power){return semanticEscape260(label)+' '+tone260(label==='방어'?'shield':'positive','+'+power)}
+function rate260(value){return tone260('chance',value,true)}
+// Summon results are settled by their existing API. This renderer never
+// interprets or modifies a result's rank, probability, inventory or grant.
+function summonNote260(value){
+ return String(value??'').split(' · ').map(part=>{
+  if(part==='새 동료'||/^새 동료 \d+명$/.test(part)||/^신규 전용 무기 \d+개$/.test(part))return tone260('positive',part,true)
+  if(/^(?:말씀|중복 카드|공용 조각|강화 재료|전용 강화 재료|해당 동료 각성 재료|중복 무기 → 각성 재료) \+\d+$/.test(part)||/^무기고에 (?:장비 \d+개 )?추가$/.test(part))return tone260('reward',part,true)
+  return semanticEscape260(part)
+ }).join(' · ')
+}
+;
 // canonical: app.js
 const app=document.getElementById("app")
 let s=!exhibition56&&restoredProgress126(JSON.parse(localStorage.callingLabV1||'null'))||{start:true,free:true,xp:0,g:10000,days:{},bag:[],n:1,items:[],notes:{},fav:[],pity:0,rare:0},tab=0,timer
@@ -16422,7 +17294,7 @@ function setup(){date=simDay();if(!s.days[date]){let v=verses.map((_,i)=>i).filt
 day=s.days[date];tasks=[[0,'해커스 보카 Day '+day.n,50],[0,'Reading · 1세트 풀기 또는 복습',80],[0,'Listening · 1세트 풀기 또는 복습',80],[0,'이메일 1편 쓰기',50],[0,'이메일 2편째 쓰기',50],[0,'이메일 표현 정리',30],[0,'Listen and Repeat 또는 영어 대화',60],[1,topics[day.topic]+' · 오늘 범위 아이패드 필기',100],[1,'개념 문제 풀기',80],[1,'학원 오답 정리 및 암기',120],[2,'모의고사 모르는 단어 정리',40],[2,'독해 풀이 또는 복습',80],[2,'청해 풀이 또는 복습',60],[2,'청독해 풀이 또는 복습',60],[3,'오늘의 말씀 묵상',50]]
 assignWeek()}
 function complete(i,silent=false){setup();if(!tasks[i]||day.done.includes(i))return;day.done.push(i);if(i===0)s.n=Math.max(s.n,day.n+1);let xp=tasks[i][2],gold=Math.round(xp/5);s.xp+=xp;s.g+=gold;s.box=(s.box||0)+1;questGifts(i);go(tab);if(!silent)celebrate(tasks[i][1],xp,gold,levelAt(s.xp)>levelAt(s.xp-xp))}
-function go(t){if(lockedTab)return;if(t!==8&&leavingBattle126(()=>openPage(t)))return;if(t!==8)autoTarget=null;const gridY=t===4&&tab===4?document.querySelector('.gearGrid')?.scrollTop:0;migrateXP();initHero();progression();migrate25();edenMigrate106(progression(),journey().fight);regionMigrate110(progression(),journey().fight);setup();tab=t;const bgmFight=t===8?journey().fight:null;lobbyMusicContext100(bgmSceneFor101(t,bgmFight),bgmFight);if(exhibition56){renderRehearsal56();if(typeof syncMosesBattle144==='function')syncMosesBattle144(bgmFight);return}save();document.body.className=(s.simple?'simple ':'')+(t===6?'lab':'');let count=Object.values(s.days).filter(d=>d.done.length).length
+function go(t){if(lockedTab)return;if(t!==8&&leavingBattle126(()=>openPage(t)))return;if(t!==8)autoTarget=null;const gridY=t===4&&tab===4?document.querySelector('.gearGrid')?.scrollTop:0;migrateXP();if(typeof AUTO_ENABLE_GEAR256!=='undefined'&&AUTO_ENABLE_GEAR256&&!(typeof gearEnabled256==='function'&&gearEnabled256(s)))enableGear256(s);initHero();progression();migrate25();edenMigrate106(progression(),journey().fight);regionMigrate110(progression(),journey().fight);setup();tab=t;const bgmFight=t===8?journey().fight:null;lobbyMusicContext100(bgmSceneFor101(t,bgmFight),bgmFight);if(exhibition56){renderRehearsal56();if(typeof syncMosesBattle144==='function')syncMosesBattle144(bgmFight);return}save();document.body.className=(s.simple?'simple ':'')+(t===6?'lab':'');let count=Object.values(s.days).filter(d=>d.done.length).length
 document.body.classList.toggle('realm20',!s.simple)
 document.body.classList.toggle('court20',!s.simple&&t===9)
 app.innerHTML=!s.simple?gameFrame20(t):'<header><strong onclick="intro()" style="cursor:pointer;font:21px Georgia">✦ THE CALLING</strong><button onclick="s.simple=!s.simple;go(tab)">'+(s.simple?'RPG':'학습')+' 모드로 전환</button><button aria-label="설정과 백업" onclick="optionsOpen()">⚙ 설정</button></header><article><button class="portraitBtn" aria-label="내 캐릭터 꾸미기" onclick="openPage(7)">'+avatar()+'</button><small>'+stamp(date)+'　·　DAY '+(count||1)+'</small><h2>Lv. '+(levelAt(s.xp))+'　'+esc(s.role||'순례자')+'</h2><button class="simple32" onclick="route32()" aria-label="레벨업 보상"><progress max='+need()+' value='+progressXP()+'></progress> 레벨 보상</button><br>'+progressXP()+' / '+need()+' XP　 <strong>◆ '+s.g+' G</strong>　'+(s.simple?'':'펫 · '+(companions[s.pet-1]||companions[Math.min(2,Math.floor(progression().pet/3))]))+'</article><div id=studyClock></div>'+navigation(t)+'<div class=workspace18><button type=button id=wings18 aria-controls=sides18 aria-expanded=false onclick="toggleSides18()">전략 · 상태 보기</button><div id=sides18></div><div id=panel></div></div>'
@@ -16449,8 +17321,8 @@ let q=[['需要が増加し、供給曲線が変化しない場合、通常、�
 function battle(){let i=day.hit||0;if(i>=q.length)return '<section>✦ 수호자 격파 · 오늘의 전투 완료!<p>내일 다시 도전할 수 있어.</p></section>';let a=q[i];return '<section><small>연습 던전　·　지식의 수호자</small><h2>HP '+(6-i)+' / 6</h2><progress value='+(6-i)+' max=6></progress><p>'+a[0]+'</p>'+[1,2].sort(()=>Math.random()-.5).map(k=>'<button onclick="hit('+k+')">'+a[k]+'</button> ').join('')+'<p id=why></p></section>'}
 function hit(k){let i=day.hit||0;if(k===2){day.miss=[...new Set([...(day.miss||[]),i])];save();why.textContent=q[i][3];return}day.hit=i+1;s.xp+=5;if(day.hit===6)s.box=(s.box||0)+1;go(3);msg(q[i][3]+' +5 XP'+(levelAt(s.xp)>levelAt(s.xp-5)?' · 레벨 업! Lv. '+levelAt(s.xp):''))}
 let ranks=['일반','고급','희귀','영웅','전설','신화','초월']
-function draw(fromHall=false){if(lockedTab||loot.open)return;let [n,k]=gearRoll26();go(tab);revealLoot(n,k,fromHall)}
-function gearRoll26(){let r=Math.random()*100,k=[45,75,90,97,99.5,99.95,100].findIndex(x=>r<x);if(++s.pity>=50)k=Math.max(k,4);if(++s.rare>=200)k=Math.max(k,5);if(k>=4)s.pity=0;if(k>=5)s.rare=0;let n=ranks[k]+' · '+weapons[Math.floor(Math.random()*weapons.length)];giveItem(n,k);return [n,k]}
+function draw(fromHall=false){if(lockedTab||loot.open)return;if((typeof gearEnabled256==='function'&&gearEnabled256(s))&&!gearCanGrant256(s))return msg("무기고가 가득 찼습니다.");let [n,k]=gearRoll26();go(tab);revealLoot(n,k,fromHall)}
+function gearRoll26(){if((typeof gearEnabled256==='function'&&gearEnabled256(s))){const a=rollGear256(s);if(!a)throw Error("gear capacity");return [gearName256(a),gearMeta256(a).rank,a]}let r=Math.random()*100,k=[45,75,90,97,99.5,99.95,100].findIndex(x=>r<x);if(++s.pity>=50)k=Math.max(k,4);if(++s.rare>=200)k=Math.max(k,5);if(k>=4)s.pity=0;if(k>=5)s.rare=0;let n=ranks[k]+' · '+weapons[Math.floor(Math.random()*weapons.length)];giveItem(n,k);return [n,k]}
 function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<section id=studyLog>'+studyHistory()+'</section><section>다음 학습 과목　<select onchange="s.topic=this.selectedIndex;if(!day.done.includes(7))day.topic=s.topic;save()">'+topics.map((v,i)=>'<option '+(i===(s.topic||0)?'selected':'')+'>'+v+'</option>').join('')+'</select><p>기기와 계정 저장 상태는 상단에서 확인해.</p></section>'+Object.keys(s.days).reverse().map(k=>{let d=s.days[k];return '<section><h3>'+new Date(k*86400000).toISOString().slice(0,10)+'　·　'+d.done.length+'개 완료</h3><div style="white-space:pre-wrap">'+[d.range,d.unit!=null?mathUnits[d.unit]+' · '+lessons[d.unit][d.lesson]:null,d.mathMemo,d.prayer,...Array.from({length:6},(_,i)=>d['note'+i])].filter(Boolean).map(esc).join('<hr>')+(d.miss||[]).map(i=>'<p>오답 · '+q[i][0]+'<br>'+q[i][3]+'</p>').join('')+'</div></section>'}).join('')}
 ;
   // Disable visual/browser hooks only. The canonical functions retain every
@@ -16465,11 +17337,15 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
   cue34=noop
   redrawEdenTurn146=()=>true
   turnEffects=(f,move)=>{__capture={summary:f.summary,move}}
-  let request=0, started=false, ended=false
+  let request=0, started=false, ended=false, cinematic231=false
   const rowForAlly=slot=>slot<2?'front':'rear'
   const statusOf=f=>!f.enemy&&f.hp?'win':!f.hp?'defeat':'active'
   const slotOf=id=>formation().indexOf(id)
   const ability=(f,id,variant)=>{
+    if(cinematic231){
+      const [name,logical]=kit231[id][variant+1]
+      return {name,logical,canUse:full25(f,id)&&!sealed(f)&&f.cinBonus231==null&&(logical!=='joshuaSun'||!f.cinSun231)}
+    }
     if(id===moses45)return {
       name:mosesName45(variant,charged25(f,id)),canUse:variant===2?exodusReady45(f)&&!sealed(f):full25(f,id)&&!sealed(f),
       logical:variant===0?'staffSnake':variant===1?'redSea':'mosesPlague'
@@ -16482,8 +17358,8 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
   }
   function alliesDTO(f,active) {
     return formation().map((id,slot)=>id===null?{id:null,slot,row:rowForAlly(slot),name:'빈 자리',empty:true,hp:0,maxHp:0,gauge:0,poison:0,canAct:false,skills:[]}:({id,slot,row:rowForAlly(slot),name:allies[id][0],lv:level25(id),
-      hp:f.field.hp[id],maxHp:unitMax(id),basic:basic25(id),gauge:meter25(f,id),awakening:charged25(f,id),
-      exodus:id===moses45?exodus45(f):null,canAct:active&&slotOf(order26(f)[0])===slot,
+      hp:f.field.hp[id],...unitClass252(f,id),maxHp:unitMax(id),basic:basic25(id),...(cinematic231?{basicName:cinAction231(f,id,false,-1).name,ward:f.cinWard231?.unit===id?f.cinWard231.amount:0,wardHits:f.cinWard231?.unit===id?f.cinWard231.hits:0}:{}),gauge:meter25(f,id),awakening:charged25(f,id),
+      exodus:id===moses45&&!cinematic231?exodus45(f):null,canAct:active&&slotOf(order26(f)[0])===slot,
       poison:f.edenVenom96?.[id]||0,tempted:!!edenGaze84(f,id),skills:Array.from({length:id===moses45?3:2},(_,variant)=>{
         const a=ability(f,id,variant)
         return {variant,...a,canUse:active&&slotOf(order26(f)[0])===slot&&a.canUse}
@@ -16499,7 +17375,7 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
     const dto=(id,hp)=>({id,slot:id===0?5:id-1,row:id===0?'boss':id<=3?'front':'rear',
       kind:kindFor(f,id),name:id===0?fightName(f):rank36(f,id),lv:edenLevel93(f,id),hp,
       maxHp:id===0?f.max:guardMax36(f,id),canAim:active&&canAim32(f,id),marked:active&&edenMarked82(f,id),
-      species:id===0?null:species122(f,id),status:{...(f.fx35?.en?.[id]||{}),...(f.ail46?.[id]||{})}})
+      species:id===0?null:species122(f,id),element:foeElement252(f,id),affinity:active?attackAffinity252(f,order26(f)[0],id):null,status:{...(f.fx35?.en?.[id]||{}),...(f.ail46?.[id]||{})}})
     const enemies=f.field.escorts.map((hp,index)=>dto(index+1,hp))
     // The ordinary formation sentinel f.enemy=1 is never a seventh opponent.
     if(edenKit93(f))enemies.push(dto(0,f.enemy))
@@ -16511,7 +17387,7 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
     const f=journey().fight
     if(!f)return null
     const status=statusOf(f),active=status==='active',intent=active?intent31(f):null
-    return {fixture:true,runStars:status==='win'?(f.stageRun112??f.runStars37??null):null,stage:f.edenStage106,wave:f.front44.wave,turn:f.turn,status,next:nextEdenStage109(f),
+    return {fixture:true,...(cinematic231?{skillSet:'cinematic231',bonus:active&&f.cinBonus231!=null?slotOf(f.cinBonus231):null,sunArmed:!!f.cinSun231}:{}),runStars:status==='win'?(f.stageRun112??f.runStars37??null):null,stage:f.edenStage106,wave:f.front44.wave,turn:f.turn,status,next:nextEdenStage109(f),
       aim:active?targetIndex(f):null,actor:active?slotOf(order26(f)[0]):null,
       allies:alliesDTO(f,active),enemies:enemiesDTO(f,active),
       boss:edenKit93(f)?{phase:secondPhase(f)||f.phaseTurn35!=null?2:1,gauge:f.edenGauge93,maxGauge:edenGaugeMax93}:null,
@@ -16519,7 +17395,7 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
       planned:intent?{name:intent.name,pattern:intent.edenPattern84,mark:edenAnchor82(f),special:intent.special,allySlot:slotOf(frontTarget(f))}:null,
       prize:status==='win'?'테스트 클리어 · 실제 저장 및 보상 없음':null,
       replay:!!f.replay37,log:f.log?.split(' · '+f.prize)[0]||'',
-      combos:active?duos27.flatMap((duo,index)=>{
+      combos:active&&!(cinematic231&&f.cinBonus231!=null)?duos27.flatMap((duo,index)=>{
         const id=duoActor27(f,index)
         return id==null?[]:[{index,name:duo[2],actor:slotOf(id),partner:slotOf(duo[0]===id?duo[1]:duo[0])}]
       }):[]
@@ -16530,6 +17406,7 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
     // Starting at 1-1 uses the standard Level-1 five allies. Higher stages are
     // sandbox checkpoints with canonical per-stage display level minus 2.
     __rng=fixtureSeed
+    fixtureGearBonus256=null;fixtureExclusiveBonus257=null
     s={start:true,free:true,xp:0,g:0,days:{},bag:[],n:1,items:[],notes:{},fav:[],pity:0,rare:0,fx:false}
     const j=journey(),p=progression()
     j.line=[...roster];j.met=roster.filter(i=>i!==null);j.party=[...j.met]
@@ -16543,6 +17420,8 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
       const put=item=>{if(item===null)return undefined;const id=s.bag.length;s.bag.push({n:'훈련 · 점검',k:item[0],l:item[1]});return id}
       s.equip=put(party.hand);s.armor=put(party.armor);s.load59={}
       for(const u of party.units){if(!u)continue
+        if(u.bonus256){fixtureGearBonus256??={};fixtureGearBonus256[u.id]=u.bonus256.slice()}
+        if(Object.hasOwn(u,'exclusiveBonus257')){fixtureExclusiveBonus257??={};fixtureExclusiveBonus257[u.id]=u.exclusiveBonus257}
         l.levels[u.id]=u.lv;(l.stars??={})[u.id]=u.star;p.bond[u.id]=u.bond
         ;(p.relicRanks??={})[u.id]=u.rank;a.wins[u.id]=u.wins;a.exalt[u.id]=u.exalt
         const kit=s.load59[u.id]={};for(let i=0;i<6;i++){if(u.kit[i]==null)continue;kit[i]=i===0||i===3?put(u.kit[i]):-1-i}
@@ -16553,6 +17432,7 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
     p.edenCleared106=route?.cleared??stage-1
     if(route){p.chapter=route.ch; p.edenLegacy106=route.legacy; p.stageStars112=Object.fromEntries(route.stars.map((v,k)=>['0:'+(k+1),v]));p.chapterStars37={0:route.stars[9]}}
     enterEdenStage106(stage)
+    if(j.fight&&cinematic231)j.fight.cinMode234=true
     return !!j.fight
   }
   function toTurn(id,before,action,details,startingLedger) {
@@ -16571,15 +17451,18 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
     if(!m.stopped&&!waveChanged&&!counters.some(c=>c.kind==='attack')&&source!==null&&f.enemy)
       counters.push({source,slot:slotOf(v.exposed),damage:0,kind:'block'})
     const variant=v.moses45??action.moses??null
-    const logical=v.pair>=0?'duo':!v.skill?'basic':ability(f,v.i,variant)?.logical??'skill'
+    const logical=v.cinematic231?.logical??(v.pair>=0?'duo':!v.skill?'basic':ability(f,v.i,variant)?.logical??'skill')
     const event={actor:slotOf(v.i),skill:action.skillIndex,variant,target:v.mark,
-      hits:v.hits.map(x=>({target:x.k,damage:x.damage,critical:!v.skill&&!x.ail46&&v.name.includes(' · CRIT'),
+      hits:v.hits.map(x=>({target:x.k,damage:x.damage,...(x.affinity252?{affinity252:x.affinity252}:{}),critical:!v.skill&&!x.ail46&&v.name.includes(' · CRIT'),
         drop:!!x.down,periodic:x.ail46||null})),
       heals:v.heals.map(x=>({slot:slotOf(x.n),amount:x.amount})),counters,
-      tag:v.name,dmg:v.damage,blocked:v.absorbed,awakened:!!v.burst,logical,art:v.trio47??null,
+      affinity252:v.affinity252,tag:v.name,dmg:v.damage,blocked:v.absorbed,awakened:!!v.burst,logical,art:v.trio47??null,
       pair:v.pair,plague:v.plague45??null,counter:source!==null&&!m.stopped&&!waveChanged&&f.enemy?
       {source,slot:slotOf(v.exposed),kind:caster?.key??m.edenPattern84,special:!!m.special,cut:!!m.edenCut}:null,
-      phaseChanged:!!v.entering,waveChanged}
+      phaseChanged:!!v.entering,waveChanged,...(cinematic231?{
+        bonus:!!v.cinematic231?.bonus,allyTarget:v.cinematic231?.ally==null?null:slotOf(v.cinematic231.ally),
+        enemyTargets:v.cinematic231?.enemyTargets??v.hits.filter(h=>!h.ail46).map(h=>h.k),friendlyTargets:v.cinematic231?.friendlyTargets??v.heals.map(h=>slotOf(h.n)),
+        wardGuards:v.cinGuards231??[]}: {})}
     if(value.status==='win'){
       const end=ledgerDTO()
       value.syntheticOutcome={gold:end.gold-startingLedger.gold,xp:end.xp-startingLedger.xp,
@@ -16600,12 +17483,14 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
       if(started||ended)return reject('already-started')
       if(!INT(message.stage,1,10))return reject('invalid-stage')
       if(!supportsEdenRoster229(message.roster??STORY_ROSTER229))return fallback('unsupported-roster')
+      if(message.skillSet!==undefined&&message.skillSet!=='cinematic231')return reject('unknown-skill-set')
       if(message.seed!==undefined&&!INT(message.seed,0,0xffffffff))return reject('invalid-seed')
       if(message.fixture!==undefined&&message.fixture!=='default'&&message.fixture!=='low-level')return reject('unknown-fixture')
       fixtureSeed=message.seed??fixtureSeed
       if(message.party!==undefined&&(!validatePartyProjection229(message.party)||!message.roster||message.party.line.some((a,i)=>a!==message.roster[i])))return fallback('unsupported-party')
       const route=message.eden
       if(route!==undefined&&(!route||!INT(route.cleared,0,9)||!INT(route.ch,0,1)||typeof route.legacy!=='boolean'||!Array.isArray(route.stars)||route.stars.length!==10||route.stars.some(x=>![0,1,3,5,7].includes(x))||Object.keys(route).length!==4))return reject('invalid-eden-checkpoint')
+      cinematic231=message.skillSet==='cinematic231'
       if(!createFixture(message.stage,message.fixture,message.roster??STORY_ROSTER229,message.party,route))return fallback('entry-unavailable')
       started=true
       return {id,type:'state',state:state()}
@@ -16633,6 +17518,7 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
         enterEdenStage106(f.edenStage106)
         if(!journey().fight)return reject('replay-unavailable')
       }
+      if(journey().fight&&cinematic231)journey().fight.cinMode234=true
       return {id,type:'state',state:state()}
     }
     if(statusOf(f)!=='active')return reject('not-active')
@@ -16646,7 +17532,7 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
     if(type==='autoStep'){
       if(manualAim38?.fight===f&&canAim32(f,manualAim38.k))f.field.mark=manualAim38.k
       else{manualAim38=null;f.field.mark=autoMark(f)}
-      const move=chooseMove(f)
+      const move=cinematic231?cinChoose231(f):chooseMove(f)
       if(!move)return reject('auto-unavailable')
       const moses=move.moses??move.kit47
       a={i:move.i,skill:move.skill,pair:move.pair??-1,moses,skillIndex:move.skill?moses===2?3:(moses??0)+1:0}
@@ -16658,17 +17544,23 @@ function historyView(){return lessons24()+weekly19()+timeEditor()+records()+'<se
       if(skill===0&&(pair!==-1||variant!==undefined)||pair!==-1&&(variant!==undefined||skill!==1)||
          moses!==undefined&&(!INT(moses,0,i===moses45?2:1)||moses!==skill-1))return reject('invalid-skill')
       if(target!==undefined&&(!INT(target,0,6)||!canAim32(f,target)))return reject('target-unavailable')
+      if(cinematic231&&f.cinBonus231!=null&&skill!==0)return reject('bonus-basic-only')
       if(pair>=0&&duoActor27(f,pair)!==i||moses!==undefined&&!ability(f,i,moses).canUse)return reject('skill-unavailable')
+      const allyTarget=message.allyTarget
+      if(allyTarget!==undefined&&(!cinematic231||i!==28||skill!==1||pair!==-1||!INT(allyTarget,0,4)||!living231(f).includes(formation()[allyTarget])))return reject('ally-unavailable')
       if(target!==undefined)pickTarget(target)
-      a={i,skill:!!skill,pair,moses,skillIndex:skill}
+      a={i,skill:!!skill,pair,moses,skillIndex:skill,allyTarget:message.allyTarget}
     }else return reject('unknown-command')
     const before=state(),wallet=ledgerDTO()
     __capture=null
+    cinRequestedAlly234=a.allyTarget===undefined?null:formation()[a.allyTarget]
     act(a.i,a.skill,a.pair,a.moses)
+    cinRequestedAlly234=null
     if(!__capture||f.turn!==before.turn+1){
       f.field.mark=savedAim;manualAim38=heldAim
       return reject('action-unavailable')
     }
+    cinFinish231(f,a,before)
     return toTurn(id,before,a,__capture,wallet)
   }
 }

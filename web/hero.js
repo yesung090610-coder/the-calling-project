@@ -3,7 +3,7 @@ const cloaks=['#e84b59','#5689ff','#19b793','#a867f8','#f7be56']
 const hairs=['#503046','#d99349','#323355','#e0d4f4']
 const suitNo=a=>a?suits.findIndex(v=>a.n.endsWith(v)):-1
 function initHero(){
- if(s.heroVersion)return
+ if(s.heroVersion||(typeof gearEnabled256==='function'&&gearEnabled256(s)))return
  s.heroVersion=1
  s.bag.push({n:'일반 · '+suits[0],k:0,l:0},{n:'희귀 · '+suits[2],k:2,l:0})
  s.armor=s.bag.length-2
@@ -19,7 +19,7 @@ function equipAt(i){
  msg(s[slot]<0?'장착 해제':s.bag[i].n+' 장착')
 }
 function avatar(){
- const armor=s.bag[s.armor],hand=s.bag[s.equip],u=suitNo(armor),edge=colors[armor?.k??0],cape=cloaks[s.cape||0],hair=hairs[s.hair||0]
+ const armor=(typeof gearEnabled256==='function'&&gearEnabled256(s))?gearLegacyView256(s,3):s.bag[s.armor],hand=(typeof gearEnabled256==='function'&&gearEnabled256(s))?gearLegacyView256(s,0):s.bag[s.equip],u=suitNo(armor),edge=colors[armor?.k??0],cape=cloaks[s.cape||0],hair=hairs[s.hair||0]
  const [dark,mid,light]=[['#312040','#714646','#b57956'],['#384068','#8595bc','#dbe9ff'],['#803644','#e5972c','#fff6ac'],['#201d4b','#493779','#9b8aff']][u+1]
  const tool=hand?relic(hand.n,hand.l).replace('class="relic"','x="3" y="16" width="15" height="23" style="color:'+colors[hand.k]+'"'):''
  return `<svg class="knight" role="img" aria-label="픽셀 순례자" viewBox="0 0 48 48" shape-rendering="crispEdges">
@@ -66,10 +66,10 @@ function avatar(){
  </g></svg>`
 }
 function wardrobe(){
- return `<section class="wardrobe"><div class="portrait">${avatar()}<b>Lv. ${levelAt(s.xp)}　${esc(s.role||'순례자')}</b></div>
+ return `<section class="wardrobe"><div class="portrait">${avatar()}<b>Lv. ${tone260('action',levelAt(s.xp))}　${esc(s.role||'순례자')}</b></div>
  <div><small>✦　나의 캐릭터</small><form onsubmit="event.preventDefault();s.role=this.elements.nick.value.trim().slice(0,12)||'순례자';go(7)"><input name="nick" aria-label="캐릭터 이름" maxlength="12" value="${esc(s.role||'순례자')}"><button class="equipAction">이름 저장</button></form>
  ${[['hair','머리색',hairs],['cape','망토색',cloaks]].map(([key,label,list])=>`<div class="swatches">${label} ${list.map((color,i)=>`<button aria-label="${label} ${i+1}" aria-pressed="${(s[key]||0)===i}" style="background:${color}" onclick="s.${key}=${i};go(7)"></button>`).join('')}</div>`).join('')}
- ${[['armor','갑옷'],['equip','손 장비']].map(([key,label])=>`<label class="slot">${label}<select onchange="s.${key}=+this.value;go(7)"><option value="-1">장착 해제</option>${s.bag.map((a,i)=>(suitNo(a)>=0)===(key==='armor')?`<option value="${i}" ${s[key]===i?'selected':''}>${esc(a.n)} +${a.l}</option>`:'').join('')}</select></label>`).join('')}
+ ${(typeof gearEnabled256==='function'&&gearEnabled256(s))?wardrobeGear256():[['armor','갑옷'],['equip','손 장비']].map(([key,label])=>`<label class="slot">${label}<select onchange="s.${key}=+this.value;go(7)"><option value="-1">장착 해제</option>${s.bag.map((a,i)=>(suitNo(a)>=0)===(key==='armor')?`<option value="${i}" ${s[key]===i?'selected':''}>${esc(a.n)} +${a.l}</option>`:'').join('')}</select></label>`).join('')}
  <div class="actions"><button class="gold" onclick="go(4)">무기고 · 강화 →</button><button onclick="celebrate('연출 미리보기',50,10,true,true)">완료 효과 보기</button></div></div></section>`
 }
 let rewardTimer
@@ -81,7 +81,7 @@ function celebrate(title,xp,gold,up,preview=false){
  ${Array.from({length:32},(_,i)=>`<i style="--angle:${i*11.25}deg;--dist:${95+i%6*16}px;--lag:${(i%4)*60}ms"></i>`).join('')}
  <small>${preview?'미리보기':up?'✦　LEVEL UP　✦':'✦　QUEST COMPLETE　✦'}</small>
  <h2>${up?'레벨 업!　Lv. '+(levelAt(s.xp)+(preview?1:0)):doneCount()===activeCount()?'오늘의 퀘스트 모두 완료!':'퀘스트 완료!'}</h2>
- <div>${esc(title)}</div><strong>+${xp} XP　 ◆ +${gold} G　 뽑기권 +1　말씀 +5</strong></div>`
+ <div>${esc(title)}</div><strong>${tone260('reward','+'+xp+' XP')}　 ◆ ${tone260('reward','+'+gold+' G')}　 뽑기권 ${tone260('reward','+1')}　말씀 ${tone260('reward','+5')}</strong></div>`
  void el.offsetWidth
  el.className='playing'
  rewardTimer=setTimeout(()=>{el.className='';el.replaceChildren()},2350)

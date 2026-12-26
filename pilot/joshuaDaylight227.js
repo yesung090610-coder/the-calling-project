@@ -42,7 +42,7 @@ export function createJoshuaDaylight227(scene,hill,allies){
  let target=null,active=false,power=0,used=0
  function clear(){active=false;if(target)for(const z of strengths.get(target)||[])z.value=0;target=null;power=0;beam.visible=false;G.setDrawRange(0,0)}
  function start(a){clear();if(a.kind!==2)return
-  target=a.allies.find(v=>v.hp!==0&&v!==allies[3])??a.allies.find(v=>v.hp!==0)??null;active=!!target
+  target=Object.prototype.hasOwnProperty.call(a,'recipient')?(a.allies.includes(a.recipient)&&a.recipient.hp>0?a.recipient:null):(a.allies.find(v=>v.hp!==0&&v!==allies[3])??a.allies.find(v=>v.hp!==0)??null);active=!!target
  }
  function point(v,alpha){const j=used++;v.toArray(pos,j*3);rgba.set([pulse.r,pulse.g,pulse.b,alpha],j*4)}
  function strip(tup,bot,y,h,m0,m1,al,side){

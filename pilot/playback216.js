@@ -27,7 +27,18 @@ export function planAuto216(g,{foePin=-1,wardPin=-1}={}){
   else if(patient.max-patient.hp>=8)order=[0,1,2]
   else if(!s.ward||s.ward.amount<=0||s.ward.hits<=0)order=[1,0,2]
   else order=[0,1,2]
- }else if(id===4)order=[0] // last priest: his existing, ordinary solo staff action
+ }else if(id===4&&s.story234){
+  // The official engine permits Aaron to protect and heal himself when he
+  // is the final living companion. Keep the original solo staff action but
+  // do not force it when a currently legal existing recovery/ward is useful.
+  const missing=actor.max-actor.hp,need=Math.max(8,actor.max*.25)
+  if(unit.hp<=8)order=[0]
+  else if(missing>=need&&skills[2]===0)order=[2,0]
+  else if((!s.ward||s.ward.amount<=0||s.ward.hits<=0)&&skills[1]===0)order=[1,0]
+  else order=[0]
+ }else if(actor.storyId246===24&&s.story234){const living=allies.filter(a=>a.hp),lost=living.reduce((n,a)=>n+a.max-a.hp,0);order=living.some(a=>a.toxin218||a.tempted238)||lost>=14?[1,2,0]:[2,1,0]}else if(actor.storyId246===0&&s.story234){const living=allies.filter(a=>a.hp),needs=living.some(a=>a.max-a.hp>=8||a.toxin218||a.tempted238),fill=living.filter(a=>a!==actor&&a.storyGauge234<2).length;order=needs||all.length>=3?[4,...(fill>=2?[3]:[]),1,2,0]:fill>=2?[3,1,2,4,0]:!Object.values(s.solomon249?.wisdom||{}).some(v=>v>0)&&living.length>1?[1,2,4,0]:[2,4,0]}else if(actor.storyId246===14&&s.story234){const living=allies.filter(a=>a.hp),injured=living.some(a=>a.max-a.hp>=8),status=living.some(a=>a.toxin218||a.tempted238);order=(status||injured)&&skills[3]===0?[3,1,2,0]:injured?[1,2,0]:!s.daniel248?.seal?[2,3,0]:[3,0]}else if(actor.storyId246===18&&s.story234)order=!s.elijah247&&s.story234.foes.some(f=>f.hp>0&&(f.id!==0||f.canAim)&&f.elijahFlatArmor247>0)?[2,3,1,0]:[3,1,0]
+ else if(id===5&&s.story234)order=allies.some(a=>a.hp>0&&a.max-a.hp>=10)&&!Object.values(s.noah246?.shields||{}).some(v=>v>=8)?[2,1,0]:all.filter(f=>!f.boss224||f.storyAim234).length>=3&&!allies.some(a=>a.hp>0&&a.max-a.hp>=10)?[3,1,0]:!s.noah246?.weaken&&(all.length>=2||allies.some(a=>a.hp>0&&a.hp/a.max<.65))?[1,3,0]:all.length>=2?[3,0]:[0] // Noah: protective skills before procession when necessary
+ else if(id===4)order=[0] // independent pilot: unchanged ordinary staff action
  else if(id===0)order=all.length>=2?[1,unit.hp<=14?0:3,2,0]:unit.hp<=14?[0,3,2,1]:[3,1,2,0]
  else if(id===1)order=row.length>=2?[1,unit.hp<=14?0:2,0]:unit.hp<=14?[0,1,2]:[2,1,0]
  else if(id===2)order=unit.hp<=14?[0,1,2]:unit.hp<=24?[1,2,0]:[2,1,0]

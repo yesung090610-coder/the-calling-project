@@ -47,11 +47,11 @@ function stagePower112(i,n){
   hp+=a.max-Number(i===0&&(w<3||s<10))+Array.from({length:a.count},(_,k)=>guardMax36(stub,k+1)).reduce((x,y)=>x+y,0);
  }return hp;}
  const rec=n===10?final:Math.max(5,Math.round(final*(.38+.62*burden(n)/Math.max(1,burden(10)))/5)*5);
- return '<small>권장 전투력 <b>'+powerNumber41(rec)+'</b> · 내 전투력 '+(cur?powerNumber41(cur):'미편성')+' · 참고치</small>';
+ return '<small>권장 전투력 '+tone260('action',powerNumber41(rec))+' · 내 전투력 '+(cur?tone260(cur>=rec?'positive':'negative',powerNumber41(cur)):tone260('negative','미편성',true))+' · 참고치</small>';
 }
 function stageOutcome112(f){
  if(!realStory112(f))return '';
  const i=f.chapter,n=storySlot112(f),best=bestStage112(i,n),earned=f.enemy===0?(f.stageRun112??(n===10?f.runStars37:null)):0;
  const missed=earned==null?[]:conditionLabels112(i,n,f).filter((_,k)=>!(earned&(1<<k)));
- return '<div class="stageResult112"><div><strong>이번 전투</strong> '+(earned==null?'이전 기록 없음':stageBadge112(earned))+' <span>최고 '+countStars37(best)+'/3</span></div><small>'+(earned==null?'기존 저장 기록은 그대로 보존했어.':missed.length?'미달성: '+missed.join(' · '):'세 조건을 모두 달성했어.')+'</small></div>';
+ return '<div class="stageResult112"><div><strong>이번 전투</strong> '+(earned==null?'이전 기록 없음':stageBadge112(earned))+' <span>최고 '+countStars37(best)+'/3</span></div><small>'+(earned==null?'기존 저장 기록은 그대로 보존했어.':missed.length?tone260('negative','미달성: '+missed.join(' · '),true):tone260('positive','세 조건을 모두 달성했어.',true))+'</small></div>';
 }

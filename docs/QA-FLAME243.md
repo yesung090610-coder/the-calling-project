@@ -1,0 +1,75 @@
+# v243 · 불꽃의 용사 UI 통일 최종 단계
+
+## 실제 범위 및 원본 보존
+기존 승인 A/#5 디자인의 마지막 플레이어 UI 단계. v242 `f2af1831edd092a728ca7efa45fe79e49f42a0c9` 기반. 새 아트/캐릭터/오디오/유료 생성/게임 규칙 변경 없음. 기존 로비 v240, 동료·장비·편성·업적 v241, 모험/실제 지도·스토리·던전/정식 3D와 2D HUD v242 그대로 유지. 이번 단계는 나머지 실제 원래 기능에만 같은 네이비/금색/주 행동 진홍·44px touch를 적용한다. 사용자의 실제 계정, 실제 학습 기록, 저장값, 결제/크레딧, 음향 재생, GitHub, 배포/DB를 사용하지 않았다.
+
+- `flameMain243.js`: 실제 gameFrame20(0/1/2/5/7)만 v241 공용 frame에 연결. 원래 `quests(), church(), notes(), historyView(), wardrobe(), petView()` 전부 수정 없이 사용. 현재 완료/전체 실제 퀘스트 수 기반 gauge, compact week/priority/native group actual controls, 원래 수학 과목 선택/정답/오답/복습, 묵상 원래 구절/저장/완료/기도, 6개 노트와 원래 input 자동저장·문자수, 기존 기록/목표/차트/날짜별·과목별 공부 시간 수정/모의 점수/칭호와 실제 기존 캐릭터 이름·색상·장비/펫. 원래 직계 #panel>.report19 등 refresh 대상과 모든 ID 및 handler 그대로. 짧은 폭 주간 선택은 실제 원래 7개 날짜 버튼 44px 유지 + 필요한 경우 자기 scroller에서만 선택 날짜 중심을 보존. 간편 학습 모드는 원래 shell/기능 그대로, 주요 학습 화면의 일반 UI 색/글꼴/44px/스크롤만 조화. v240/241/242 page frame과 실제 2D battle shell 등 그 외 그대로 위임.
+- `flameMain243.css`: 실제 기존 접점에서 네이비/금색 UI 및 입력/완료 메달/주간 리포트/일반 공부 완료 showcase 외형 조정. 원래 `#reward` animation, 이미지/말씀·보상, handle 및 기존 specialized draw/skill/companion room unchanged.
+- `flameCanvas243.js` 및 `world59.js` 좁은 painter branch: 실제 `launch59('menu'|'timer'|'options'|'shop')`와 나머지 원래 numeric 메뉴를 v241의 actual overlay/viewport/focus helper로 처리한다. v241 deck/gear painter 그대로. 원래 12 menu destinations, 타이머 과목/시작/일시정지/재개/종료/집중 실제 처리, 실제 재고·무료 선물·골드/말씀 기존 2단계 구매/잔액 및 잠금, original discount/재화 수치, native hitboxes/keyboard/focus, UI transitions and old save functions. 새로운 경제 정책 없음. 사용자 실제 설정/기록/구매 사용 안 함.
+- `flameSummon243.css/js`: 실제 `#hall25`, 동료/장비, 1회/10회 원래 비용·무료 미리보기·확률/guarantee sheet, 원래 소환 결과/카드/중복/상자·level milestone 원래 표시/연출/style. 기존 무료/확률 sheet가 native modal이 아니어서 뒤의 실제 유료 draw 버튼이 Tab 대상이었던 문제를 발견. 원래 `panel74`만 감싸 뒤 실제 controls inert, accessible focus heading, Escape sheet만 닫기, 정확한 opener focus 복귀·기존 inert 보존. 원래 지급/비용/소환/보상 처리를 호출하거나 변경하지 않는다.
+- `flameSettings243.css`: 실제 환경 설정·음악/음량/track·백업·복원·계정, 원래 집중/공부 타이머·기록·퀵 팝오버 표시, 기존 계정 conflict 안내/UI. 실제 파일의 백업, import/export, 음악 및 사용자 preference mutation은 실행하지 않았다. 기존 `#setup56` rehearsal scene/32 roster/5 slots and apply, `#trial24` Bible event/actual original game, `#skillRoom40` original gallery/header/controls만 일치. 원래 장면 art/preview canvas, 애니메이션/타격/skill script unchanged.
+- `elah.html` original standalone 2.5D David duel HTML inline style 끝에만 동일 theme HUD 추가. 원래 canvas/DOM/Elah JS, 실제 camera/fx/turn/skill/damage/redo, source art/audio unchanged. 원래 별도 체험 전투이고 실제 기록/보상/3D engine 변경 없음.
+- Developer-only test-room page6의 진단·개발자 전용 설정/조작 UI, 로딩/계정 onboarding 원본, 서체 라이선스 및 실제 모든 skill/character artwork/scene은 의도적으로 유지. 플레이어 메뉴에서 reachable한 원래 위 UI를 완료하는 범위이며 신규 episode나 기존 skill impact 개선은 별개 단계.
+
+## Build 및 원본 불변
+현재 new UI modules는 synthetic Story kernel extraction에서 omit; world59 reviewed presentation branch는 기존 v241 guard 정상화 앵커로 원래 v240 source 해시를 복원, 새 UI hooks만 생략. 기존 115 binary(이미지/GLB/오디오/폰트) metadata와 bytes exact. 기존 `web/eden184.html` (v242 실제 3D HUD 포함) 원본 exact, `web/eden184.js` SHA256 `42d71af5f9064c2c1845c61becbae9f3dd228a745ad2516d7e7bcdcc59ebb3e6`; kernel `4d908ca15b3ebbf207a18f5a24fbd93e7fd331e9559773f119798abeb8a69b86`, boot 및 `pilot/` all unchanged. `elah.js` `36db9e05abe5377ca242ae1b3837fd055c9564a2f244df069985387cfcba267d`, original Elah HTML full prefix/suffix and DOM/script exact; only appended scoped CSS. All prior Worker text unchanged except actual index, world59 canvas hook, original Elah HTML style. New CSS/JS only, no paid assets. Local OFL fonts reused actual immutable routes.
+
+## 자동 검수 재현
+```sh
+npm run build && npm run validate
+node scripts/test-flameMain243.mjs # BASELINE242=<exact v242 checkout>
+node scripts/test-flameCanvas243.mjs
+node scripts/test-summonEconomy243.mjs
+node scripts/test-summonSheet243.mjs
+node scripts/test-flameCanvas241.mjs
+node scripts/test-flamePanels241.mjs
+node scripts/test-flameAdventure242.mjs
+node scripts/test-lobby240.mjs
+node scripts/test-reward-growth.cjs
+node scripts/test-summon-cine129.cjs
+node scripts/test-arena56.cjs
+node scripts/test-preview136.cjs
+node scripts/test-eden-stages.cjs
+node scripts/test-region-stages110.cjs
+node scripts/test-story-retry113.cjs
+node scripts/test-eden-story130.cjs
+node scripts/test-battle-exit.cjs
+node scripts/test-eden-impact.cjs
+node scripts/test-eden-phase128.cjs
+node scripts/test-eden-turn146.cjs
+node scripts/test-mosesbattle144.cjs
+node scripts/test-edenStoryRoutes231.mjs
+node pilot/test-entryWorker234.mjs
+node pilot/test-officialSafety234.mjs
+node scripts/storyGate239.mjs
+node pilot/test-jerichoSourceIdentity234.mjs
+```
+- Fixed-date v242/v243 actual native classic VM realms 7-day ×5 source-exact main page function render/35 cases; 145 real `complete(id,true)` scheduled including review quests and all duplicate no-op; daily/weekly one-time reward/state/checkpoints exact. 17 paired actual canonical bookmark/prayer/6 notes persistence/score/goal/correctTime(valid/stale)/avatar state changes exact, simple mode original markup exact, full original previous route frame exact, compact selected week date scroll does not modify state or full-sized scroll pane. Independent fixed-date native settings/clock: 253s exact start, pause, resume, subject2, goal45 and end; native BGM enable/volume63/track Grace/Valley/off/restore34 local synthetic preference + exact options markup, original backup preview/valid pack + invalid gold/xp/session rejection; no audio, file export/import, network or actual storage. Original independent Elah native actual 10,248 resolver frame states in 4 widths×2 motion prefs, camera/fx/attack/dodge/charge/power/win/retry exact. No synthetic audio playback or network.
+- New canvas actual 220 layouts 2,490 controls ≥44/outside/overlap0, old v241 84 layouts/1,556 controls exact, all menu actual routes + direct original 전체 메뉴 return on each of ten older numeric fallback screens, simulated 130s timer subject-switch/pause/resume/stop, settings choices, original 7 market stock items, free exactly once, 2-step paid G/words existing semantics, insufficient/locked reject, gear return, viewport lock, Escape/focus/cleanup. Real users not charged.
+- Paired original summon economy VM exact 17 protected JS sources, original 5 keyframe CSS unchanged. 768 actual canonical transactions/4,224 original pulls (1/10, both types, pity/rarity/free/friend/common/gold/6★ duplicate), 144 rejected/stale/locked/repeat, 48 free preview, 224 level reward cases at seven levels, 144 chest one-time cases equal complete original state/result/settlement. Dedicated fake actual `panel74` modern inert+legacy visibility fallback, original invocation and modal/focus/escape/reentry restoration. Native old summon cinematic pointer/touch/keyboard/cancel/red-motion and reward-growth tests PASS.
+- Original 32 codex/96 profiles/27 legacy, 19 transactions, 314 roster/partial fallback, existing 30 city SVG/13 chap+156 captions/1,560 stage panels/6 dungeon read-only true, map trial save checkpoints, 69 original skill previews / David contact/flight/impact, 330 waves / 99 next stage, original 2D contact/timing phase and exit, 1-1–1-10 canonical 30 stage waves +25G/+50XP/+20words once, repeat no duplicate, story scenes/lock/fallback/safety, 26 original Jericho exact sources/pose/audio hook, legacy Worker URLs retained and exact. 3D native 300/300 full exact v242 matrix (291 wins/9 losses, 4,816 canonical actions, 172,771 native renderer submissions, 667,545 home checks, min clearance1.47299m), 16/16 viewport speed/stage frozen full 32,200 render/32,216 update canonical/visual hashes +34/34 complete authored ability/solo JSON exact; all 3D files unchanged, no actual GPU/FPS. Evidence v243-3d-regression/final-verification243.json.
+- `test-dawn.cjs` is a preexisting obsolete fake-DOM test, same v242 and v243 error at v240 lobby mirror fake object lacks .remove(). Temporary identical fixture corrections (not committed) let its first two sections pass on both; subsequent old 12-chapter `mission('story')` loop assumes a live 2D fight where current original v234+ official entry can differ, same null arena error on both. No game code changed or old test hidden. Covered by new actual native synthetic study/quest/clock/reward/records test and current authoritative 1-10/110 region, actual browser tests.
+
+## Independent actual browser
+Managed Chrome in a synthetic isolated state, actual source/server fixture with no account data/backend calls; original WebGL2 unavailable. Native layouts, text, callbacks, controls and original 2D can be checked, not real hardware FPS/3D pixels or actual speakers. Native v242→v243 visual evidence via releaseqa review. Browser accepted first main p0/1/2/5/7 across 320/390/667/1280: 45/17/20/70/29 controls all≥44, no doc width overflow (old notes scrollWidth468→client305/375), quests group y851→569/538 at 320/390, med page844, notes1937, records3196, wardrobe966 at390 (old 890/2278/3981/1262); current date text actual one line. 320 week horizontal pane (7×44) native Sunday day/values correct; final 320 native Sunday click selected fully visible inner scrollLeft45 (275/320), simple selected visible scroll57 and wardrobe305=305 no overflow/wrap, native RPG return and day state correct. Actual native timer 320/390/667/1280 12 controls each, same viewport/no scroll, real synthetic 390 EJU math start/focus/pause 8.134s/goal45/end session0 and original completion. Actual menu 16 records; market 9/11/9/11 controls, exact 7 stock, synthetic free ore7→8/no gold, 2-step G energy8→13/G12450→12330, stock3→2; 2-step words320→305/wild4→5/stock2→1, notes origin width390 full viewport lock then same note state returned; no errors/API writes. Final PC actual original product art 175px, original 30% 할인 text, same 11 rects/hit centers zero overlap.
+
+Final hall 320/390/667/1280 10 ≥44 first view, existing original art. Actual old child sheet leaked keyboard to hidden paid controls; final heading focus/inert4/Tab isolation/Escape closes only sheet, correct opener returned, nested free preview result returns sheet then opener, wallet unchanged. Actual milestone Lv2–5 claim native through 4 sizes: G12450→12790/말씀320→365/강화석7→14/행동력8→13,+1 box/+1 boss ticket; confirmation returns original claim route with rows received and all-claim gone, no repeat. 667 original Lv10 illustrative free preview unchanged; existing 44 controls. Final actual 360/768 additional all main/meditation/notes/records/wardrobe layout cases pass, total30 (six viewports ×5), all >=44 and no horizontal overflow. Final six-size summon/gear/rate/free and level/actual no-payout demonstration all pass, native sheet heading/inert4/Escape safe, no errors/API writes. Actual synthetic 360 character name QA 순례자/hair2/cape3 persisted after return, note autosave 23 chars persisted; prayer text/favorite, meditation completion 3→4/14 +10G/+5말씀, math completion 4→5/14 +12G/+5말씀, next label advance, repeat disabled, no real user data/API writes/errors. Actual native 390 records: original score form TOEFL77 + target100 creates 44px delete button and chart, confirmed mock deletion only on synthetic row restores empty chart/target100; fake date 2026-12-25 기타0→10min original edit/confirmation, total 4,980,000→5,580,000ms (01:23→01:33), gold/words duplication0; daily TOEFL45 persists Notes→Records. Actual four-size rehearsal setup 44 controls and skill gallery 24 controls each ≥44, no horizontal overflow; native Red Sea scene, Samson draft/role filter/cancel/exit. Actual legacy Elah route from original lobby four sizes canvas exactly viewport, seven native controls min44/actual hit centers, no overflow or control overlap. Measured desktop camera/effect overlap with boss meter by 3.42px corrected by moving aside only below header (actual canvas/actor/JS unchanged). Native actual 390 basic/dodge/power TURN1(100/180 F0)→2(81/156 F1)→3(81/156 F2)→4(35/88 F0), camera/effect native toggle and return to original root, no audio. Final actual 1280 Elah aside top132 / both hero and boss meter bottom113.421875 = 18.578px clearance, header bottom126.42; seven controls minimum44 and no overflow. Original Bible Story event four viewport canaries show original art, TURN0, native exit with no reward. Final actual main Story→Eden1-1→original nonce-bound release239 iframe→explicit managed WebGL2 unavailable message→native #bootBack232 click→iframe removal and original 2D same TURN0 W1 6 foes, board375×422, HP values and wallet G12450/Words320/Ore7/Energy8/stars unchanged, zero API writes/postboot errors. Actual fallback is verified; real device GL/FPS and speaker output are not.
+
+Final extra 360/768 actual settings/timer/focus cases PASS: native controls≥44 except original intentional checkbox24 within its ≥44 label, logical width319/628 exact, timer12 true hits and viewport lock, full focus. Tablet Elah aside118 vs boss meter bottom95.89 has22.11px clearance; seven controls≥44. Final generic study completion chrome narrowly clips decorative wide `.summon` horizontal light spill and disables horizontal scrolling while retaining original vertical scroll and animation/style/state within the modal. Final exact 360 actual study completion canary PASS: dialog scrollWidth=clientWidth320, original decorative sun child internally332 vs280 intentionally clipped, visible horizontal scrollbar gone, native claim/return both≥44, original animation readable, wallet12450 unchanged and no additional reward claimed. Source-only final rebuild, validator and native main tests passed.
+
+Final major independent browser release gate PASS: exact source hashes below. All newly themed control and layout canaries pass on synthetic isolated state. Native 3D GPU unavailable in managed browser, all 3D source and renderer-boundary/simulation verification explicitly identified. No production, source-remote, user data, real purchases, audio or deployment was performed by implementation agents.
+
+## Final release artifact
+Base `f2af1831edd092a728ca7efa45fe79e49f42a0c9`. Built Worker `dist/server/index.js`, 9,376,515 bytes, SHA256 `42e6c044e36123edb079b25d92a74f6b9668b832836130ac0765033d32d28b3e`. Original 115 binary assets and native 3D full source exact.
+
+| Reviewed text route | SHA256 |
+|---|---|
+| index.html | `7580de6ce7e97b087cd80016a2e5218be7bf13de36a7119b4d7bcd848b955903` |
+| flameMain243.js | `efe87e2fb0f3818fee75315ac8749d82d2f7f7a92f1c6970d365a06505bdf760` |
+| flameMain243.css | `6fa54b0d5c67fa89ffe52d350a501eebcae64d65503506632cd8120eaaf686b3` |
+| flameCanvas243.js | `21ba17cd2e9eb5955545afcd703d23f3d91786464e889c28e5103179b1d16c2e` |
+| world59.js | `3da30c6f1d720ac349be2d007460ae6eed71057db1c483bd025fc4c907417a49` |
+| flameSummon243.js | `7a42715c5780077660624e785498536b06fd80c3429ef76dc06a2f9c1f6d7985` |
+| flameSummon243.css | `9ded6d6b5cd53dd10758421e32c818c513b08eb7bd2ee0c4414337f36f307717` |
+| flameSettings243.css | `7ec2e495b5d634b17bc7ec67b4eccbcce285e8ae86fb7843e06fedba5c545290` |
+| elah.html | `72475dbf7bcd911fde929fc7b7ebdf40ed6733692a2850bf3a1a2b42d0f6eb6b` |

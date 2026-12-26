@@ -66,7 +66,7 @@ function presetDeck(index,load){
 function artValues(i,awake){
  const a=arts[i],v=awake?a.slice(5,8):a.slice(2,5)
  if(v[1]&&linked(2))v[1]+=3
- v[0]+=gearStat('skill')+Math.floor((s.bag[s.equip]?.l||0)/5)
+ v[0]+=gearStat('skill')+Math.floor((typeof playerLevel256==='function'?playerLevel256(s,0):s.bag[s.equip]?.l||0)/5)
  return v
 }
 function statLine([d,h,b]){
@@ -88,7 +88,7 @@ function battleStats(i){
 }
 function deckPage(){
  const j=journey(),line=formation(),pair=equippedArts(),retry=storyRetryDeckTarget113()
- const slot=(i,n)=>`<button data-slot34="${n}" aria-pressed="${slotPick===n}" onclick="slotPick=${n};updateDeck()">${i===null?'<span>＋</span>':face(i)}${i===null?'빈 자리':allies[i][0]+' Lv.'+level25(i)+badge32(i)}</button>`
+ const slot=(i,n)=>`<button data-slot34="${n}" aria-pressed="${slotPick===n}" onclick="slotPick=${n};updateDeck()">${i===null?'<span>＋</span>':face(i)}${i===null?'빈 자리':allies[i][0]+' Lv.'+level25(i)+(typeof badges251==='function'?badges251(i,true):badge32(i))}</button>`
  return `<section class="setupDeck">
  <div class="bar"><div><small>THE CALLING　/　FORMATION</small><h2>출전 덱　${j.party.length}/5</h2></div>
  ${j.fight?'<button class="gold" onclick="openPage(8)">전투로 복귀</button>':'<button onclick="summon25()">뽑기</button>'+(retry?'':'<button class="gold" onclick="practiceBattle()">연습 전투 →</button>')}</div>
@@ -101,7 +101,7 @@ function deckPage(){
  <div class="bar"><b>받는 피해 −${forwardGuard()}　연계 공격 +${synergy()}</b><button onclick="placeMember(null)">선택 자리 비우기</button></div>
  <p><b class="cursorLabel">선택 중 · ${slotPick<2?'전열 '+(slotPick+1):'후열 '+(slotPick-1)}</b> 아래 동료를 누르면 선택한 자리에 배치돼. 이미 출전 중인 동료를 누르면 두 자리가 바뀌어.</p>
  <p>${classes32.map(([n,,b])=>n+' '+b).join(' · ')}</p><p>덱 전투력 ${power27()} · 수집 효과 평타 +${collection27()} (8명마다 +1)</p>${duoBook27()}
- <div class="bench">${j.met.map(i=>`<button aria-pressed="${line.includes(i)}" onclick="placeMember(${i})">${face(i)}<b>${allies[i][0]} Lv.${level25(i)} ${rankBonus(i)}</b> ${badge32(i)}<br>${allies[i][1]}<br><em>${statLine(battleStats(i))}</em></button>`).join('')||'<button onclick="summon25()">동료 뽑기</button>'}</div>
+ ${typeof deckInfo251==="function"?deckInfo251()+classRosterFilters251("deck"):""}<div class="bench">${j.met.map(i=>`<button data-class-id251="${i}" aria-pressed="${line.includes(i)}" onclick="placeMember(${i})">${face(i)}<b>${allies[i][0]} Lv.${level25(i)} ${rankBonus(i)}</b> ${typeof badges251==="function"?badges251(i,true):badge32(i)}<br>${allies[i][1]}<br><em>${statLine(battleStats(i))}</em></button>`).join('')||'<button onclick="summon25()">동료 뽑기</button>'}</div>
  ${linkPanel()}<p>평타로 각자의 게이지를 두 칸 모으면 고유 스킬을 쓸 수 있어.</p>
  <h3>저장한 편성</h3>${[0,1,2].map(k=>`<div class="row"><span>${k+1}번　${j.presets?.[k]?j.presets[k].line.filter(i=>i!==null).map(i=>allies[i][0]).join(' · ')||'단독':'비어 있음'}</span><button onclick="presetDeck(${k},false)">저장</button><button ${j.presets?.[k]?'':'disabled'} onclick="presetDeck(${k},true)">불러오기</button></div>`).join('')}
  </fieldset></section>`

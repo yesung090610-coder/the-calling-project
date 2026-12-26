@@ -45,11 +45,15 @@ export function createEdenStoryKernel229() {
   cue34=noop
   redrawEdenTurn146=()=>true
   turnEffects=(f,move)=>{__capture={summary:f.summary,move}}
-  let request=0, started=false, ended=false
+  let request=0, started=false, ended=false, cinematic231=false
   const rowForAlly=slot=>slot<2?'front':'rear'
   const statusOf=f=>!f.enemy&&f.hp?'win':!f.hp?'defeat':'active'
   const slotOf=id=>formation().indexOf(id)
   const ability=(f,id,variant)=>{
+    if(cinematic231){
+      const [name,logical]=kit231[id][variant+1]
+      return {name,logical,canUse:full25(f,id)&&!sealed(f)&&f.cinBonus231==null&&(logical!=='joshuaSun'||!f.cinSun231)}
+    }
     if(id===moses45)return {
       name:mosesName45(variant,charged25(f,id)),canUse:variant===2?exodusReady45(f)&&!sealed(f):full25(f,id)&&!sealed(f),
       logical:variant===0?'staffSnake':variant===1?'redSea':'mosesPlague'
@@ -62,8 +66,8 @@ export function createEdenStoryKernel229() {
   }
   function alliesDTO(f,active) {
     return formation().map((id,slot)=>id===null?{id:null,slot,row:rowForAlly(slot),name:'빈 자리',empty:true,hp:0,maxHp:0,gauge:0,poison:0,canAct:false,skills:[]}:({id,slot,row:rowForAlly(slot),name:allies[id][0],lv:level25(id),
-      hp:f.field.hp[id],maxHp:unitMax(id),basic:basic25(id),gauge:meter25(f,id),awakening:charged25(f,id),
-      exodus:id===moses45?exodus45(f):null,canAct:active&&slotOf(order26(f)[0])===slot,
+      hp:f.field.hp[id],...unitClass252(f,id),maxHp:unitMax(id),basic:basic25(id),...(cinematic231?{basicName:cinAction231(f,id,false,-1).name,ward:f.cinWard231?.unit===id?f.cinWard231.amount:0,wardHits:f.cinWard231?.unit===id?f.cinWard231.hits:0}:{}),gauge:meter25(f,id),awakening:charged25(f,id),
+      exodus:id===moses45&&!cinematic231?exodus45(f):null,canAct:active&&slotOf(order26(f)[0])===slot,
       poison:f.edenVenom96?.[id]||0,tempted:!!edenGaze84(f,id),skills:Array.from({length:id===moses45?3:2},(_,variant)=>{
         const a=ability(f,id,variant)
         return {variant,...a,canUse:active&&slotOf(order26(f)[0])===slot&&a.canUse}
@@ -79,7 +83,7 @@ export function createEdenStoryKernel229() {
     const dto=(id,hp)=>({id,slot:id===0?5:id-1,row:id===0?'boss':id<=3?'front':'rear',
       kind:kindFor(f,id),name:id===0?fightName(f):rank36(f,id),lv:edenLevel93(f,id),hp,
       maxHp:id===0?f.max:guardMax36(f,id),canAim:active&&canAim32(f,id),marked:active&&edenMarked82(f,id),
-      species:id===0?null:species122(f,id),status:{...(f.fx35?.en?.[id]||{}),...(f.ail46?.[id]||{})}})
+      species:id===0?null:species122(f,id),element:foeElement252(f,id),affinity:active?attackAffinity252(f,order26(f)[0],id):null,status:{...(f.fx35?.en?.[id]||{}),...(f.ail46?.[id]||{})}})
     const enemies=f.field.escorts.map((hp,index)=>dto(index+1,hp))
     // The ordinary formation sentinel f.enemy=1 is never a seventh opponent.
     if(edenKit93(f))enemies.push(dto(0,f.enemy))
@@ -91,7 +95,7 @@ export function createEdenStoryKernel229() {
     const f=journey().fight
     if(!f)return null
     const status=statusOf(f),active=status==='active',intent=active?intent31(f):null
-    return {fixture:true,runStars:status==='win'?(f.stageRun112??f.runStars37??null):null,stage:f.edenStage106,wave:f.front44.wave,turn:f.turn,status,next:nextEdenStage109(f),
+    return {fixture:true,...(cinematic231?{skillSet:'cinematic231',bonus:active&&f.cinBonus231!=null?slotOf(f.cinBonus231):null,sunArmed:!!f.cinSun231}:{}),runStars:status==='win'?(f.stageRun112??f.runStars37??null):null,stage:f.edenStage106,wave:f.front44.wave,turn:f.turn,status,next:nextEdenStage109(f),
       aim:active?targetIndex(f):null,actor:active?slotOf(order26(f)[0]):null,
       allies:alliesDTO(f,active),enemies:enemiesDTO(f,active),
       boss:edenKit93(f)?{phase:secondPhase(f)||f.phaseTurn35!=null?2:1,gauge:f.edenGauge93,maxGauge:edenGaugeMax93}:null,
@@ -99,7 +103,7 @@ export function createEdenStoryKernel229() {
       planned:intent?{name:intent.name,pattern:intent.edenPattern84,mark:edenAnchor82(f),special:intent.special,allySlot:slotOf(frontTarget(f))}:null,
       prize:status==='win'?'테스트 클리어 · 실제 저장 및 보상 없음':null,
       replay:!!f.replay37,log:f.log?.split(' · '+f.prize)[0]||'',
-      combos:active?duos27.flatMap((duo,index)=>{
+      combos:active&&!(cinematic231&&f.cinBonus231!=null)?duos27.flatMap((duo,index)=>{
         const id=duoActor27(f,index)
         return id==null?[]:[{index,name:duo[2],actor:slotOf(id),partner:slotOf(duo[0]===id?duo[1]:duo[0])}]
       }):[]
@@ -110,6 +114,7 @@ export function createEdenStoryKernel229() {
     // Starting at 1-1 uses the standard Level-1 five allies. Higher stages are
     // sandbox checkpoints with canonical per-stage display level minus 2.
     __rng=fixtureSeed
+    fixtureGearBonus256=null;fixtureExclusiveBonus257=null
     s={start:true,free:true,xp:0,g:0,days:{},bag:[],n:1,items:[],notes:{},fav:[],pity:0,rare:0,fx:false}
     const j=journey(),p=progression()
     j.line=[...roster];j.met=roster.filter(i=>i!==null);j.party=[...j.met]
@@ -123,6 +128,8 @@ export function createEdenStoryKernel229() {
       const put=item=>{if(item===null)return undefined;const id=s.bag.length;s.bag.push({n:'훈련 · 점검',k:item[0],l:item[1]});return id}
       s.equip=put(party.hand);s.armor=put(party.armor);s.load59={}
       for(const u of party.units){if(!u)continue
+        if(u.bonus256){fixtureGearBonus256??={};fixtureGearBonus256[u.id]=u.bonus256.slice()}
+        if(Object.hasOwn(u,'exclusiveBonus257')){fixtureExclusiveBonus257??={};fixtureExclusiveBonus257[u.id]=u.exclusiveBonus257}
         l.levels[u.id]=u.lv;(l.stars??={})[u.id]=u.star;p.bond[u.id]=u.bond
         ;(p.relicRanks??={})[u.id]=u.rank;a.wins[u.id]=u.wins;a.exalt[u.id]=u.exalt
         const kit=s.load59[u.id]={};for(let i=0;i<6;i++){if(u.kit[i]==null)continue;kit[i]=i===0||i===3?put(u.kit[i]):-1-i}
@@ -133,6 +140,7 @@ export function createEdenStoryKernel229() {
     p.edenCleared106=route?.cleared??stage-1
     if(route){p.chapter=route.ch; p.edenLegacy106=route.legacy; p.stageStars112=Object.fromEntries(route.stars.map((v,k)=>['0:'+(k+1),v]));p.chapterStars37={0:route.stars[9]}}
     enterEdenStage106(stage)
+    if(j.fight&&cinematic231)j.fight.cinMode234=true
     return !!j.fight
   }
   function toTurn(id,before,action,details,startingLedger) {
@@ -151,15 +159,18 @@ export function createEdenStoryKernel229() {
     if(!m.stopped&&!waveChanged&&!counters.some(c=>c.kind==='attack')&&source!==null&&f.enemy)
       counters.push({source,slot:slotOf(v.exposed),damage:0,kind:'block'})
     const variant=v.moses45??action.moses??null
-    const logical=v.pair>=0?'duo':!v.skill?'basic':ability(f,v.i,variant)?.logical??'skill'
+    const logical=v.cinematic231?.logical??(v.pair>=0?'duo':!v.skill?'basic':ability(f,v.i,variant)?.logical??'skill')
     const event={actor:slotOf(v.i),skill:action.skillIndex,variant,target:v.mark,
-      hits:v.hits.map(x=>({target:x.k,damage:x.damage,critical:!v.skill&&!x.ail46&&v.name.includes(' · CRIT'),
+      hits:v.hits.map(x=>({target:x.k,damage:x.damage,...(x.affinity252?{affinity252:x.affinity252}:{}),critical:!v.skill&&!x.ail46&&v.name.includes(' · CRIT'),
         drop:!!x.down,periodic:x.ail46||null})),
       heals:v.heals.map(x=>({slot:slotOf(x.n),amount:x.amount})),counters,
-      tag:v.name,dmg:v.damage,blocked:v.absorbed,awakened:!!v.burst,logical,art:v.trio47??null,
+      affinity252:v.affinity252,tag:v.name,dmg:v.damage,blocked:v.absorbed,awakened:!!v.burst,logical,art:v.trio47??null,
       pair:v.pair,plague:v.plague45??null,counter:source!==null&&!m.stopped&&!waveChanged&&f.enemy?
       {source,slot:slotOf(v.exposed),kind:caster?.key??m.edenPattern84,special:!!m.special,cut:!!m.edenCut}:null,
-      phaseChanged:!!v.entering,waveChanged}
+      phaseChanged:!!v.entering,waveChanged,...(cinematic231?{
+        bonus:!!v.cinematic231?.bonus,allyTarget:v.cinematic231?.ally==null?null:slotOf(v.cinematic231.ally),
+        enemyTargets:v.cinematic231?.enemyTargets??v.hits.filter(h=>!h.ail46).map(h=>h.k),friendlyTargets:v.cinematic231?.friendlyTargets??v.heals.map(h=>slotOf(h.n)),
+        wardGuards:v.cinGuards231??[]}: {})}
     if(value.status==='win'){
       const end=ledgerDTO()
       value.syntheticOutcome={gold:end.gold-startingLedger.gold,xp:end.xp-startingLedger.xp,
@@ -180,12 +191,14 @@ export function createEdenStoryKernel229() {
       if(started||ended)return reject('already-started')
       if(!INT(message.stage,1,10))return reject('invalid-stage')
       if(!supportsEdenRoster229(message.roster??STORY_ROSTER229))return fallback('unsupported-roster')
+      if(message.skillSet!==undefined&&message.skillSet!=='cinematic231')return reject('unknown-skill-set')
       if(message.seed!==undefined&&!INT(message.seed,0,0xffffffff))return reject('invalid-seed')
       if(message.fixture!==undefined&&message.fixture!=='default'&&message.fixture!=='low-level')return reject('unknown-fixture')
       fixtureSeed=message.seed??fixtureSeed
       if(message.party!==undefined&&(!validatePartyProjection229(message.party)||!message.roster||message.party.line.some((a,i)=>a!==message.roster[i])))return fallback('unsupported-party')
       const route=message.eden
       if(route!==undefined&&(!route||!INT(route.cleared,0,9)||!INT(route.ch,0,1)||typeof route.legacy!=='boolean'||!Array.isArray(route.stars)||route.stars.length!==10||route.stars.some(x=>![0,1,3,5,7].includes(x))||Object.keys(route).length!==4))return reject('invalid-eden-checkpoint')
+      cinematic231=message.skillSet==='cinematic231'
       if(!createFixture(message.stage,message.fixture,message.roster??STORY_ROSTER229,message.party,route))return fallback('entry-unavailable')
       started=true
       return {id,type:'state',state:state()}
@@ -213,6 +226,7 @@ export function createEdenStoryKernel229() {
         enterEdenStage106(f.edenStage106)
         if(!journey().fight)return reject('replay-unavailable')
       }
+      if(journey().fight&&cinematic231)journey().fight.cinMode234=true
       return {id,type:'state',state:state()}
     }
     if(statusOf(f)!=='active')return reject('not-active')
@@ -226,7 +240,7 @@ export function createEdenStoryKernel229() {
     if(type==='autoStep'){
       if(manualAim38?.fight===f&&canAim32(f,manualAim38.k))f.field.mark=manualAim38.k
       else{manualAim38=null;f.field.mark=autoMark(f)}
-      const move=chooseMove(f)
+      const move=cinematic231?cinChoose231(f):chooseMove(f)
       if(!move)return reject('auto-unavailable')
       const moses=move.moses??move.kit47
       a={i:move.i,skill:move.skill,pair:move.pair??-1,moses,skillIndex:move.skill?moses===2?3:(moses??0)+1:0}
@@ -238,17 +252,23 @@ export function createEdenStoryKernel229() {
       if(skill===0&&(pair!==-1||variant!==undefined)||pair!==-1&&(variant!==undefined||skill!==1)||
          moses!==undefined&&(!INT(moses,0,i===moses45?2:1)||moses!==skill-1))return reject('invalid-skill')
       if(target!==undefined&&(!INT(target,0,6)||!canAim32(f,target)))return reject('target-unavailable')
+      if(cinematic231&&f.cinBonus231!=null&&skill!==0)return reject('bonus-basic-only')
       if(pair>=0&&duoActor27(f,pair)!==i||moses!==undefined&&!ability(f,i,moses).canUse)return reject('skill-unavailable')
+      const allyTarget=message.allyTarget
+      if(allyTarget!==undefined&&(!cinematic231||i!==28||skill!==1||pair!==-1||!INT(allyTarget,0,4)||!living231(f).includes(formation()[allyTarget])))return reject('ally-unavailable')
       if(target!==undefined)pickTarget(target)
-      a={i,skill:!!skill,pair,moses,skillIndex:skill}
+      a={i,skill:!!skill,pair,moses,skillIndex:skill,allyTarget:message.allyTarget}
     }else return reject('unknown-command')
     const before=state(),wallet=ledgerDTO()
     __capture=null
+    cinRequestedAlly234=a.allyTarget===undefined?null:formation()[a.allyTarget]
     act(a.i,a.skill,a.pair,a.moses)
+    cinRequestedAlly234=null
     if(!__capture||f.turn!==before.turn+1){
       f.field.mark=savedAim;manualAim38=heldAim
       return reject('action-unavailable')
     }
+    cinFinish231(f,a,before)
     return toTurn(id,before,a,__capture,wallet)
   }
 }

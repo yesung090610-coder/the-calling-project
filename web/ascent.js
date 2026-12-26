@@ -52,17 +52,19 @@ function bossBar27(f){
 }
 const ascent27=()=>ledger25().ascent??={floor:0,wins:{},exalt:{}}
 const mastery27=i=>Math.min(10,Math.floor((ascent27().wins[i]||0)/5))
-const exalt27=i=>ascent27().exalt[i]||0
+const exalt27=i=>typeof exclusiveSupported257==="function"&&exclusiveSupported257(s,i)?(exclusiveEquipped257(s,i)?exclusiveOwned257(s,i).exalt:0):ascent27().exalt[i]||0
 const collection27=()=>Math.floor(journey().met.length/8)
-const set27=()=>[s.equip,s.armor].every(n=>s.bag[n]?.k===6)
+const set27=()=>(typeof gearEnabled256==='function'&&gearEnabled256(s))?gearPlayerSet256(s):[s.equip,s.armor].every(n=>s.bag[n]?.k===6)
 function power27(){
- return journey().party.reduce((sum,i)=>sum+unitMax(i)+basic25(i)*5+battleStats(i).reduce((a,n)=>a+Math.min(n,30),0)*2,0)
+ return journey().party.reduce((sum,i)=>sum+unitMax(i)+basic25(i)*5+battleStats(i).reduce((a,n)=>a+Math.min(n,30),0)*2+(typeof exclusiveSkillMode257==="function"&&exclusiveSkillMode257(s,i)?2*exclusivePower257(s,i):0),0)
 }
 function growth27(i){
+ if(typeof exclusiveSupported257==="function"&&exclusiveSupported257(s,i))return exclusiveGrowth257(i)
  const x=exalt27(i),p=progression(),m=mastery27(i)
  return `<div class="master27"><b>숙련 ${m}/10 · 스킬 주 능력 +${m}</b><small>${m===10?'최대 숙련':'다음 단계까지 보상 전투 '+(5-(ascent27().wins[i]||0)%5)+'승'}</small><b>전용 무기 초월 ${x}/3 · 고유 효과 +${2*x}</b><button onclick="transcend27(${i})" ${journey().fight||signatureRank(i)<5||x===3||!(p.shards>=2)?'disabled':''}>${icon32('shards')}${x===3?'최종 초월':signatureRank(i)<5?'무기 +5에서 초월 가능':'초월 · 각성석 2개 / 보유 '+(p.shards||0)}</button></div>`
 }
 function transcend27(i){
+ if(typeof exclusiveSupported257==="function"&&exclusiveSupported257(s,i))return awakenExclusive257(i)
  const p=progression()
  if(lockedTab||journey().fight||!journey().met.includes(i)||signatureRank(i)<5||exalt27(i)>=3||!(p.shards>=2))return
  p.shards-=2;ascent27().exalt[i]=exalt27(i)+1
@@ -117,8 +119,7 @@ function summit27(n){
  if(n%5===0){p.ore+=3;label+=' · 강화석 +3'}
  if(n%10===0){p.shards=(p.shards||0)+2;s.box++;label+=' · 각성석 +2 · 뽑기권 +1'}
  if(n===100){
-  s.title='시련의 정복자';giveItem(ranks[6]+' · '+weapons[0],6);s.bag[0].l=15;s.bag[0].summit27=true
-  label+=' · 시련의 정복자 · 정복자의 새벽검 +15'
+  s.title='시련의 정복자';if((typeof gearEnabled256==='function'&&gearEnabled256(s))){const a=grantGear256(s,'0:3',15);label+=a?' · 시련의 정복자 · 성령의 검 +15':' · 시련의 정복자 · 무기고 한도';if(!a)progression().pendingSummit256=true}else{giveItem(ranks[6]+' · '+weapons[0],6);s.bag[0].l=15;s.bag[0].summit27=true;label+=' · 시련의 정복자 · 정복자의 새벽검 +15'}
  }
  return label
 }

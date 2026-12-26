@@ -2,7 +2,7 @@
 // URL parameters. replaceState changes neither history length nor the document.
 export function normalizedEden222(href){
  const u=new URL(href);for(const k of ['hero','playback','team','enemies','roster'])u.searchParams.delete(k)
- for(const k of ['release','v'])if(u.searchParams.has(k))u.searchParams.set(k,'230')
+ for(const k of ['release','v'])if(u.searchParams.has(k))u.searchParams.set(k,'252')
  u.searchParams.set('team','5');u.searchParams.set('enemies','6');u.searchParams.set('roster','221')
  return u
 }

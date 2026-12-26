@@ -18,50 +18,20 @@ const sacred=[
  ['투구','솔로몬의 왕관','skill','스킬','M3 6L8 11 12 3 16 11 21 6 19 19H5Z']
 ]
 const setIds=[0,2,9,10,11,12]
-function findPiece(n){
- const p=progression(),i=n%sacred.length
- if(!p.pieces[i])p.pieces[i]=1
- else p.ore+=2
- return sacred[i][1]
-}
+// Legacy sacred definitions remain for validating and retaining prior saves.
 function growPet(){if(journey().party.length)progression().pet++}
-function equippedIds(){return Object.values(progression().slots)}
+// The owner retired expedition relics. Preserve legacy pieces/slots in saved records, never activate them.
+function equippedIds(){return []}
 function setCount(){return equippedIds().filter(i=>setIds.includes(i)).length}
 function gearStat(key){
- const p=progression()
- let total=equippedIds().reduce((n,i)=>n+(sacred[i][2]===key?p.pieces[i]:0),0)
+ let total=0
+ // General equipment and its own set bonus remain active; expedition relics do not.
  if(set27()&&['attack','guard','skill'].includes(key))total+=key==='skill'?5:2
- if(key==='guard')total+=Math.floor((s.bag[s.armor]?.l||0)/5)
- if(key==='attack'&&setCount()>=3)total+=2
- if(key==='skill'&&setCount()>=5)total+=4
- if(active19(0)){if(key==='crit')total+=2;if(key==='attack')total++}
- if(active19(1)&&key==='skill')total+=2
- if(active19(4)&&['guard','skill','attack'].includes(key))total++
+ if(key==='guard')total+=Math.floor((typeof playerLevel256==='function'?playerLevel256(s,3):s.bag[s.armor]?.l||0)/5)
  return total
 }
-function changeSacred(i,upgrade=false){
- const p=progression(),slot=sacred[i][0]
- if(!p.pieces[i])return
- if(upgrade){
-  if(p.ore<3||p.pieces[i]>=4)return
-  p.ore-=3;p.pieces[i]++
- }else if(p.slots[slot]===i)delete p.slots[slot]
- else p.slots[slot]=i
- const y=scrollY;go(4);scrollTo(0,y)
- cue34(document.getElementById('sacred'+i),upgrade?'#ffbf5f':'#8aeaff',upgrade?[196,392,587,784]:[392,587],upgrade)
- if(upgrade){document.getElementById('sacred'+i)?.classList.add('bigStrike');msg(sacred[i][1]+' 강화 성공')}
-}
-function relicPanel(){
- const p=progression()
- return `<section><small>원정 장비 · ${p.pieces.filter(Boolean).length}/${sacred.length}　${stash32('ore')}</small>
- <h2>성경 속 장비</h2><p>스토리의 원정에서 순서대로 얻어. 기존 손 장비와 갑옷 위에 부위별로 한 개씩 적용돼. 강화석 3개로 4단계까지 성장해.</p>
- <p>전신갑주 ${setCount()}/5 · 3개 공격 +2 · 5개 스킬 +4<br>총 보너스　공격 +${gearStat('attack')} · DEF +${gearStat('guard')} · 스킬 +${gearStat('skill')} · 치명타 +${gearStat('crit')*6}%p</p>
- ${setsPanel19()}<div class="pairGrid">${sacred.map(([slot,n,key,stat,path],i)=>{
- const l=p.pieces[i]||0,on=p.slots[slot]===i
- return `<section id="sacred${i}" class="holy ${on?'worn':''}">${sacred18(i,l,path)}
- <small>${slot}${setIds.includes(i)?' · 전신갑주':''}</small><h3>${n}</h3>${i>=13?'<p>✦ '+perks24[i-13]+'</p>':''}${l?`${stat} +${key==='crit'?l*6+'%p':l} · ${l}단계<div class="actions"><button class="${on?'':'equipAction'}" onclick="changeSacred(${i})">${on?'장착 해제':'장착'}</button><button onclick="changeSacred(${i},true)" ${l===4||p.ore<3?'disabled':''}>${icon32('ore')}${l===4?'최대 강화':p.ore<3?'강화석 '+(3-p.ore)+'개 부족':'강화석 3개'}</button></div>`:'원정 '+(i+1)+'회 승리 시 획득'}</section>`
- }).join('')}</div></section>`
-}
+function changeSacred(){return false}
+function relicPanel(){return ''}
 function petView(){
  const p=progression(),level=s.pet||Math.min(3,1+Math.floor(p.pet/3))
  return `<section>${petArt()}<h3>펫 · ${companions[level-1]}</h3><p>동료와 여정 전투 ${p.pet}회 승리 · 3회에 아기 용, 6회에 빛의 용으로 성장해.</p>

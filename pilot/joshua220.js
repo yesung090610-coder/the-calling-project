@@ -1,8 +1,10 @@
+import {minGap239} from './geometryWork239.js'
 // Opt-in v220 presentation. Retains the proven party/contact path and the source rig.
 // Joshua commands at Jericho; the sun and moon stand still in response to prayer.
 import {createJoshuaEcho220} from './joshuaEcho220.js'
 import {commanderMotion227,createJoshuaSword227} from './joshuaSword227.js'
 import * as T from 'three'
+import {planMeleeRoute237} from './meleeRoute237.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {ALLY_STANCE209} from './battleView207.js'
 const JOSHUA_HEIGHT=2.44
@@ -29,7 +31,7 @@ function bladeGeometry(tip){
  shape(new T.OctahedronGeometry(.05,0).translate(0,-.17,0),0xa98c58)
  const g=mergeGeometries(pieces);pieces.forEach(x=>x.dispose());return g
 }
-export function createJoshua220(scene,hero,model,hill=()=>0,{allies=[],foes=[],echoFactory=createJoshuaEcho220,polish227=false}={}){
+export function createJoshua220(scene,hero,model,hill=()=>0,{allies=[],foes=[],echoFactory=createJoshuaEcho220,polish227=false,route237=false}={}){
  if(!model?.scene||!hero?.root)throw Error('Joshua requires his own skinned GLB and a battle root')
  // Every living target gets both authored echoes, not just the two v213
  // slots. The six-rank mode also has a lower front-plant sword socket.
@@ -70,7 +72,7 @@ export function createJoshua220(scene,hero,model,hill=()=>0,{allies=[],foes=[],e
  const clear=()=>{flare.visible=false;rite.clear();edge?.clear();contacts=[]}
  const targetP=u=>u.plantImpact223?.(V())??world(u.root).add(V(0,u.castHeight??1,0))
  function roots(list){return list.filter(u=>u&&u!==hero&&u.root&&u.hp!==0).map(u=>world(u.root))}
- function travel(a,u){const p=home.clone().lerp(a.stop,u).addScaledVector(a.side,a.bend*Math.sin(Math.PI*u));return ground(p)}
+ function travel(a,u){if(a.path237)return ground(a.path237.sample(u,V(),a.stop));const p=home.clone().lerp(a.stop,u).addScaledVector(a.side,a.bend*Math.sin(Math.PI*u));return ground(p)}
  function pose(k,t,a,mode='idle',reaction=0,plan=false){
   idleApplied=false
   const C=k>=0?JOSHUA_CONTACT220[k]:0,D=k>=0?JOSHUA_DUR220[k]:1
@@ -118,19 +120,21 @@ export function createJoshua220(scene,hero,model,hill=()=>0,{allies=[],foes=[],e
  function planMelee(a,opponents){
   const all=roots(allies),other=roots(opponents.filter(e=>e!==a.enemy)),refYaw=a.yaw
   const palmOffset=pose(0,a.contact,a,'idle',0,true).hand.sub(home);let best=-1e9
+  const tmp=V(),weight=Array.from({length:23},(_,i)=>Math.sin(Math.PI*(i/22)))
   function measure(yaw,offset){const dir=basis(yaw)[0],stop=home.clone();let sy=home.y
    for(let n=0;n<8;n++){const dy=a.aim.y-(sy+offset.y),hz=Math.sqrt(Math.max(.03,tipY*tipY-dy*dy));stop.copy(a.aim).sub(offset).addScaledVector(dir,-hz);sy=ground(stop).y}
    return {stop,cut:a.aim.clone().sub(stop.clone().setY(army?sy:stop.y).add(offset)).normalize(),side:stop.clone().sub(home).setY(0).normalize().cross(Y)}}
   for(const turn of [0,-.41,.41,-.8,.8,-1.18,1.18,-1.52,1.52]){const yaw=refYaw+turn,{stop,cut,side}=measure(yaw,palmOffset.clone().applyAxisAngle(Y,turn))
-   for(const bend of [0,-.58,.58,-1.1,1.1,-1.65,1.65,-2.2,2.2]){let ally=8,neighbor=8
-    for(let i=0;i<=22;i++){const u=i/22,p=home.clone().lerp(stop,u).addScaledVector(side,Math.sin(Math.PI*u)*bend)
-     for(const o of all)ally=Math.min(ally,Math.hypot(p.x-o.x,p.z-o.z));for(const o of other)neighbor=Math.min(neighbor,Math.hypot(p.x-o.x,p.z-o.z))}
-    for(let i=0;i<=8;i++){const p=stop.clone().lerp(a.aim,i/8);for(const o of other)neighbor=Math.min(neighbor,Math.hypot(p.x-o.x,p.z-o.z));for(const o of all)ally=Math.min(ally,Math.hypot(p.x-o.x,p.z-o.z))}
+   let cutNeighbor=8,cutAlly=8;for(let i=0;i<=8;i++){const p=tmp.copy(stop).lerp(a.aim,i/8);cutNeighbor=minGap239(p.x,p.z,other,cutNeighbor);cutAlly=minGap239(p.x,p.z,all,cutAlly)}
+   for(const bend of [0,-.58,.58,-1.1,1.1,-1.65,1.65,-2.2,2.2]){let ally=cutAlly,neighbor=cutNeighbor
+    for(let i=0;i<=22;i++){const u=i/22,p=tmp.copy(home).lerp(stop,u).addScaledVector(side,weight[i]*bend)
+     ally=minGap239(p.x,p.z,all,ally);neighbor=minGap239(p.x,p.z,other,neighbor)}
     const score=25*Math.min(0,ally-1.37)+23*Math.min(0,neighbor-1.5)-.35*Math.abs(turn)-.3*Math.abs(bend)
     if(score>best){best=score;Object.assign(a,{yaw,stop:stop.clone(),cut:cut.clone(),side:side.clone(),bend,allyClearance:ally,otherClearance:neighbor})}
    }}
   const strikePalm=pose(0,a.contact,a,'idle',0,true).hand.sub(home)
   Object.assign(a,measure(a.yaw,strikePalm));if(polish227)a.fixedFootStop=a.stop.clone()
+  if(route237){const baseline=Array.from({length:101},(_,i)=>travel(a,i/100));a.path237=planMeleeRoute237({home,end:a.stop,allies,actor:hero,foes:opponents,target:a.enemy,hill,baseline})}
   // Keep the chosen lane. Only the last part of the swing follows the
   // breathing head's true skin point, without detaching the hilt from the hand.
   if(a.enemy.getPlantRig223?.())a.track223=()=>{a.enemy.plantImpact223(a.aim);const aim=measure(a.yaw,strikePalm);a.stop.copy(aim.stop);a.cut.copy(aim.cut)}
@@ -147,9 +151,10 @@ export function createJoshua220(scene,hero,model,hill=()=>0,{allies=[],foes=[],e
   else if(k===0){flare.visible=t>=a.contact&&t<a.contact+.18;if(flare.visible){const u=clamp((t-a.contact)/.18);flare.position.copy(a.aim);flare.quaternion.setFromUnitVectors(Z,a.cut);flare.scale.setScalar(.095+.24*u);flare.material.opacity=.70*(1-u)}}
   else if(k===1)rite.wall(t,a);else rite.daylight(t,a)
   if(Math.abs(t-a.contact)<.00001)contacts=capture(k)}
- function begin(kind,enemy,opponents=foes){if(dead||!Number.isInteger(kind)||kind<0||kind>2||!enemy?.root)return null
+ function begin(kind,enemy,opponents=foes,presentation={}){if(dead||!Number.isInteger(kind)||kind<0||kind>2||!enemy?.root)return null
   clear();const aim=targetP(enemy),d=aim.clone().sub(home),yaw=Math.atan2(d.x,d.z)
   active={kind,enemy,aim,yaw,contact:JOSHUA_CONTACT220[kind],dur:JOSHUA_DUR220[kind],allies:allies.filter(u=>u?.root&&u.hp!==0).slice(0,5),foes:opponents.filter(u=>u?.root&&u.hp!==0).slice(0,waveTargets),origin:home.clone().add(V(0,1.6,0)),stop:home.clone(),side:basis(yaw)[1],cut:basis(yaw)[0],bend:0}
+  if(Object.prototype.hasOwnProperty.call(presentation,'recipient'))active.recipient=presentation.recipient;
   if(kind===0){planMelee(active,opponents);edge?.start(active)}else rite.start(active);frame(0);return active}
  function idle(clock=0){if(dead||active)return;koSettled=false
   if(!idlePose){pose(-1,0,null);idlePose={bones:bones.map(o=>[o,o.quaternion.clone()]),mount:mount.position.clone(),q:mount.quaternion.clone(),ch:torso.quaternion.clone(),hd:head.quaternion.clone(),bladeQ:blade.quaternion.clone()}}

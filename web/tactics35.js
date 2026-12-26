@@ -49,9 +49,12 @@ function enemyTargets35(f,main,scope){
  return possible.slice(0,1)
 }
 const hitArmor35=(f,k)=>k?guardArmor36(f,k):(tower27(f)&&law27(f.floor)===1?3:0)+(f.tactics&&!f.opening?escortPower(f)*(f.army?guardDEF30(f.army.stage):2):0)
-function strike35(f,k,power,pierce=0){
+function strike35(f,k,power,pierce=0,elijahDirect247=false){
  if(power<=0)return {k,damage:0,resisted:0,down:false}
- const flat=Math.min(Math.max(0,power-1),Math.max(0,hitArmor35(f,k)-(k?pierce:0)))
+ const baseArmor=hitArmor35(f,k),drought=elijahDirect247&&f.cinMode234&&f.cinDrought247?.targets.includes(k)
+ // DEF cuts flat armor, not the targetability, boss phase floor, cover, or DOT.
+ const armor=drought?Math.max(0,baseArmor-Math.ceil(baseArmor*.40)):baseArmor
+ const flat=Math.min(Math.max(0,power-1),Math.max(0,armor-(k?pierce:0)))
  const resisted=flat+(k?0:Math.floor((power-flat)*cover30(f)/100))
  const hp=k?f.field.escorts[k-1]:f.enemy
  let damage=Math.min(power-resisted,hp)
@@ -86,13 +89,19 @@ function ward35(f,power){
  a.ward=Math.max(a.ward||0,Math.max(4,Math.min(10,Math.ceil(power/2))))
  a.wardTurns=2
 }
-function counterFx35(f,counter,b){
+function counterFx35(f,counter,b,elementPct252=0){
+ const raw246=counter,weak246=f.cinMode234===true&&(f.cinNoah246?.weaken>0||f.cinJonahWeak254>0),seal248=f.cinMode234===true&&f.cinDanielSeal248?.turns>0
  counter=weakenAil46(f,counter)
  const a=f.fx35
- if(!a)return {counter,blocked:0}
+ if(!a){const raw=seal248?Math.min(counter,Math.floor(raw246*.70)):weak246?Math.min(counter,Math.floor(raw246*.75)):counter
+  return {counter:elementPct252?scale252(raw,elementPct252):raw,blocked:0,...(elementPct252?{raw252:raw,base252:raw,scaled252:scale252(raw,elementPct252)}:{})}}
  if(threatened35(f,'stun'))counter=0
  if(threatened35(f,'silence'))counter=Math.min(counter,5+Math.floor((f.army?.stage||0)/2))
  if(threatened35(f,'weaken'))counter=Math.floor(counter*.75)
+ // Do not multiply Noah's ATK reduction with the original weakening; use
+ // whichever effect already produces the lower counter.
+ if(weak246)counter=Math.min(counter,Math.floor(raw246*.75));if(seal248)counter=Math.min(counter,Math.floor(raw246*.70))
+ const raw252=counter;if(elementPct252)counter=scale252(counter,elementPct252)
  const blocked=Math.min(a.ward||0,Math.max(0,counter-b))
  if(a.wardTurns){
   a.ward-=blocked
@@ -102,12 +111,12 @@ function counterFx35(f,counter,b){
   for(const n of ['stun','silence','weaken'])if(e[n]&&!--e[n])delete e[n]
   if(!Object.keys(e).length||!(+k?f.field.escorts[k-1]:f.enemy))delete a.en[k]
  }
- return {counter:counter-blocked,blocked}
+ return {counter:counter-blocked,blocked,...(elementPct252?{raw252:Math.max(0,raw252-blocked),base252:raw252,scaled252:counter}:{})}
 }
 function badges35(f,k){
  const e=enemyFx35(f,k),ward=k==='team'&&f.fx35?.ward,ail=ailBadges46(f,k)
  if(!e&&!ward&&!ail)return ''
- return '<span class="effects35">'+(ward?'<span class="effect35" aria-label="보호막 '+ward+' · 남은 '+f.fx35.wardTurns+'턴">⬡ '+ward+' · '+f.fx35.wardTurns+'턴</span>':Object.entries(e||{}).filter(([n,v])=>effects35[n]&&v>0).map(([n,v])=>'<span class="effect35 '+n+'35" title="'+effects35[n][2]+'" aria-label="'+effects35[n][0]+' '+v+'턴">'+effects35[n][1]+' '+effects35[n][0]+' '+v+'T</span>').join(''))+ail+'</span>'
+ return '<span class="effects35">'+(ward?'<span class="effect35" data-tone260="shield" aria-label="보호막 '+ward+' · 남은 '+f.fx35.wardTurns+'턴">⬡ '+ward+' · '+f.fx35.wardTurns+'턴</span>':Object.entries(e||{}).filter(([n,v])=>effects35[n]&&v>0).map(([n,v])=>'<span class="effect35 '+n+'35" data-tone260="'+(n==='ward'?'shield':'negative')+'" title="'+effects35[n][2]+'" aria-label="'+effects35[n][0]+' '+v+'턴">'+effects35[n][1]+' '+effects35[n][0]+' '+v+'T</span>').join(''))+ail+'</span>'
 }
 function telegraph35(f){
  if(!isBoss(f)||!f.enemy)return ''
@@ -119,5 +128,6 @@ function forecast35(f){
  if(threatened35(f,'stun'))return 0
  if(threatened35(f,'silence'))power=Math.min(power,5+Math.floor((f.army?.stage||0)/2))
  if(threatened35(f,'weaken'))power=Math.floor(power*.75)
- return power
+ const pct=typeof counterAffinity252==='function'?counterAffinity252(f,intent31(f),frontTarget(f)).elementPct:0
+ return pct?scale252(power,pct):power
 }

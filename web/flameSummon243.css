@@ -1,0 +1,217 @@
+/* v243 · 불꽃의 용사 — native summoning, treasure and level reward rooms.
+   Presentation only. No change to the original hall/draw/claim handlers,
+   costs, card art, reward tables, rarity effects or animation timing. */
+:root{
+ --rewardFont243:var(--calling240-text,Calling240KR,"Malgun Gothic",sans-serif);
+ --rewardNum243:var(--calling240-number,Calling240Numbers,"Arial Narrow",sans-serif);
+ --rewardDisplay243:var(--calling240-display,Calling240Display,serif);
+ --rewardInk243:#fff1d0;--rewardDim243:#d6c6b7;--rewardEdge243:#c59c69;
+ --rewardPanel243:linear-gradient(135deg,#ecbf7b45 0 5px,transparent 6px),linear-gradient(315deg,#ecbf7b45 0 5px,transparent 6px),linear-gradient(155deg,#35435e,#202e46 53%,#121c30);
+ --rewardKey243:linear-gradient(135deg,#dfb87c42 0 4px,transparent 5px),linear-gradient(315deg,#dfb87c42 0 4px,transparent 5px),linear-gradient(155deg,#3a4965,#23334d 54%,#13233b);
+ --rewardGold243:linear-gradient(180deg,#f8e5ab,#d6b070 48%,#b17e48 49%,#98603e);
+ --rewardRuby243:linear-gradient(180deg,#b04d4c,#a34149 48%,#812c41 49%,#652437);
+ --rewardShadow243:inset 0 1px #ffe7b34d,inset 0 -2px #09112291,0 3px 7px #050b1f84;
+}
+:is(#hall25,#moment.route32,#moment.prize33,#moment.film74,#moment.summonCine129,#loot.summonCine129,#moment.vision28,#loot.vision28){font-family:var(--rewardFont243);color:var(--rewardInk243);font-weight:700;letter-spacing:-.015em;box-sizing:border-box}
+:is(#hall25,#moment.route32,#moment.prize33,#moment.film74,#moment.summonCine129,#loot.summonCine129,#moment.vision28,#loot.vision28) :is(button,a,summary):focus-visible{outline:3px solid #fff1a4;outline-offset:3px}
+:is(#hall25,#moment.route32,#moment.prize33,#moment.film74,#moment.summonCine129,#loot.summonCine129,#moment.vision28,#loot.vision28) :is(button,a,summary){touch-action:manipulation;min-height:44px;min-width:44px}
+:is(#hall25,#moment.route32,#moment.prize33,#moment.film74,#moment.summonCine129,#loot.summonCine129,#moment.vision28,#loot.vision28) :is(button,a,summary)[hidden]{display:none!important}
+:is(#hall25,#moment.route32,#moment.prize33,#moment.film74,#moment.summonCine129,#loot.summonCine129,#moment.vision28,#loot.vision28) button:disabled{filter:saturate(.5);opacity:.52;cursor:default}
+/* Full-bleed original temple, commanding gold-inlaid altar and a separate
+   interaction panel. Native hall book/chest and CSS animations stay visible. */
+#hall25{background:#0b1426;scrollbar-width:thin;scrollbar-color:#9d794f #131d30;overscroll-behavior:contain}
+#hall25 .sanctuary74{display:grid;grid-template-rows:auto auto minmax(120px,1fr) auto;min-height:100dvh;max-width:none;margin:0;background:url(temple74.webp) center 44%/cover;text-align:center;overflow:hidden;align-content:stretch}
+#hall25 .sanctuary74:before{background:linear-gradient(#0d172c9c,transparent 28%,transparent 55%,#101b31d9 88%,#0b1428)}
+#hall25 .sanctuary74 header{align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right),2.7vw) 10px max(12px,env(safe-area-inset-left),2.7vw);background:linear-gradient(155deg,#36435de9,#16243bf3 50%,#101b30fc);border-bottom:2px solid #d8b17a;box-shadow:inset 0 -1px #ad7a4a,0 4px 12px #0b12298f;position:relative;z-index:2}
+#hall25 .sanctuary74 header h2{font:700 clamp(18px,2.5vw,29px)/1.18 var(--rewardFont243);letter-spacing:-.02em;color:#fff0cd;margin:2px 0 0;white-space:nowrap;text-shadow:0 2px 3px #091424}
+#hall25 .sanctuary74 header small{font:400 14px/1.05 var(--rewardDisplay243);letter-spacing:.16em;color:#f1d194}
+#hall25 .sanctuary74 button,#moment.film74 .scene74 button{border:1px solid var(--rewardEdge243);border-radius:5px 11px 5px 11px;background:var(--rewardKey243);color:var(--rewardInk243);font:700 14px/1.25 var(--rewardFont243);padding:8px 11px;box-shadow:var(--rewardShadow243);text-shadow:0 1px 2px #0c1628;min-height:44px;min-width:44px}
+#hall25 .sanctuary74 header button{width:46px;height:46px;min-height:44px;padding:0 0 4px;font:700 36px/1 var(--rewardNum243);border-color:#e5c68d;color:#ffe6b3}
+#hall25 .wallet74{display:flex;gap:6px;flex-direction:row;justify-content:flex-end;align-items:center;min-width:0;flex-wrap:wrap;margin-left:auto}
+#hall25 .wallet74 .item32{gap:4px;min-width:0;background:linear-gradient(#26364d,#101e34);box-shadow:inset 0 1px #e9b97738;border:1px solid #b994687c;border-radius:4px 8px 4px 8px;padding:5px 7px;color:#dcd1bb;font:700 11px/1.25 var(--rewardFont243)}
+#hall25 .wallet74 .item32 b{font:700 17px/1.1 var(--rewardNum243);color:#ffe4a6;font-variant-numeric:tabular-nums}
+#hall25 .wallet74 .mat32{width:21px;height:21px;margin:0 2px 0 0}
+#hall25 .tabs74{margin:0;padding:clamp(8px,1.6vh,16px) 12px 0;gap:7px;align-items:stretch}
+#hall25 .tabs74 button{display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:-.02em;min-width:min(41vw,170px);padding:8px 14px}
+#hall25 .tabs74 button[aria-pressed=true]{background:var(--rewardGold243);color:#35251c;border-color:#ffe3aa;text-shadow:0 1px #fff0c65c;box-shadow:inset 0 0 0 2px #94613d,inset 0 0 0 3px #fbdd9859,0 2px 6px #080d21b3}
+#hall25 .altar74{min-height:120px;position:relative;align-self:stretch;overflow:hidden}
+#hall25 .altar74:before{content:'';position:absolute;left:50%;top:50%;width:min(68%,440px);height:min(77%,290px);translate:-50% -50%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,#eeb76d25,transparent 71%)}
+#hall25 .stand74{width:min(34vw,25dvh,206px)}
+#hall25 .chest74{width:min(30vw,25dvh,222px)}
+#hall25 .base74{justify-self:center;width:min(100%,690px);box-sizing:border-box;margin:0 auto max(0px,env(safe-area-inset-bottom));padding:12px clamp(10px,3vw,22px) 14px;border:1px solid #d0aa72;border-radius:8px 19px 8px 19px;background:var(--rewardPanel243);box-shadow:inset 0 0 0 3px #142138bb,inset 0 0 0 4px #d5ab7345,0 7px 20px #071126b0;text-shadow:0 1px 2px #0b1325;position:relative;z-index:2}
+#hall25 .pity74{width:100%;font-size:14px;color:#dcd1bd;line-height:1.35;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;column-gap:7px}
+#hall25 .pity74 b{font:700 21px/1.18 var(--rewardNum243);color:#ffe1a0;text-align:right;white-space:nowrap}
+#hall25 .pity74 progress{grid-column:1/-1;display:block;height:8px;margin:5px 0 8px;accent-color:#eec47b;border-radius:4px}
+#hall25 .fees74{font-size:12px;color:#f4e3c6;margin:2px 0 10px;line-height:1.35}
+#hall25 .summons74{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#hall25 .summons74 .draw74{width:100%;min-width:0;min-height:60px;font:700 20px/1.16 var(--rewardFont243);padding:7px 6px;border-color:#d9b37b;white-space:normal;letter-spacing:-.035em}
+#hall25 .summons74 .draw74:last-child{background:var(--rewardRuby243);border-color:#f1c487;color:#fff0d3;box-shadow:inset 0 1px #ffd7a16b,inset 0 -2px #4b1d329d,0 4px 8px #07112580;text-shadow:0 1px 2px #3e1729}
+#hall25 .draw74 small{font:700 12px/1.28 var(--rewardFont243);display:block;margin-top:4px;word-break:keep-all;overflow-wrap:anywhere;color:#fff1d2}
+#hall25 .draw74:disabled{filter:saturate(.35);opacity:.55}
+#hall25 .links74{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;justify-content:stretch}
+#hall25 .links74 button{min-width:0;width:100%;min-height:44px;padding:6px 3px;font-size:12px;line-height:1.2;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+#hall25 .links74 button svg,#hall25 .tabs74 button svg{width:19px;height:19px;min-width:19px;flex:none;vertical-align:middle;margin:0 2px 0 0;filter:drop-shadow(0 1px 1px #090d1a77)}
+#hall25 .links74 button:nth-child(-n+2){color:#ffe1a1}
+#hall25 .sanctuary74 button:enabled:hover{filter:brightness(1.09)}
+#hall25 .sheet74:not([hidden]){position:fixed;inset:0;z-index:15;display:grid;align-items:safe center;justify-items:center;overflow:auto;overscroll-behavior:contain;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#081020e9}
+#hall25 .sheet74>div{width:min(100%,560px);max-width:100%;box-sizing:border-box;min-width:0;border:1px solid #e5bc77;border-radius:6px 17px 6px 17px;padding:clamp(12px,4vw,24px);background:var(--rewardPanel243);box-shadow:inset 0 0 0 3px #17233a,inset 0 0 0 4px #d6ae6f55,0 9px 25px #050b1aab}
+#hall25 .sheet74>div h3{font:700 23px/1.2 var(--rewardFont243);color:#ffe5a5;margin:0 0 12px;letter-spacing:-.03em}
+#hall25 .sheet74 p{font:700 13px/1.55 var(--rewardFont243);color:#eee0c6;word-break:keep-all;overflow-wrap:anywhere}
+#hall25 .sheet74>div>button{margin-top:12px;min-width:110px;background:var(--rewardKey243);border-color:#e0b978}
+@media(min-width:900px),(min-width:600px) and (orientation:landscape){
+ #hall25 .sanctuary74{grid-template-columns:minmax(0,1fr) minmax(294px,min(43%,570px));grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"hallHead hallHead" "hallAltar hallTabs" "hallAltar hallBase";column-gap:clamp(12px,2vw,28px);padding-bottom:max(12px,env(safe-area-inset-bottom));background-position:center 42%}
+ #hall25 .sanctuary74 header{grid-area:hallHead}
+ #hall25 .altar74{grid-area:hallAltar;min-height:0;display:grid;place-items:center}
+ #hall25 .tabs74{grid-area:hallTabs;align-self:end;padding:clamp(12px,3vh,30px) max(12px,env(safe-area-inset-right),2vw) 8px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hall25 .tabs74 button{min-width:0}
+ #hall25 .base74{grid-area:hallBase;align-self:center;width:calc(100% - max(12px,env(safe-area-inset-right),2vw));margin:0 max(12px,env(safe-area-inset-right),2vw) 0 0;padding:clamp(12px,2vw,22px)}
+ #hall25 .stand74{width:min(24vw,32dvh,260px);left:54%}
+ #hall25 .chest74{width:min(24vw,33dvh,268px)}
+ #hall25 .links74{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:599px){
+ #hall25 .sanctuary74 header{display:grid;grid-template-columns:44px minmax(0,1fr);gap:5px 10px;padding:max(7px,env(safe-area-inset-top)) 12px 8px;justify-items:start}
+ #hall25 .sanctuary74 header button{grid-row:1;grid-column:1;width:44px;height:44px}
+ #hall25 .sanctuary74 header>div:nth-child(2){grid-row:1;grid-column:2;min-width:0}
+ #hall25 .wallet74{grid-column:1/-1;grid-row:2;width:100%;justify-content:center;flex-wrap:wrap;margin:0;gap:5px}
+ #hall25 .wallet74 .item32{padding:3px 7px}
+ #hall25 .tabs74{padding:7px 10px 0}
+ #hall25 .tabs74 button{min-width:0;flex:1;max-width:210px}
+ #hall25 .base74{width:calc(100% - 16px);margin-bottom:max(8px,env(safe-area-inset-bottom));padding:9px 9px 10px}
+ #hall25 .summons74 .draw74{min-height:56px;font-size:18px}
+ #hall25 .links74{gap:5px;margin-top:7px}
+ #hall25 .links74 button{font-size:11.5px}
+}
+@media(max-width:340px), (max-height:610px) and (orientation:portrait){
+ #hall25 .sanctuary74{grid-template-rows:auto auto minmax(92px,1fr) auto}
+ #hall25 .altar74{min-height:92px}
+ #hall25 .stand74{width:min(33vw,20dvh,130px)}
+ #hall25 .chest74{width:min(30vw,19dvh,130px)}
+ #hall25 .base74{padding:7px 8px 8px}
+ #hall25 .pity74{font-size:12px}
+ #hall25 .pity74 b{font-size:19px}
+ #hall25 .fees74{font-size:11px;line-height:1.25;margin-bottom:6px}
+ #hall25 .summons74 .draw74{min-height:52px;font-size:17px}
+ #hall25 .draw74 small{font-size:11px;margin-top:2px}
+}
+@media(min-width:600px) and (max-height:470px){
+ #hall25 .sanctuary74{grid-template-columns:minmax(0,1fr) minmax(286px,49%);column-gap:10px;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+ #hall25 .sanctuary74 header{padding:3px 11px;gap:9px;min-height:50px}
+ #hall25 .sanctuary74 header h2{font-size:21px}
+ #hall25 .sanctuary74 header button{width:44px;height:44px}
+ #hall25 .tabs74{padding:6px 9px 4px 0;gap:5px}
+ #hall25 .base74{width:calc(100% - 9px);margin-right:9px;padding:7px 8px 8px;align-self:start}
+ #hall25 .pity74{font-size:12px}
+ #hall25 .pity74 b{font-size:18px}
+ #hall25 .fees74{font-size:11px;margin:2px 0 5px}
+ #hall25 .pity74 progress{margin:3px 0 4px}
+ #hall25 .summons74 .draw74{min-height:48px;font-size:15px;padding:4px 2px}
+ #hall25 .draw74 small{font-size:10.5px;margin-top:1px}
+ #hall25 .links74{margin-top:5px;gap:4px}
+ #hall25 .links74 button{font-size:11px;padding:4px 2px}
+ #hall25 .links74 button svg{width:15px;height:15px;min-width:15px;margin-right:1px}
+}
+/* Settled results and free-preview cinematic: cherish the authored card art,
+   deity/rarity colors and reveal keyframes; only convert shell and controls. */
+:is(#moment,#loot).summonCine129[open]{font:700 14px/1.35 var(--rewardFont243);color:var(--rewardInk243);border-color:#d8b37d;border-radius:6px 18px 6px 18px;background:#131f35;box-shadow:0 0 0 3px #101b30,0 0 0 4px #c3955c87,0 18px 70px #050b18cb;}
+:is(#moment,#loot).summonCine129 .summonHead129{background:var(--rewardPanel243);border-bottom-color:#d0a76a;box-shadow:inset 0 1px #fadba73b}
+.summonKicker129{font:700 11px/1.25 var(--rewardFont243);color:#e4c99b;letter-spacing:.035em}
+:is(#moment,#loot).summonCine129 .summonHead129 h2,.summonPrize129 h3,.summonLedger129 h3{font-family:var(--rewardFont243);color:var(--rewardInk243);letter-spacing:-.035em}
+.summonQuantity129,.summonCounts129 span{background:#17253c;border-color:#caa36a80;color:#ffe1a1;font-family:var(--rewardFont243)}
+.summonQuantity129 b,.summonCounts129 b{font-family:var(--rewardNum243);font-variant-numeric:tabular-nums}
+:is(#moment,#loot).summonCine129 .summonContent129{background:linear-gradient(#0b1429be,#17243b72 43%,#131e32e8 92%),url(temple74.webp) center 47%/cover #142137;scrollbar-color:#bd935d #152137}
+.summonRank129{font-family:var(--rewardFont243);background:#16233a;border-radius:3px 6px 3px 6px}
+.summonCard129{border-radius:5px 10px 5px 10px;background:linear-gradient(153deg,#36425cea,#17263eed);box-shadow:inset 0 1px #fff0cc20,inset 0 0 0 2px #0e192b86}
+.summonCard129.summonLead129{background:linear-gradient(150deg,#4e4257,#25334a 63%,#172238);box-shadow:inset 0 0 0 1px #e6ba7280,0 0 13px color-mix(in srgb,var(--cardtone129),transparent 86%)}
+.summonCardCopy129 small,.summonPrize129 p,.summonLedger129 p{font-family:var(--rewardFont243);color:#eedfc6}
+:is(#moment,#loot).summonCine129 .summonActions129{background:var(--rewardPanel243);border-top-color:#bc965e;box-shadow:inset 0 1px #dfb87b37}
+:is(#moment,#loot).summonCine129 .summonActions129 button{min-width:44px;min-height:44px;font:700 clamp(.75rem,3.15vw,.875rem)/1.2 var(--rewardFont243);border-radius:5px 10px 5px 10px;color:var(--rewardInk243);border-color:var(--rewardEdge243);background:var(--rewardKey243);box-shadow:var(--rewardShadow243)}
+:is(#moment,#loot).summonCine129 .summonActions129 button.summonPrimary129{background:var(--rewardRuby243);border-color:#f0c98b;color:#fff1d4;text-shadow:0 1px 2px #401924}
+#moment.film74 .legendText74 h2,#moment.film74 .legendText74 small{font-family:var(--rewardFont243);letter-spacing:-.02em}
+#moment.film74 .scene74 button{min-width:96px}
+:is(#moment,#loot).vision28[open]{border:1px solid #d7b17a;border-radius:5px 13px 5px 13px;background:linear-gradient(#0c182dc0,#16243b85,#111e33ef),url(jerusalem.webp) center/cover;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+:is(#moment,#loot).vision28 .award28{align-self:stretch;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:safe center;scrollbar-width:thin;scrollbar-color:#9f805b #17233a}
+:is(#moment,#loot).vision28 header,:is(#moment,#loot).vision28 footer{background:var(--rewardPanel243);border-block:1px solid #cda572ab;font:700 13px/1.25 var(--rewardFont243);letter-spacing:.025em;padding:max(8px,env(safe-area-inset-top)) 9px;flex-wrap:wrap}
+:is(#moment,#loot).vision28 footer{padding:8px 9px max(8px,env(safe-area-inset-bottom))}
+:is(#moment,#loot).vision28 footer button{min-width:44px;min-height:44px;box-sizing:border-box;background:var(--rewardKey243);border:1px solid var(--rewardEdge243);border-radius:5px 10px 5px 10px;color:var(--rewardInk243);font:700 13px/1.25 var(--rewardFont243);box-shadow:var(--rewardShadow243);padding:6px 12px}
+:is(#moment,#loot).vision28 footer button.gold{background:var(--rewardRuby243);border-color:#f1cc8e;color:#fff0d2}
+:is(#moment,#loot).vision28 .front28{background:linear-gradient(#34425a,#19273d);border-radius:4px 8px 4px 8px}
+:is(#moment,#loot).vision28 .prime28 .front28{background:linear-gradient(#5a4350,#26334a)}
+:is(#moment,#loot).vision28 h2{font-family:var(--rewardFont243);letter-spacing:-.035em}
+:is(#moment,#loot).vision28 .text28 :is(p,small){font-family:var(--rewardFont243)}
+/* Route32 retains the original scrolling rows and native claim checkpoints.
+   The single close control and every claim/navigation target remain 44px. */
+#moment.route32{width:min(740px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);margin:auto;border:1px solid #d8b27a;border-radius:7px 18px 7px 18px;background:#121e33;box-shadow:0 0 0 3px #152139,0 0 0 4px #c79b626b,0 13px 48px #070e22c5;color:var(--rewardInk243)}
+#moment.route32 header{padding:12px 54px 12px 15px;background:linear-gradient(105deg,#17233de0,#142039dd),url(jerusalem.webp) center 40%/cover;border-bottom:2px solid #d0a66c;box-shadow:inset 0 -1px #e7c28a65;text-align:left;min-width:0}
+#moment.route32 header>button:first-child{top:10px;right:10px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid #e5c287;border-radius:5px 11px 5px 11px;background:var(--rewardKey243);color:#fff1d2;font:700 25px/1 var(--rewardNum243);box-shadow:var(--rewardShadow243)}
+#moment.route32 h2{font:700 clamp(21px,4vw,29px)/1.22 var(--rewardFont243);letter-spacing:-.035em;margin:0 0 6px;color:#ffe4a6}
+#moment.route32 header>b{font:700 20px/1.1 var(--rewardNum243);color:#fff0cc;letter-spacing:.005em;font-variant-numeric:tabular-nums}
+#moment.route32 header progress{width:100%;max-width:none;height:9px;margin:7px 0 9px;accent-color:#eac075;border-radius:4px}
+#moment.route32 button,#moment.route32 details summary,#moment.prize33 .reveal33 button{background:var(--rewardKey243);border:1px solid var(--rewardEdge243);color:var(--rewardInk243);border-radius:5px 10px 5px 10px;box-shadow:var(--rewardShadow243);font:700 13px/1.25 var(--rewardFont243);min-width:44px;min-height:44px;padding:7px 10px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#moment.route32 button.gold,#moment.prize33 .reveal33 button{background:var(--rewardRuby243);border-color:#edc48b;color:#fff1d4;text-shadow:0 1px 2px #481b29}
+#moment.route32 header .preview33{display:inline-flex;margin:0 6px 4px 0;align-items:center;justify-content:center;font-size:12px;padding:6px 10px}
+#moment.route32 header>.gold{display:inline-flex;align-items:center;justify-content:center;margin:0 0 4px}
+#moment.route32 small{font:700 12px/1.4 var(--rewardFont243);color:#c9d0dd}
+#moment.route32 .scroll32{padding:10px 12px 17px;min-height:0;overscroll-behavior:contain;scrollbar-color:#b68a59 #16223a;background:linear-gradient(#16253c,#111d30)}
+#moment.route32 .scroll32 article{grid-template-columns:50px minmax(0,1fr) auto;gap:8px;min-width:0;border-bottom:1px solid #a681596b;padding:12px 5px;background:linear-gradient(100deg,#23334d70,#16243c75);box-shadow:none;color:#e9dfcd}
+#moment.route32 .scroll32 article:before{left:29px;background:linear-gradient(#b38b59,#d9b57a,#a78055)}
+#moment.route32 .scroll32 article.current32{background:linear-gradient(90deg,#35584b,#253951 70%,#1b2b43)}
+#moment.route32 .scroll32 article.next32{background:linear-gradient(90deg,#3c4964,#27364f 65%,#1a2a42)}
+#moment.route32 .scroll32 article.elite32{background:linear-gradient(100deg,#6b4b3f,#28394e 68%,#1a2a41)}
+#moment.route32 .seal32{height:38px;width:38px;border:3px double #d5af77;background:linear-gradient(135deg,#45536a,#18293f);box-shadow:0 2px 7px #070d1b8a}
+#moment.route32 .seal32 b{font:700 19px/1 var(--rewardNum243);color:#ffe9b3}
+#moment.route32 .elite32 .seal32{background:linear-gradient(135deg,#92544c,#543045);border-color:#ffe09c}
+#moment.route32 article strong{font:700 15px/1.25 var(--rewardFont243);color:#ffe3aa;word-break:keep-all}
+#moment.route32 article>span{font:700 12px/1.3 var(--rewardFont243);color:#d7cab4;text-align:right;word-break:keep-all;white-space:normal}
+#moment.route32 .item32{padding:3px 5px;background:linear-gradient(#1b2a43,#0c182b);border:1px solid #9d79545c;border-radius:4px 7px 4px 7px;color:#e8decb;font:700 11.5px/1.2 var(--rewardFont243);gap:3px;margin:5px 4px 0 0}
+#moment.route32 .item32 b{font:700 16px/1 var(--rewardNum243);color:#ffe0a3}
+#moment.route32 .item32 svg.mat32{width:23px;height:23px;margin:0}
+#moment.route32 .scroll32>button{display:block;margin:7px auto;width:100%;}
+#moment.route32 details summary{margin-top:9px;cursor:pointer;text-align:left;line-height:28px}
+#moment.prize33{font-family:var(--rewardFont243);color:var(--rewardInk243);border-radius:6px 19px 6px 19px;border-color:var(--a);background:#132037;max-height:calc(100dvh - 16px);box-shadow:0 0 0 3px #132038,0 0 0 4px #d1ab7169,0 0 42px var(--halo);scrollbar-width:thin;scrollbar-color:#ba935e #172438;overscroll-behavior:contain}
+#moment.prize33 .reveal33{background:radial-gradient(ellipse at 50% 22%,var(--halo),transparent 54%),linear-gradient(#0f1d35bd,#152238ed 76%),url(jerusalem.webp) center/cover}
+#moment.prize33 .reveal33 small,#moment.prize33 .reveal33 h2{font-family:var(--rewardFont243);letter-spacing:-.015em;color:#ffeac3}
+#moment.prize33 .medal33 b{font-family:var(--rewardNum243);letter-spacing:.03em;background:linear-gradient(90deg,transparent,#19283feb 18% 82%,transparent)}
+#moment.prize33 .loot33>div{background:radial-gradient(ellipse at top,color-mix(in srgb,var(--tint33) 26%,#31415d),#16233a 80%);border-radius:5px 11px 5px 11px;box-shadow:inset 0 0 0 2px #131f34a0}
+#moment.prize33 .loot33 span{font:700 clamp(11px,2.8vw,14px)/1.4 var(--rewardFont243)}
+#moment.prize33 .loot33 strong{font-family:var(--rewardNum243);font-size:clamp(18px,3.8vw,26px);font-variant-numeric:tabular-nums}
+#moment.prize33 .reveal33 button{min-height:46px;width:min(76%,320px);font-size:15px}
+@media(max-width:599px){
+ #moment.route32 header{padding:10px 53px 9px 12px}
+ #moment.route32 .scroll32{padding:6px 6px 12px}
+ #moment.route32 .scroll32 article{grid-template-columns:37px minmax(0,1fr) auto;gap:5px;padding:10px 4px}
+ #moment.route32 .scroll32 article:before{left:22px}
+ #moment.route32 .seal32{width:30px;height:30px}
+ #moment.route32 .seal32 b{font-size:17px}
+ #moment.route32 article strong{font-size:13px}
+ #moment.route32 article>span{font-size:11px;max-width:70px}
+ #moment.route32 .item32{padding:2px 3px;font-size:10px;gap:2px;margin-right:3px}
+ #moment.route32 .item32 b{font-size:14px}
+ #moment.route32 .item32 svg.mat32{width:19px;height:19px;margin:0}
+ #moment.route32 header .preview33,#moment.route32 header>.gold{width:100%;justify-content:center;margin:0 0 4px}
+}
+@media(min-width:600px) and (max-height:470px){
+ #moment.route32 header{padding:7px 53px 7px 11px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center}
+ #moment.route32 h2{font-size:21px;margin:0}
+ #moment.route32 header>b{font-size:17px;text-align:right}
+ #moment.route32 header progress{grid-column:1/-1;margin:0;height:7px}
+ #moment.route32 header .preview33,#moment.route32 header>.gold{margin:0;min-height:44px}
+ #moment.route32 .scroll32{padding:3px 8px 10px}
+ #moment.route32 .scroll32 article{padding:7px 3px}
+}
+/* Legacy inert fallback: the modal sheet retains its own focusable controls,
+   but the underlying hall's controls cannot be reached by keyboard. */
+#hall25 [data-summon-hidden243]{visibility:hidden!important}
+#hall25 .sheet74 h3:focus-visible{outline:2px solid #fbdfa4;outline-offset:4px;border-radius:3px}
+/* Match the specificity of the older court78 command strip; its desktop
+   minimum was 40px and it otherwise wins over the newer theme palette. */
+#hall25 .sanctuary74 :is(.tabs74,.links74,.summons74) button{
+ min-height:44px;font-family:var(--rewardFont243);border-radius:5px 11px 5px 11px;
+ color:var(--rewardInk243);border-color:var(--rewardEdge243);background:var(--rewardKey243);box-shadow:var(--rewardShadow243)
+}
+#hall25 .sanctuary74 .tabs74 button[aria-pressed=true]:enabled{background:var(--rewardGold243);color:#35251c;border-color:#ffe3aa;text-shadow:0 1px #fff0c65c;box-shadow:inset 0 0 0 2px #94613d,inset 0 0 0 3px #fbdd9859,0 2px 6px #080d21b3}
+#hall25 .sanctuary74 .summons74 .draw74{min-height:60px;font-family:var(--rewardFont243);width:100%}
+#hall25 .sanctuary74 .summons74 button.draw74:last-child:enabled{background:var(--rewardRuby243);border-color:#f1c487;color:#fff0d3;box-shadow:inset 0 1px #ffd7a16b,inset 0 -2px #4b1d329d,0 4px 8px #07112580;text-shadow:0 1px 2px #3e1729}
+@media(max-width:599px){#hall25 .sanctuary74 .summons74 .draw74{min-height:56px}}
+@media(max-width:340px),(max-height:610px) and (orientation:portrait){#hall25 .sanctuary74 .summons74 .draw74{min-height:52px}}
+@media(min-width:600px) and (max-height:470px){#hall25 .sanctuary74 .summons74 .draw74{min-height:48px}}

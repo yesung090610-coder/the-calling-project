@@ -1,0 +1,48 @@
+/* Six original THE CALLING affinity emblems. Text fallback and labels remain. */
+.elementArt253{position:relative;display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;flex:none!important;min-width:0;width:auto;max-width:none;line-height:1!important;white-space:nowrap;box-sizing:border-box}
+.elementArt253>.elementImage253{display:none;width:16px;height:16px;object-fit:contain;flex:none;vertical-align:middle;max-width:none;margin:0;pointer-events:none}
+.elementArt253[data-ready253="1"]>.elementImage253{display:inline-block}
+.elementArt253[data-ready253="1"]>.elementFallback253{display:none}
+.elementFallback253{font:inherit;color:inherit;white-space:nowrap}
+.classBadges251>span>.elementArt253{margin-right:2px}
+.classBadges251>span>.elementArt253:not([data-ready253="1"]){display:none!important}
+.classDetails251 .elementArt253,.affinityHud252 .elementArt253,.turnOrder .elementArt253{margin-right:3px}
+.classFilterGrid251 .classAxisName253{display:inline-flex;align-items:center;gap:2px;min-height:17px}
+.classFilterElement253 .elementImage253{width:15px;height:15px}
+#moment .classBadges251 .elementImage253{width:20px;height:20px}
+#app .edenUnitHud86>small.edenLevel89 .elementImage253{width:15px;height:15px;vertical-align:-3px}
+#app .edenUnitHud86>small.edenLevel89:has(.elementArt253){padding-block:1px}
+#app .affinityHud252 .elementImage253{width:22px;height:22px}
+#app .turnOrder .elementImage253{width:15px;height:15px}
+.official234 .hp span>.elementArt253{background:none!important;box-shadow:none!important;padding:0!important;margin-right:2px;border-radius:0;vertical-align:-3px}
+.team210 .hp.friendly.teamActive span>.elementArt253::before{content:none}
+.official234 .hp .elementArt253 .elementImage253{width:14px;height:14px}
+.official234 .hp small.hpName253{font:inherit}
+#focus219 .matchupPair253{display:inline-flex;align-items:center;gap:1px;white-space:nowrap;margin-right:3px;vertical-align:-3px}
+#focus219 .matchupPair253[hidden],.elementArt253[hidden]{display:none!important}
+#focus219 .matchupPair253 .elementImage253{width:17px;height:17px}
+@media(max-width:600px){
+ .classBadges251>span>.elementArt253 .elementImage253{width:13px;height:13px}
+ #app .edenUnitHud86>small.edenLevel89 .elementImage253{width:13px;height:13px}
+ .official234 .hp .elementArt253 .elementImage253{width:12px;height:12px}
+ #focus219 .matchupPair253 .elementImage253{width:14px;height:14px}
+ #app .affinityHud252 .elementImage253{width:18px;height:18px}
+}
+.classFilterGlyph253 .elementImage253{width:15px;height:15px}
+.deckClass251 .classEmblem253,.rarity241 .gradeArt253,.compTier42 .gradeArt253{margin-right:3px;vertical-align:middle}
+.rarity241 .gradeArt253 .elementImage253{width:15px;height:15px}
+#moment .compTier42 .gradeArt253 .elementImage253{width:19px;height:19px}
+#app .flameCards241 .classBadges251>span{min-width:0}
+@media(max-width:600px){
+ #app .flameCards241 .classBadges251>span{padding:2px}
+ #app .flameCards241 .classBadges251>span>.elementArt253{margin-right:1px}
+ #app .flameCards241 .classBadges251>span>.elementArt253 .elementImage253{width:12px;height:12px}
+ #app .flameCards241 .rarity241 .gradeArt253 .elementImage253{width:13px;height:13px}
+}
+/* Classification art increases the identity row's natural width. Never force
+   a Korean companion name to wrap to one syllable at mobile widths. */
+@media(max-width:600px){
+ #moment.companion42 .compIdentity230{grid-template-columns:minmax(0,1fr);grid-template-areas:"tier" "name" "role" "classification";gap:3px}
+ #moment.companion42 .compIdentity230 .compRole42{justify-content:flex-start}
+ #moment.companion42 .compIdentity230 h2{overflow-wrap:normal;word-break:keep-all}
+}

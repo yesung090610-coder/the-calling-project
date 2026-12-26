@@ -28,6 +28,7 @@ function chestArt(){
  </g></svg>`
 }
 function revealLoot(name,k,fromHall=false){
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){const d=GEAR_CATALOG256.find(d=>GEAR_TIERS256[d.rank]+" · "+d.name===name);if(d)return summonScene129(loot,[gearResult256({key:d.key})],true)}
  const result=[{title:name,rank:k,art:relic(name),tone:colors[k],note:'무기고에 추가'}];
  if(fromHall&&typeof summonScene129==='function')return summonScene129(loot,result,true);
  vision28(loot,result,true);

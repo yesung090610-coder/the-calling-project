@@ -52,8 +52,8 @@ export function createJoshuaStage221(scene,hill,{allies=[],foes=[],polish227=fal
   let n=0;const k=ramp(t,a.contact-.04,a.contact+.22)*(1-ramp(t,2.02,2.43)),u=ramp(t,a.contact,2.22)
   // One selected living companion receives the strongest paired daylight cue;
   // the rest retain a weaker single ring. If alone, the commander is selected.
-  const selected=focus?.recipient()??a.allies.find(v=>v.hp!==0&&v!==allies[3])??a.allies.find(v=>v.hp!==0)
-  if(k>.01)for(const v of a.allies)if(v.hp!==0&&(!polish227||v===selected)){
+  const selected=Object.prototype.hasOwnProperty.call(a,'recipient')?a.recipient:(focus?.recipient()??a.allies.find(v=>v.hp!==0&&v!==allies[3])??a.allies.find(v=>v.hp!==0))
+  if(k>.01&&(!Object.prototype.hasOwnProperty.call(a,'recipient')||selected))for(const v of a.allies)if(v.hp!==0&&(!polish227||v===selected)){
    const p=v.root.position,strong=v===selected
    for(let j=0;j<(strong?2:1);j++){
     blessing.setColorAt(n,strong?strongRing:ambientRing)

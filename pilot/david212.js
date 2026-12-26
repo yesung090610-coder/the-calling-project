@@ -1,6 +1,8 @@
+import {minGap239} from './geometryWork239.js'
 // Existing David kit's presentation only. Damage, mark semantics, durations of
 // statuses and turn changes belong to the battle controller, never to this rig.
 import * as T from 'three'
+import {planMeleeRoute237} from './meleeRoute237.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {HOLES227,leatherCup227,pebble227,pocketOffset227} from './davidCraft227.js'
 import {ALLY_STANCE209} from './battleView207.js'
@@ -133,7 +135,13 @@ export function createDavidPilot(scene,hero,model,hill=()=>0,options={}){
  function pouchFrame(b,t,kind){
   const p=b.p,[f,r]=[b.f,b.r],idleOffset=V(0,-.43,0).addScaledVector(r,.075).addScaledVector(f,.08)
   if(kind===null)return p.clone().add(idleOffset).addScaledVector(f,.025*Math.sin(t*2))
-  const u=clamp(t/b.release),ready=at(t,0,b.release*.39),moving=pocketOffset227(f,r,u,kind)
+  let u=clamp(t/b.release)
+  // The actual pouch and projectile share the launch point and tangent.
+  // A C1 time remap in the final portion of the original orbit builds the
+  // required launch velocity before release; the spatial ellipse is unchanged.
+  const scale=active?.phaseScale244??1,start=.55
+  if(scale!==1&&u>start&&u<1){const x=(u-start)/(1-start);u=start+(1-start)*(x+(scale-1)*.5*(x*x+smooth(x))*(x-1))}
+  const ready=at(t,0,b.release*.39),moving=pocketOffset227(f,r,u,kind)
   const loose=t<=b.release?0:at(t,b.release,b.release+.35)
   return p.clone().add(idleOffset.lerp(moving,ready*(1-loose))).addScaledVector(f,.085*Math.sin(t*13)*loose*(1-b.returning))
  }
@@ -174,6 +182,7 @@ export function createDavidPilot(scene,hero,model,hill=()=>0,options={}){
  function leftPalm(){const w=pworld(lHand);return leftMiddle?w.lerp(pworld(leftMiddle),.69):w.clone().addScaledVector(w.clone().sub(pworld(lFore)).normalize(),.064)}
  function flankWeight(p){return Math.sin(Math.PI*(allyList.length===5?Math.pow(p,.64):p))}
  function travelCurve(p,a){
+  if(a.path237)return a.path237.sample(p,V(),a.stop)
   const pos=home.clone().lerp(a.stop,p);pos.addScaledVector(a.side,flankWeight(p)*a.bend);pos.y=home.y+hill(pos.x,pos.z)-hill(home.x,home.z);return pos
  }
  function swordPose(a,t,planning=false){
@@ -269,17 +278,18 @@ export function createDavidPilot(scene,hero,model,hill=()=>0,options={}){
   const initialYaw=a.yaw,b=swordPose(a,a.contact,true),localOff=b.hand.clone().sub(home)
   const livingAllies=allyList.filter(o=>o!==hero&&o?.root&&o.hp!==0).map(o=>pworld(o.root)),otherFoes=foes.filter(o=>o!==a.enemy&&o?.root&&o.hp!==0).map(o=>pworld(o.root))
   let best=-1e9
+  const tmp=V(),weight=Array.from({length:23},(_,i)=>flankWeight(i/22))
   for(const turn of (a.army?[0,-.34,.34,-.65,.65,-.90,.90,-1.12,1.12,-1.37,1.37,-1.60,1.60]:[0,-.34,.34,-.65,.65,-.90,.90,-1.12,1.12])){
    const yaw=initialYaw+turn,dir=basis(yaw)[0],off=localOff.clone().applyAxisAngle(Y,turn)
    const stop=a.aim.clone();let handY=home.y+off.y
    for(let i=0;i<3;i++){const dy=a.aim.y-handY,hz=Math.sqrt(Math.max(.15,bladeTipY**2-dy**2));stop.copy(a.aim).addScaledVector(dir,-hz).sub(off);stop.y=home.y;handY=home.y+off.y+hill(stop.x,stop.z)-hill(home.x,home.z)}
    const cut=a.aim.clone().sub(V(stop.x+off.x,handY,stop.z+off.z)).normalize(),side=stop.clone().sub(home).setY(0).normalize().cross(Y)
+   let cutNeighbors=10;for(let i=0;i<10;i++){const p=tmp.copy(stop).lerp(a.aim,i/10);cutNeighbors=minGap239(p.x,p.z,otherFoes,cutNeighbors)}
    // The new rank uses both sides of the aisle based on living skins. Do not
    // change the proven outer approach in the smaller enemy encounters.
    for(const bend of (a.army?[0,-.58,.58,-1.1,1.1,-1.55,1.55,-1.9,1.9,-2.28,2.28]:allyList.length===5?[-1.55,-1.70]:[0,-.44,.44,-.88,.88,-1.28,1.28])){
-    let friends=10,neighbors=10
-    for(let i=0;i<=22;i++){const p=home.clone().lerp(stop,i/22).addScaledVector(side,bend*flankWeight(i/22));for(const q of livingAllies)friends=Math.min(friends,Math.hypot(p.x-q.x,p.z-q.z));for(const q of otherFoes)neighbors=Math.min(neighbors,Math.hypot(p.x-q.x,p.z-q.z))}
-    for(let i=0;i<10;i++){const p=stop.clone().lerp(a.aim,i/10);for(const o of otherFoes)neighbors=Math.min(neighbors,Math.hypot(p.x-o.x,p.z-o.z))}
+    let friends=10,neighbors=cutNeighbors
+    for(let i=0;i<=22;i++){const p=tmp.copy(home).lerp(stop,i/22).addScaledVector(side,bend*weight[i]);friends=minGap239(p.x,p.z,livingAllies,friends);neighbors=minGap239(p.x,p.z,otherFoes,neighbors)}
     const score=18*Math.min(0,friends-(allyList.length===5?1.63:1.36))+24*Math.min(0,neighbors-1.64)-.52*Math.abs(turn)-.34*Math.abs(bend)
     if(score>best){best=score;Object.assign(a,{yaw,stop:stop.clone(),cut,side,bend,walkClearance:friends,neighborClearance:neighbors})}
    }
@@ -292,6 +302,7 @@ export function createDavidPilot(scene,hero,model,hill=()=>0,options={}){
    a.cut.copy(a.aim).sub(V(a.stop.x+handOff.x,handY,a.stop.z+handOff.z)).normalize()
   }
   finishLine()
+  if(options.route237){const baseline=Array.from({length:101},(_,i)=>travelCurve(i/100,a));a.path237=planMeleeRoute237({home,end:a.stop,allies:allyList,actor:hero,foes,target:a.enemy,hill,baseline})}
   // The boss head sways throughout a 1.38 s cast. Retain the selected flank
   // and the measured wrist reach; update only the finish against its real skin.
   if(a.enemy.boss224||a.plant223)a.track224=()=>{a.enemy.plantImpact223(a.aim).addScaledVector(a.cut,a.enemy.boss224?.004:.0025);finishLine()}
@@ -328,7 +339,22 @@ export function createDavidPilot(scene,hero,model,hill=()=>0,options={}){
    const score=Math.min(0,gap-.17)*25-Math.abs(bend)*.26-height*.22
    if(!best||score>best.score)best={height,bend,gap,score}
   }
-  active={kind,enemy,yaw,launch:launch.clone(),aim:aim.clone(),right,flight:best,contact:DAVID_CONTACT[kind],dur:DAVID_DUR[kind],release:DAVID_RELEASE[kind]}
+  // The old standalone formation has different sight lines. Its authored
+  // orbit stays exact; the retime below is only certified on official B lanes.
+  if(!options.route237){active={kind,enemy,yaw,launch:launch.clone(),aim:aim.clone(),right,flight:best,contact:DAVID_CONTACT[kind],dur:DAVID_DUR[kind],release:DAVID_RELEASE[kind]};frame(0);return active}
+  const release=DAVID_RELEASE[kind],contact=DAVID_CONTACT[kind],eps=.0005
+  // Preserve the original release position, selected flight lane, orbit
+  // count and contact time. Measure the imported rig's hand/pouch velocity
+  // immediately before release separately from the ellipse tangent.
+  const earlier=body(release-eps,kind,0,yaw),pre=pouchFrame(earlier,release-eps,kind)
+  const velocity=launch.clone().sub(pre).multiplyScalar(1/eps)
+  const tangent=pocketOffset227(b.f,b.r,1,kind).sub(pocketOffset227(b.f,b.r,1-eps/release,kind)).multiplyScalar(1/eps)
+  const wanted=aim.clone().sub(launch).addScaledVector(Y,Math.PI*best.height).addScaledVector(right,Math.PI*best.bend).multiplyScalar(1/(contact-release))
+  // Leave an already close release alone. Directional fitting is not a
+  // reason to replace the original spin when its speed already agrees.
+  const speedError=Math.abs(wanted.length()-velocity.length())/Math.max(1e-6,wanted.length())
+  const phaseScale244=speedError<.08?1:T.MathUtils.clamp(1+wanted.clone().sub(velocity).dot(tangent)/Math.max(1e-6,tangent.lengthSq()),.7,2.85)
+  active={kind,enemy,yaw,launch:launch.clone(),aim:aim.clone(),right,flight:best,contact,dur:DAVID_DUR[kind],release,phaseScale244}
   frame(0);return active
  }
  function frame(t,exact=false){if(closed||!active)return;const a=active,k=a.kind;t=exact?a.contact:T.MathUtils.clamp(t,0,a.dur)

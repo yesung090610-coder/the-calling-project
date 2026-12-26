@@ -34,9 +34,9 @@ function wordsGrowthHint(gained, source, inDialog=false){
  const note=lockedTab||exhibition56?'말씀은 동료 레벨 업에 사용해.':
   j.fight?'전투를 마친 뒤 말씀을 동료 레벨 업에 사용할 수 있어.':
   !costs.length?(j.met.length?'모든 동료가 최고 레벨이야.':'동료를 영입하면 말씀으로 레벨 업할 수 있어.'):
-  ready?'지금 레벨 업 가능한 동료 '+ready+'명':'다음 동료 레벨 업까지 말씀 '+(Math.min(...costs)-words).toLocaleString()+'개 부족'
+  ready?'지금 레벨 업 가능한 동료 '+tone260('positive',ready+'명'):'다음 동료 레벨 업까지 말씀 '+tone260('negative',(Math.min(...costs)-words).toLocaleString()+'개 부족')
  const action=ready&&!j.fight&&!lockedTab&&!exhibition56?'<button type="button" class="claimAction" onclick="'+(inDialog?"this.closest('dialog').close();":'')+'openPage(11)">동료 성장 →</button>':''
- return `<div class="wordsGrowth"><p><strong>${icon32('words')}${esc(source)} · 말씀 +${gained.toLocaleString()}</strong> · 보유 ${words.toLocaleString()}개<br>${note}</p>${action}</div>`
+ return `<div class="wordsGrowth"><p><strong>${icon32('words')}${esc(source)} · 말씀 ${tone260('reward','+'+gained.toLocaleString())}</strong> · 보유 ${tone260('reward',words.toLocaleString()+'개',true)}<br>${note}</p>${action}</div>`
 }
 function collectTime(){
  const p=progression(),waiting=unclaimed()
@@ -47,8 +47,8 @@ function collectTime(){
   ;[2,6,10].forEach((stage,i)=>{if(n>=stage&&m<stage)p.chests[i]++})
   if(m<2&&n>=2)prizes.push('장비 소환 상자')
   if(m<4&&n>=4){p.ore+=3;prizes.push('강화석 ×3')}
-  if(m<6&&n>=6){p.shards=(p.shards||0)+1;prizes.push('희귀 이상 상자 · 각성석 ×1')}
-  if(m<10&&n>=10)prizes.push('전설 이상 상자')
+  if(m<6&&n>=6){p.shards=(p.shards||0)+1;prizes.push((typeof gearEnabled256==='function'&&gearEnabled256(s)?'SR 이상 상자 · 각성석 ×1':'희귀 이상 상자 · 각성석 ×1'))}
+  if(m<10&&n>=10)prizes.push((typeof gearEnabled256==='function'&&gearEnabled256(s)?'SSR 이상 상자':'전설 이상 상자'))
   if(m<16&&n>=16&&!p.scholar){p.scholar=p.halo=true;s.title='새벽의 학자';prizes.push('새벽의 학자 칭호 · 황금 후광')}
   if(m<1&&n>=1){p.ore++;prizes.push('여정의 등불 · 강화석 ×1')}
   goals26(n,m,prizes)
@@ -61,6 +61,7 @@ function collectTime(){
 function prizeBox(i){
  const p=progression()
  if(!p.chests[i]||loot.open)return
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){if(!gearCanGrant256(s))return msg("무기고가 가득 찼습니다.");p.chests[i]--;const k=Math.min(6,[0,2,4][i]+Math.floor(Math.random()**3*4)),a=grantGear256(s,Math.floor(Math.random()*6)+":"+GEAR_OLD_RANK256[k]);go(tab);return revealLoot(gearName256(a),gearMeta256(a).rank)}
  p.chests[i]--
  const k=Math.min(6,[0,2,4][i]+Math.floor(Math.random()**3*4))
  const n=ranks[k]+' · '+weapons[Math.floor(Math.random()*weapons.length)]
@@ -69,8 +70,8 @@ function prizeBox(i){
 function rewardsPanel(){
  const p=progression(),count=unclaimed().reduce((v,[,n,m])=>v+n-m,0)
  return `<section class="claimPanel"><small>학습 보상 · 실제 공부 시간 기준</small><h3>${stash32('energy')} ${stash32('tickets')} ${stash32('ore')}</h3>
- <p>30분마다 말씀 10개 · 10 XP · 행동력 +5 · 다음 목표 <span id="milestone">${nextMilestone()}</span></p><details><summary>시간별 보상 보기</summary>매일 첫 30분 강화석 1개 · 1시간 공용 뽑기권 1장과 장비 소환 상자 · 2시간 강화석 3개 · 3시간 동료권 2장과 희귀 이상 상자, 각성석 · 5시간 SR 이상 동료권과 전설 이상 상자 · 7시간 전설 이상 상자 추가 · 8시간 새벽의 학자 칭호와 황금 후광(최초 1회)<br>매일 30분 이상 공부하고 보상을 받으면 연속 7일에 공용권 3장, 30일에 SR 이상 동료권 2장을 받아. 각 1회 지급해.</details>
- <div class="actions"><button class="claimAction" ${count?'':'disabled'} onclick="collectTime()"><span id="pendingTime">${count?'행동력 +'+count*5+' 받기':'받을 시간 보상 없음'}</span></button>${['기본','희귀 이상','전설 이상'].map((n,i)=>`<button class="claimAction ${p.chests[i]?'attention':''}" onclick="prizeBox(${i})" ${!p.chests[i]?'disabled':''}>${icon32('chest')}${n} 상자 ×${p.chests[i]}</button>`).join('')}</div>
+ <p>30분마다 말씀 ${tone260('reward','10개')} · ${tone260('reward','10 XP')} · 행동력 ${tone260('reward','+5')} · 다음 목표 <span id="milestone">${nextMilestone()}</span></p><details><summary>시간별 보상 보기</summary>매일 첫 30분 강화석 1개 · 1시간 공용 뽑기권 1장과 장비 소환 상자 · 2시간 강화석 3개 · 3시간 동료권 2장과 희귀 이상 상자, 각성석 · 5시간 SR 이상 동료권과 전설 이상 상자 · 7시간 전설 이상 상자 추가 · 8시간 새벽의 학자 칭호와 황금 후광(최초 1회)<br>매일 30분 이상 공부하고 보상을 받으면 연속 7일에 공용권 3장, 30일에 SR 이상 동료권 2장을 받아. 각 1회 지급해.</details>
+ <div class="actions"><button class="claimAction" ${count?'':'disabled'} onclick="collectTime()"><span id="pendingTime" data-tone260="${count?'reward':'neutral'}">${count?'행동력 +'+count*5+' 받기':'받을 시간 보상 없음'}</span></button>${((typeof gearEnabled256==='function'&&gearEnabled256(s))?['기본','SR 이상','SSR 이상']:['기본','희귀 이상','전설 이상']).map((n,i)=>`<button class="claimAction ${p.chests[i]?'attention':''}" onclick="prizeBox(${i})" ${!p.chests[i]?'disabled':''}>${icon32('chest')}${n} 상자 ×${p.chests[i]}</button>`).join('')}</div>
  <details><summary>퀘스트 보상 기준</summary>하루 전체 완료 시 도전권 1장과 기본 상자 1개, 월~일 모두 완료 시 전설 이상 상자 1개. 오답 정리와 복습은 강화석 1개, 묵상은 동행 동료 친밀도 +2. 날짜를 바꾸는 테스트는 퀘스트에만 적용돼.</details></section>`
 }
 function bondLevel(i){
@@ -88,7 +89,7 @@ function collection(){
  ${p.scholar?`<section><button onclick="s.title='새벽의 학자';go(11)">새벽의 학자 칭호 장착</button><button onclick="progression().halo=!progression().halo;go(11)">황금 후광 ${p.halo?'끄기':'켜기'}</button></section>`: ''}<section><h3>동료 ${j.met.length} / ${allies.length}　·　연계 공격 +${synergy()}</h3>
  <p>두 명 이상 동행 시 공격 +1, 솔로몬과 다윗 · 베드로와 나다나엘 · 룻과 다비다는 +2. 친밀도 4마다 능력이 성장해. 전용 무기는 영입 즉시 장착되고, 친밀도 4단계에서 동료가 각성해.</p>
  <div class="pairGrid">${j.met.map(i=>`<section><div class="encounter">${face(i)}<b>${allies[i][0]}</b> ${allyStage(i)}</div><p>친밀도 ${p.bond[i]||0} · ${allies[i][1]}<br>${effect(i)}</p>
- ${(p.shards||0)&&bondLevel(i)<4?`<button onclick="useShard(${i})">${icon32('shards')}각성석 사용 · 친밀도 +4 (보유 ${Number(p.shards)})</button>`:''}<button onclick="viewSignature(${i})">${tokens[i]} +${signatureRank(i)} · 상세</button><p>${allies[i][2]} ${allies[i][3]}</p>
+ ${(p.shards||0)&&bondLevel(i)<4?`<button onclick="useShard(${i})">${icon32('shards')}각성석 사용 · 친밀도 +4 (보유 ${Number(p.shards)})</button>`:''}<button onclick="viewSignature(${i})">${typeof exclusiveSupported257==='function'&&exclusiveSupported257(s,i)?exclusiveLabel257(s,i)+' · '+exclusiveStatus257(i):tokens[i]+' +'+signatureRank(i)} · 상세</button><p>${allies[i][2]} ${allies[i][3]}</p>
  <button onclick="partyChange(${i})">${j.party.includes(i)?'동행 해제':'동행하기'}</button></section>`).join('')||'<button onclick="summon25()">동료 뽑기</button>'}</div></section>`
 }
 function partyChange(i){

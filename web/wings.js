@@ -34,12 +34,12 @@ function sides18(){
   const hp=f?.field?.hp[i]
   return slot(face(i),allies[i][0],hp==null?rankBonus(i)+' · '+roleOf(i):hp?hp+'/'+unitMax(i)+'　'+(full25(f,i)?'READY':meter25(f,i)+'/2'):'OUT',hp,units18(hp,i))
  }).join('')
- const worn=[s.equip,s.armor].map(index=>s.bag[index]).filter(Boolean).map(a=>slot(relic(a.n,a.l),esc(gearName(a)),ranks[a.k]+' · +'+a.l,null,null,colors[a.k])).join('')
+ const worn=(typeof gearEnabled256==='function'&&gearEnabled256(s))?[0,3].map(k=>gearPlayer256(s,k)).filter(Boolean).map(a=>{const d=gearMeta256(a);return slot(gearArt256(d),d.name,GEAR_TIERS256[d.rank]+" · +"+a.level,null,null,GEAR_TONE256[d.rank])}).join(""):[s.equip,s.armor].map(index=>s.bag[index]).filter(Boolean).map(a=>slot(relic(a.n,a.l),esc(gearName(a)),ranks[a.k]+' · +'+a.l,null,null,colors[a.k])).join('')
  let left=`<small>PARTY　/　${j.party.length} OF 5</small>${f?'':slot(avatar(),esc(s.role||'순례자'),f?'HP '+f.hp+'/24':'Lv. '+levelAt(s.xp)+' · '+progressXP()+' XP',f?f.hp:progressXP(),f?24:need(),'#f4ca80')}${group}`
  let right=''
  if(f){
   const done=!f.hp||!f.enemy
-  left+='<small>COMBAT LOG</small>'+((f.events||[]).slice(-4).reverse().map(x=>'<p>'+esc(x)+'</p>').join('')||'<p>첫 행동을 선택해 줘.</p>')
+  left+='<small>COMBAT LOG</small>'+((f.events||[]).slice(-4).reverse().map(x=>'<p>'+combatLog260(x)+'</p>').join('')||'<p>첫 행동을 선택해 줘.</p>')
   right=`<small>OPPOSITION</small>${slot(foeArt26(f),fightName(f),f.enemy+' / '+f.max,f.enemy,f.max,'#ff9285')}
   <h4>${tell31(f)}</h4><p>${intent31(f).tip}</p><p>${rival(f)[5]}</p>
   ${done?'':`<div class="intent18">${metric('danger',incoming(f))} 이번 턴</div><p>${f.i===3?'다음 공격은 무작위':('다음 기본 위력　'+(f.army?power30(f,rival(f)[4][(f.turn+1)%rival(f)[4].length]):rival(f)[4][(f.turn+1)%rival(f)[4].length]))}</p>`}
@@ -52,7 +52,8 @@ function sides18(){
   left+=`<button onclick="openPage(12)">덱 편성 →</button>`
   right=`<small>ARMORY</small>${worn||'<p>장착한 장비 없음</p>'}<button onclick="openPage(4)">무기고 →</button><small>RESOURCES</small>
   <p>${icon32('words')}말씀 <b>${ledger25().words}</b></p><p>${icon32('g')}골드 <b>${s.g.toLocaleString()} G</b></p><p>${icon32('ore')}강화석 <b>${p.ore}</b></p><p>${icon32('energy')}행동력 <b>${p.energy}</b></p><p>보스 도전권 <b>${p.tickets}</b></p>`
-  if(tab===4||tab===6)right+=`<small>SUMMON</small><p>전설 이상까지 최대 ${50-s.pity}회</p><p>신화 이상까지 최대 ${200-s.rare}회</p><button onclick="summon25()">동료 · 장비 뽑기</button>`
+  if((tab===4||tab===6)&&typeof gearEnabled256==='function'&&gearEnabled256(s))right+='<small>SUMMON</small><p>'+gearPityHTML256()+'</p><button onclick="summon25()">동료 · 장비 뽑기</button>'
+  else if(tab===4||tab===6)right+=`<small>SUMMON</small><p>전설 이상까지 최대 ${50-s.pity}회</p><p>신화 이상까지 최대 ${200-s.rare}회</p><button onclick="summon25()">동료 · 장비 뽑기</button>`
   else right+=`<button onclick="openPage(10)">${p.chapter<12?chapters[p.chapter][0]:'스토리'} →</button>`
  }
  host.innerHTML=`<aside class="rail18 left18">${left}</aside><aside class="rail18 right18">${right}</aside>`

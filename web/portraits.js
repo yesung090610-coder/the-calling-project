@@ -34,8 +34,9 @@ const signatures=[
  ['실라의 풀린 사슬','옥문이 열리고 벗겨진 차꼬','행 16:25–26','court','#59467d','#251e27',2]
 ]
 signatures.forEach(([n],i)=>tokens[i]=n)
-function signatureRank(i){return progression().relicRanks?.[i]||0}
+function signatureRank(i){if(typeof exclusiveSupported257==="function"&&exclusiveSupported257(s,i))return exclusiveEquipped257(s,i)?exclusiveOwned257(s,i).rank:0;return progression().relicRanks?.[i]||0}
 function signatureBuff(i){
+ if(typeof exclusiveSkillMode257==="function"&&exclusiveSkillMode257(s,i))return [0,0,0]
  const rank=signatureRank(i)+1+exalt27(i)*2,stat=signatures[i][6]===2&&allies[i][6]===99?(allies[i][5]?1:0):signatures[i][6]
  return [0,1,2].map(k=>stat===k?rank:0)
 }
@@ -183,6 +184,7 @@ function viewSignature(i){
  if(typeof mountCompanionViewer230==='function')mountCompanionViewer230(el,i)
 }
 function forgeSignature(i){
+ if(typeof exclusiveSupported257==="function"&&exclusiveSupported257(s,i))return forgeExclusive257(i)
  const p=progression()
  if(!journey().met.includes(i)||signatureRank(i)>=5||p.ore<2)return
  p.ore-=2;p.relicRanks??={};p.relicRanks[i]=signatureRank(i)+1

@@ -5,3 +5,16 @@
 
 
 @media(max-width:420px){.svCtrl229{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:3px}.svCtrl229 select{grid-column:1/-1;max-width:none;width:100%}.svInfo229 em{font-size:11px}}
+
+.svWard231{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;color:#eacb8a}.svWard231 select{flex:1;min-width:0;max-width:380px} .svResult229{flex-wrap:wrap}
+
+.svWait232{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:#fff1d0;font-size:16px;font-weight:650;text-shadow:0 1px 3px #000;background:linear-gradient(#132d256e,#10251eea),#284636 url(eden-stage-map182.jpg) center/cover}.svWait232[hidden]{display:none!important}
+
+/* The legacy lobby styles ALL canvas elements with z-index:-2 (sky layer).
+   The 3D Story canvas must paint above its own field background, not behind it.
+   Contain the three local layers so a global lobby or modal rule cannot reorder
+   field pixels, HP labels or the loading notice. */
+#story229 .svField229{isolation:isolate}
+#story229 .svField229>canvas{z-index:0;display:block;object-fit:fill;object-position:center;image-rendering:auto}
+#story229 .svField229>.svLabels229{z-index:1}
+#story229 .svField229>.svWait232{z-index:2}

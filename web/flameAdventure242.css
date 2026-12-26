@@ -1,0 +1,394 @@
+/* v242 · Flame Hero / native Adventure, Story and stage selection.
+   Geography, node positions, art sources, story/gate logic are unchanged.
+   Scoped before the independent 2D/3D combat paint; all controls stay real. */
+#app :is(.flameAtlas242,.flameStory242,.flameDungeon242){
+ min-width:0;color:var(--flameText241);font-family:var(--flameFont241);
+ --travelRim242:#c8a16a;--travelDeep242:#131e33;--travelGold242:#ffe5aa;--travelRed242:linear-gradient(180deg,#b34b4b,#a13b47 49%,#852b40 50%,#682237);
+}
+.realm20 #app[data-page="10"]:has(.flameStory242){max-width:1440px;padding-inline:clamp(8px,2vw,28px)}
+.realm20 #app[data-page="10"]:has(.flameStory242) .flameSub241 #wings18{display:flex}
+#app :is(.flameAtlas242,.flameStory242,.flameDungeon242) :is(button,summary,select){font-family:var(--flameFont241);touch-action:manipulation;min-height:44px}
+#app :is(.flameAtlas242,.flameStory242,.flameDungeon242) button:focus-visible{outline:2px solid #fff0af;outline-offset:2px}
+#app .flameAtlas242 .mapCommand242{--frameTop240:#34445c;--frameBottom240:#172339;--rim240:#cead76;--cut240:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.45fr);align-items:center;gap:12px;padding:12px 16px;margin:0 0 8px}
+.mapCommandTitle242{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:0 16px;min-width:0}
+.mapCommandTitle242 small{grid-column:1/-1;font:400 16px/1 var(--calling240-display);color:#e4c795;letter-spacing:.065em}
+#app .flameAtlas242 .mapCommandTitle242 h1{font:700 clamp(22px,3vw,34px)/1.18 var(--flameFont241);color:#fff1cc;margin:3px 0 0;white-space:nowrap}
+.mapCommandTitle242>span{justify-self:start;color:#dfc5a3;font-size:12px;line-height:1.2}
+.mapCommandTitle242>span b{display:block;font:700 20px/1 var(--flameNum241);color:#ffe3a2}
+#app .mapQuick242 .quickPlace{display:grid;gap:3px;color:#edd3ab;font-size:11px;width:100%;margin:0}
+#app .mapQuick242 .quickPlace select{box-sizing:border-box;min-width:0;width:100%;padding:6px 26px 6px 10px;color:#fff2cd;font-size:14px}
+#app .flameAtlas242 .atlas{
+ display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start;gap:14px;
+ padding:9px;margin:0 0 10px;background:var(--flamePanel241);border:1px solid var(--travelRim242);border-radius:6px;
+ box-shadow:inset 0 0 0 3px #172238,0 8px 22px #070f1d99;
+}
+#app .flameAtlas242 .atlas .land{
+ position:relative;top:auto;aspect-ratio:1/1.02;min-height:510px;align-self:start;isolation:isolate;
+ overflow:hidden;border:1px solid #bda171;border-radius:4px;
+ box-shadow:0 2px 8px #07101d,inset 0 0 0 3px #192e3a;
+}
+#app .flameAtlas242 .land>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#app .flameAtlas242 .land:after{border-radius:0;pointer-events:none;box-shadow:inset 0 0 0 1px #f3d5967a,inset 0 0 28px #08122666}
+#app .flameAtlas242 .land>i,#app .flameAtlas242 .north{font:700 clamp(10px,1.1vw,14px)/1.2 var(--flameFont241);pointer-events:none}
+#app .flameAtlas242 .land .pin{
+ position:absolute;z-index:1;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+ gap:3px;width:max-content;max-width:132px;min-width:44px;min-height:44px;padding:4px 6px;margin:0;
+ color:#fff1cf;background:linear-gradient(161deg,#2d4055,#112034 68%,#102031);
+ border:1px solid #d5ac74;border-radius:5px;font:700 clamp(11px,1.2vw,14px)/1.18 var(--flameFont241);
+ white-space:normal;text-shadow:0 1px #0a1222;box-shadow:inset 0 1px #efd9ab6a,inset 0 -2px #070e1a99,0 3px 5px #07101f99;
+}
+#app .flameAtlas242 .land .pin>svg{
+ position:static;inset:auto;display:block;flex:0 0 clamp(20px,2.8vw,34px);width:clamp(20px,2.8vw,34px);height:auto;max-height:34px;z-index:auto;
+}
+#app .flameAtlas242 .land .pin>*{pointer-events:none}
+#app .flameAtlas242 .land .pin:before{display:none}
+#app .flameAtlas242 .land .pin>span{min-width:0;text-align:center}
+#app .flameAtlas242 .land .pin b{display:block;font:700 .76em/1.2 var(--flameFont241);color:#d6c6a6;margin:2px 0 0;white-space:normal}
+#app .flameAtlas242 .land .pin.known{border-color:#8cc9ad}
+#app .flameAtlas242 .land .pin.known b{color:#aad7bb}
+#app .flameAtlas242 .land .pin[aria-pressed=true]{z-index:3;background:var(--flameGold241);border-color:#fff0b1;color:#2f242d;text-shadow:none;box-shadow:0 0 0 2px #1b2637,0 0 0 4px #f2d099,0 0 16px #f1be6c88}
+#app .flameAtlas242 .land .pin[aria-pressed=true] b{color:#403036}
+#app .flameAtlas242 .legend{max-height:none;overflow:visible;padding:12px 8px 6px;min-width:0;align-self:start}
+#app .flameAtlas242 .legend>small,#app .flameAtlas242 .legend>h2{display:none}
+#app .flameAtlas242 #placeInfo{padding:12px 8px 10px;border:1px solid #a98b61;border-radius:5px;background:linear-gradient(#26374d,#141f33)}
+#app .flameAtlas242 #placeInfo>small{color:#e2c490;font-size:12px}
+#app .flameAtlas242 #placeInfo>h2{font:700 clamp(24px,3vw,35px)/1.18 var(--flameFont241);color:#fff0c4;margin:3px 0 8px}
+#app .flameAtlas242 #placeInfo>button{margin:9px 0 0;min-height:48px;background:var(--travelRed242,linear-gradient(180deg,#b34b4b,#a13b47 49%,#852b40 50%,#682237));border:1px solid #f0c47f;color:#fff0d4;font-weight:700}
+#app .flameAtlas242 #placeInfo summary,#app .flameAtlas242 .mapExtras242 summary{color:#edd3a1}
+#app .flameAtlas242 .legend footer{margin:10px 4px 0;color:#d3c5b2;font-size:12px;line-height:1.5}
+#app .flameAtlas242 .mapExtras242{--frameTop240:#28364f;--frameBottom240:#152036;--cut240:8px;--rim240:#ac926b;margin:0 0 10px;padding:0 9px 4px}
+#app .flameAtlas242 .mapExtras242>summary{padding:11px 7px}
+#app .flameAtlas242 .mapExtras242>div{padding:2px 0 6px}
+#app .flameAtlas242 .mapExtras242 .teamBar,#app .flameAtlas242 .mapExtras242 .routeHistory{margin:0 0 8px}
+@media(max-width:760px){
+ #app .flameAtlas242 .atlas{grid-template-columns:minmax(0,1fr);gap:7px;padding:6px}
+ #app .flameAtlas242 .atlas .land{aspect-ratio:1/1.3;min-height:510px}
+ #app .flameAtlas242 .legend{padding:0 0 4px}
+ #app .flameAtlas242 .mapCommand242{gap:7px;padding:7px 8px}
+ .mapCommandTitle242{gap:0 6px}
+ .mapCommandTitle242 small{font-size:12px}
+ .mapCommandTitle242>span{font-size:10px}
+ .mapCommandTitle242>span b{font-size:17px}
+}
+@media(max-width:450px){
+ #app .flameAtlas242 .land .pin{font-size:11px;gap:1px;padding:2px 3px;min-width:49px;max-width:68px;flex-direction:column}
+ #app .flameAtlas242 .land .pin>svg{flex:none;width:14px;height:14px}
+ #app .flameAtlas242 .land .pin>span{line-height:1;white-space:normal}
+ #app .flameAtlas242 .land .pin b{font-size:9px;margin:1px 0 0}
+ #app .flameAtlas242 .land .pin.known{font-size:10.5px;gap:0}
+ #app .flameAtlas242 .land .pin.known>svg{height:11px;width:11px}
+}
+@media(max-width:340px){#app .flameAtlas242 .mapCommand242{grid-template-columns:minmax(0,1fr) 115px}.mapCommandTitle242{display:block}.mapCommandTitle242>span{display:flex;align-items:center;gap:4px}.mapCommandTitle242>span b{font-size:16px}}
+@media(orientation:landscape) and (max-height:490px) and (min-width:600px){
+ #app .flameAtlas242 .mapCommand242{padding:5px 9px}
+ #app .flameAtlas242 .atlas{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ #app .flameAtlas242 .atlas .land{min-height:475px}
+}
+/* Chapter route. Preserve the native path, position and artwork. */
+#app .flameStory242 #roads22{
+ grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);align-items:start;
+ border:1px solid #d4ad77;border-radius:7px;overflow:hidden;background:var(--flamePanel241);
+ box-shadow:inset 0 0 0 2px #131c30,0 8px 30px #050b18a0;margin:0 0 10px;
+}
+#app .flameStory242 #roads22,#app .flameStory242 #roads22 :is(button,small,h2,h3,b,i,strong,p,summary),
+#app .flameStory242 :is(.storyFocus,.storyFocus *,.route h3,.routeBtn,.door26,.moreRoutes,summary,.return20),
+#app[data-page="10"]:has(.flameStory242) :is(.flameDock241 button,.flameSub241 button){font-family:var(--flameFont241)!important}
+#app .flameStory242 #roads22 .world22{min-height:0;height:auto;aspect-ratio:1.3;min-height:320px;max-height:clamp(430px,68dvh,660px);isolation:isolate}
+#app .flameStory242 #roads22 .map22{box-shadow:inset 0 0 28px 1px #101322a3}
+#app .flameStory242 #roads22 .atlas31{background:linear-gradient(#3c465d,#1a263c);border-inline:1px solid #dcb77d;padding:4px 18px 9px;font-size:13px;letter-spacing:.03em;color:#ffe6af;text-shadow:0 1px #0f1423}
+#app .flameStory242 #roads22 .atlas31 span{font-size:11px;color:#fff1ce}
+#app .flameStory242 .map22 .pin22{
+ min-width:44px;width:max-content;max-width:25%;min-height:44px;gap:2px;justify-items:center;justify-content:center;
+ color:#fff1d4;padding:0 1px;box-shadow:none;background:none;filter:none;border:none;border-radius:0;
+}
+#app .flameStory242 .map22 .pin22:before{display:none}
+#app .flameStory242 .map22 .pin22>*{pointer-events:none}
+#app .flameStory242 .map22 .pin22 i{
+ width:38px;height:38px;border:2px double #f7d398;border-radius:8px;transform:none;
+ font:700 20px/1 var(--flameNum241)!important;color:#ffe4aa;background:var(--flameKey241);
+ box-shadow:inset 0 1px #f7dc9877,inset 0 -2px #0c1528,0 2px 8px #0b1327;
+}
+#app .flameStory242 .map22 .pin22.done22 i{background:linear-gradient(#31594f,#172f31);color:#c0efd4;border-color:#9ecfb5}
+#app .flameStory242 .map22 .pin22.now22 i{background:linear-gradient(#873f4d,#4b2538);border-color:#f6c987}
+#app .flameStory242 .map22 .pin22 b{font-size:clamp(10px,1.15vw,15px);max-width:100%;line-height:1.24;white-space:normal;overflow-wrap:normal;word-break:keep-all;text-align:center;padding:3px 7px;clip-path:none;border:1px solid #c6a36f;border-radius:4px;background:linear-gradient(#2c3c51,#101b2d);box-shadow:0 2px 5px #080d18}
+#app .flameStory242 .map22 .pin22[aria-pressed=true] i{background:var(--flameGold241);color:#2b1c29;outline:2px solid #fff1ad;outline-offset:1px}
+#app .flameStory242 .map22 .pin22[aria-pressed=true] b{background:var(--flameGold241);color:#2b2030;text-shadow:none}
+#app .flameStory242 .map22 .pinStars37{color:#ffe1a2;background:#162237d9;border:0;font-size:11px;line-height:1.2}
+#app .flameStory242 #caption22{min-width:0;border-color:#c0a06f;background:linear-gradient(#27374d,#132035)}
+#app .flameStory242 #caption22 .view22{min-height:clamp(112px,18dvh,180px);flex:none}
+#app .flameStory242 #caption22 .view22:after{background:linear-gradient(0deg,#131c30,transparent 85%),linear-gradient(90deg,transparent 18%,#14213b77)}
+#app .flameStory242 #caption22 .view22 h2{font-size:clamp(23px,3.2vw,36px);font-weight:700;color:#fff1cb}
+#app .flameStory242 #caption22 .view22 b,#app .flameStory242 #caption22 .view22 small{color:#ffdeb1}
+#app .flameStory242 #caption22 .view22>div{margin:0 12px 10px auto}
+#app .flameStory242 #caption22 .body22{min-width:0;display:flex;flex-direction:column;padding:12px;gap:1px;color:#e4d1b9;background:transparent}
+#app .flameStory242 #caption22 .body22 h3{font-size:19px;color:#f9dfac;margin:3px 0 0}
+#app .flameStory242 #caption22 .body22 p{margin:3px 0 0;line-height:1.54}
+#app .flameStory242 #caption22 .rune31{display:none}
+#app .flameStory242 #caption22 .play31{order:-2;filter:none;margin:0 0 8px}
+#app .flameStory242 #caption22 .play31 button{
+ min-height:46px;clip-path:none;border:1px solid #d7b47d;border-radius:4px;margin:4px 0;padding:8px;
+ background:var(--flameKey241);color:#fff0d3;text-shadow:0 1px #142036;letter-spacing:0;font-size:13px;
+ box-shadow:inset 0 1px #ffe2a434,inset 0 -2px #0a1323;
+}
+#app .flameStory242 #caption22 .play31 button.routePrimary242:not(:disabled){background:var(--travelRed242,linear-gradient(180deg,#b34b4b,#a13b47 49%,#852b40 50%,#682237));border:1px solid #f6ce85;color:#fff3dc;font-size:14px;font-weight:700}
+#app .flameStory242 #caption22 .gift22{background:#121e32;border-block:1px solid #aa8b5c;padding:8px;margin:7px 0;color:#f2d5a2}
+#app .flameStory242 #caption22 .entrySet36{background:#101c30;margin:4px 0 6px;padding:4px;border:1px solid #78674c}
+#app .flameStory242 #caption22 .play24{min-height:44px;margin:6px 0 0;padding:6px;color:#f0d5a9}
+#app .flameStory242 :is(.storyFocus,.nextStep,.archive37,.sideRoutes,.prep,.return20,.routeHistory,.tales24,.codexFoes){
+ border-color:#b28e61;border-radius:5px;color:#f7e2be;
+}
+#app .flameStory242 :is(.storyFocus,.nextStep,.archive37,.prep,.tales24,.codexFoes){background:var(--flamePanel241);box-shadow:inset 0 1px #eed7ac30}
+#app .flameStory242 :is(.door26,.routeBtn,.moreRoutes,.return20){background:var(--flameKey241);border:1px solid #b79869;color:#ffe5b6;box-shadow:inset 0 -2px #0b1426;min-height:44px}
+@media(max-width:900px) and (orientation:portrait){
+ #app .flameStory242 #roads22{grid-template-columns:1fr}
+ #app .flameStory242 #roads22 .world22{aspect-ratio:auto;height:clamp(300px,63vw,460px);min-height:0;max-height:none}
+ #app .flameStory242 #caption22{display:grid;grid-template-columns:minmax(104px,29%) minmax(0,1fr);border-left:0;border-top:1px solid #c4a36e}
+ #app .flameStory242 #caption22 .view22{height:100%;min-height:136px}
+ #app .flameStory242 #caption22 .view22>div{margin:0 5px 8px}
+ #app .flameStory242 #caption22 .view22 h2{font-size:clamp(18px,4.8vw,26px);overflow-wrap:anywhere}
+ #app .flameStory242 #caption22 .view22 b,#app .flameStory242 #caption22 .view22 small{font-size:10px}
+ #app .flameStory242 #caption22 .body22{padding:8px}
+ #app .flameStory242 .map22 .pin22 i{width:32px;height:32px;font-size:17px}
+ #app .flameStory242 .map22 .pin22 b{padding:3px 5px}
+}
+@media(max-width:420px) and (orientation:portrait){
+ #app .flameStory242 #roads22 .world22{height:300px}
+ #app .flameStory242 #roads22 .atlas31{font-size:11px;padding:4px 12px 9px}
+ #app .flameStory242 #roads22 .atlas31 span{font-size:10px}
+ #app .flameStory242 .map22 .pin22{gap:1px}
+ #app .flameStory242 .map22 .pin22 i{width:29px;height:29px;font-size:16px}
+ #app .flameStory242 .map22 .pin22 b{padding:2px 4px;font-size:10px}
+ #app .flameStory242 #caption22 .play31 button.routePrimary242{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:490px) and (min-width:600px){
+ #app .flameStory242 #roads22{grid-template-columns:minmax(0,1.4fr) minmax(225px,1fr)}
+ #app .flameStory242 #roads22 .world22{height:285px;min-height:0;aspect-ratio:auto}
+ #app .flameStory242 #caption22{display:flex;border-top:0;border-left:1px solid #c4a36e}
+ #app .flameStory242 #caption22 .view22{min-height:93px}
+ #app .flameStory242 #caption22 .view22 h2{font-size:23px}
+ #app .flameStory242 #caption22 .body22{padding:6px}
+ #app .flameStory242 .map22 .pin22 i{width:29px;height:29px;font-size:16px}
+ #app .flameStory242 .map22 .pin22 b{font-size:10px;padding:2px 4px}
+}
+/* Actual dungeon list, tower and entrance. Existing illustrations remain. */
+#app .flameDungeon242 .gates26{background:var(--flamePanel241);border:1px solid #c5a16d;border-radius:6px;padding:8px;box-shadow:inset 0 1px #f5dba642}
+#app .flameDungeon242 .land26{border:1px solid #b9915e;min-height:0;border-radius:4px}
+#app .flameDungeon242 .land26>div{padding:clamp(12px,2vw,24px);max-width:680px}
+#app .flameDungeon242 .land26 h2{font:700 clamp(27px,3vw,44px)/1.2 var(--flameFont241);color:#fff0ce;margin:5px 0}
+#app .flameDungeon242 .land26 p{font-size:13px;margin:6px 0}
+#app .flameDungeon242 .land26 b{color:#f4d39b;margin-bottom:7px}
+#app .flameDungeon242 .land26 .gold:not(:disabled){background:var(--travelRed242,linear-gradient(180deg,#b34b4b,#a13b47 49%,#852b40 50%,#682237));border-color:#f6cc88;color:#fff0d0;font-weight:700}
+#app .flameDungeon242 .paths26{gap:7px}
+#app .flameDungeon242 .paths26 button{background:var(--flameKey241);border:1px solid #b69a70;border-radius:5px;color:#ffedce;min-height:56px}
+#app .flameDungeon242 .paths26 button[aria-pressed=true]{background:linear-gradient(#645144,#352c38);border-color:#f2d293;box-shadow:inset 0 -2px #edc485;color:#fff1d1}
+#app .flameDungeon242 .paths26 button span{font-weight:700}
+#app .flameDungeon242 .paths26 button small{color:#eecfa7}
+#app .flameDungeon242 .jump27{background:var(--flameKey241);color:#ffe3ae;border:1px solid #c7a471}
+#app .flameDungeon242 :is(#tower27,.towerPanel27){border:1px solid #bd9d67;background:var(--flamePanel241);border-radius:6px}
+#app .flameDungeon242 summary{margin:1px 0;color:#f4d8ac}
+/* Original stage/scene dialogs. The v115 boss seal selectors/art/geometry are
+   intentionally excluded; no map coordinate, map image or node size changes. */
+:is(#edenStages106,#regionStages110,#edenStory130){
+ font-family:var(--flameFont241);background:linear-gradient(#283851,#121e34);color:#f8e7c8;
+ border:1px solid #d3ae78;border-radius:8px;box-shadow:inset 0 0 0 2px #131d31,0 18px 60px #050c1cee;
+ scrollbar-color:#b89a6b #162238;
+}
+:is(#edenStages106,#regionStages110,#edenStory130)::backdrop{background:#071022cc}
+:is(#edenStages106,#regionStages110,#edenStory130) :is(button,h2,h3,p,summary){font-family:var(--flameFont241)}
+:is(#edenStages106,#regionStages110,#edenStory130) button{min-width:44px;min-height:44px;touch-action:manipulation}
+:is(#edenStages106,#regionStages110,#edenStory130) :is(button,summary):focus-visible{outline:2px solid #fff0ac;outline-offset:2px}
+#edenStages106 .edenStageHead107{background:linear-gradient(115deg,#3d4b61,#1c2b43);border-color:#c6a574;color:#ffe7b3;gap:8px;padding:9px 12px}
+#edenStages106 .edenStageHead107 small{color:#e0c498;font-size:11px;font-weight:700}
+#edenStages106 .edenStageHead107 h2{font-size:clamp(20px,3vw,31px);color:#fff0c7}
+#edenStages106 .edenMapClose107,#edenStages106 .edenMapNav107 button:not(:disabled),#regionStages110 .regionHero110 button,#edenStages106 .edenEnter107>button:not(#edenGo107),#edenStages106 .edenRecall130{
+ background:var(--flameKey241);border:1px solid #c0a374;border-radius:5px;color:#ffeac4;padding:6px 10px;font-weight:700;
+ box-shadow:inset 0 1px #ecd3a755,inset 0 -2px #0b1427;
+}
+#edenStages106 .edenMapHeadActions107 progress{accent-color:#ecc676;background:#122035}
+#edenStages106 .edenMapHeadActions107 progress::-webkit-progress-bar{background:#122035}
+#edenStages106 .edenMapHeadActions107 progress::-webkit-progress-value{background:linear-gradient(90deg,#b88c53,#f5d398)}
+#edenStages106 .edenMapHeadActions107 progress::-moz-progress-bar{background:#edc983}
+#edenStages106 .edenMapPan107{scrollbar-color:#d1b180 #1c2c43;border-bottom:1px solid #b79669}
+/* Nonboss numbers now match the title's metal crest. Physical 44px hit
+   geometry and position are still controlled by the original Eden CSS. */
+#edenStages106 .edenRouteNode107:not(.bossSeal115){font:700 clamp(18px,2vw,23px)/1 var(--flameNum241);color:#fff0c9;text-shadow:0 1px #0c1728;border-radius:6px}
+#edenStages106 .edenRouteNode107:not(.bossSeal115)::before,#edenStages106 .edenRouteNode107:not(.bossSeal115)::after{inset:3px 0;border-radius:7px;transform:none;clip-path:var(--flameCut241)}
+#edenStages106 .edenRouteNode107:not(.bossSeal115)::before{background:#101728;transform:translateY(4px);box-shadow:none}
+#edenStages106 .edenRouteNode107:not(.bossSeal115)::after{border:2px solid #e6be85;background:var(--flameKey241);box-shadow:inset 0 1px #f8dcae70,inset 0 -2px #0c1228}
+#edenStages106 .edenRouteNode107.edenLocked107:not(.bossSeal115){color:#e1e4e5;text-shadow:0 1px #172234}
+#edenStages106 .edenRouteNode107.edenLocked107:not(.bossSeal115)::after{border-color:#82909a;background:linear-gradient(#465061,#263242);box-shadow:none}
+#edenStages106 .edenRouteNode107.edenCleared107:not(.bossSeal115)::after{border-color:#a8d7b7;background:linear-gradient(#3f6558,#263a40)}
+#edenStages106 .edenRouteNode107:not(.bossSeal115)[aria-pressed=true]::after{border-color:#fff0a6;box-shadow:inset 0 0 0 2px #dfa967,0 0 10px #ffcc66}
+#edenStages106 .edenMapNav107{background:#1d2c44;border-color:#b49367;padding:4px 12px}
+#edenStages106 .edenMapNav107 output{color:#ffe1a6;font:700 21px/1 var(--flameNum241)}
+#edenStages106 .edenMapNav107 button:disabled,#edenStages106 #edenGo107:disabled{color:#c5cdd7;background:#30394b;border:1px solid #6f7887}
+#edenStages106 #edenStagePanel107{border-top:1px solid #a78c68;background:linear-gradient(#27364d,#15233a);padding:10px 13px 12px;gap:10px}
+#edenStages106 .edenBrief107 :is(h3,p),#edenStages106 .edenApproach107{color:#f2e1c1}
+#edenStages106 .edenBrief107 h3{font-size:19px;color:#fff0c6;margin:3px 0}
+#edenStages106 .edenBrief107 p:first-child span:first-child{background:#25384f;border:1px solid #b59461;color:#ffe3b2;font:700 18px/1.3 var(--flameNum241)}
+#edenStages106 .edenApproach107>span{color:#f0cc91}
+#edenStages106 .edenApproach107 li b{background:#26374c;border:1px solid #a78b62;color:#ffe6b5;font-family:var(--flameNum241)}
+#edenStages106 .edenEnter107{color:#edcc96;white-space:normal}
+#edenStages106 #edenGo107:not(:disabled),#regionStages110 .regionDetail110 .gold:not(:disabled),#edenStory130 .edenContinue130{
+ background:var(--travelRed242,linear-gradient(180deg,#b34b4b,#a13b47 49%,#852b40 50%,#682237));border:1px solid #f1ca85;border-radius:5px;color:#fff0d1;font-weight:700;
+ box-shadow:inset 0 1px #ffe0a644,inset 0 -2px #451d31,0 2px 4px #0c122499;
+}
+#edenStages106 .edenEnter107>button{min-height:44px;width:100%;max-width:100%;font-size:13px}
+#edenStages106 .edenBrief107 p,#regionStages110 .regionDetail110 p{font-size:13px}
+#edenStages106 .edenRecall130{min-height:44px}
+#regionStages110 .regionHero110{min-height:100px;border-bottom:1px solid #b79869}
+#regionStages110 .regionHero110 h2{color:#fff1cc;font-size:clamp(22px,3vw,31px)}
+#regionStages110 .regionHero110 small,#regionStages110 .regionTrack110 span{color:#eecf99}
+#regionStages110 .regionRoute110{padding:12px 18px 16px}
+#regionStages110 .regionRoute110 ol{gap:14px}
+#regionStages110 .regionRoute110 button:not(.bossSeal115){
+ min-height:64px;border:1px solid #c5a171;background:var(--flameKey241);border-radius:5px;color:#fff0ce;box-shadow:inset 0 1px #edd3a055;
+}
+#regionStages110 .regionRoute110 button:not(.bossSeal115) b{font:700 21px/1.1 var(--flameNum241)}
+#regionStages110 .regionRoute110 button.locked110:not(.bossSeal115){border-color:#778394;background:linear-gradient(#434b5b,#2b3446);color:#e0e3ea}
+#regionStages110 .regionRoute110 button.cleared110:not(.bossSeal115){border-color:#a4c9b1;background:linear-gradient(#436057,#253946)}
+#regionStages110 .regionRoute110 button:not(.bossSeal115)[aria-pressed=true]{border-color:#ffe0a0;box-shadow:inset 0 0 0 2px #d6b078;color:#fff3d4}
+#regionStages110 .regionDetail110{background:var(--flamePanel241);border-color:#b29365;padding:12px 16px}
+#regionStages110 .regionDetail110 .gold:disabled{background:#343e4e;color:#c8cfd8;border-color:#73808c}
+#regionStages110 .regionDetail110 :is(ol,p){color:#ecdeca}
+:is(#edenStages106,#regionStages110) :is(.stagePrep112,.stageConditions112){border-color:#a58a62;background:#172339;color:#e9d0a8}
+:is(#edenStages106,#regionStages110) .stageGlyph112{color:#f7d58e}
+@media(max-width:570px){
+ #regionStages110 .regionHero110{min-height:90px;padding:10px 13px}
+ #regionStages110 .regionRoute110{padding:9px 13px 14px}
+ #regionStages110 .regionRoute110 ol{gap:10px}
+ #regionStages110 .regionDetail110{padding:8px 13px;gap:7px}
+ #edenStages106 #edenStagePanel107{padding:9px 10px;gap:8px}
+}
+@media(orientation:landscape) and (max-height:490px){
+ #edenStages106 .edenStageHead107{padding:5px 10px}
+ #edenStages106 .edenMapNav107{padding:2px 9px}
+ #regionStages110 .regionHero110{min-height:75px;padding:8px 15px}
+}
+#edenStory130{--accent:#f4d4a0;--ink:#f3e7cf}
+#edenStory130 article{background:transparent}
+#edenStory130 h2{font:700 clamp(24px,6vw,34px)/1.22 var(--flameFont241);color:#fff1d1}
+#edenStory130 header span,#edenStory130 h3{font:700 13px/1.4 var(--flameFont241)}
+#edenStory130 p{font:400 14px/1.62 var(--flameFont241)}
+#edenStory130 .edenFable130{border-color:#a58a66}
+#edenStory130 .edenFable130 h3{color:#c8d9cc}
+#edenStory130 .edenSkip130{background:var(--flameKey241);border:1px solid #b49768;color:#f0d9ac;border-radius:5px}
+
+/* Keep the true geography at its original 1:1.02 desktop aspect while
+   fitting the map and the command card above the fixed dock where room allows. */
+@media(min-width:951px){
+ #app .flameAtlas242 .atlas{grid-template-columns:minmax(0,clamp(500px,calc(100dvh - 355px),650px)) minmax(0,1fr)}
+ #app .flameAtlas242 .mapCommand242{padding:6px 12px}
+ .mapCommandTitle242{grid-template-columns:auto auto 1fr;align-items:center;gap:0 10px}
+ .mapCommandTitle242 small{grid-column:1;grid-row:1;margin:0;white-space:nowrap}
+ #app .flameAtlas242 .mapCommandTitle242 h1{font-size:25px;margin:0}
+ .mapCommandTitle242>span{display:flex;align-items:center;gap:6px}
+ #app .mapQuick242 .quickPlace{display:flex;align-items:center;gap:6px;white-space:nowrap}
+ #app .mapQuick242 .quickPlace select{flex:1}
+}
+#app .flameAtlas242 #placeInfo .encounter{display:flex;align-items:center;gap:12px;padding:8px;background:linear-gradient(#2c3a50,#151e32);border:1px solid #8e7756;border-radius:4px;min-width:0}
+#app .flameAtlas242 #placeInfo .encounter>svg{display:block;flex:0 0 clamp(72px,16vw,165px);width:clamp(72px,16vw,165px);height:auto;max-height:165px}
+#app .flameAtlas242 #placeInfo .encounter>div{min-width:0}
+#app .flameAtlas242 #placeInfo .encounter p{font-size:13px;margin:4px 0}
+#app .flameAtlas242 #placeInfo .encounter b{font-size:17px;color:#fff0ce}
+@media(min-width:761px) and (max-width:950px) and (orientation:portrait){
+ #app .flameAtlas242 .atlas{grid-template-columns:minmax(0,1fr)}
+ #app .flameAtlas242 .atlas .land{width:min(100%,570px);justify-self:center;min-height:510px}
+}
+@media(orientation:landscape) and (max-height:490px) and (min-width:600px){
+ #app .flameAtlas242 .mapCommand242{padding:4px 8px;grid-template-columns:minmax(0,1fr) minmax(128px,.5fr)}
+ .mapCommandTitle242 small{display:none}
+ .mapCommandTitle242>span{display:flex;align-items:center;gap:4px}
+ #app .flameAtlas242 .mapCommandTitle242 h1{font-size:20px}
+ #app .mapQuick242 .quickPlace{display:flex;align-items:center;white-space:nowrap;gap:5px}
+ #app .mapQuick242 .quickPlace select{flex:1}
+ #app .flameAtlas242 .land .pin{font-size:11px;gap:1px;padding:2px 3px;min-width:49px;max-width:60px;flex-direction:column}
+ #app .flameAtlas242 .land .pin>svg{flex:none;width:14px;height:14px}
+ #app .flameAtlas242 .land .pin>span{line-height:1;white-space:normal}
+ #app .flameAtlas242 .land .pin b{font-size:9px;margin:1px 0 0}
+ #app .flameAtlas242 .land .pin.known{font-size:10.5px;gap:0}
+ #app .flameAtlas242 .land .pin.known>svg{height:11px;width:11px}
+}
+/* The chapter's art is a fixed portrait, never stretched to the whole lore
+   column. On a short phone the chosen chapter command is shown first, then
+   the exact original 12-point map, then all existing story/requirement text. */
+@media(max-width:900px) and (orientation:portrait){
+ #app .flameStory242 #caption22{grid-template-columns:minmax(92px,30%) minmax(0,1fr);align-items:start;gap:6px 8px;padding:7px}
+ #app .flameStory242 #caption22 .view22{grid-area:1/1;align-self:start;min-height:0;height:112px;border:1px solid #af9064;border-radius:4px}
+ #app .flameStory242 #caption22 .view22 .face22{width:min(100%,86px);height:100%;mask-image:linear-gradient(0deg,transparent 0%,black 42%);max-width:100%;aspect-ratio:3/4}
+ #app .flameStory242 #caption22 .view22>div{margin:auto 5px 5px;text-align:left}
+ #app .flameStory242 #caption22 .view22 h2{font-size:clamp(16px,4.7vw,22px);line-height:1.1;margin:2px 0}
+ #app .flameStory242 #caption22 .view22 b,#app .flameStory242 #caption22 .view22 small{font-size:9px;line-height:1.18}
+ #app .flameStory242 #caption22 .body22{display:contents}
+ #app .flameStory242 #caption22 .body22>*{grid-column:1/-1;min-width:0;order:0}
+ #app .flameStory242 #caption22 .body22>.play31{grid-area:1/2;align-self:start;display:flex;flex-direction:column;margin:0;gap:4px}
+ #app .flameStory242 #caption22 .play31 button{margin:0}
+ #app .flameStory242 #caption22 .play31 button.routePrimary242{order:-2}
+ #app .flameStory242 #caption22 .entrySet36{margin:0;padding:3px}
+ #app .flameStory242 #caption22 .gift22{margin:0}
+ #app .flameStory242 #caption22 .body22>small{line-height:1.4}
+}
+@media(max-width:340px) and (max-height:630px) and (orientation:portrait){
+ #app .flameStory242 #roads22{display:grid;grid-template-columns:minmax(85px,30%) minmax(0,1fr);gap:5px 7px;padding:6px}
+ #app .flameStory242 #roads22 .world22{grid-area:2/1/3/-1;height:250px;min-width:0;border:1px solid #b99863;border-radius:4px}
+ #app .flameStory242 #caption22,#app .flameStory242 #caption22 .body22{display:contents}
+ #app .flameStory242 #caption22 .view22{grid-area:1/1;height:100px}
+ #app .flameStory242 #caption22 .body22>.play31{grid-area:1/2}
+ #app .flameStory242 #caption22 .body22>*{grid-column:1/-1;min-width:0}
+ #app .flameStory242 #caption22 .body22>.play31{grid-column:2;align-self:start}
+}
+@media(orientation:landscape) and (max-height:490px) and (min-width:600px){
+ #app .flameStory242 #roads22 .world22{height:240px}
+ #app .flameStory242 #caption22 .view22{min-height:64px}
+ #app .flameStory242 #caption22 .view22>div{margin:0 6px 4px}
+ #app .flameStory242 #caption22 .view22 h2{font-size:20px;margin:1px 0}
+ #app .flameStory242 #caption22 .view22 small,#app .flameStory242 #caption22 .view22 b{font-size:10px;line-height:1.2}
+ #app .flameStory242 #caption22 .play31{display:flex;flex-direction:column;margin-bottom:4px}
+ #app .flameStory242 #caption22 .play31 button.routePrimary242{order:-2}
+ #app .flameStory242 #caption22 .entrySet36{margin:2px 0;padding:3px}
+}
+/* Existing approved art stays at its original aspect and minimum width;
+   compact devices pan the same art instead of shrinking 44px stage nodes. */
+@media(min-width:901px){#edenStages106{width:min(1000px,95vw)}}
+@media(orientation:portrait) and (max-height:690px){
+ #edenStages106 .edenMapPan107{height:clamp(148px,31dvh,208px);overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+ #edenStages106 .edenStageHead107{padding:5px 9px}
+ #edenStages106 .edenMapNav107{padding:2px 8px}
+ #edenStages106 #edenStagePanel107{gap:6px;padding:7px 9px}
+}
+@media(orientation:landscape) and (max-height:490px) and (min-width:550px){
+ #edenStages106[open]{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:min(95dvh,420px);max-height:95dvh;overflow:hidden}
+ #edenStages106 .edenStageHead107{grid-area:1/1/2/-1}
+ #edenStages106 .edenMapPan107{grid-area:2/1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+ #edenStages106 .edenMapNav107{grid-area:3/1;min-width:0;justify-content:center;padding:3px}
+ #edenStages106 #edenStagePanel107{grid-area:2/2/4/3;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:stretch;align-content:start;overflow:auto;overscroll-behavior:contain;border-top:0;border-left:1px solid #a98b60;padding:6px 9px;gap:5px}
+ #edenStages106 #edenStagePanel107 .edenBrief107{order:-3}
+ #edenStages106 #edenStagePanel107 .edenEnter107{order:-2;grid-template-columns:minmax(0,1fr) minmax(48px,.42fr);gap:4px}
+ #edenStages106 #edenStagePanel107 .edenEnter107>span{grid-column:1/-1;text-align:left}
+ #edenStages106 #edenStagePanel107 .edenEnter107>button:only-of-type{grid-column:1/-1}
+ #edenStages106 #edenStagePanel107 .edenApproach107{order:-1}
+ #edenStages106 #edenStagePanel107 .edenApproach107 ol{gap:3px 6px}
+ #edenStages106 #edenStagePanel107 .stagePrep112{margin:0}
+}
+/* The native city trial is the principal action; the separate destination
+   link is navigation and stays in the gold-rimmed navy control family. */
+#app .flameAtlas242 #placeInfo>button:not(.gold){background:var(--flameKey241);border-color:#c6a474;color:#ffebcb;box-shadow:inset 0 1px #f5d29c50,inset 0 -2px #0a1427}
+/* Every decoration is ink, never a separate target. The original real
+   chapter button retains its entire minimum 44px rectangular hit area. */
+#app .flameStory242 .map22>svg,
+#app .flameStory242 .map22 .party22,
+#app .flameStory242 .map22 .party22 *,
+#app .flameStory242 .map22 .pin22 *,
+#app .flameStory242 .map22 .pin22::before{pointer-events:none!important}
+#app .flameStory242 .map22 .pin22{pointer-events:auto;scroll-margin-top:clamp(84px,20vw,132px);scroll-margin-bottom:84px}
+/* An older generic :active rule replaces CSS translate: on route pins this
+   displaced their centered hitbox by half its dimensions between pointerdown
+   and pointerup. Keep the original geographic anchor and size throughout a
+   real press; only brightness gives press feedback. */
+#app .flameStory242 .map22 .pin22:not(:disabled):active{translate:-50% -35%;transform:none;scale:1;filter:brightness(1.15)}
+#app .flameAtlas242 .land .pin:not(:disabled):active{translate:none;transform:translate(-50%,-50%);scale:1;filter:brightness(1.15)}
+/* In the compact regional grid, the unchanged animated boss halo can paint
+   beyond the dialog edge. Clip only that excess decoration; every original
+   button (including the 115% boss seal) remains fully within the content. */
+#regionStages110{overflow-x:hidden;overflow-y:auto}
+#regionStages110 .regionRoute110{overflow-x:clip;overflow-y:visible}

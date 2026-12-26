@@ -1,3 +1,5 @@
+import {createViewport239} from './viewport239.js'
+import {context232,queuedModels232} from './startup232.js'
 import {enterEden222} from './entry222.js'
 import {terrainProfile217} from './terrainB217.js'
 import {battleCamera207,layoutBars207,EDEN_SCENERY_YAW,ALLY_STANCE209,ALLY_SLOT209,FOE_SLOTS209,mosesYaw209} from './battleView207.js'
@@ -24,7 +26,24 @@ scene.background=new T.Color(0xc0dfeb);scene.fog=new T.Fog(0xb6c6ac,9,38)
 let renderer
 function error(){ $('#veil').hidden=false;$('#title').textContent='3D 전장을 불러오지 못했어요';$('#again').hidden=false}
 $('#again').onclick=$('#reset').onclick=()=>location.reload()
-try{renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){error();throw e}
+const boot232=globalThis.edenBoot232,officialToken234=new URLSearchParams(location.hash.slice(1)).get('story234'),authority234=officialToken234?globalThis.edenAuthority234:null
+if(authority234&&boot232?.failed)throw Error('closed')
+if(officialToken234&&!authority234){boot232?.fail('code');throw Error('공식 스토리 연결이 없어요.')}
+try{renderer=new T.WebGLRenderer({canvas,context:context232(canvas),antialias:true})}catch(e){boot232?.fail('gpu');error();throw e}
+boot232?.phase('에덴 지형과 동료 불러오는 중')
+ const viewport239=authority234?createViewport239(renderer,camera):null,loading239=authority234?new AbortController():null
+ let retired239=false,game239=null
+ function retire239(){
+  if(retired239)return;retired239=true;loading239?.abort();boot232?.retire239?.();viewport239?.close()
+  window.removeEventListener('resize',resize);window.removeEventListener('pagehide',hide239)
+  // In a removed official iframe, release GPU allocations/context immediately,
+  // rather than waiting on the mobile browser's context-count/GC limit.
+  // A real BFCache pagehide is not terminal; the normal playback handler owns it.
+  try{game239?.dispose()}finally{try{renderer.dispose()}finally{renderer.forceContextLoss?.()}}
+ }
+ function hide239(e){if(!e.persisted)retire239()}
+ if(authority234){window.edenDispose239=retire239;window.addEventListener('pagehide',hide239)}
+
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 const scenery=new T.Group();scene.add(scenery)
 const sunStrength=2.06,sun=new T.DirectionalLight(0xffe7bf,sunStrength)
@@ -54,9 +73,9 @@ for(let i=0;i<attr.count;i++){
 ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
 const land=new T.Mesh(ground,new T.MeshLambertMaterial({vertexColors:true}));land.receiveShadow=true;scenery.add(land)
 const breeze={value:0}
-const readyTree=life(scenery,breeze,sceneryHill,terrain217).catch(e=>console.warn(e))
-const readyHorizon=horizon(scene,breeze,"sky187.webp","ridge187.webp").catch(e=>console.warn(e))
-const readyMeadow=meadow(scenery,land,sceneryHill,bank,breeze,clearing211).catch(e=>console.warn(e))
+const readyTree=life(scenery,breeze,sceneryHill,terrain217).catch(e=>{if(authority234)throw e;console.warn(e)})
+const readyHorizon=horizon(scene,breeze,"sky187.webp","ridge187.webp").catch(e=>{if(authority234)throw e;console.warn(e)})
+const readyMeadow=meadow(scenery,land,sceneryHill,bank,breeze,clearing211).catch(e=>{if(authority234)throw e;console.warn(e)})
 watercourse(scenery,breeze,sceneryHill,bank,terrain217)
 for(let i=0;i<28;i++){
  const x=rand()*40-20,z=rand()*22-21
@@ -262,6 +281,7 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=()=>press=null
 $('#camera').onclick=()=>{manual=!manual;angle=manual?.43:0;$('#camera').textContent=manual?'기본 시점':'시점 전환'}
 function resize(){
+ if(viewport239){viewport239.resize(innerWidth,innerHeight,devicePixelRatio);return}
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  renderer.setPixelRatio(Math.min(2,devicePixelRatio,Math.sqrt(1900000/(innerWidth*innerHeight))))
  renderer.setSize(innerWidth,innerHeight,false)
@@ -331,15 +351,25 @@ if(switchHero)switchHero.textContent=samsonMode?'모세 선택':'삼손 선택'
 if(switchHero)switchHero.onclick=()=>{if(action)return;const u=new URL(location.href);if(samsonMode)u.searchParams.delete('hero');else u.searchParams.set('hero','samson');location.href=u.href}
 if(largeTeam215){
  // The fifth rig and its support adapter are downloaded only on the explicit five-person route.
- document.body.classList.add('team210','team212','team213','team214','team215');const loader=new GLTFLoader()
- const serpent224=bossStage224?import('./bossScene224.js').then(m=>m.loadBossModel224(loader,hill).then(pack=>({pack,install:m.installBossModel224}))):Promise.resolve(null)
+ document.body.classList.add('team210','team212','team213','team214','team215');const loader=Math.min(innerWidth,innerHeight)<=640?queuedModels232(new GLTFLoader(),2,loading239?.signal):new GLTFLoader()
+ const serpent224=bossStage224?import('./bossScene224.js').then(m=>m.loadBossModel224(loader,hill).then(pack=>({pack,install:m.installBossModel224,slot:authority234?m.OFFICIAL_BOSS_SLOT236:m.BOSS_SLOT224}))):Promise.resolve(null)
  const plantReady223=foeOptions.roster218?import('./plantRig223.js').then(m=>m.loadPlantPack223(loader)).catch(e=>({pack:null,why:String(e)})):Promise.resolve(null)
- Promise.all([import('./teamScene215.js'),loader.loadAsync('mosesCast143.glb'),loader.loadAsync('samsonRig202.glb'),loader.loadAsync('davidRig212.glb'),loader.loadAsync('joshuaRig213.glb'),loader.loadAsync('aaronRig214.glb'),readyTree,readyMeadow,readyHorizon,plantReady223,serpent224]).then(([mod,moses,samson,david,joshua,aaron,,,,plants,boss])=>{
+ // Only a real Noah in the authorized party downloads the additional assets.
+ const noahReady246=authority234?.state.units.some(u=>u.id===11)?Promise.all([
+  ...['noahRig246','noahArk246','noahLion246','noahBull246','noahElephant246','tree185','rockA186','rockB186'].map(n=>loader.loadAsync(n+'.glb')),new T.TextureLoader().loadAsync('/soil186.webp')
+ ]).then(([rig,ark,lion,bull,elephant,tree,rockA,rockB,soil])=>({rig,ark,animals:{lion,bull,elephant},environment:{tree,rockA,rockB,soil}})):Promise.resolve(null)
+ const elijah247=authority234?.state.units.some(u=>u.id===18)?Promise.all(['elijahRig247','fireChariot247','fireHorseRig247'].map(n=>loader.loadAsync(n+'.glb'))).then(([rig,chariot,horse])=>({rig,chariot,horse})):Promise.resolve(null)
+ const daniel248=authority234?.state.units.some(u=>u.id===14)?Promise.all([loader.loadAsync('danielRig248.glb'),noahReady246.then(n=>n?.animals.lion??loader.loadAsync('noahLion246.glb')),noahReady246.then(n=>n?[n.environment.rockA,n.environment.rockB]:Promise.all(['rockA186','rockB186'].map(n=>loader.loadAsync(n+'.glb'))))]).then(([rig,lion,rocks])=>({rig,lion,rocks})):Promise.resolve(null)
+ const jonah254=authority234?.state.units.some(u=>u.id===24)?Promise.all([loader.loadAsync('jonahRig254.glb'),loader.loadAsync('jonahGreatFish254.glb')]).then(([rig,fish])=>({rig,fish})):Promise.resolve(null)
+ const solomon249=authority234?.state.units.some(u=>u.id===0)?Promise.all(['solomonRig249','solomonTemple249','solomonThrone249','solomonLionStatue249'].map(n=>loader.loadAsync(n+'.glb'))).then(([rig,temple,seat,lion])=>({rig,temple,seat,lion})):Promise.resolve(null)
+ Promise.all([import('./teamScene215.js'),loader.loadAsync('mosesCast143.glb'),loader.loadAsync('samsonRig202.glb'),loader.loadAsync('davidRig212.glb'),loader.loadAsync('joshuaRig213.glb'),loader.loadAsync('aaronRig214.glb'),readyTree,readyMeadow,readyHorizon,plantReady223,serpent224,noahReady246,elijah247,daniel248,solomon249,jonah254]).then(([mod,moses,samson,david,joshua,aaron,,,horizonMesh,plants,boss,noah,elijah,daniel,solomon,jonah])=>{
+  if(retired239||boot232?.failed)return;if(authority234&&!plants?.pack)throw Error('에덴 원본 적 모델을 모두 불러오지 못했어요.');boot232?.phase('동료 배치와 첫 화면 준비 중')
   if(plants?.pack){for(const f of foes)f.setPlantPack223(plants.pack);document.body.dataset.plants223='ready'}else if(plants){document.body.dataset.plants223='fallback';console.warn('v223 artwork unavailable, legacy 4-role visuals retained:',plants.why);const notice=document.createElement('small');notice.id='plantFallback223';notice.setAttribute('role','status');notice.textContent='새 적 모델을 불러오지 못해 기존 외형으로 표시합니다';notice.style.cssText='display:block;max-width:16em;line-height:1.25;font-size:10px;color:#ffe2a3';document.querySelector('.route207')?.append(notice)}
   scenery.rotation.y=EDEN_SCENERY_YAW
-  const bossVisual224=boss?.install(foes,boss.pack,hill);
-  mod.mountTeamScene215({battleSearch222,bossVisual224,scene,hero,foes,disposeFoes:()=>{bossVisual224?.dispose();for(const f of foes)f.dispose();plants?.pack?.dispose();foeOptions.cache215.dispose()},models:[moses,samson,david,joshua,aaron],hill,fx:{spells,snake,hail,venom},camera,canvas,renderer,breeze,pollen,sun,sunStrength,ring,reduceMotion})
- }).catch(e=>{console.error('Eden five-companion loading failed',e);error();$('#title').textContent=e.name==='BossAsset224'?'유혹의 뱀 모델을 불러오지 못했어요':'다섯 동료의 3D 모델을 불러오지 못했어요';if(bossStage224){$('#again').textContent='다시 불러오기';$('#again').onclick=()=>location.reload();const back=$('#veil a');back.href='?stage=1-1';back.textContent='에덴 1-1로 돌아가기'}})
+  const bossVisual224=boss?.install(foes,boss.pack,hill,boss.slot);
+  game239=mod.mountTeamScene215({battleSearch222,bossVisual224,authority234,scene,hero,foes,disposeFoes:()=>{bossVisual224?.dispose();for(const f of foes)f.dispose();plants?.pack?.dispose();foeOptions.cache215.dispose()},models:[moses,samson,david,joshua,aaron,...(noah?[noah.rig]:[]),...(elijah?[elijah.rig]:[]),...(daniel?[daniel.rig]:[]),...(solomon?[solomon.rig]:[]),...(jonah?[jonah.rig]:[])],jonah254:jonah?{...jonah,environment:{land,sceneryHill,clearing211}}:null,solomon249:solomon,daniel248:daniel?{...daniel,environment:{scenery,land,horizon:horizonMesh,pollen}}:null,elijahLocal247:!!elijah,elijahChariot247:elijah,...(noah?{noahPhase246:true,noahArkModel246:noah.ark,noahArkEnvironment246:noah.environment,noahAnimalModels246:noah.animals}:{}),hill,fx:{spells,snake,hail,venom},camera,canvas,renderer,breeze,pollen,sun,sunStrength,ring,reduceMotion})
+  if(retired239)game239?.dispose()
+ }).catch(e=>{if(retired239)return;console.error('Eden five-companion loading failed',e);boot232?.fail('asset');error();$('#title').textContent=e.name==='BossAsset224'?'유혹의 뱀 모델을 불러오지 못했어요':'편성된 동료의 3D 모델을 불러오지 못했어요';if(bossStage224){$('#again').textContent='다시 불러오기';$('#again').onclick=()=>location.reload();const back=$('#veil a');back.href='?stage=1-1';back.textContent='에덴 1-1로 돌아가기'}})
 }else if(new URLSearchParams(location.search).get('team')==='5'){
  // The fifth rig and its support adapter are downloaded only on the explicit five-person route.
  document.body.classList.add('team210','team212','team213','team214');const loader=new GLTFLoader()

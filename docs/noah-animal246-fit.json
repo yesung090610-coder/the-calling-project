@@ -1,0 +1,100 @@
+{
+  "lion": {
+    "file": "LionRigged-mobile.glb",
+    "sha256": "5c14814efc8a299c1105741a61fc758303515fa97588de75d99e36c2ccfe403e",
+    "bytes": 1799508,
+    "triangles": 15000,
+    "vertices": 12461,
+    "weightedJoints": 32,
+    "scale": 1.262451899500958,
+    "floorYOffsetWorld": 0.6972026410539375,
+    "floorYOffsetLocalAfterUniformScale": 0.5522607564926147,
+    "modelFrontThreeXYZ": [
+      0.0032541356950441316,
+      0,
+      0.9999947052864221
+    ],
+    "frontYawRad": 0.0032541414382951115,
+    "approxShoulderHeightM": 1.15,
+    "totalHeightM": 1.4016410542529145,
+    "lengthM": 2.404343974364803,
+    "widthM": 0.6654806056371918,
+    "normalizedWorldMinY": 0,
+    "sourceRootCenteredX": 0.00038763880729675293,
+    "sourceRootCenteredZ": -0.001332014799118042,
+    "nativeMotionUse": "Not approved for direct use; use grounded authored animation after QA"
+  },
+  "bull": {
+    "file": "BullRigged-mobile.glb",
+    "sha256": "bf2076195769e03e846d3a3544a7a1dad296c064f5e298d6fdeae7e33b4cb9c6",
+    "bytes": 1482808,
+    "triangles": 15000,
+    "vertices": 11299,
+    "weightedJoints": 38,
+    "scale": 1.5982672683438481,
+    "floorYOffsetWorld": 0.9312378638022417,
+    "floorYOffsetLocalAfterUniformScale": 0.5826546549797058,
+    "modelFrontThreeXYZ": [
+      -0.00023808057305394883,
+      0,
+      0.9999999716588198
+    ],
+    "frontYawRad": -0.00023808057530311035,
+    "approxShoulderHeightM": 1.7,
+    "totalHeightM": 1.8636878686845295,
+    "lengthM": 3.0330229332945535,
+    "widthM": 0.9525598880389967,
+    "normalizedWorldMinY": 0,
+    "sourceRootCenteredX": -0.000298425555229187,
+    "sourceRootCenteredZ": 0.003666698932647705,
+    "nativeMotionUse": "Not approved for direct use; use grounded authored animation after QA"
+  },
+  "elephant": {
+    "file": "ElephantRigged-mobile.glb",
+    "sha256": "8b8a28f3b9d90af8f9aada4803adad34b526dda9e6f01e91ea18dd720764c21e",
+    "bytes": 1732760,
+    "triangles": 18000,
+    "vertices": 12676,
+    "weightedJoints": 44,
+    "scale": 2.417002200149421,
+    "floorYOffsetWorld": 1.6659589420242846,
+    "floorYOffsetLocalAfterUniformScale": 0.6892666220664978,
+    "modelFrontThreeXYZ": [
+      0.0010977659809981268,
+      0,
+      0.9999993974547441
+    ],
+    "frontYawRad": 0.001097766201482741,
+    "approxShoulderHeightM": 3.2,
+    "totalHeightM": 3.3290759225215587,
+    "lengthM": 4.6038052883429845,
+    "widthM": 2.620878389064429,
+    "normalizedWorldMinY": 0,
+    "sourceRootCenteredX": 0.00030165910720825195,
+    "sourceRootCenteredZ": 0.00030240416526794434,
+    "nativeMotionUse": "Not approved for direct use; use grounded authored animation after QA",
+    "trunkJointNames": [
+      "neck_03",
+      "neck1",
+      "neck_05",
+      "neck_06",
+      "neck2",
+      "neck_08",
+      "neck_09",
+      "neck_10",
+      "head"
+    ],
+    "ears": [
+      [
+        "neck_14",
+        "neck_13",
+        "neck_12"
+      ],
+      [
+        "neck_17",
+        "neck_16",
+        "neck_15"
+      ]
+    ]
+  }
+}

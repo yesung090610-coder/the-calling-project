@@ -36,10 +36,13 @@ function edenCut84(f,m,strikes,skill,reply,tags){
  return Math.max(0,reply-(edenExtra84[p]||0)-(p==='rain'?edenRainBonus111(f):0));
 }
 function edenGaze84(f,i=null){const a=f?.edenGaze84;return edenV84(f)&&f.front44?.wave===3&&Array.isArray(a)&&a[1]>=f.turn&&(i==null||a[0]===i)?a:null;}
+// Shared pure target candidate: the 3D camera can follow the exact same
+// canonical temptation redirect before a swing, without consuming the mark.
+function edenRedirectTarget238(f,mark){return [1,2,3,4,5,6,0].find(k=>k!==mark&&canAim32(f,k))}
 function edenRedirect84(f,i,mark,damage,tags){
  if(damage<=0||!edenGaze84(f,i))return {mark,damage};
  delete f.edenGaze84;
- const other=[1,2,3,4,5,6,0].find(k=>k!==mark&&canAim32(f,k));
+ const other=edenRedirectTarget238(f,mark);
  if(other!=null){tags.push('유혹 · '+edenFoe82(f,other)+'로 조준 변경');return {mark:other,damage}}
  tags.push('유혹 · 공격 피해 −25%');return {mark,damage:Math.max(1,Math.floor(damage*.75))};
 }

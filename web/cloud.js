@@ -4,7 +4,14 @@ let cloudMessage='계정 확인 중',syncedText='',localChange=0,checkedAccount=
 function setCloud(text){
  cloudMessage=text
  const el=document.getElementById('cloudLine')
- if(el){el.classList.toggle('local22',text.startsWith('이 기기에만 저장')&&!remoteSave&&!lockedTab);el.innerHTML=cloudPanel();el.classList.toggle('warn20',!!(remoteSave||lockedTab||/중지|초과|재시도|필요해|다른 탭/.test(text)))}
+ if(el){
+  // Routine offline/retry is a status, not a floating alert. Save settings keep the
+  // honest detailed message and manual sync button. Priority data conflicts remain visible.
+  const priority=!!(remoteSave||lockedTab||/중지|초과|필요해|다른 탭/.test(text))
+  el.classList.toggle('local22',text.startsWith('이 기기에만 저장')&&!remoteSave&&!lockedTab)
+  el.classList.toggle('quietSync253',!priority)
+  el.innerHTML=cloudPanel();el.classList.toggle('warn20',priority)
+ }
  const line=document.getElementById('save20')
  if(line)line.innerHTML=cloudPanel()
 }

@@ -11,7 +11,7 @@ export function validSnapshot229(s){
  if(new Set(s.enemies.map(u=>u.id)).size!==6||new Set(s.enemies.map(u=>u.slot)).size!==6)return false
  const boss=s.enemies.filter(u=>u.kind==='boss');return s.stage===10&&s.wave===3?boss.length===1&&boss[0].id===0:boss.length===0
 }
-export function makePresentation229({connect,render,onState=()=>{},onBusy=()=>{},onError=()=>{},allowStage=()=>true}){
+export function makePresentation229({connect,render,onState=()=>{},onBusy=()=>{},onError=()=>{},allowStage=()=>true,expectedSkillSet=null}){
  let client=null,seq=0,pending=0,closed=false,playing=false,snap=null,epoch=0
  function status(){onBusy(pending!==0||playing)}
  function fail(reason){if(closed)return;closed=true;epoch++;pending=0;playing=false;client?.close();render.cancel?.();onError(reason);status()}
@@ -21,13 +21,13 @@ export function makePresentation229({connect,render,onState=()=>{},onBusy=()=>{}
   if(!pending||m.id!==pending)return
   pending=0
   if(m.type==='rejected'){onError(m.reason,false);status();return}
-  if(!validSnapshot229(m.state)){fail('invalid-snapshot');return}
+  if(!validSnapshot229(m.state)||expectedSkillSet&&m.state.skillSet!==expectedSkillSet){fail('invalid-snapshot');return}
   const ticket=epoch
   // No other request can leave during the actual animation. Before/after are
   // authoritative worker snapshots: even a winning blow finishes on the original wave.
   playing=true;status()
   try{if(m.type==='turn'){
-    if(!validSnapshot229(m.before)||m.before.stage!==snap?.stage||m.before.wave!==snap?.wave||m.before.turn!==snap?.turn||!m.event)throw Error('out-of-sequence')
+    if(!validSnapshot229(m.before)||expectedSkillSet&&m.before.skillSet!==expectedSkillSet||m.before.stage!==snap?.stage||m.before.wave!==snap?.wave||m.before.turn!==snap?.turn||!m.event)throw Error('out-of-sequence')
     await render.play(m.before,m.event,m.state)
    }else if(m.type!=='state')throw Error('unknown-message')
    if(closed||ticket!==epoch)return

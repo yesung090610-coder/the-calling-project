@@ -1,0 +1,228 @@
+/* v245 · Approved B panoramic island map, native Story page only.
+   Image and landmark coordinate plane stay at their original 16:9 aspect.
+   All region buttons have full-size touch targets; the decorative badge is
+   slightly smaller so the actual game art remains the star of the screen. */
+#app .storyIslands245{
+ --islandInk245:#fff1d0;--islandDim245:#d7c7b7;--islandGold245:#f3ca86;--islandRim245:#c09868;
+ --islandPanel245:linear-gradient(145deg,#34435e,#20314a 56%,#121f36);
+ --islandKey245:linear-gradient(135deg,#e8bd7945 0 4px,transparent 5px),linear-gradient(315deg,#e8bd7940 0 4px,transparent 5px),linear-gradient(155deg,#3a4863,#24344d 53%,#14243b);
+ --islandRuby245:linear-gradient(180deg,#b04d4c,#a34149 48%,#812c41 49%,#652437);
+ --islandShadow245:inset 0 1px #ffe7b34d,inset 0 -2px #09112291,0 3px 7px #050b1f84;
+ margin:0 0 10px;padding:0;min-width:0;color:var(--islandInk245);font-family:var(--flameFont241,var(--calling240-text));background:none;border:0;border-radius:0;box-shadow:none
+}
+#app[data-page="10"]:has(.storyIslands245){max-width:1440px;padding-inline:clamp(6px,1.5vw,20px)}
+#app .storyIslands245 button,#app .storyIslands245 select,#app .storyExtras245 button,#app .storyExtras245 summary{min-width:44px;min-height:44px;box-sizing:border-box;touch-action:manipulation}
+#app .storyIslands245 button:focus-visible,#app .storyIslands245 select:focus-visible,#app .storyIslands245 .storyMapPan245:focus-visible,#app .storyExtras245 summary:focus-visible{outline:3px solid #fff1a8;outline-offset:-3px}
+#app .storyIslands245 [hidden]{display:none!important}
+#app .storyIslands245 .srStory245{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+/* One compact command plaque. No duplicate oversized banner or web card. */
+#app .storyIslands245 .storyCommand245{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 13px;margin:0 0 7px;border:1px solid #cfa872;border-radius:6px 13px 6px 13px;background:var(--islandPanel245);box-shadow:inset 0 0 0 2px #172638,inset 0 0 0 3px #dbb77a4a,0 4px 10px #08122692;min-width:0}
+#app .storyIslands245 .storyIdentity245{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 12px;min-width:0;text-align:left}
+#app .storyIslands245 .storyIdentity245>small{grid-column:1/-1;color:#e8c994;font:400 13px/1.12 var(--calling240-display);letter-spacing:.095em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .storyIslands245 .storyIdentity245 h1{color:#fff0cb;font:700 clamp(22px,2.8vw,29px)/1.14 var(--flameFont241);margin:0;letter-spacing:-.045em;white-space:nowrap}
+#app .storyIslands245 .storyIdentity245 p{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;margin:0;color:#e6d6b8;line-height:1.3;font-size:12px;min-width:0}
+#app .storyIslands245 .storyChapter245{font-weight:700;color:#ffe2a2;white-space:nowrap}
+#app .storyIslands245 .storyProgress245{color:#d9ccb8;white-space:nowrap;font-size:11px}
+#app .storyIslands245 .storyProgress245 b{font:700 16px/1 var(--calling240-number);color:#ffe6ac}
+#app .storyIslands245 .storyProgress245 i{font-style:normal;font-size:7px;color:#b99260;vertical-align:2px;margin:0 2px}
+#app .storyIslands245 .storyActions245{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+#app .storyIslands245 .storyActions245 button,#app .storyIslands245 .storyQuick245 select,#app #storyDetails245 .storyDetailsHead245 button{
+ display:inline-flex;justify-content:center;align-items:center;gap:5px;margin:0;min-height:44px;padding:6px 10px;border:1px solid var(--islandRim245);border-radius:5px 10px 5px 10px;background:var(--islandKey245);box-shadow:var(--islandShadow245);color:var(--islandInk245);font:700 12px/1.22 var(--flameFont241);white-space:nowrap;letter-spacing:-.03em;text-shadow:0 1px 2px #0d192b
+}
+#app .storyIslands245 .storyActions245 button:hover,#app .storyIslands245 .storyQuick245 select:hover{border-color:#ffe3a3;filter:brightness(1.07)}
+#app .storyIslands245 .storyActions245 button svg,#app .storyIslands245 .storyPanHint245 svg{width:18px;height:18px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;color:#f2d69c}
+#app .storyIslands245 .storyQuick245{margin:0;min-width:0;max-width:182px;position:relative}
+#app .storyIslands245 .storyQuick245 select{display:block;width:100%;min-width:105px;font-size:12px;padding:6px 24px 6px 9px;appearance:auto;cursor:pointer;color:#fff1d0}
+#app .storyIslands245 .storyQuick245 select option{background:#182840;color:#fff1d0}
+#app .storyIslands245 .storyActions245 .storyResume245{background:var(--islandRuby245);border-color:#f1c98a;color:#fff0d0}
+/* The approved artwork is a single exact coordinate plane. The surrounding
+   map window can scroll both dimensions on narrow touch screens. No drag
+   scripts compete with Safari's native touch gesture or pinch zoom. */
+#app .storyIslands245 .storyMapFrame245{margin:0;border:1px solid #d9b77f;border-radius:7px 15px 7px 15px;background:#102033;box-shadow:inset 0 0 0 2px #182740,0 6px 14px #070f2091;overflow:hidden;min-width:0;isolation:isolate}
+#app .storyIslands245 .storyMapPan245{position:relative;min-width:0;width:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c39b63 #14243a;touch-action:pan-x pan-y;max-height:clamp(296px,calc(100dvh - 214px),700px);background:radial-gradient(ellipse,#24465b,#12263b 72%);}
+#app .storyIslands245 .storyMapPlane245{position:relative;width:100%;min-width:720px;aspect-ratio:16/9;margin-inline:auto;isolation:isolate;overflow:visible;user-select:none;-webkit-user-select:none}
+#app .storyIslands245 .storyWorldArt245{position:absolute;display:block;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;max-width:none;max-height:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#app .storyIslands245 .storyMapPlane245:after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 24px #0b1a2a45;}
+#app .storyIslands245 .storyIsland245{
+ position:absolute;left:var(--islandX245);top:var(--islandY245);z-index:2;translate:-50% -50%;
+ display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;width:max-content;max-width:132px;height:44px;margin:0;padding:0 2px;border:0;outline:0;box-shadow:none;background:transparent;color:var(--islandInk245);cursor:pointer;text-align:left;font:700 12px/1.13 var(--flameFont241);text-shadow:0 1px 2px #0a1528;touch-action:manipulation
+}
+#app .storyIslands245 .storyIsland245 .islandBadge245{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:35px;max-width:100%;padding:3px 6px;border:1px solid #e0b777;border-radius:5px 10px 5px 10px;background:linear-gradient(135deg,#f1cc824d 0 3px,transparent 4px),linear-gradient(315deg,#e7bd7b40 0 3px,transparent 4px),linear-gradient(155deg,#384960f8,#24364df8 51%,#12243bf8);box-shadow:inset 0 1px #eedab086,inset 0 -2px #111d31,0 3px 7px #08152bc2;pointer-events:none}
+#app .storyIslands245 .islandNum245{display:grid;place-items:center;flex:none;width:23px;height:23px;border:1px solid #e5bd82;border-radius:4px 7px 4px 7px;background:linear-gradient(#ffe8ae,#be8a50);color:#392a21;font:700 18px/1 var(--calling240-number);text-shadow:0 1px #fff0bd7a;box-shadow:inset 0 0 0 1px #97663c}
+#app .storyIslands245 .islandCopy245{display:grid;gap:2px;min-width:0;justify-items:start;line-height:1.1}
+#app .storyIslands245 .islandCopy245 strong{display:block;font:700 clamp(11px,1.25vw,14px)/1.16 var(--flameFont241);letter-spacing:-.035em;white-space:nowrap;color:#fff0d0}
+#app .storyIslands245 .islandCopy245 small{display:block;color:#dcd2be;font:700 10px/1.14 var(--flameFont241);letter-spacing:-.02em;white-space:nowrap}
+#app .storyIslands245 .islandGlyph245{flex:none;width:15px;height:15px;display:grid;place-items:center;color:#d8d0bd}
+#app .storyIslands245 .islandGlyph245 svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#app .storyIslands245 .storyIsland245[data-status245="now"]{z-index:5}
+#app .storyIslands245 .storyIsland245[data-status245="now"] .islandBadge245{background:linear-gradient(135deg,#e6bf7d7a 0 4px,transparent 5px),linear-gradient(315deg,#d6a96869 0 4px,transparent 5px),var(--islandRuby245);border-color:#ffdfa0;box-shadow:inset 0 0 0 2px #6e283bb0,inset 0 0 0 3px #f1cf8073,0 0 0 2px #fff0b02b,0 0 14px #e0b0638f,0 3px 6px #061225a8}
+#app .storyIslands245 .storyIsland245[data-status245="now"] .islandGlyph245{color:#fff0b7}
+#app .storyIslands245 .storyIsland245[data-status245="now"] .islandCopy245 small{color:#ffe5ac}
+#app .storyIslands245 .storyIsland245[data-status245="done"] .islandBadge245{background:linear-gradient(155deg,#3c5a53f8,#243b43f8 55%,#152a3af8);border-color:#c7d9a0}
+#app .storyIslands245 .storyIsland245[data-status245="done"] .islandCopy245 small,#app .storyIslands245 .storyIsland245[data-status245="done"] .islandGlyph245{color:#d6e7aa}
+#app .storyIslands245 .storyIsland245[data-status245="locked"] .islandBadge245{background:linear-gradient(155deg,#3c485bf8,#27354bf8 60%,#19263af8);border-color:#bba57e}
+#app .storyIslands245 .storyIsland245[data-status245="locked"] .islandNum245{background:linear-gradient(#c0b39f,#89785f);border-color:#dac6a4;color:#282a2c;box-shadow:inset 0 0 0 1px #837259}
+#app .storyIslands245 .storyIsland245[data-selected245="true"] .islandBadge245{outline:2px solid #ffe4a5;outline-offset:2px}
+#app .storyIslands245 .storyIsland245:hover{z-index:8;background:transparent;box-shadow:none;filter:none}
+#app .storyIslands245 .storyIsland245:hover .islandBadge245{border-color:#fff0b7;filter:brightness(1.13)}
+#app .storyIslands245 .storyIsland245:focus-visible{z-index:9;outline:3px solid #fff0ad;outline-offset:1px;border-radius:6px}
+#app .storyIslands245 .storyIsland245:active{scale:.985;transform:none;translate:-50% -50%}
+#app .storyIslands245 .storyMapGuide245{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;min-width:0;padding:5px 9px;border-top:1px solid #aa8659;background:linear-gradient(#2a3b52,#17283e);color:#e5d5b7;font:700 12px/1.3 var(--flameFont241);text-align:left}
+#app .storyIslands245 .storyPanHint245{display:inline-flex;align-items:center;gap:5px;color:#ffe0a1;white-space:nowrap}
+#app .storyIslands245 .storyPanHint245 svg{width:15px;height:15px}
+#app .storyIslands245 .storySelected245{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff0c9;font-weight:700;}
+#app .storyIslands245 .storySelected245 small{font-size:10px;color:#d7c7a8;margin-left:4px}
+#app .storyIslands245 .storyMapLegal245{color:#c9bbac;font-size:10px;white-space:nowrap;letter-spacing:-.025em;text-align:right}
+/* Below-map extras preserve the full native chapter replay/adventure/dungeon/
+   raid/preparation/history/codex content in an accessible unobtrusive fold. */
+#app .storyExtras245{margin:0 0 14px;padding:0 9px 4px;min-width:0;background:linear-gradient(145deg,#28374e,#142338);border:1px solid #b89567;border-radius:5px 12px 5px 12px;box-shadow:inset 0 1px #d4af7350,0 3px 8px #080e1d83;color:#f4e5c9}
+#app .storyExtras245>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 6px;font:700 13px/1.25 var(--flameFont241);color:#ffe4af;cursor:pointer;text-align:left;list-style:none}
+#app .storyExtras245>summary::-webkit-details-marker{display:none}
+#app .storyExtras245>summary:after{content:'▾';font:700 18px/1 var(--calling240-number);color:#e3bf82}
+#app .storyExtras245[open]>summary:after{content:'▴'}
+#app .storyExtras245>summary span{margin-left:auto;color:#cfc3af;font-size:11px}
+#app .storyExtras245>div{padding:4px 0 7px;min-width:0}
+/* Existing native caption22 markup lives in this optional story information
+   sheet. Its original art, terrain effects, reflection, entry, actions and
+   event handlers are unchanged; the main map is never covered by web cards. */
+#app #storyDetails245{width:min(670px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;text-align:left;border:1px solid #e0bd82;border-radius:7px 17px 7px 17px;background:#142137;color:#f9e9c9;box-shadow:0 0 0 3px #15233a,0 0 0 4px #be96616b,0 12px 48px #060c1fc7;scrollbar-width:thin;scrollbar-color:#b3925d #15233a}
+#app #storyDetails245::backdrop{background:#0a1424c9;backdrop-filter:blur(3px)}
+#app #storyDetails245 .storyDetailsHead245{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #cda46e;background:var(--islandPanel245);color:#fff0cf;min-width:0}
+#app #storyDetails245 .storyDetailsHead245 small{font:400 13px/1.1 var(--calling240-display);color:#e5c891;letter-spacing:.08em}
+#app #storyDetails245 .storyDetailsHead245 h2{font:700 21px/1.2 var(--flameFont241);margin:2px 0 0;color:#fff1cf;letter-spacing:-.025em}
+#app #storyDetails245 .storyDetailsBody245{min-width:0;--t:#f5d08b}
+#app #storyDetails245 .view22{min-height:clamp(120px,23dvh,240px);max-height:240px;background-image:url('/lands.webp?v=22');background-size:300% 400%;background-repeat:no-repeat;border-bottom:1px solid #b99260;}
+#app #storyDetails245 .view22>div{margin:0 13px 12px auto;text-align:right}
+#app #storyDetails245 .view22 h2{font:700 clamp(26px,5vw,36px)/1.15 var(--flameFont241);color:#fff0cb;margin:3px 0;}
+#app #storyDetails245 .view22 small,#app #storyDetails245 .view22 b{color:#ffe4a9;font-family:var(--flameFont241);text-shadow:0 2px 3px #090e1c}
+#app #storyDetails245 .body22{padding:12px 16px;background:linear-gradient(160deg,#23354f,#18263d);font:700 14px/1.6 var(--flameFont241);color:#f5e6c8}
+#app #storyDetails245 .body22 h3{font:700 21px/1.3 var(--flameFont241);color:#ffe2a5;margin:5px 0}
+#app #storyDetails245 .body22 p,#app #storyDetails245 .body22 small{font-family:var(--flameFont241);color:#e8dabe;word-break:keep-all;overflow-wrap:anywhere}
+#app #storyDetails245 .body22 button{background:var(--islandKey245);border:1px solid var(--islandRim245);border-radius:5px 10px 5px 10px;color:#fff0d0;font:700 13px/1.3 var(--flameFont241);box-shadow:var(--islandShadow245);min-height:44px;padding:8px 10px;white-space:normal;word-break:keep-all}
+#app #storyDetails245 .body22 button.routePrimary242{background:var(--islandRuby245);border-color:#ecc38b;color:#fff1d2}
+#app #storyDetails245 .body22 button:disabled{opacity:.58;cursor:default}
+#app #storyDetails245 .body22 details summary{min-height:44px;display:flex;align-items:center;color:#ffe0a2;cursor:pointer}
+#app #storyDetails245 .gift22{background:linear-gradient(#2d4157,#172c43);border-color:#b38d5d;color:#e7d4b4}
+@media(min-width:951px){
+ #app .storyIslands245 .storyMapPan245{max-height:calc(100dvh - 236px);min-height:320px}
+ #app .storyIslands245 .storyMapPlane245{width:min(100%,calc((100dvh - 236px)*16/9));min-width:720px}
+ #app .storyIslands245 .storyPanHint245{visibility:hidden}
+}
+@media(min-width:600px) and (max-width:950px) and (orientation:portrait){
+ #app .storyIslands245 .storyMapPan245{max-height:unset}
+ #app .storyIslands245 .storyMapPlane245{min-width:720px}
+ #app .storyIslands245 .storyIdentity245{display:block}
+ #app .storyIslands245 .storyIdentity245 h1{margin:2px 0}
+}
+@media(max-width:760px){
+ #app .storyIslands245 .storyCommand245{gap:6px 7px;padding:6px 8px;align-items:center}
+ #app .storyIslands245 .storyIdentity245{display:block}
+ #app .storyIslands245 .storyIdentity245>small{font-size:11px;display:block}
+ #app .storyIslands245 .storyIdentity245 h1{font-size:21px;margin:2px 0}
+ #app .storyIslands245 .storyIdentity245 p{gap:2px 6px;font-size:11px}
+ #app .storyIslands245 .storyActions245{gap:4px}
+ #app .storyIslands245 .storyActions245 button{padding:5px 7px;font-size:11px}
+ #app .storyIslands245 .storyQuick245 select{font-size:11px;min-width:98px;padding-left:6px;padding-right:18px}
+ #app .storyIslands245 .storyIsland245 .islandCopy245 strong{font-size:12px}
+ #app .storyIslands245 .storyIsland245 .islandCopy245 small{font-size:10px}
+}
+@media(max-width:599px){
+ #app .storyIslands245 .storyCommand245{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:6px 7px 7px}
+ #app .storyIslands245 .storyIdentity245{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 6px;align-items:center}
+ #app .storyIslands245 .storyIdentity245>small{grid-column:1/-1;font-size:10px}
+ #app .storyIslands245 .storyIdentity245 h1{font-size:20px;margin:0}
+ #app .storyIslands245 .storyIdentity245 p{justify-content:flex-end;gap:1px 6px;font-size:10.5px;line-height:1.1}
+ #app .storyIslands245 .storyProgress245{font-size:10px}
+ #app .storyIslands245 .storyProgress245 b{font-size:15px}
+ #app .storyIslands245 .storyChapter245{font-size:10.5px}
+ #app .storyIslands245 .storyActions245{display:grid;grid-template-columns:58px minmax(0,1fr) 65px;gap:5px;justify-content:stretch;min-width:0}
+ #app .storyIslands245 .storyActions245:has(.storyResume245){grid-template-columns:58px minmax(0,1fr) 65px}
+ #app .storyIslands245 .storyActions245 .storyResume245{grid-column:1/-1}
+ #app .storyIslands245 .storyActions245 button{width:100%;padding:3px 4px;display:grid;justify-items:center;gap:2px;font-size:10px;}
+ #app .storyIslands245 .storyActions245 button svg{width:17px;height:17px}
+ #app .storyIslands245 .storyQuick245{max-width:none;width:100%}
+ #app .storyIslands245 .storyQuick245 select{min-width:0;width:100%;font-size:12px;}
+ #app .storyIslands245 .storyMapPan245{max-height:clamp(296px,calc(100dvh - 245px),405px);min-height:260px;}
+ #app .storyIslands245 .storyMapPlane245{min-width:720px}
+ #app .storyIslands245 .storyMapGuide245{flex-wrap:wrap;padding:5px 7px;gap:2px 8px;font-size:10px}
+ #app .storyIslands245 .storySelected245{margin-left:auto;max-width:58%;}
+ #app .storyIslands245 .storyMapLegal245{font-size:9px;margin-left:auto}
+ #app .storyIslands245 .storySelected245 small{font-size:9px}
+ #app #storyDetails245 .storyDetailsHead245{padding:7px 8px}
+ #app #storyDetails245 .storyDetailsBody245 .body22{padding:9px}
+}
+@media(max-width:340px){
+ #app .storyIslands245 .storyIdentity245 h1{font-size:18px}
+ #app .storyIslands245 .storyIdentity245 p{flex-direction:column;align-items:flex-end;gap:1px}
+ #app .storyIslands245 .storyMapPan245{max-height:clamp(275px,calc(100dvh - 246px),390px)}
+}
+@media(min-width:600px) and (max-height:470px) and (orientation:landscape){
+ #app .storyIslands245 .storyCommand245{padding:4px 8px;margin-bottom:4px;gap:6px}
+ #app .storyIslands245 .storyIdentity245>small{display:none}
+ #app .storyIslands245 .storyIdentity245 h1{font-size:20px;margin:0}
+ #app .storyIslands245 .storyIdentity245 p{font-size:10px;gap:2px 5px}
+ #app .storyIslands245 .storyActions245 button{font-size:11px;padding:5px 7px}
+ #app .storyIslands245 .storyMapPan245{max-height:clamp(190px,calc(100dvh - 158px),295px);min-height:190px}
+ #app .storyIslands245 .storyMapPlane245{width:100%;min-width:720px}
+ #app .storyIslands245 .storyMapGuide245{padding:4px 7px;font-size:10px}
+ #app .storyIslands245 .storyMapLegal245{font-size:9px}
+}
+/* The running game's fixed dock is an actual viewport boundary. JS sets a
+   single measured maximum from the current map top, guide and dock; these
+   CSS fallbacks still provide a short scrollable map before first layout. */
+#app[data-page="10"]:has(.storyIslands245) .flameHeader241{min-height:54px;padding:4px 8px;margin-bottom:5px;gap:4px}
+#app[data-page="10"]:has(.storyIslands245) .flameSub241{margin-bottom:5px;gap:4px}
+#app[data-page="10"]:has(.storyIslands245) .flameSub241 button{min-height:44px;padding:3px 6px;gap:5px}
+#app[data-page="10"]:has(.storyIslands245) .flameSub241 .flameGem241{width:28px;height:28px}
+#app .storyIslands245 .storyCommand245{padding:4px 8px;margin-bottom:4px;min-height:46px}
+#app .storyIslands245 .storyIdentity245{display:flex;flex-wrap:wrap;gap:3px 9px}
+#app .storyIslands245 .storyIdentity245>small{display:none}
+#app .storyIslands245 .storyIdentity245 h1{font-size:clamp(19px,2.2vw,25px)}
+#app .storyIslands245 .storyMapPan245{min-height:0;max-height:var(--storyPanMax245,calc(100dvh - 300px));}
+#app .storyIslands245 .storyIsland245{max-width:148px}
+#app .storyIslands245 .storyGuideProgress245{display:none;white-space:nowrap;color:#ffe3aa;font-size:10px}
+#app .storyIslands245 .storyGuideProgress245 b{font:700 14px/1 var(--calling240-number);color:#ffe3aa}
+#app .storyIslands245 .storyMapGuide245{padding:4px 8px;gap:3px 8px}
+#app .storyFallback245>p{margin:0 0 7px;padding:8px 10px;border:1px solid #cda76d;border-radius:5px;background:#20334d;color:#ffe6b0;font:700 13px/1.3 var(--flameFont241)}
+@media(min-width:951px){#app .storyIslands245 .storyMapPlane245{width:min(100%,calc(var(--storyPanMax245,calc(100dvh - 300px))*16/9));min-width:720px}}
+@media(max-width:599px){
+ #app[data-page="10"]:has(.storyIslands245) .flameHeader241{padding:3px 5px;margin-bottom:4px;gap:3px}
+ #app[data-page="10"]:has(.storyIslands245) .flameSub241{margin-bottom:4px;gap:3px}
+ #app[data-page="10"]:has(.storyIslands245) .flameSub241 button{min-height:44px;flex-direction:row;padding:3px 2px;gap:2px;font-size:10px}
+ #app[data-page="10"]:has(.storyIslands245) .flameSub241 .flameGem241{width:22px;height:22px}
+ #app .storyIslands245 .storyCommand245{display:block;padding:3px 6px}
+ #app .storyIslands245 .storyIdentity245{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+ #app .storyIslands245 .storyActions245{grid-template-columns:58px minmax(0,1fr) 65px;gap:5px}
+ #app .storyIslands245 .storyMapPan245{max-height:var(--storyPanMax245,calc(100dvh - 255px));min-height:0}
+ #app .storyIslands245 .storyGuideProgress245{display:inline}
+ #app .storyIslands245 .storyMapGuide245{padding:4px 6px;font-size:10px;gap:2px 5px}
+ #app .storyIslands245 .storySelected245{max-width:61%;}
+}
+@media(min-width:600px) and (max-height:470px) and (orientation:landscape){
+ #app[data-page="10"]:has(.storyIslands245) .flameHeader241{padding:2px 5px;margin-bottom:3px;min-height:48px}
+ #app[data-page="10"]:has(.storyIslands245) .flameSub241{margin-bottom:3px}
+ #app[data-page="10"]:has(.storyIslands245) .flameSub241 button{height:44px;min-height:44px;padding:2px 5px}
+ #app .storyIslands245 .storyCommand245{display:block;padding:3px 6px;margin-bottom:3px}
+ #app .storyIslands245 .storyIdentity245{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+ #app .storyIslands245 .storyActions245{display:grid;grid-template-columns:1fr minmax(130px,1.5fr) 1fr;gap:4px;justify-content:stretch}
+ #app .storyIslands245 .storyActions245:has(.storyResume245){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #app .storyIslands245 .storyQuick245{max-width:none;width:100%}
+ #app .storyIslands245 .storyMapPan245{max-height:var(--storyPanMax245,calc(100dvh - 178px));min-height:0}
+ #app .storyIslands245 .storyGuideProgress245{display:inline}
+ #app .storyIslands245 .storyMapGuide245{padding:3px 6px;gap:4px}
+}
+#app .storyIslands245 .storyShortHint245{display:none}
+@media(min-width:600px) and (max-height:470px) and (orientation:landscape){
+ #app .storyIslands245 .storyCommand245{display:flex;align-items:center;gap:5px;min-width:0}
+ #app .storyIslands245 .storyIdentity245{position:static;width:auto;height:auto;clip-path:none;overflow:visible;white-space:normal;display:block;flex:1;min-width:80px;}
+ #app .storyIslands245 .storyIdentity245 h1{display:none}
+ #app .storyIslands245 .storyIdentity245 p{display:flex;flex-wrap:wrap;justify-content:flex-start;font-size:10px;gap:1px 6px;line-height:1.2}
+ #app .storyIslands245 .storyChapter245{font-size:11px}
+ #app .storyIslands245 .storyProgress245{font-size:10px}
+ #app .storyIslands245 .storyProgress245 b{font-size:15px}
+ #app .storyIslands245 .storyShortHint245{display:block;font-size:9px;color:#e3cea8;white-space:nowrap}
+ #app .storyIslands245 .storyActions245,#app .storyIslands245 .storyActions245:has(.storyResume245){display:flex;flex-wrap:nowrap;gap:4px;justify-content:flex-end}
+ #app .storyIslands245 .storyActions245 button{min-width:44px;padding:4px 6px;white-space:nowrap}
+ #app .storyIslands245 .storyQuick245{width:auto;max-width:130px}
+ #app .storyIslands245 .storyMapGuide245{display:none}
+}

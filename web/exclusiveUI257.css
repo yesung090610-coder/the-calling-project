@@ -1,0 +1,83 @@
+/* Exclusive equipment intentionally distinguished from ordinary R/SR/SSR/UR. */
+.exclusiveArt257{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px #0008)}
+#hall25 .exclusiveHall257 .exclusiveStage257{grid-template-columns:56% 44%;background:linear-gradient(90deg,#0b1024ef,#291b2d8f 58%,#11142944),url('/temple74.webp') center/cover}
+.exclusiveFeature257{position:relative;z-index:3;align-self:center;text-align:left;padding:clamp(12px,2.5vw,32px)}
+.exclusiveFeature257>small{font-size:12px;color:#efce91;letter-spacing:.08em}
+.exclusiveFeature257 h2{color:#ffe5b2;font-size:clamp(23px,3.6vw,46px);margin:7px 0;text-shadow:0 2px 5px #000}
+.exclusiveFeature257 strong{display:block;color:#fff0dc;font-size:clamp(13px,1.6vw,21px)}
+.exclusiveFeature257 p{font-size:12px;color:#d9c3a0;margin:5px 0 10px}
+.exclusivePick257{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#hall25 .exclusiveHall257 .exclusivePick257 button{display:grid;grid-template-rows:36px auto;place-items:center;padding:3px;min-width:0;min-height:54px;font-size:11px;border-radius:3px;background:linear-gradient(#24334d,#14182b)}
+.exclusivePick257 button img{width:34px;height:36px}
+#hall25 .exclusiveHall257 .exclusivePick257 button[aria-pressed=true]{border-color:#f1cf91;background:linear-gradient(#74443f,#351d32);box-shadow:inset 0 0 0 1px #f6cb83}
+.exclusiveSpot257{z-index:2;display:grid;place-items:center;overflow:hidden;position:relative}
+.exclusiveSpot257 img{width:92%;height:84%;object-fit:contain;filter:drop-shadow(0 0 20px #f6bc5488)}
+#hall25 .exclusiveHall257 .exclusiveApply257{width:100%;margin:7px 0 0;min-height:44px;background:linear-gradient(#e0ba74,#9a6838);color:#2d2019;border-color:#ffdf9e;text-shadow:none}
+.exclusiveDuplicate257{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.exclusiveDuplicate257 svg{position:absolute;width:28%;height:28%;bottom:2%;right:3%}
+.exclusiveForge257{display:block;width:80%;height:80%;object-fit:contain;margin:auto}
+#exclusiveOpt257,#exclusiveInventory257{width:min(96vw,1100px);max-height:94dvh;overflow:auto;padding:0;border:1px solid #b68a4a;color:#f5e2c2;background:linear-gradient(#171d32,#0d1224);box-shadow:0 0 40px #000a;border-radius:7px}
+#exclusiveOpt257{max-width:560px}
+#exclusiveOpt257::backdrop,#exclusiveInventory257::backdrop{background:#030611db}
+.exclusiveConsent257{padding:22px;line-height:1.6}
+.exclusiveConsent257 h2{margin:0 0 12px;color:#ffdf9d;font-size:22px}
+.exclusiveConsent257 p,.exclusiveConsent257 li{font-size:14px}
+.exclusiveConsent257 ul{padding-left:23px}
+.exclusiveCheck257{display:flex;gap:9px;align-items:center;min-height:48px;padding:8px;background:#282239;border:1px solid #9d7b51;font-weight:700;font-size:14px}
+.exclusiveCheck257 input{width:24px;height:24px;flex:none;accent-color:#f2be65}
+.exclusiveActions257{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#exclusiveInventory257 button,#exclusiveOpt257 button,.exclusiveDetail257 button{min-height:44px;border:1px solid #8b6b45;border-radius:4px;background:linear-gradient(#303950,#151d30);color:#f7e6c5;padding:6px 11px;font-weight:700}
+#exclusiveInventory257 button:disabled,#exclusiveOpt257 button:disabled,.exclusiveDetail257 button:disabled{opacity:.48;cursor:default}
+#exclusiveInventory257 header{display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #8e6c44;background:#15192c;gap:8px}
+#exclusiveInventory257 header h2{margin:0;font-size:22px}
+#exclusiveInventory257 header small{color:#d9b981;font-size:10px;letter-spacing:.1em}
+#exclusiveInventory257 header button:first-child{width:44px}
+.exclusiveInvCount257{margin:10px;font-size:13px;color:#e8c889}
+.exclusiveInvLayout257{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px}
+.exclusiveInvList257{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:520px;overflow:auto;padding:4px}
+.exclusiveInvList257 button{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.exclusiveInvList257 button[aria-pressed=true]{border:2px solid #efc779!important;background:linear-gradient(#62403a,#252038)!important}
+.exclusiveInvList257 img{width:80px;height:78px}
+.exclusiveInvList257 b{font-size:12px;overflow-wrap:anywhere}
+.exclusiveInvList257 small,.exclusiveInvList257 span{font-size:11px;color:#d7c2a1}
+.exclusiveInvDetail257,.exclusiveDetail257{border:1px solid #806443;background:linear-gradient(#1e2137,#12192a);padding:11px;min-width:0}
+.exclusiveWeapon257{display:grid;grid-template-columns:40% minmax(0,1fr);gap:10px;align-items:center}
+.exclusiveWeaponArt257{height:130px;background:radial-gradient(ellipse,#f0b8522b,transparent 70%);display:grid;place-items:center}
+.exclusiveWeapon257 small{font-size:12px;color:#dfa66b}
+.exclusiveWeapon257 h3{margin:4px 0;font-size:20px;color:#fff0d5;overflow-wrap:anywhere}
+.exclusiveWeapon257 p{font-size:12px;color:#d5c5ac;line-height:1.5}
+.exclusivePower257{font-size:15px!important;color:#9be0b8!important;font-weight:700}
+.exclusiveUpgrade257{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:12px}
+.exclusiveUpgrade257>div{padding:6px 0;border-bottom:1px solid #77634466}
+.exclusiveUpgrade257 small{display:block;font-size:11px;color:#c4b697}
+.exclusiveUpgrade257 button,.exclusiveGold257,#exclusiveConfirm257{background:linear-gradient(#a13b35,#4e1e2a)!important;border-color:#efcb85!important}
+.exclusiveSkillNote257{padding:8px;background:#2d2438;border:1px solid #856b51;font-size:12px;color:#f0d7a5}
+@media(max-width:680px){
+ #hall25 .exclusiveHall257 .exclusiveStage257{grid-template-columns:60% 40%;height:clamp(260px,40dvh,335px)}
+ .exclusiveFeature257{padding:7px 5px 7px 10px}
+ .exclusiveFeature257 h2{font-size:21px}
+ .exclusiveFeature257 p{font-size:11px;margin:4px 0}
+ .exclusivePick257{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ #hall25 .exclusiveHall257 .exclusivePick257 button{grid-template-rows:22px auto;padding:2px;min-height:44px;font-size:9px}
+ .exclusivePick257 button img{width:24px;height:22px}
+ .exclusiveSpot257 img{height:65%;width:94%}
+ .exclusiveInvLayout257{grid-template-columns:1fr}
+ .exclusiveInvList257{grid-template-columns:repeat(3,minmax(0,1fr));max-height:255px;padding:2px}
+ .exclusiveInvList257 img{width:56px;height:56px}
+ .exclusiveInvList257 button{padding:4px!important}
+ .exclusiveWeaponArt257{height:100px}
+ .exclusiveWeapon257 h3{font-size:18px}
+ .exclusiveConsent257{padding:16px}
+}
+#exclusiveInventory257 .exclusiveInvList257{grid-auto-rows:minmax(135px,auto)}
+#exclusiveInventory257 .exclusiveInvList257 button{height:auto!important;min-height:135px!important;max-height:none!important;overflow:hidden;justify-content:flex-start;padding:6px!important}
+#exclusiveInventory257 .exclusiveInvList257 img{height:72px;flex:none}
+#exclusiveInventory257 .exclusiveInvList257 b,#exclusiveInventory257 .exclusiveInvList257 span,#exclusiveInventory257 .exclusiveInvList257 small{display:block;line-height:1.25;flex:none}
+@media(max-width:680px){
+ #hall25 .exclusiveHall257 .exclusiveStage257{grid-template-columns:64% 36%;height:clamp(290px,40dvh,345px)}
+ #hall25 .exclusiveHall257 .exclusivePick257{grid-template-columns:repeat(4,minmax(44px,1fr));gap:3px}
+ #hall25 .exclusiveHall257 .exclusivePick257 button{min-width:44px!important;min-height:44px!important}
+ #exclusiveInventory257 .exclusiveInvList257{grid-auto-rows:minmax(120px,auto);max-height:250px}
+ #exclusiveInventory257 .exclusiveInvList257 button{min-height:120px!important;padding:3px!important}
+ #exclusiveInventory257 .exclusiveInvList257 img{height:55px;flex:none}
+}

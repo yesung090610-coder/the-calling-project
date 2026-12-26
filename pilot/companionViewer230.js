@@ -5,8 +5,18 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {createDavidPilot} from './david212.js'
 import {createJoshua220} from './joshua220.js'
 import {createAaronPilot} from './aaron214.js'
+import {createNoahPilot246,NOAH_HEIGHT246} from './noah246.js'
 
+import {createElijah247,ELIJAH_HEIGHT247} from './elijah247.js'
+import {createJonah254,JONAH_HEIGHT254} from './jonah254.js'
+import {createSolomon249,SOLOMON_HEIGHT249} from './solomon249.js'
+import {createDaniel248,DANIEL_HEIGHT248} from './daniel248.js'
 export const VIEW_RIGS230=Object.freeze({
+ 24:Object.freeze({file:'/jonahRig254.glb',height:JONAH_HEIGHT254,procedural:(...args)=>createJonah254(...args.slice(0,4),{poseOnly:true,allies:[args[1]]}),demo:1}),
+ 0:Object.freeze({file:'/solomonRig249.glb',height:SOLOMON_HEIGHT249,procedural:(...args)=>createSolomon249(...args.slice(0,4),{poseOnly:true,allies:[args[1]]}),demo:1}),
+ 14:Object.freeze({file:'/danielRig248.glb',height:DANIEL_HEIGHT248,procedural:(...args)=>createDaniel248(...args.slice(0,4),{poseOnly:true,allies:[args[1]]}),demo:1}),
+ 18:Object.freeze({file:'/elijahRig247.glb',height:ELIJAH_HEIGHT247,procedural:(...args)=>createElijah247(...args.slice(0,4),{poseOnly:true}),prop:'staff',demo:0}),
+ 11:Object.freeze({file:'/noahRig246.glb',height:NOAH_HEIGHT246,procedural:(...args)=>createNoahPilot246(...args.slice(0,4),{poseOnly:true}),demo:0}),
  13:Object.freeze({file:'/mosesCast143.glb',height:2.44,clip:'Moses_Plague',demo:'Moses_Sea'}),
  26:Object.freeze({file:'/samsonRig202.glb',height:2.44,clip:'Samson_Idle',demo:'Samson_Basic'}),
  5:Object.freeze({file:'/davidRig212.glb',height:2.05,procedural:createDavidPilot,prop:'sling',demo:1}),
@@ -149,7 +159,7 @@ export function frameCompanion230(camera,box,aspect,yaw){
 // Spatial envelope of the exact body and held prop during the one scoped
 // demonstration. Fixed per capture, never follows a flying projectile.
 export function previewBounds230(id,idle){
- const b=idle.clone(),extra={13:[.25,.7,.25],26:[.29,.3,.29],5:[.43,.48,.43],4:[.55,.8,.55],28:[.30,.48,.30]}[id]
+ const b=idle.clone(),extra={18:[.40,.44,.55],11:[.36,.32,.55],13:[.25,.7,.25],26:[.29,.3,.29],5:[.43,.48,.43],4:[.55,.8,.55],28:[.30,.48,.30]}[id]
  if(extra){b.min.x-=extra[0];b.min.z-=extra[2];b.max.x+=extra[0];b.max.z+=extra[2];b.max.y+=extra[1]}
  return b
 }
@@ -271,4 +281,16 @@ export async function mountCompanion230(host,id,{name,signal,failed=()=>{}}={}){
    if(paused){drag=null;cancelAnimationFrame(raf);raf=0}else invalidate()
   }}
  }catch(e){dispose();if(signal?.aborted)return null;throw e}
+}
+
+// Real lobby uses the same vetted GLB/pose definitions as the companion gallery.
+import {mountLobbyPartyImpl254} from './lobbyParty254.js'
+export const mountLobbyParty254=(host,options)=>mountLobbyPartyImpl254(host,options,{
+ rigs:VIEW_RIGS230,createPose:createCompanionPose230,releaseModel:glbResources230,addLights:addLights230
+})
+
+// The real summon stage uses the exact same approved rigs/pose adapters.
+import {runStage261} from './summonStage261.js'
+export function mountSummon261(host,list,options){
+ return runStage261(host,list,{...options,rigs:VIEW_RIGS230,poseFactory:createCompanionPose230})
 }

@@ -1,4 +1,4 @@
-import {createEdenStoryKernel229} from './edenStoryKernel229.js?v=229'
+import {createEdenStoryKernel229} from './edenStoryKernel229.js?v=232'
 const run=createEdenStoryKernel229()
 let closed=false
 // The worker runs no account boot, cloud or persistence API, and its only

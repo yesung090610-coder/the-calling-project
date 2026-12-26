@@ -10,12 +10,12 @@ function sigil(key){
 }
 function metric(key,value){
  const label=combatSymbols[key][0]
- return `<span class="metric15 ${key}" title="${label}" role="img" aria-label="${label} ${esc(value)}">${sigil(key)}${esc(value)}</span>`
+ return `<span class="metric15 ${key}" data-tone260="${({blade:'damage',guard:'shield',heart:'positive',danger:'negative',loss:'negative'})[key]}" title="${label}" role="img" aria-label="${label} ${esc(value)}">${sigil(key)}${esc(value)}</span>`
 }
 function turnSummary(f){
  const v=f.summary
- if(!v||!f.enemy)return esc(f.log).replaceAll('방어 반격','GUARD')
- return `<b>${esc(v.name)}</b> ${v.weakness?'✦ WEAK +4':''} ${v.resisted?'<small>피해 차단 −'+Number(v.resisted)+'</small>':''} ${statLine([v.damage,v.heal,v.absorbed])} ${v.answer?' · '+esc(v.answer):''} ${v.hit?metric('loss','−'+v.hit):''}`
+ if(!v||!f.enemy)return (typeof combatLog260==='function'?combatLog260(f.log):esc(f.log)).replaceAll('방어 반격','GUARD')
+ return `<b>${typeof combatLog260==='function'?combatLog260(v.name):esc(v.name)}</b> ${v.weakness?'✦ '+tone260('positive','WEAK +4',true):''} ${v.resisted?'<small>피해 차단 '+tone260('shield','−'+Number(v.resisted),true)+'</small>':''} ${statLine([v.damage,v.heal,v.absorbed])} ${v.answer?' · '+esc(v.answer):''} ${v.hit?metric('loss','−'+v.hit):''}`
 }
 // Normalized time within a strike. Geometry is relative to the two character centers.
 function renderStrike(ctx,w,h,t,side,tone,kind,strong){

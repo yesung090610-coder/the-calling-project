@@ -4,12 +4,13 @@ const depths26=[
  ['여리고 성','여호수아 6장',5,6,65,'성벽','성벽 위 화살',[4,4,7],'마지막 웨이브에서 일곱 번째 행진에 성벽이 무너져. 여호수아가 있으면 두 턴 단축.','강화석 5','#ffc581'],
  ['사자굴','다니엘 6장',8,7,79,'굶주린 사자','발톱 습격',[6,8,12],'세 턴마다 맹공이 와. 다니엘과 함께하면 매 턴 피해 −3.','공용 돌파 조각 2','#c7b1ff'],
  ['풀무불','다니엘 3장',3,4,74,'느부갓네살','불꽃 채찍',[4,5,9],'마지막 웨이브에서 짝수 턴마다 모두 HP −1. 치유 특기 동료가 그 턴 불길을 꺼.','각성석 2','#ff9873'],
- ['골리앗의 전장','사무엘상 17장',6,0,108,'골리앗','거인의 창',[4,6,14],'골리앗의 강공격 직후, 갑옷의 빈틈을 노리면 피해 +22%.','다윗의 물매','#ffd47a'],
+ ['골리앗의 전장','사무엘상 17장',6,0,108,'골리앗','거인의 창',[4,6,14],'골리앗의 강공격 직후, 갑옷의 빈틈을 노리면 피해 +22%.','장비 상자','#ffd47a'],
  ['광야 40일','마태복음 4장',10,9,36,'광야의 시험','모래 폭풍',[4,6,8],'체력과 게이지를 이어서 세 번의 시험을 넘어. 식수는 한 번만 쓸 수 있어.','공용 뽑기권 2','#ffe2a6']
 ]
 let gate26=0
 const dungeon26=f=>f?.mode==='depth'
 const cleared26=k=>ledger25().cleared?.[k]===localKey(new Date())
+const depthRewardLabel259=k=>k===4?(typeof gearEnabled256==='function'&&gearEnabled256(s)?'SR 이상 상자':'희귀 이상 상자')+' 1개':depths26[k][9]
 function gatePage26(){
  const k=gate26,a=depths26[k],f=journey().fight
  return `<section class="gates26" style="--glow:${a[10]}"><div class="land26" style="${vista22(a[2])}"><div><small>THE CALLING　/　0${k+1}　·　${a[1]}</small><h2>${a[0]}</h2><p>${a[8]}</p><b>난이도 ${k+1} / 6 · 권장 동료 Lv.${depthLevel36(k)} · ${k===5?'3연전 · HP '+[1,2,3].map(w=>depthHP36(5,w)).join(' / '):'3웨이브 · 최종 HP '+lineSpec44('depth',k,3,size30()).max}</b>
@@ -43,12 +44,13 @@ function spoils26(f){
  if(k===1)p.ore+=5
  if(k===2)l.wild=(l.wild||0)+2
  if(k===3)p.shards=(p.shards||0)+2
- if(k===4){if(p.pieces[7]){p.ore+=2;return '다윗의 물매 중복 · 강화석 +2'}findPiece(7)}
+ if(k===4)p.chests[1]++
  if(k===5)s.box+=2
- return depths26[k][9]+' 획득'
+ return depthRewardLabel259(k)+' 획득'
 }
 const speed26=i=>({'제어':15,'지원':14,'공격':13,'치유':12,'수호':11}[trait26(i)])+i%3
 function order26(f){
+ if(cinematicFor234(f))return cinOrder231(f)
  const line=formation().filter(i=>i!=null)
  const start=line.indexOf(f.summary?.i)+1
  return line.slice(start).concat(line.slice(0,start)).filter(standing)
@@ -114,7 +116,7 @@ function foeArt26(f){
 }
 
 const tiers26=['R','SR','SSR','UR'],tints26=['#7bbaff','#d298ff','#ffdc81','#ff7955']
-const tier26=i=>[0,13].includes(i)?3:[4,5,14,15,16,18,26,28].includes(i)?2:[1,7,8,9,10,19,20,25,30,31].includes(i)?0:1
+const tier26=i=>[0,13].includes(i)?3:[4,5,11,14,15,16,18,26,28].includes(i)?2:[1,7,8,9,10,19,20,25,30,31].includes(i)?0:1
 const stars26=i=>ledger25().stars?.[i]||1
 function roll25(rare=false){
  const l=ledger25(),j=journey(),floor=(l.pity||0)>=29?2:rare?1:0
@@ -139,13 +141,15 @@ function draw26(type,n,label){
  const el=byId('hall25'),l=ledger25()
  if(lockedTab||!el.open||loot.open||byId('moment').open||journey().fight||![0,1].includes(type)||![1,10].includes(n))return
  const c=cost26(type,n)
+ if(type&&typeof gearEnabled256==='function'&&gearEnabled256(s)&&!gearCanGrant256(s,n))return msg("무기고가 가득 찼습니다.")
  if(label!==c.label||s.g<c.gold)return summon25()
  l.rare=(l.rare||0)-c.rare;l.friend=(l.friend||0)-c.friend;s.box-=c.ticket;s.g-=c.gold
  el.close()
  if(type&&n===1){draw(true);return}
  const results=Array.from({length:n},(_,pos)=>{
   if(type){
-   const [name,k]=gearRoll26()
+   const [name,k,item]=gearRoll26()
+   if(item)return gearResult256(item)
    return {title:name,art:relic(name),rank:k,tone:colors[k],note:'무기고에 추가'}
   }
   const {i,dup}=roll25(pos<c.rare),rank=tier26(i)
@@ -160,7 +164,7 @@ function goals26(n,m,prizes){
  if(m<2&&n>=2){s.box++;prizes.push('공용 뽑기권 +1')}
  if(m<6&&n>=6){l.friend=(l.friend||0)+2;prizes.push('동료권 +2')}
  if(m<10&&n>=10){l.rare=(l.rare||0)+1;prizes.push('SR 이상 동료권 +1')}
- if(m<14&&n>=14){p.chests[2]++;prizes.push('전설 이상 상자 +1')}
+ if(m<14&&n>=14){p.chests[2]++;prizes.push((typeof gearEnabled256==='function'&&gearEnabled256(s)?'SSR 이상 상자 +1':'전설 이상 상자 +1'))}
 }
 function chains26(prizes){
  const l=ledger25(),days=Object.keys(progression().claimed).filter(k=>progression().claimed[k]>=1).sort()

@@ -54,18 +54,18 @@ function summonPortrait129(art){
 function summonCard129(r,n,lead,gear,stagger){
  const {badge,name}=summonLabel129(r.title);
  return '<li class="summonCard129'+(lead?' summonLead129':'')+'" style="--cardtone129:'+summonTone129(r.tone)+';--order129:'+n+';--spread129:'+stagger+'ms">'+
- '<div class="summonCardArt129" aria-hidden="true">'+summonPortrait129(r.art)+'</div><div class="summonCardCopy129"><span class="summonRank129">'+esc(badge)+'</span>'+
- '<b>'+esc(name)+'</b><small>'+esc(r.note)+'</small></div></li>';
+ '<div class="summonCardArt129" aria-hidden="true">'+summonPortrait129(r.art)+'</div><div class="summonCardCopy129"><span class="summonRank129">'+(r.gearV256&&typeof classArt253==='function'?classArt253(0,badge):'')+esc(badge)+'</span>'+
+ '<b>'+esc(name)+'</b><small>'+summonNote260(r.note)+'</small></div></li>';
 }
 function summonSummary129(list,best,gear,demo,many,time){
  const {badge,name}=summonLabel129(best.title),sum=summonRecap129(list,gear);
  if(!many)return '<section class="summonSingle129" aria-label="소환 결과"><div class="summonDisplay129" aria-hidden="true">'+summonPortrait129(best.art)+'</div>'+
- '<div class="summonPrize129"><span class="summonRank129">'+esc(badge)+'</span><h3>'+esc(name)+'</h3><p>'+esc(best.note)+'</p></div></section>';
- const ledger=demo?null:gear?'무기고에 장비 '+list.length+'개 추가':[
+ '<div class="summonPrize129"><span class="summonRank129">'+(best.gearV256&&typeof classArt253==='function'?classArt253(0,badge):'')+esc(badge)+'</span><h3>'+esc(name)+'</h3><p>'+summonNote260(best.note)+'</p></div></section>';
+ const ledger=demo?null:best.exclusiveV257?exclusiveRecap257(list):gear?'무기고에 장비 '+list.length+'개 추가':[
   sum.fresh&&'새 동료 '+sum.fresh+'명',sum.dup&&'중복 '+sum.dup+'장',
   sum.words&&'말씀 +'+sum.words,sum.card&&'중복 카드 +'+sum.card,sum.wild&&'공용 조각 +'+sum.wild
  ].filter(Boolean).join(' · ');
- const grading=gear?ranks:tiers26,lead=list.indexOf(best);
+ const grading=best.exclusiveV257?['강화 재료','','각성 재료','전용 무기']:gear?(best.gearV256?GEAR_TIERS256:ranks):tiers26,lead=list.indexOf(best);
  return '<section class="summonBatch129" aria-label="소환 결과"><div class="summonLedger129"><div><h3>'+list.length+'회 소환 결과</h3>'+
  (ledger?'<p>'+esc(ledger)+'</p>':'')+'</div><div class="summonCounts129" aria-label="등급별 수량">'+
  sum.ranks.map(([k,n])=>'<span>'+esc(grading[k])+' <b>'+n+'</b></span>').join('')+'</div></div>'+
@@ -75,10 +75,10 @@ function summonScene129(el,list,gear,demo=false,settled=false){
  if(!el||!Array.isArray(list)||!list.length)return;
  const previous=summonScenes129.get(el);previous?.stop();
  const best=list.reduce((a,b)=>b.rank>a.rank?b:a),many=list.length>1,
-  grade=summonGrade129(best.rank,gear),time=summonTime129(grade,many),
+  grade=summonGrade129(best.rank,gear&&!best.gearV256&&!best.exclusiveV257),time=summonTime129(grade,many),
   reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, immediate=reduced||settled||document.hidden,
   titleId=el.id==='loot'?'summonLootTitle129':'momentTitle',
-  section=gear?'장비 소환':'동료 소환', focusFrom=previous?previous.focusFrom:document.activeElement;
+  section=best.exclusiveV257?'전용 무기 소환':gear?'장비 소환':'동료 소환', focusFrom=previous?previous.focusFrom:document.activeElement;
  const cleanupLabel=previous?previous.cleanupLabel:el.getAttribute('aria-labelledby');
  el.setAttribute('aria-labelledby',titleId);
  el.className='summonCine129';
@@ -100,14 +100,14 @@ function summonScene129(el,list,gear,demo=false,settled=false){
  el.scrollTop=0;
  const main=el.querySelector('.summonContent129'),theatre=el.querySelector('.summonTheatre129'),result=el.querySelector('.summonResult129'),
   more=el.querySelector('.summonMore129'),button=el.querySelector('.summonPrimary129'),status=el.querySelector('.summonAnnouncement129');
- const hooks=new AbortController(),options={signal:hooks.signal};
+ const hooks=new AbortController(),filmHooks=new AbortController(),options={signal:hooks.signal};
  let timer=0,ready=false,skipPoint=null,formerSkip=null,pressedOnSkip=null;
- const lifetime={focusFrom,cleanupLabel,stop(){clearTimeout(timer);hooks.abort();if(summonScenes129.get(el)===lifetime)summonScenes129.delete(el)}};
+ const lifetime={focusFrom,cleanupLabel,stop(){clearTimeout(timer);filmHooks.abort();hooks.abort();if(summonScenes129.get(el)===lifetime)summonScenes129.delete(el)}};
  summonScenes129.set(el,lifetime);
  const owns=()=>el.open&&summonScenes129.get(el)===lifetime&&el.querySelector('.summonPrimary129')===button;
  function finish(skip){
   if(!owns()||ready)return;
-  clearTimeout(timer);
+  clearTimeout(timer);filmHooks.abort();
   // The final painted film frame may still be under a finger when the
   // automatic reveal moves the footer. Protect that exact old hit area.
   if(!skip){
@@ -115,7 +115,7 @@ function summonScene129(el,list,gear,demo=false,settled=false){
    if(width>0&&height>0)formerSkip={left,top,right,bottom,until:performance.now()+summonRevealGrace129};
   }
   ready=true;
-  el.dataset.summonState129='results';el.classList.toggle('summonDirect129',skip);
+  el.dataset.summonState129='results';el.classList.remove('summonFilm261');el.classList.toggle('summonDirect129',skip);
   theatre.hidden=true;theatre.replaceChildren();
   result.inert=false;result.removeAttribute('aria-hidden');if(many)main.tabIndex=0;more.hidden=false;button.textContent='확인';
   status.textContent=many?section+' 결과 '+list.length+'개':summonLabel129(best.title).name+' · '+best.note;
@@ -124,7 +124,7 @@ function summonScene129(el,list,gear,demo=false,settled=false){
   if(el.open)return; // a previously queued close must not destroy a later showModal
   lifetime.stop();
   if(el.querySelector('.summonPrimary129')!==button)return;
-  el.replaceChildren();el.classList.remove('summonCine129','summonDirect129');
+  el.replaceChildren();el.classList.remove('summonCine129','summonDirect129','summonFilm261');
   delete el.dataset.summonState129;delete el.dataset.summonType129;delete el.dataset.summonGrade129;
   el.style.removeProperty('--summontone129');el.style.removeProperty('--summonbeat129');
   if(cleanupLabel)el.setAttribute('aria-labelledby',cleanupLabel);else el.removeAttribute('aria-labelledby');
@@ -174,5 +174,13 @@ function summonScene129(el,list,gear,demo=false,settled=false){
  if(!el.open)el.showModal();
  main.scrollTop=0;button.focus({preventScroll:true});
  if(immediate){finish(true);return}
- timer=setTimeout(()=>{if(!owns())return;finish(false);if(s.fx)noteHz(587,.24,.028)},time.end);
+ // Full-screen, true WebGL environment for the selected A/B scene. All
+ // presentation is downstream of already settled results. Skip, reduced
+ // motion, WebGL failure and navigation always reveal the same list.
+ el.classList.add('summonFilm261');
+ theatre.replaceChildren();
+ theatre.innerHTML='<div class="summonLoad261"><span>THE CALLING</span><b>소환 준비 중</b><small>언약의 빛이 깨어납니다</small></div>';
+ const reveal=()=>{if(owns()&&!ready){finish(false);if(s.fx)noteHz(587,.24,.028)}};
+ timer=setTimeout(reveal,85000);
+ if(typeof mountSummonFilm261==='function')mountSummonFilm261(theatre,list,{gear,signal:filmHooks.signal,done:reveal,failed:reveal});else reveal();
 }

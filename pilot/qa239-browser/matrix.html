@@ -1,0 +1,9 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>v238 모바일 실제 CSS 검수</title>
+<style>html,body{margin:0;background:#141a16;color:#eaddb9;font:13px system-ui}nav{padding:10px;position:sticky;top:0;background:#1b251f;z-index:3;display:flex;align-items:center;gap:12px}nav a{color:#f4df9d}main{display:flex;gap:20px;flex-wrap:wrap;padding:12px}section{display:grid;gap:4px}iframe{border:1px solid #a48d61;background:#16392c}h2{margin:0;font-size:14px}</style>
+<nav><strong>v238 실제 HTML/CSS·HUD 원본, 합성 상태만 (WebGL/저장 없음)</strong><a href="?phase=normal">1-1</a><a href="?phase=aaron">아론 선택</a><a href="?phase=joshua">여호수아</a><a href="?phase=boss">보스</a><a href="?phase=fruit">유혹/독</a><a href="?phase=normal&amp;overlay=touch">HP 픽킹</a><a href="?phase=phase2">2페이즈</a><a href="?phase=win">승리</a><a href="?phase=loss">패배</a></nav>
+<main id="matrix"></main>
+<script>
+const phase=new URLSearchParams(location.search).get('phase')||'normal';
+for (const [w,h] of [[320,568],[360,800],[390,844],[667,375]]) {const p=document.createElement('section');p.innerHTML='<h2>'+w+' × '+h+'</h2><iframe id="screen'+w+'" width="'+w+'" height="'+h+'" title="'+w+'px source CSS" src="'+(new URLSearchParams(location.search).get('candidate')==='1'?'candidate.html':'index.html')+'?phase='+encodeURIComponent(phase)+'&overlay='+encodeURIComponent(new URLSearchParams(location.search).get('overlay')||'')+'"></iframe>';document.getElementById('matrix').append(p)}
+</script>
+</html>

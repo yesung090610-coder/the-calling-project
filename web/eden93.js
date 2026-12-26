@@ -18,7 +18,7 @@ function edenPlan93(f,open,beat){
  if(f.edenGauge93===edenGaugeMax93)return 'fruit';
  return beat%3===2?'coil':'bite';
 }
-function edenResolve93(f,m,target,hit,counter,guard,blocked,tags){
+function edenResolve93(f,m,target,hit,counter,guard,blocked,tags,splashCounter=counter){
  if(!edenKit93(f))return null;
  const rows=new Map(),wounds=f.edenVenom96??={...f.edenBleed93};
  delete f.edenBleed93;
@@ -33,9 +33,15 @@ function edenResolve93(f,m,target,hit,counter,guard,blocked,tags){
    if(left<=1||!f.field.hp[id])delete wounds[id];else wounds[id]=left-1;
   }
   const p=m.edenPattern84;
-  if(p==='coil'&&!m.edenCut&&counter>0){
-   const splash=Math.max(0,Math.min(6,Math.floor(counter*.33)-Math.floor((guard+blocked)*.42)));
-   const splashed=journey().party.filter(i=>i!==target&&extra(i,Math.max(0,splash-bonus59(i)[1])));
+  if(p==='coil'&&!m.edenCut&&splashCounter>0){
+   const splash=Math.max(0,Math.min(6,Math.floor(splashCounter*.33)-Math.floor((guard+blocked)*.42)));
+   const splashed=journey().party.filter(i=>{
+    if(i===target)return false
+    const pct=typeof relation252==='function'?relation252(foeElement252(f,0),element252(i)):0,power=pct?scale252(splash,pct):splash
+    const loss=extra(i,cinShield231(f,i,Math.max(0,power-bonus59(i)[1])))
+    if(typeof relation252==='function')(m.edenAffinity252??=[]).push({id:i,raw:splash,power,elementPct:pct,loss})
+    return loss
+   });
    m.edenImpactIds94.push(...splashed);const n=splashed.length;
    if(n)tags.push('흙먼지 · 추가 '+n+'명');
   }
@@ -56,7 +62,7 @@ function edenResolve93(f,m,target,hit,counter,guard,blocked,tags){
 function edenGuide93(f,p,label){
  const d=edenSkills93[p]||edenSkills93.bite,n=f.edenGauge93,max=edenGaugeMax93;
  const counter=p==='fruit'?' 금빛 표적 '+label+'에 공격 스킬을 맞히면 끊을 수 있어.':'';
- return '<div class="edenKit93"><div class="edenGauge93"><b>뱀 궁극기</b><span class="edenPips93" aria-hidden="true">'+Array.from({length:max},(_,i)=>'<i'+(i<n?' class="filled93"':'')+'></i>').join('')+'</span><span aria-label="뱀 궁극기 게이지 '+n+' / '+max+'">'+n+' / '+max+(n===max?' · 준비':'')+'</span></div><b>'+d.name+'</b><span>'+d.info+counter+'</span><details><summary>스킬 3종 · 성경 근거</summary>'+Object.values(edenSkills93).map(x=>'<p><b>'+x.name+' · '+x.verse+'</b> '+x.info+'</p>').join('')+'<small>전투 효과는 창세기 본문을 바탕으로 한 게임 각색이야.</small></details></div>';
+ return '<div class="edenKit93"><div class="edenGauge93"><b>뱀 궁극기</b><span class="edenPips93" aria-hidden="true">'+Array.from({length:max},(_,i)=>'<i'+(i<n?' class="filled93"':'')+'></i>').join('')+'</span><span data-tone260="'+(n===max?'negative':'shield')+'" aria-label="뱀 궁극기 게이지 '+n+' / '+max+'">'+n+' / '+max+(n===max?' · 준비':'')+'</span></div><b>'+d.name+'</b><span>'+d.info+counter+'</span><details><summary>스킬 3종 · 성경 근거</summary>'+Object.values(edenSkills93).map(x=>'<p><b>'+x.name+' · '+x.verse+'</b> '+x.info+'</p>').join('')+'<small>전투 효과는 창세기 본문을 바탕으로 한 게임 각색이야.</small></details></div>';
 }
 function edenSkillTargets93(stage,m,target){
  return m.edenPattern84==='coil'?(m.edenImpactIds94||[]).map(id=>stage.querySelector('[data-unit="'+id+'"]')).filter(Boolean):[target];

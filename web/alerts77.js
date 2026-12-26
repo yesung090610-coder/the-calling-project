@@ -6,6 +6,7 @@ function growth77(i){
 function upgrades77(ids=journey().met){
  const upgrades=new Set()
  if(!ids.length||journey().fight||lockedTab||exhibition56)return upgrades
+ if((typeof gearEnabled256==='function'&&gearEnabled256(s))){const a=s.gear256;const min=GEAR_SLOTS256.map((_,slot)=>Math.min(...ids.map(i=>gearLevelPower256(gearItem256(s,a.owners.companions[i]?.[slot])))));for(const item of a.items){const d=gearMeta256(item);if(gearOwner256(s,item.id)===null&&gearLevelPower256(item)>min[d.slot])upgrades.add(item.id)}return upgrades}
  const worn=new Set(Object.values(s.load59||{}).flatMap(row=>Object.values(row)))
  const min=slots59.map((_,slot)=>Math.min(...ids.map(i=>{
   const id=s.load59?.[i]?.[slot]

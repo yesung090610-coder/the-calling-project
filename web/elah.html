@@ -2,6 +2,85 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#141825;color:ivory;font:16px system-ui;overflow:hidden}canvas{display:block;width:100vw;height:100dvh}header,footer{position:absolute;left:0;right:0;text-align:center;padding:2vh 4vw;background:linear-gradient(#101323ee,transparent)}header{top:0;padding-bottom:6vh}footer{bottom:0;background:linear-gradient(transparent,#111322 60%);padding-top:5vh}nav,section{display:flex;align-items:center;justify-content:center;gap:10px}nav{justify-content:space-between}button,a{font:inherit;font-weight:bold;color:#fff2cf;border:1px solid #d6b580;background:#151b2cee;border-radius:5px;padding:9px 14px;text-decoration:none;cursor:pointer}button:hover,a:hover{filter:brightness(1.3)}section button{width:min(26vw,185px);padding:11px 1px}button:disabled{opacity:.58;cursor:default}#shoot,#power:enabled{background:linear-gradient(#ffedaf,#d99b43);color:#361f17}small{display:block;font-size:12px;font-weight:500;margin-top:4px}h1{font:700 clamp(17px,2vw,27px) serif;letter-spacing:.1em;margin:0}article{width:32%;text-align:left}article:last-child{text-align:right}meter{display:block;width:100%;height:18px}p{margin:8px auto 12px;width:fit-content;padding:6px 16px;background:#101727dc;border-radius:6px;color:#ffefc2}aside{position:absolute;top:21%;right:3%;display:flex;gap:6px}aside button{font-size:13px}#result{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:#111627eb;border-block:2px solid #efc98b;text-align:center;width:100%;padding:24px;font:700 22px serif}#result button{display:block;margin:16px auto 0;font-size:16px}
 @media(max-width:600px),(max-height:480px){body{font-size:13px}header,footer{padding:7px 2vw}button,a{padding:6px}aside{top:15%}section{gap:5px}section button{width:31vw;padding:6px 0}p{margin:4px auto}nav{gap:4px}h1{font-size:15px}small{font-size:11px}}
+
+/* v243 · Flame Hero. Original Elah 2.5D canvas, art, camera, game state
+   and elah.js remain exactly as before; only native command HUD paint. */
+@font-face{font-family:Calling240KR;src:url('/calling240-kr-bold.woff2?v=240') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:Calling240Numbers;src:url('/calling240-condensed.woff2?v=240') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:Calling240Display;src:url('/calling240-display.woff2?v=240') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+:root{--elahText243:Calling240KR,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--elahNum243:Calling240Numbers,"Arial Narrow",system-ui,sans-serif;--elahNavy243:linear-gradient(155deg,#354560,#273750 49%,#1a2a43 50%,#121e32);--elahRuby243:linear-gradient(180deg,#b34b4b,#a13b47 49%,#852b40 50%,#682237);--elahGold243:linear-gradient(#fae5b0,#d5af73 49%,#ba8b51 50%,#96683d)}
+body{font:700 14px/1.3 var(--elahText243);color:#fff1cf}
+header{padding:max(7px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right),2.2vw) 8px max(9px,env(safe-area-inset-left),2.2vw);background:linear-gradient(#142239f5,#17243bd4 74%,#14203900)}
+header nav{gap:7px}
+header nav+nav{margin-top:5px;padding:4px 9px;border:1px solid #c4a16e;border-radius:6px;background:linear-gradient(#31405be5,#17263bea);box-shadow:inset 0 1px #f6dca84d,inset 0 -2px #0a1528;color:#ffe8ad}
+header nav:first-child{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+header h1{color:#fff1cd;font:700 clamp(18px,2.4vw,31px)/1.18 var(--elahText243);letter-spacing:-.025em;text-shadow:0 2px 5px #0c1527;margin:0}
+header h1 small{font:700 11px/1.3 var(--elahText243);color:#eacb96;margin:2px 0 0;letter-spacing:0}
+header nav article{flex:1;min-width:0;width:auto;white-space:nowrap;color:#fff0ce;font-size:13px}
+header nav article b,#turn{font:700 clamp(18px,2.2vw,29px)/1 var(--elahNum243);color:#ffe09d;white-space:nowrap}
+header nav #turn{flex:none;padding:5px 9px;border:1px solid #c4a16e;border-radius:5px;background:#192942}
+meter{height:12px;border:1px solid #cba977;border-radius:3px;background:#152135;overflow:hidden;margin-top:3px}
+meter::-webkit-meter-bar{background:#152135;border:0;border-radius:2px}
+#hp::-webkit-meter-optimum-value{background:linear-gradient(90deg,#397c69,#9ad6ad)}
+#boss::-webkit-meter-optimum-value{background:linear-gradient(90deg,#9a3946,#eca68a)}
+#hp::-moz-meter-bar{background:linear-gradient(90deg,#397c69,#9ad6ad)}
+#boss::-moz-meter-bar{background:linear-gradient(90deg,#9a3946,#eca68a)}
+button,a{min-width:44px;min-height:44px;padding:6px 10px;border:1px solid #d2ad77;border-radius:5px;background:var(--elahNavy243);color:#fff0cf;box-shadow:inset 0 1px #ffe1a64d,inset 0 -2px #081529,0 2px 5px #09122499;text-shadow:0 1px 2px #0a1628;font:700 13px/1.25 var(--elahText243);touch-action:manipulation}
+header a{display:grid;place-items:center;white-space:nowrap}
+button:focus-visible,a:focus-visible{outline:2px solid #fff0b0;outline-offset:2px}
+button:hover,a:hover{filter:brightness(1.12)}
+button:active,a:active{filter:brightness(1.05)}
+button:disabled{background:linear-gradient(#3a4658,#222d40);border:1px solid #8793a0;color:#d2dbe3;opacity:1;box-shadow:none;text-shadow:none;cursor:default}
+aside{position:absolute;top:calc(110px + env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right),2vw);display:flex;gap:5px}
+aside button{padding:5px 8px;font-size:12px}
+footer{padding:5px max(9px,env(safe-area-inset-right),2vw) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left),2vw);background:linear-gradient(transparent,#162239de 38%,#142034);text-align:center}
+footer #hint{max-width:100%;width:fit-content;min-height:0;margin:4px auto 6px;padding:7px 10px;color:#ffe4ad;background:#1b2b43dd;border:1px solid #ab9067;border-radius:5px;line-height:1.28;font-size:13px;overflow-wrap:anywhere}
+footer section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:720px;margin:0 auto}
+footer section button{min-height:56px;min-width:44px;max-width:none;width:100%;padding:5px 4px;font-size:clamp(11px,1.5vw,15px);line-height:1.2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+footer section button small{font:700 11px/1.25 var(--elahText243);margin:4px 0 0;color:inherit}
+#shoot:not(:disabled){background:var(--elahRuby243);color:#fff1d4;border-color:#efc681}
+#power:enabled{background:var(--elahGold243);color:#302128;border-color:#fff0b0;text-shadow:none}
+#result:not([hidden]){width:min(92vw,480px);max-width:100%;padding:20px 14px;border:1px solid #e4b97d;border-radius:6px;background:linear-gradient(155deg,#35445f,#1b2b43 60%,#121e32);box-shadow:inset 0 0 0 3px #18253a,inset 0 0 0 4px #dfb87866,0 14px 40px #061124ab;color:#ffe4af;font:700 clamp(18px,2.5vw,28px)/1.35 var(--elahText243)}
+#result button{margin:10px auto 0;padding:7px 18px;background:var(--elahRuby243);border-color:#ebc686;color:#fff1d2}
+@media(max-width:420px){
+ header{padding:5px 7px 6px}
+ header nav{gap:4px}
+ header h1{font-size:17px;line-height:1.16}
+ header h1 small{font-size:10px}
+ header button,header a{font-size:11px;padding:5px 7px}
+ header nav+nav{margin-top:4px;padding:3px 6px}
+ header nav article{font-size:11px}
+ header nav article b,#turn{font-size:19px}
+ header nav #turn{padding:4px 5px}
+ aside{top:calc(98px + env(safe-area-inset-top));right:7px;gap:4px}
+ aside button{font-size:11px;padding:4px 7px}
+ footer{padding-inline:6px}
+ footer section{gap:4px}
+ footer #hint{font-size:11px;padding:5px 7px}
+ footer section button{font-size:12px;padding:5px 2px}
+ footer section button small{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:490px) and (min-width:550px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;padding:5px 7px}
+ header nav{gap:4px}
+ header nav+nav{margin:0;padding:4px 6px}
+ header h1{font-size:17px}
+ header h1 small{font-size:10px}
+ header nav article{font-size:11px}
+ header nav article b,#turn{font-size:20px}
+ header a,header button{font-size:11px;padding:5px 6px}
+ aside{top:calc(57px + env(safe-area-inset-top));right:8px}
+ aside button{font-size:11px;padding:4px 7px}
+ footer{padding:3px 8px max(4px,env(safe-area-inset-bottom))}
+ footer #hint{font-size:11px;padding:3px 6px;margin:2px auto 3px}
+ footer section button{min-height:48px;font-size:12px;padding:3px}
+ footer section button small{font-size:10px;margin-top:2px}
+}
+
+/* Keep the two native camera/effect keys below the health plates at larger
+   sizes. Their positions no longer cover the rightmost boss meter. */
+@media(min-width:421px) and (orientation:portrait){aside{top:calc(118px + env(safe-area-inset-top))}}
+@media(min-width:901px) and (min-height:491px){aside{top:calc(132px + env(safe-area-inset-top))}}
 </style>
 <canvas aria-label="다윗과 골리앗 2.5D 결투"></canvas>
 <header><nav><a href="/">‹ 로비</a><h1>엘라 골짜기<small>사무엘상 17장 · 다윗 결투</small></h1><button id="audio">소리 끔</button></nav>
